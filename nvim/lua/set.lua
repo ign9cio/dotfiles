@@ -1,0 +1,43 @@
+vim.opt.number = true
+vim.opt.relativenumber = true
+
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
+
+vim.opt.smartindent = true
+
+vim.opt.wrap = false
+
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.undodir = os.getenv('HOME') .. '/.vim/undodir'
+vim.opt.undofile = true
+
+vim.opt.hlsearch = false
+vim.opt.incsearch = true
+
+vim.opt.termguicolors = true
+
+vim.opt.scrolloff = 8
+vim.opt.signcolumn = 'yes'
+vim.opt.isfname:append('@-@')
+
+vim.opt.colorcolumn = '0'
+vim.opt.numberwidth = 1
+
+vim.opt.updatetime = 50
+
+vim.opt.cursorline = true
+
+vim.g.mapleader = ' '
+vim.api.nvim_set_hl(0, 'Normal', { bg = 'none' })
+vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#D4BE98" })
+vim.fn.sign_define("DiagnosticSignError", { text = '󰅚', texthl = "DiagnosticSignError" })
+vim.fn.sign_define("DiagnosticSignWarn", { text = '󰀪', texthl = "DiagnosticSignWarn" })
+vim.fn.sign_define("DiagnosticSignInfo", { text = '󰋽', texthl = "DiagnosticSignInfo" })
+vim.fn.sign_define("DiagnosticSignHint", { text = '󰌶', texthl = "DiagnosticSignHint" })
+vim.api.nvim_set_hl(0, 'NotifyINFOBorder', { fg = '#7DAEA3' }) -- Cyan border color
+vim.api.nvim_set_hl(0, 'NotifyINFOIcon', { fg = '#7DAEA3' })  -- Cyan icon color
+vim.api.nvim_set_hl(0, 'NotifyINFOTitle', { fg = '#7DAEA3' })

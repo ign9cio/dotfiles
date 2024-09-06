@@ -1,0 +1,126 @@
+- hosts: localhost
+  become: yes
+  tasks:
+    # oh my zsh
+    - name: Remove existing .oh-my-zsh directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh"
+        state: absent
+      ignore_errors: yes
+
+    - name: Install Oh My Zsh
+      shell: sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+      args:
+        executable: /bin/bash
+
+    - name: Clone fzf-tab plugin
+      git:
+        repo: 'https://github.com/Aloxaf/fzf-tab'
+        dest: "~/.oh-my-zsh/custom/plugins/fzf-tab"
+        update: no
+
+    - name: Clone zsh-fzf-history-search plugin
+      git:
+        repo: 'https://github.com/joshskidmore/zsh-fzf-history-search'
+        dest: "~/.oh-my-zsh/custom/plugins/zsh-fzf-history-search"
+        update: no
+
+    - name: Ensure the .zshrc symlink directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/"
+        state: directory
+        mode: '0755'
+
+    - name: Create symlink for .zshrc
+      file:
+        src: "{{ playbook_dir }}/.zshrc"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.zshrc"
+        state: link
+        force: true
+
+    - name: Ensure the custom themes directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes"
+        state: directory
+        mode: '0755'
+
+    - name: Create symlink for ebisu.zsh-theme
+      file:
+        src: "{{ playbook_dir }}/themes/ebisu.zsh-theme"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes/ebisu.zsh-theme"
+        state: link
+        force: true
+
+    # ssh
+    - name: Ensure SSH directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh"
+        state: directory
+        mode: '0700'
+
+    - name: Create symlink for SSH config file
+      file:
+        src: "{{ playbook_dir }}/.ssh/config"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/config"
+        state: link
+        force: true
+
+    # nvim
+    - name: Ensure .config directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config"
+        state: directory
+        mode: '0755'
+
+    - name: Remove existing nvim directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/nvim"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for nvim
+      file:
+        src: "{{ playbook_dir }}/nvim"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/nvim"
+        state: link
+        force: true
+
+    # kitty
+    - name: Remove existing kitty directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
+        state: absent
+      ignore_errors: yes
+
+    - name: Ensure kitty directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
+        state: directory
+        mode: '0755'
+
+    - name: Create symlink for kitty
+      file:
+        src: "{{ playbook_dir }}/kitty"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
+        state: link
+        force: true
+
+    # bat
+    - name: Remove existing bat directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
+        state: absent
+      ignore_errors: yes
+
+    - name: Ensure kitty directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
+        state: directory
+        mode: '0755'
+
+    - name: Create symlink for bat
+      file:
+        src: "{{ playbook_dir }}/bat"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
+        state: link
+        force: true
