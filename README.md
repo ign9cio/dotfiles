@@ -5,7 +5,7 @@ Please make my life easier
 
 *   Git setup
     ```bash
-    sh git-setup.sh
+    sh git-setup.sh # or whatever name you gave it
     ```
 *   Apt stuff
     ```bash
