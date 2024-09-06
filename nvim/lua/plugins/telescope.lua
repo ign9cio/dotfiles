@@ -13,10 +13,10 @@ return {
       defaults = {
         mappings = {
           i = {
-            ["<A-CR>"] = actions.select_vertical,
+            ["<C-f>"] = actions.select_vertical,
           },
           n = {
-            ["<A-CR>"] = actions.select_vertical,
+            ["<C-f>"] = actions.select_vertical,
           }
         }
       }
