@@ -32,7 +32,7 @@ local config = function()
   require("lspconfig.ui.windows").default_options.border = "rounded"
 
   mason.setup(mason_opts)
-  mason_lspconfig.setup({ ensure_installed })
+  mason_lspconfig.setup({ ensure_installed, automatic_installation = true })
 
   lspconfig.lua_ls.setup({
     capabilities = capabilities,

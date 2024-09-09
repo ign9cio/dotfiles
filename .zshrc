@@ -38,7 +38,7 @@ export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
   --color=marker:#665C54 \
 "
 
-export PATH=$PATH:$(go env GOPATH)/bin
+export PATH=$PATH:/usr/local/go/bin
 
 export BAT_CONFIG_PATH="$HOME/.config/bat/bat.conf"
 

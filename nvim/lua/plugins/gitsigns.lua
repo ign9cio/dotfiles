@@ -20,7 +20,6 @@ return {
       map('n', '<leader>gs', gs.stage_hunk, { silent = true, desc = 'Stage hunk' })
       map('n', '<leader>gu', gs.undo_stage_hunk, { silent = true, desc = 'Undo stage hunk' })
       map('n', '<leader>gr', gs.reset_hunk, { silent = true, desc = 'Reset hunk' })
-      map('n', '<leader>gp', gs.preview_hunk, { silent = true, desc = 'Preview hunk' })
       map('n', '<leader>gd', gs.diffthis, { silent = true, desc = 'Diff this' })
       map('n', '<leader>gb', gs.toggle_current_line_blame, { silent = true, desc = 'Toggle inline blame' })
     end,
