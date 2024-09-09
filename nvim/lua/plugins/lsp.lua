@@ -16,6 +16,9 @@ local ensure_installed = {
   "ts_ls",
   "pyright",
   "gopls",
+  "dockerls",
+  "sqls",
+  "phpactor",
 }
 
 local config = function()
@@ -61,6 +64,18 @@ local config = function()
   })
 
   lspconfig.pyright.setup({
+    capabilities = capabilities,
+  })
+
+  lspconfig.dockerls.setup({
+    capabilities = capabilities,
+  })
+
+  lspconfig.sqls.setup({
+    capabilities = capabilities,
+  })
+
+  lspconfig.phpactor.setup({
     capabilities = capabilities,
   })
 
