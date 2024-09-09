@@ -18,7 +18,6 @@ local config = function()
           end
         end,
         "hostname",
-        "fileformat",
         "filetype",
       },
     },
