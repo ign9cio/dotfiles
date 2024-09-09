@@ -54,3 +54,7 @@ alias cat="batcat"
 
 source <(ng completion script)
 export BAT_THEME=gruvbox
+
+alias s="kitten ssh"
+
+alias d="docker compose"

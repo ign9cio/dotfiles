@@ -19,6 +19,8 @@ local ensure_installed = {
   "dockerls",
   "sqls",
   "phpactor",
+  "angularls",
+  "tailwindcss"
 }
 
 local config = function()
@@ -43,8 +45,16 @@ local config = function()
     },
   })
 
+  lspconfig.tailwindcss.setup({
+    capabilities = capabilities
+  })
+
   lspconfig.lua_ls.setup({
     capabilities = capabilities,
+  })
+
+  lspconfig.angularls.setup({
+    capabilities = capabilities
   })
 
   lspconfig.gopls.setup({
