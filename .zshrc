@@ -1,6 +1,6 @@
 export ZSH="$HOME/.oh-my-zsh"
 
-ZSH_THEME="ebisu"
+ZSH_THEME="edvardm"
 plugins=(git fzf-tab zsh-fzf-history-search)
 
 source $ZSH/oh-my-zsh.sh
@@ -28,12 +28,15 @@ alias dotfiles="cd ~/dotfiles && nvim ."
 alias nvimconfig="cd ~/.config/nvim/ && nvim ."
 alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
-export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 
-export FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS \
-  --color=gutter:#1d2021 \
-  --color=marker:#665C54 \
-"
+export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
+export FZF_DEFAULT_OPTS="
+	--color=fg:#908caa,bg:#191724,hl:#ebbcba
+	--color=fg+:#e0def4,bg+:#26233a,hl+:#ebbcba
+	--color=border:#403d52,header:#31748f,gutter:#191724
+	--color=spinner:#f6c177,info:#9ccfd8
+	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
+
 
 export PATH=$PATH:/usr/local/go/bin
 export BAT_CONFIG_PATH="$HOME/.config/bat/bat.conf"
@@ -41,5 +44,4 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 source <(ng completion script)
-export BAT_THEME=gruvbox
 
