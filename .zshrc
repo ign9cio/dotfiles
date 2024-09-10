@@ -1,6 +1,6 @@
 export ZSH="$HOME/.oh-my-zsh"
 
-ZSH_THEME="edvardm"
+ZSH_THEME="ebisu"
 plugins=(git fzf-tab zsh-fzf-history-search)
 
 source $ZSH/oh-my-zsh.sh

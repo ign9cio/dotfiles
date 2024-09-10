@@ -1,6 +1,6 @@
 local return_code="%(?..%{$fg[red]%}%? ↵%{$reset_color%})"
-local user_host="%B%(!.%{$fg[red]%}.%{$fg[green]%})%n@%m%{$reset_color%} "
-local user_symbol='%(!.#. %{$fg_bold[white]%}%1{✗%})'
+local user_host="%B%(!.%{$fg[red]%}.%{$fg[white]%})%n@%m%{$reset_color%} "
+local user_symbol='%(!.#. %{$fg_bold[red]%}%1{✗%})'
 local current_dir="%B%{$fg[blue]%}%~ %{$reset_color%}"
 
 local vcs_branch='$(git_prompt_info)$(hg_prompt_info)'
@@ -18,7 +18,7 @@ PROMPT="${user_host}${current_dir}${rvm_ruby}${vcs_branch}${venv_prompt}${kube_p
 %B${user_symbol}%b "
 RPROMPT="%B${return_code}%b"
 
-ZSH_THEME_GIT_PROMPT_PREFIX="git@%{$fg_bold[yellow]%}"
+ZSH_THEME_GIT_PROMPT_PREFIX="%{$fg_bold[yellow]%}"
 ZSH_THEME_GIT_PROMPT_SUFFIX="%{$reset_color%}"
 ZSH_THEME_GIT_PROMPT_DIRTY="%{$fg_bold[red]%}!%{$fg_bold[yellow]%}"
 ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg[yellow]%}"
