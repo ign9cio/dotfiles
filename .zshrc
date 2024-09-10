@@ -26,6 +26,7 @@ alias trs="turbo run start"
 alias zshrc="nvim ~/.zshrc"
 alias dotfiles="cd ~/dotfiles && nvim ."
 alias nvimconfig="cd ~/.config/nvim/ && nvim ."
+alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 
