@@ -37,8 +37,14 @@
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.zshrc"
         state: link
         force: true
+   
+    - name: Remove existing custom directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes"
+        state: absent
+      ignore_errors: yes
 
-    - name: Ensure the custom themes directory exists
+    - name: Ensure the custom directory exists
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes"
         state: directory
@@ -46,8 +52,8 @@
 
     - name: Create symlink for ebisu.zsh-theme
       file:
-        src: "{{ playbook_dir }}/themes/ebisu.zsh-theme"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes/ebisu.zsh-theme"
+        src: "{{ playbook_dir }}/oh-my-zsh/custom/themes"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes"
         state: link
         force: true
 
@@ -122,5 +128,25 @@
       file:
         src: "{{ playbook_dir }}/bat"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
+        state: link
+        force: true
+    
+    # btop
+    - name: Remove existing btop directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
+        state: absent
+      ignore_errors: yes
+
+    - name: Ensure btop directory exists
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
+        state: directory
+        mode: '0755'
+
+    - name: Create symlink for btop
+      file:
+        src: "{{ playbook_dir }}/btop"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
         state: link
         force: true
