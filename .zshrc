@@ -13,7 +13,7 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
 zstyle ':fzf-tab:complete:vim:*' fzf-preview 'batcat --color=always $realpath'
 zstyle ':fzf-tab:*' switch-group '<' '>'
 
-# aliases
+# Aliases
 alias ls='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --group-directories-first'
 alias la='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
 alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --tree --level=3 --group-directories-first'
@@ -29,22 +29,13 @@ alias dotfiles="cd ~/dotfiles && nvim ."
 alias nvimconfig="cd ~/.config/nvim/ && nvim ."
 alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
-# Function to list git repositories, pipe to fzf, and cd into selection
-list_and_select_repo() {
-  local repo=$(find ~/principia ~/sarcophagus ~/duoc -type d -name .git | xargs -n1 dirname | fzf --preview 'eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}')
-  if [[ -n $repo ]]; then
-    clear
-    cd "$repo"
-    la
-    zle reset-prompt
-  fi
-}
-
-# Create a widget from the function
-zle -N list_and_select_repo
-
-# Bind the widget to Ctrl+F
-bindkey '^F' list_and_select_repo
+# List git repositories, pipe to fzf, and cd into selection
+bindkey -s '^f' 'cd $(
+        find ~/principia ~/sarcophagus ~/duoc -type d -name .git | 
+        xargs -n1 dirname | 
+        fzf --preview "eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}"
+    )
+        \nclear\nla\n'
 
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
