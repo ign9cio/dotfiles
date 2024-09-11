@@ -50,7 +50,7 @@
 
     - name: Create symlink for SSH config file
       file:
-        src: "{{ playbook_dir }}/.ssh/config"
+        src: "{{ playbook_dir }}/ssh/config"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/config"
         state: link
         force: true

@@ -21,6 +21,8 @@ keybinds {
         bind "Alt x" { CloseFocus; }
         bind "Alt t" { NewTab; }
         bind "Alt f" { ToggleFocusFullscreen; }
+        bind "Alt q" { GoToPreviousTab; }
+        bind "Alt e" { GoToNextTab; }
     }
     shared_except "locked" {
         bind "Ctrl e" {
