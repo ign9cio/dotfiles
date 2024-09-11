@@ -38,6 +38,3 @@ vim.fn.sign_define("DiagnosticSignError", { text = '󰅚', texthl = "DiagnosticS
 vim.fn.sign_define("DiagnosticSignWarn", { text = '󰀪', texthl = "DiagnosticSignWarn" })
 vim.fn.sign_define("DiagnosticSignInfo", { text = '󰋽', texthl = "DiagnosticSignInfo" })
 vim.fn.sign_define("DiagnosticSignHint", { text = '󰌶', texthl = "DiagnosticSignHint" })
-vim.api.nvim_set_hl(0, 'NotifyINFOBorder', { fg = '#7DAEA3' }) -- Cyan border color
-vim.api.nvim_set_hl(0, 'NotifyINFOIcon', { fg = '#7DAEA3' })  -- Cyan icon color
-vim.api.nvim_set_hl(0, 'NotifyINFOTitle', { fg = '#7DAEA3' })

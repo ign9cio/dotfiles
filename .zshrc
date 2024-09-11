@@ -20,6 +20,7 @@ alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time
 alias cat="batcat"
 alias venv="source .venv/bin/activate"
 alias ssh="kitten ssh"
+alias icat="kitten icat"
 alias dcud="docker compose up -d"
 alias dcd="docker compose down"
 alias trs="turbo run start"
@@ -28,6 +29,22 @@ alias dotfiles="cd ~/dotfiles && nvim ."
 alias nvimconfig="cd ~/.config/nvim/ && nvim ."
 alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
+# Function to list git repositories, pipe to fzf, and cd into selection
+list_and_select_repo() {
+  local repo=$(find ~/principia ~/sarcophagus ~/duoc -type d -name .git | xargs -n1 dirname | fzf --preview 'eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}')
+  if [[ -n $repo ]]; then
+    clear
+    cd "$repo"
+    la
+    zle reset-prompt
+  fi
+}
+
+# Create a widget from the function
+zle -N list_and_select_repo
+
+# Bind the widget to Ctrl+F
+bindkey '^F' list_and_select_repo
 
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
