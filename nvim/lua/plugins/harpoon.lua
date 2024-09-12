@@ -56,7 +56,7 @@ return {
 
     vim.keymap.set("n", "<leader>r4", function()
       harpoon:list():replace_at(4)
-      notify('Setted as file 1', 'info', notify_opts)
+      notify('Setted as file 4', 'info', notify_opts)
     end, { noremap = true, silent = true }, {desc='Setted as file 4'})
   end
 }
