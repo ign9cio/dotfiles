@@ -13,11 +13,11 @@ Please make my life easier
     sudo apt upgrade
     ```
     ```bash
-    sudo apt install ansible curl ca-certificates python3 zsh vim fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop cargo
+    sudo apt install ansible curl ca-certificates python3 zsh vim fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop
     ```
 *   Zellij
     ```bash
-    cargo install --locked zellij
+    sudo snap install zellij --classic
     ```
 *   Ansible command
     ```bash
