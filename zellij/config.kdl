@@ -18,16 +18,16 @@ theme "rose-pine"
 
 keybinds {
     normal {
-        bind "Alt x" { CloseFocus; }
-        bind "Alt t" { NewTab; }
-        bind "Alt f" { ToggleFocusFullscreen; }
-        bind "Alt q" { GoToPreviousTab; }
-        bind "Alt e" { GoToNextTab; }
+        bind "Alt f" { ToggleFloatingPanes; }
+        bind "Alt }" { NextSwapLayout; }
+        bind "Alt {" { PreviousSwapLayout; }
     }
     shared_except "locked" {
-        bind "Ctrl e" {
-            LaunchOrFocusPlugin "file:~/.config/zellij/plugins/harpoon.wasm" {
-                floating true; move_to_focused_tab true;
+    bind "Ctrl e" {
+        LaunchOrFocusPlugin "file:~/.config/zellij/plugins/room.wasm" {
+                floating true
+                ignore_case true
+                quick_jump true
             }
         }
     }

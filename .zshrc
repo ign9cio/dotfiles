@@ -29,14 +29,6 @@ alias dotfiles="cd ~/dotfiles && nvim ."
 alias nvimconfig="cd ~/.config/nvim/ && nvim ."
 alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
-# List git repositories, pipe to fzf, and cd into selection
-bindkey -s '^f' 'cd $(
-        find ~/principia ~/sarcophagus ~/duoc -type d -name .git | 
-        xargs -n1 dirname | 
-        fzf --preview "eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}"
-    )
-        \nclear\nla\n'
-
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
 	--color=fg:#908caa,bg:#191724,hl:#ebbcba

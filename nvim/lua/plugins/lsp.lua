@@ -14,13 +14,13 @@ local ensure_installed = {
   "html",
   "lua_ls",
   "ts_ls",
-  "pyright",
   "gopls",
   "dockerls",
   "sqls",
   "phpactor",
   "angularls",
-  "tailwindcss"
+  "tailwindcss",
+  "pylsp",
 }
 
 local config = function()
@@ -73,10 +73,6 @@ local config = function()
     capabilities = capabilities,
   })
 
-  lspconfig.pyright.setup({
-    capabilities = capabilities,
-  })
-
   lspconfig.dockerls.setup({
     capabilities = capabilities,
   })
@@ -86,6 +82,10 @@ local config = function()
   })
 
   lspconfig.phpactor.setup({
+    capabilities = capabilities,
+  })
+
+  lspconfig.pylsp.setup({
     capabilities = capabilities,
   })
 
