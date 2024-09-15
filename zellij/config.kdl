@@ -18,9 +18,7 @@ theme "rose-pine"
 
 keybinds {
     normal {
-        bind "Alt f" { ToggleFloatingPanes; }
-        bind "Alt }" { NextSwapLayout; }
-        bind "Alt {" { PreviousSwapLayout; }
+        bind "Ctrl d" { Detach; }
     }
     shared_except "locked" {
     bind "Ctrl e" {

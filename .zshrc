@@ -21,13 +21,6 @@ alias cat="batcat"
 alias venv="source .venv/bin/activate"
 alias ssh="kitten ssh"
 alias icat="kitten icat"
-alias dcud="docker compose up -d"
-alias dcd="docker compose down"
-alias trs="turbo run start"
-alias zshrc="nvim ~/.zshrc"
-alias dotfiles="cd ~/dotfiles && nvim ."
-alias nvimconfig="cd ~/.config/nvim/ && nvim ."
-alias kittyconfig="nvim ~/.config/kitty/kitty.conf"
 
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
@@ -43,3 +36,14 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 source <(ng completion script)
+
+switch_zellij_session() {
+    session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
+    if [ -n "$session" ]; then
+        zellij attach "$session"
+    else
+        echo "No session selected."
+    fi
+}
+bindkey -s '^a' 'switch_zellij_session\n'
+
