@@ -18,7 +18,15 @@ theme "rose-pine"
 
 keybinds {
     normal {
+        unbind "Ctrl q"
+        unbind "Ctrl h"
+        unbind "Ctrl l"
+        unbind "Ctrl j"
+        unbind "Ctrl k"
+        bind "Alt x" { CloseFocus; }
+        bind "Alt t" { NewTab; }
         bind "Ctrl d" { Detach; }
+        bind "Ctrl m" { SwitchToMode "move"; }
     }
     shared_except "locked" {
     bind "Ctrl e" {
