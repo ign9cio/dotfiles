@@ -9,14 +9,15 @@ return {
     vim.keymap.set('n', '<leader>fw', telescope.live_grep, {}, {description='Find word'})
     vim.keymap.set('n', '<leader>fs', telescope.git_status, {}, {description='Find git status'})
     vim.keymap.set('n', '<leader>fr', telescope.lsp_references, {}, {description='Find references'})
+    vim.keymap.set('n', '<leader>fe', telescope.diagnostics, {}, {description='Find diagnostics'})
     require('telescope').setup{
       defaults = {
         mappings = {
           i = {
-            ["<C-f>"] = actions.select_vertical,
+            ["<Tab>"] = actions.select_vertical,
           },
           n = {
-            ["<C-f>"] = actions.select_vertical,
+            ["<Tab>"] = actions.select_vertical,
           }
         }
       }

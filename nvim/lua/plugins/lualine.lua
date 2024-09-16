@@ -11,7 +11,7 @@ local config = function()
       },
       lualine_x = {
         function()
-          if _G.copilot_enabled then
+          if _G.copilot_enable then
             return ' '
           else
             return ' '
