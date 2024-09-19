@@ -19,7 +19,7 @@ return {
       notify('File added', 'info', notify_opts)
     end, { noremap = true, silent = true }, {desc='Add file to harpoon'})
 
-    vim.keymap.set("n", "<leader>hl", function()
+    vim.keymap.set("n", "<leader>lh", function()
       harpoon.ui:toggle_quick_menu(harpoon:list())
     end, { noremap = true, silent = true }, {desc='Toggle harpoon menu'})
 
