@@ -15,6 +15,7 @@ themes {
 }
 
 theme "rose-pine"
+default_layout "zjstatusbar"
 
 keybinds {
     normal {
