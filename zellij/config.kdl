@@ -24,10 +24,10 @@ keybinds {
         unbind "Ctrl l"
         unbind "Ctrl j"
         unbind "Ctrl k"
+        bind "Ctrl n" { SwitchToMode "move"; }
         bind "Alt x" { CloseFocus; }
         bind "Alt t" { NewTab; }
         bind "Ctrl d" { Detach; }
-        bind "Ctrl m" { SwitchToMode "move"; }
     }
     shared_except "locked" {
     bind "Ctrl e" {
