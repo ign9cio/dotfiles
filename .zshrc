@@ -1,7 +1,7 @@
 export ZSH="$HOME/.oh-my-zsh"
 
 ZSH_THEME="ebisu"
-plugins=(git fzf-tab zsh-fzf-history-search)
+plugins=(git zsh-fzf-history-search)
 
 source $ZSH/oh-my-zsh.sh
 
