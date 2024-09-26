@@ -14,12 +14,6 @@
         executable: /bin/bash
 
     # oh my zsh plugins
-    - name: Clone fzf-tab plugin
-      git:
-        repo: 'https://github.com/Aloxaf/fzf-tab'
-        dest: "~/.oh-my-zsh/custom/plugins/fzf-tab"
-        update: no
-
     - name: Clone zsh-fzf-history-search plugin
       git:
         repo: 'https://github.com/joshskidmore/zsh-fzf-history-search'

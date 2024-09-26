@@ -9,13 +9,10 @@ zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' menu no
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
-zstyle ':fzf-tab:complete:vim:*' fzf-preview 'batcat --color=always $realpath'
-zstyle ':fzf-tab:*' switch-group '<' '>'
 
 # Aliases
 alias ls='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --group-directories-first'
-alias la='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
+alias la='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
 alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --tree --level=3 --group-directories-first'
 alias cat="batcat"
 alias venv="source .venv/bin/activate"
