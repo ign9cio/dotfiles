@@ -44,3 +44,18 @@ switch_zellij_session() {
 }
 bindkey -s '^a' 'switch_zellij_session\n'
 
+function fzf_git_cd() {
+    local search_dirs=("$HOME/duoc" "$HOME/principia" "$HOME/sarcophagus")
+    local repo=$(find "${search_dirs[@]}" -name ".git" -type d -exec dirname {} \; | fzf --height 40% --reverse --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
+    if [[ -n "$repo" ]]; then
+        cd "$repo"
+        local session_name=$(basename "$repo")
+        if ! zellij options --session-name "$session_name" &> /dev/null; then
+            zellij attach "$session_name"
+        fi
+    else
+        echo "No repo selected."
+    fi
+}
+bindkey -s '^f' 'fzf_git_cd\n'
+

@@ -24,4 +24,7 @@ require("lazy").setup({
   },
   install = { colorscheme = { "gruvbox" } },
   checker = { enabled = true },
+  ui = {
+    border = "single",
+  }
 })
