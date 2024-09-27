@@ -1,8 +1,8 @@
 # Dotfiles
 Please make my life easier
 
-## Installation
-*   Git setup
+## Setting up
+*   Git stuff and SSH key
     ```bash
     !#/bin/bash
     read -p 'Enter your github username: ' name
@@ -15,24 +15,23 @@ Please make my life easier
     git config --global user.email "$email"
     ssh-keygen -t ed25519 -C "$email" -f "$HOME/.ssh/github"
     echo 'SSH key generated successfully'
-    echo eval $(ssh-agent -s) #this might not work
+    echo eval $(ssh-agent -s) #this might not work (unluko)
     ssh-add "$HOME/.ssh/github"
     echo 'SSH key added successfully'
     cat "$HOME/.ssh/github.pub"
 
-*   Dependencies
+*   Update and install packages
     ```bash
     sudo apt update
     sudo apt upgrade
     ```
     ```bash
-    sudo apt install ansible curl ca-certificates python3 zsh vim fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop
+    sudo apt install ansible curl ca-certificates python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop
     ```
-*   Zellij
     ```bash
     sudo snap install zellij --classic # or something like that :P
     ```
-*   Ansible command
+*   Run ansible playbook
     ```bash
     ansible-playbook --become-user $(whoami) setup.yml
     ```
@@ -40,9 +39,12 @@ Please make my life easier
     ```bash
     chsh -s $(which zsh)
     ```
+*   Build Bat cache
+    ```bash
+    bat cache --build
+    ```
 *   Npm <br>
 https://nodejs.org/en/download/package-manager
-
 *   Docker <br>
 https://docs.docker.com/engine/install/ubuntu/
 

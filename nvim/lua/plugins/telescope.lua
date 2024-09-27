@@ -10,6 +10,7 @@ return {
     vim.keymap.set('n', '<leader>fs', telescope.git_status, {}, {description='Find git status'})
     vim.keymap.set('n', '<leader>fr', telescope.lsp_references, {}, {description='Find references'})
     vim.keymap.set('n', '<leader>fe', telescope.diagnostics, {}, {description='Find diagnostics'})
+    vim.keymap.set('n', '<leader>ft', telescope.treesitter, {}, {description='Find tree-sitter'})
     require('telescope').setup{
       defaults = {
         mappings = {
