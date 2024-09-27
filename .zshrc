@@ -23,7 +23,7 @@ export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
 	--color=fg:#908caa,hl:#ebbcba
 	--color=fg+:#e0def4,bg+:#26233a,hl+:#ebbcba
-	--color=border:#403d52,header:#31748f,gutter:#191724
+	--color=border:#403d52,header:#31748f,gutter:#1b1b1f
 	--color=spinner:#f6c177,info:#9ccfd8
 	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
 
@@ -34,7 +34,7 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 source <(ng completion script)
 
-switch_zellij_session() {
+zellij_sessions() {
     session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
     if [ -n "$session" ]; then
         zellij attach "$session"
@@ -42,20 +42,21 @@ switch_zellij_session() {
         echo "No session selected."
     fi
 }
-bindkey -s '^a' 'switch_zellij_session\n'
+bindkey -s '^s' 'zellij_sessions\n'
 
-function fzf_git_cd() {
+function attach_repo_session() {
     local search_dirs=("$HOME/duoc" "$HOME/principia" "$HOME/sarcophagus")
-    local repo=$(find "${search_dirs[@]}" -name ".git" -type d -exec dirname {} \; | fzf --height 40% --reverse --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
+    local repo=$(find "${search_dirs[@]}" -name ".git" -type d -exec dirname {} \; | fzf --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
     if [[ -n "$repo" ]]; then
         cd "$repo"
         local session_name=$(basename "$repo")
-        if ! zellij options --session-name "$session_name" &> /dev/null; then
+        if ! zellij options --session-name "$session_name"; then
+            clear
             zellij attach "$session_name"
         fi
     else
         echo "No repo selected."
     fi
 }
-bindkey -s '^f' 'fzf_git_cd\n'
+bindkey -s '^a' 'attach_repo_session\n'
 
