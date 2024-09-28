@@ -7,9 +7,11 @@ return {
     -- Toggle Copilot keymap
     local function toggle_copilot()
       if _G.copilot_enable then
+        vim.cmd('Copilot disable')
         notify('Copilot disabled', 'error', copilot_notify)
         _G.copilot_enable = false
       else
+        vim.cmd('Copilot enable')
         notify('Copilot enabled', 'info', copilot_notify)
         _G.copilot_enable = true
       end
