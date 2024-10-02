@@ -1,5 +1,5 @@
 local return_code="%(?..%{$fg[red]%}%? ↵%{$reset_color%})"
-local user_host="%B%(!.%{$fg[red]%}.%{$fg_bold[blue]%})%n@%m%{$reset_color%} "
+local user_host="%B%(!.%{$fg[red]%}.%{$fg_bold[green]%})%n@%m%{$reset_color%} "
 local user_symbol='%(!.#. %{$fg_bold[magenta]%}%1{✗%})'
 local current_dir="%B%{$fg[white]%}%~ %{$reset_color%}"
 
