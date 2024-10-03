@@ -1,7 +1,7 @@
 local return_code="%(?..%{$fg[red]%}%? ↵%{$reset_color%})"
-local user_host="%B%(!.%{$fg[red]%}.%{$fg_bold[green]%})%n@%m%{$reset_color%} "
-local user_symbol='%(!.#. %{$fg_bold[magenta]%}%1{✗%})'
-local current_dir="%B%{$fg[white]%}%~ %{$reset_color%}"
+local user_host="%B%(!.%{$fg[red]%}.%{$fg_bold[white]%})%n@%m%{$reset_color%} "
+local user_symbol='%(!.#. %{$fg_bold[red]%}%1{✗%})'
+local current_dir="%B%{$fg[blue]%}%~ %{$reset_color%}"
 
 local vcs_branch='$(git_prompt_info)$(hg_prompt_info)'
 local rvm_ruby='$(ruby_prompt_info)'
