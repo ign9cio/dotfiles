@@ -54,4 +54,4 @@ https://docs.docker.com/engine/install/ubuntu/
 
 *   <a href="https://github.com/jesseduffield/lazydocker?tab=readme-ov-file#go-get">Lazydocker</a>
 
-*   <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/Meslo.zip">Meslo Nerd Font</a>
+*   <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/CascadiaCode.zip">Caskaydia Nerd Font Mono</a>
