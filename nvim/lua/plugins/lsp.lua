@@ -23,7 +23,7 @@ local ensure_installed = {
   "phpactor",
   "angularls",
   "tailwindcss",
-  "pylsp",
+  "pyright",
 }
 
 local config = function()
@@ -105,7 +105,7 @@ local config = function()
     capabilities = capabilities,
   })
 
-  lspconfig.pylsp.setup({
+  lspconfig.pyright.setup({
     capabilities = capabilities,
   })
 
