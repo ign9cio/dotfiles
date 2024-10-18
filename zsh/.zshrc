@@ -1,16 +1,20 @@
+# completions
 zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' menu no
 
-# Aliases
+# aliases
 alias ls='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --group-directories-first'
 alias la='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
 alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --tree --level=3 --group-directories-first'
 alias bat="batcat"
 alias venv="source .venv/bin/activate"
 alias icat="kitten icat"
+alias kill-sessions="zellij kill-all-sessions"
+alias delete-sessions="zellij delete-all-sessions"
 
+# fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
 	--color=fg:#908caa,hl:#ebbcba
@@ -19,13 +23,14 @@ export FZF_DEFAULT_OPTS="
 	--color=spinner:#f6c177,info:#9ccfd8
 	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
 
+# path
 export PATH=$PATH:/usr/local/go/bin
-
 export BAT_CONFIG_PATH="$HOME/.config/bat/bat.conf"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
+# list zellij sessions
 zellij_sessions() {
     session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
     if [ -n "$session" ]; then
@@ -36,6 +41,7 @@ zellij_sessions() {
 }
 bindkey -s '^s' 'zellij_sessions\n'
 
+# list zellij repo seessions and attach
 function attach_repo_session() {
     local search_dirs=("$HOME/duoc" "$HOME/principia" "$HOME/sarcophagus")
     local repo=$(find "${search_dirs[@]}" -name ".git" -type d -exec dirname {} \; | fzf --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
