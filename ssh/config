@@ -1,9 +1,0 @@
-Host github.com
-  	Hostname github.com
-	User git
-        IdentityFile ~/.ssh/github
-
-Host github.com-duoc
-	Hostname github.com
- 	User git
-         IdentityFile ~/.ssh/github_duoc

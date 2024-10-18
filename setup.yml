@@ -1,54 +1,14 @@
 - hosts: localhost
   become: yes
   tasks:
-    # oh my zsh
-    - name: Remove existing .oh-my-zsh directory
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh"
-        state: absent
-      ignore_errors: yes
-
-    - name: Install Oh My Zsh
-      shell: sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-      args:
-        executable: /bin/bash
-
-    # oh my zsh plugins
-    - name: Clone zsh-fzf-history-search plugin
-      git:
-        repo: 'https://github.com/joshskidmore/zsh-fzf-history-search'
-        dest: "~/.oh-my-zsh/custom/plugins/zsh-fzf-history-search"
-        update: no
-
-    # zsh config
+    # zshrc
     - name: Create symlink for .zshrc
       file:
-        src: "{{ playbook_dir }}/.zshrc"
+        src: "{{ playbook_dir }}/zsh/.zshrc"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.zshrc"
         state: link
         force: true
 
-    - name: Create symlink for ebisu.zsh-theme
-      file:
-        src: "{{ playbook_dir }}/oh-my-zsh/custom/themes/ebisu.zsh-theme"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.oh-my-zsh/custom/themes/ebisu.zsh-theme"
-        state: link
-        force: true
-
-    # ssh
-    - name: Ensure SSH directory exists
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh"
-        state: directory
-        mode: '0700'
-
-    - name: Create symlink for SSH config file
-      file:
-        src: "{{ playbook_dir }}/ssh/config"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.ssh/config"
-        state: link
-        force: true
-    
     # config
     - name: Ensure .config directory exists
       file:
@@ -56,14 +16,22 @@
         state: directory
         mode: '0755'
 
+    # starship
+    - name: Create symlink for starship.toml
+      file:
+        src: "{{ playbook_dir }}/starship/starship.toml"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/starship.toml"
+        state: link
+        force: true
+
     # nvim
-    - name: Remove existing nvim directory
+    - name: Remove existing nvim config
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/nvim"
         state: absent
       ignore_errors: yes
 
-    - name: Create symlink for nvim
+    - name: Create symlink for nvim config
       file:
         src: "{{ playbook_dir }}/nvim"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/nvim"
@@ -71,13 +39,13 @@
         force: true
 
     # kitty
-    - name: Remove existing kitty directory
+    - name: Remove existing kitty config
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
         state: absent
       ignore_errors: yes
 
-    - name: Create symlink for kitty
+    - name: Create symlink for kitty config
       file:
         src: "{{ playbook_dir }}/kitty"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
@@ -85,41 +53,27 @@
         force: true
 
     # bat
-    - name: Remove existing bat directory
+    - name: Remove existing bat config
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
         state: absent
       ignore_errors: yes
 
-    - name: Create symlink for bat
+    - name: Create symlink for bat config
       file:
         src: "{{ playbook_dir }}/bat"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
         state: link
         force: true
     
-    # btop
-    - name: Remove existing btop directory
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
-        state: absent
-      ignore_errors: yes
-
-    - name: Create symlink for btop
-      file:
-        src: "{{ playbook_dir }}/btop"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
-        state: link
-        force: true
-    
     # zellij
-    - name: Remove existing zellij directory
+    - name: Remove existing zellij config
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/zellij"
         state: absent
       ignore_errors: yes
 
-    - name: Create symlink for zellij
+    - name: Create symlink for zellij config
       file:
         src: "{{ playbook_dir }}/zellij"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/zellij"

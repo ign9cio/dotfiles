@@ -1,10 +1,3 @@
-export ZSH="$HOME/.oh-my-zsh"
-
-ZSH_THEME="ebisu"
-plugins=(git zsh-fzf-history-search)
-
-source $ZSH/oh-my-zsh.sh
-
 zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
@@ -14,9 +7,8 @@ zstyle ':completion:*' menu no
 alias ls='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --group-directories-first'
 alias la='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
 alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --tree --level=3 --group-directories-first'
-alias cat="batcat"
+alias bat="batcat"
 alias venv="source .venv/bin/activate"
-alias ssh="kitten ssh"
 alias icat="kitten icat"
 
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
@@ -28,11 +20,11 @@ export FZF_DEFAULT_OPTS="
 	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
 
 export PATH=$PATH:/usr/local/go/bin
+
 export BAT_CONFIG_PATH="$HOME/.config/bat/bat.conf"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-source <(ng completion script)
 
 zellij_sessions() {
     session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
@@ -60,3 +52,4 @@ function attach_repo_session() {
 }
 bindkey -s '^a' 'attach_repo_session\n'
 
+eval "$(starship init zsh)"
