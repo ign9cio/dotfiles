@@ -41,10 +41,14 @@ zellij_sessions() {
 }
 bindkey -s '^s' 'zellij_sessions\n'
 
-# list zellij repo seessions and attach
 function attach_repo_session() {
-    local search_dirs=("$HOME/duoc" "$HOME/principia" "$HOME/sarcophagus")
-    local repo=$(find "${search_dirs[@]}" -name ".git" -type d -exec dirname {} \; | fzf --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
+    python3 $HOME/sarcophagus/dotfiles/custom/update_repos.py
+    local file="$HOME/.repos"
+    if [ ! -f "$file" ]; then
+        echo "file not found"
+        exit 1
+    fi
+    local repo=$(cat "$file" | fzf --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
     if [[ -n "$repo" ]]; then
         cd "$repo"
         local session_name=$(basename "$repo")
@@ -53,7 +57,7 @@ function attach_repo_session() {
             zellij attach "$session_name"
         fi
     else
-        echo "No repo selected."
+        echo "no repo selected"
     fi
 }
 bindkey -s '^a' 'attach_repo_session\n'
