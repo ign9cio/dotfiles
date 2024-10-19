@@ -9,7 +9,7 @@ Please make my life easier
     ```
 *   Dependencies
     ```bash
-    sudo apt install ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch htop git
+    sudo apt install ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop git
     ```
 *   Git setup
     ```bash
@@ -27,6 +27,10 @@ Please make my life easier
     ssh-add "$HOME/.ssh/github"
     echo "SSH key added successfully"
     cat "$HOME/.ssh/github.pub"
+    ```
+*   Clone the repo
+    ```bash
+    git clone git@github.com:ign9cio/dotfiles.git
     ```
 *   Ansible playbook
     ```bash

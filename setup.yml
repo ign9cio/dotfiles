@@ -79,3 +79,17 @@
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/zellij"
         state: link
         force: true
+
+    # btop
+    - name: Remove existing btop directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for btop
+      file:
+        src: "{{ playbook_dir }}/btop"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
+        state: link
+        force: true
