@@ -4,7 +4,7 @@
     # zshrc
     - name: Create symlink for .zshrc
       file:
-        src: "{{ playbook_dir }}/zsh/.zshrc"
+        src: "{{ playbook_dir }}/zsh/zshrc"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.zshrc"
         state: link
         force: true
@@ -93,3 +93,24 @@
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
         state: link
         force: true
+
+    # sessionizer
+    - name: Remove existing sessionizer directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for sessionizer
+      file:
+        src: "{{ playbook_dir }}/sessionizer"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer"
+        state: link
+        force: true
+
+    # wallpaper
+    - name: Copy wallpaper
+      copy:
+        src: "{{ playbook_dir }}/extras/wallpaper/japan.jpg"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/background"
+        force: yes
