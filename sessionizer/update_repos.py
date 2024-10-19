@@ -2,13 +2,14 @@ import os
 import codecs
 
 home = os.environ['HOME']
+
 try:
     current_repos = codecs.open(f'{home}/.repos', 'r').readlines()
 except FileNotFoundError:
     current_repos = []
 
 def main():
-    workspaces = ['principia', 'duoc', 'sarcophagus']
+    workspaces = os.environ['WORKSPACES'].split(' ')
     file = codecs.open(f'{home}/.repos', 'a')
     for workspace in workspaces:
         repos = get_repos(workspace)
