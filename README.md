@@ -44,6 +44,10 @@ Please make my life easier
     ```bash
     bat cache --build
     ```
+*   Install starship
+    ```bash
+    curl -sS https://starship.rs/install.sh | sh
+    ```
 *   Install Atuin
     ```bash
     bash <(curl --proto '=https' --tlsv1.2 -sSf https://setup.atuin.sh)
