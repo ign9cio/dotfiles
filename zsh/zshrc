@@ -43,7 +43,7 @@ bindkey -s '^s' 'zellij_sessions\n'
 
 # sessionizer
 export WORKSPACES="principia duoc sarcophagus"
-source $HOME/.sessionizer/sessionizer.sh
+source $HOME/.sessionizer.sh
 
 # starship prompt
 eval "$(starship init zsh)"
