@@ -109,16 +109,10 @@
         force: true
 
     # sessionizer
-    - name: Remove existing sessionizer directory
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer"
-        state: absent
-      ignore_errors: yes
-
     - name: Create symlink for sessionizer
       file:
-        src: "{{ playbook_dir }}/sessionizer"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer"
+        src: "{{ playbook_dir }}/sessionizer/.sessionizer.sh"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer.sh"
         state: link
         force: true
 

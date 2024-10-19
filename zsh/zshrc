@@ -42,6 +42,7 @@ zellij_sessions() {
 bindkey -s '^s' 'zellij_sessions\n'
 
 # sessionizer
+export WORKSPACES="principia duoc sarcophagus"
 source $HOME/.sessionizer/sessionizer.sh
 
 # starship prompt

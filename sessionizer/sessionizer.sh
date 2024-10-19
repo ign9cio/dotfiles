@@ -1,13 +1,8 @@
-export WORKSPACES="principia sarcophagus duoc"
-
-function attach_repo_session() {
-    python3 $HOME/.sessionizer/update_repos.py
-    local file="$HOME/.repos"
-    if [ ! -f "$file" ]; then
-        echo "file not found"
-        exit 1
-    fi
-    local repo=$(cat "$file" | fzf --preview "eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}")
+function sessionizer() {
+    local workspaces=(${=WORKSPACES})
+    local search_dirs=("${workspaces[@]/#/$HOME/}")
+    local eza_config="eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}"
+    local repo=$(find "${search_dirs[@]}" -maxdepth 2 -name ".git" -type d -exec dirname {} \; | fzf --preview "$eza_config")
     if [[ -n "$repo" ]]; then
         cd "$repo"
         local session_name=$(basename "$repo")
@@ -16,8 +11,18 @@ function attach_repo_session() {
             zellij attach "$session_name"
         fi
     else
-        echo "no repo selected"
+        echo "No repo selected."
     fi
 }
-bindkey -s '^a' 'attach_repo_session\n'
+bindkey -s '^a' 'sessionizer\n'
+
+function active_sessions() {
+    session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
+    if [ -n "$session" ]; then
+        zellij attach "$session"
+    else
+        echo "No session selected."
+    fi
+}
+bindkey -s '^s' 'active_sessions\n'
 
