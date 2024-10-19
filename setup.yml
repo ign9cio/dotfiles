@@ -94,6 +94,20 @@
         state: link
         force: true
 
+    # atuin
+    - name: Remove existing atuin directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/atuin"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for atuin
+      file:
+        src: "{{ playbook_dir }}/atuin"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/atuin"
+        state: link
+        force: true
+
     # sessionizer
     - name: Remove existing sessionizer directory
       file:
