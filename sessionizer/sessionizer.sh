@@ -1,7 +1,7 @@
 export WORKSPACES="principia sarcophagus duoc"
 
 function attach_repo_session() {
-    python3 $HOME/.update_repos.py
+    python3 $HOME/.sessionizer/update_repos.py
     local file="$HOME/.repos"
     if [ ! -f "$file" ]; then
         echo "file not found"
