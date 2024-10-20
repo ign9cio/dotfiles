@@ -1,3 +1,6 @@
+mkdir ~/principia
+mkdir ~/duoc
+
 git config --global user.name ign9cio
 git config --global user.email ig.peralta@proton.me
 
