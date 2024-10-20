@@ -115,10 +115,3 @@
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer.sh"
         state: link
         force: true
-
-    # wallpaper
-    - name: Copy wallpaper
-      copy:
-        src: "{{ playbook_dir }}/extras/wallpaper/japan.jpg"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/background"
-        force: yes

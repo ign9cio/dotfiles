@@ -2,48 +2,24 @@
 Please make my life easier
 
 ## Commands
-*   Update
+* Update
     ```bash
     sudo apt update
     sudo apt upgrade
     ```
-*   Dependencies
+* Dependencies
     ```bash
     sudo apt install ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop git curl
     ```
-*   Clone the repo
+* Clone the repo
     ```bash
     git clone git@github.com:ign9cio/dotfiles.git
     ```
-*   Ansible playbook
+* Ansible playbook
     ```bash
     ansible-playbook --become-user $(whoami) setup.yml
     ```
-*   Set ZSH as default shell
+* Run Install script
     ```bash
-    chsh -s $(which zsh)
+    sh script/install.sh
     ```
-*   Build Bat cache
-    ```bash
-    batcat cache --build
-    ```
-*   Install starship
-    ```bash
-    curl -sS https://starship.rs/install.sh | sh
-    ```
-*   Install Atuin
-    ```bash
-    bash <(curl --proto '=https' --tlsv1.2 -sSf https://setup.atuin.sh)
-    ```
-
-## Links
-*   <a href="https://nodejs.org/en/download/package-manager">Node</a>
-
-*   <a href="https://docs.docker.com/engine/install/ubuntu/">Docker</a>
-
-*   <a href="https://github.com/jesseduffield/lazygit?tab=readme-ov-file#ubuntu">Lazygit</a>
-
-*   <a href="https://github.com/jesseduffield/lazydocker?tab=readme-ov-file#go-get">Lazydocker</a>
-
-*   <a href="https://github.com/zellij-org/zellij/releases">Zellij</a>
-
