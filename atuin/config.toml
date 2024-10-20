@@ -105,6 +105,8 @@ history_filter = [
   "^lt",
   "^la",
   "^clear",
+  "^mv",
+  "^cp",
 ]
 
 ## prevent commands run with cwd matching any of these regexes from being written
