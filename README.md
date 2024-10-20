@@ -9,7 +9,7 @@ Please make my life easier
     ```
 *   Dependencies
     ```bash
-    sudo apt install ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop git
+    sudo apt install ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop git curl
     ```
 *   Git setup
     ```bash
@@ -42,7 +42,7 @@ Please make my life easier
     ```
 *   Build Bat cache
     ```bash
-    bat cache --build
+    batcat cache --build
     ```
 *   Install starship
     ```bash
