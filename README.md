@@ -24,8 +24,14 @@ Please make my life easier
     ```bash
     bash pop_shell.sh
     ```
+* Install gnome extensions
+    - <a href="https://extensions.gnome.org/extension/1460/vitals/">Vitals</a>
+    - <a href="https://extensions.gnome.org/extension/16/auto-move-windows/">Auto Move Windows</a>
+    - <a href="https://extensions.gnome.org/extension/5090/space-bar/">Space Bar</a>
 * Load gnome config
     ```bash
     dconf load / < gnome/$(hostname).conf
     ```
+* Fira Code Nerd Font
+    - <a href="https://www.nerdfonts.com/font-downloads">Nerd fonts</a>
 
