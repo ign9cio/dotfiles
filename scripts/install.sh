@@ -1,6 +1,8 @@
 git config --global user.name ign9cio
 git config --global user.email ig.peralta@proton.me
 
+sudo apt install node-typescript make gnome-shell-extension-prefs ansible python3 python3-venv zsh fzf bat ripgrep neovim lua5.1 luarocks kitty golang eza neofetch btop curl
+
 # ZSH AS DEFAULT
 chsh -s $(which zsh)
 
