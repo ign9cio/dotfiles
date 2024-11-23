@@ -11,5 +11,5 @@ vim.keymap.set('n', '<S-Tab>', '<<', { noremap = true, silent = true }, {descrip
 vim.keymap.set('v', '<Tab>', '>gv', { noremap = true, silent = true }, {description='Indent visual mode'})
 vim.keymap.set('v', '<S-Tab>', '<gv', { noremap = true, silent = true }, {description='Unindent visual mode'})
 vim.keymap.set('n', '<leader>jb', '<C-o>', { noremap = true, silent = true }, {description='Jump back'})
-vim.keymap.set('n', '<leader>jf', '<C-i>', { noremap = true, silent = true }, {description='Jump back'})
+vim.keymap.set('n', '<leader>jf', '<C-i>', { noremap = true, silent = true }, {description='Jump forward'})
 
