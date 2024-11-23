@@ -1,0 +1,32 @@
+shell /usr/bin/zsh
+editor /usr/bin/nvim
+
+# Cursor
+shell_integration no-cursor
+cursor_shape block
+
+# Opacity
+dynamic_background_opacity yes
+background_opacity 0.9
+map ctrl+page_up set_background_opacity +0.1
+map ctrl+page_down set_background_opacity -0.1
+
+# Tabs style
+tab_bar_style powerline
+tab_powerline_style angled
+tab_bar_edge top
+tab_bar_margin_height 8.0 8.0
+window_padding_width 6 13 
+
+# Font  
+font_family FiraCode Nerd Font
+font_size 12
+
+# Decoration
+hide_window_decorations yes 
+
+
+# BEGIN_KITTY_THEME
+# Kanagawa
+include current-theme.conf
+# END_KITTY_THEME
