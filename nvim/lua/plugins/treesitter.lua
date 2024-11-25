@@ -3,7 +3,7 @@ local config = function()
 
     treesitter.setup({
         indent = {
-            enable = true,
+            -- enable = true,
         },
         highlight = {
             enable = true,

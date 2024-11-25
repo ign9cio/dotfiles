@@ -13,6 +13,7 @@ alias venv="source .venv/bin/activate"
 alias icat="kitten icat"
 alias kill-sessions="zellij kill-all-sessions"
 alias delete-sessions="zellij delete-all-sessions"
+alias docker-compose="docker compose"
 
 # fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
