@@ -17,6 +17,7 @@ themes {
 theme "rose-pine"
 simplified_ui true
 default_layout "zjstatusbar"
+pane_frames false
 
 keybinds {
     normal {

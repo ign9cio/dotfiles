@@ -9,7 +9,7 @@
         state: link
         force: true
 
-    # config
+    # .config directory
     - name: Ensure .config directory exists
       file:
         path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config"
@@ -52,20 +52,6 @@
         state: link
         force: true
 
-    # bat
-    - name: Remove existing bat config
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
-        state: absent
-      ignore_errors: yes
-
-    - name: Create symlink for bat config
-      file:
-        src: "{{ playbook_dir }}/bat"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/bat"
-        state: link
-        force: true
-    
     # zellij
     - name: Remove existing zellij config
       file:
@@ -105,6 +91,48 @@
       file:
         src: "{{ playbook_dir }}/atuin"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/atuin"
+        state: link
+        force: true
+
+    # sway
+    - name: Remove existing sway directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sway"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for sway
+      file:
+        src: "{{ playbook_dir }}/sway"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sway"
+        state: link
+        force: true
+
+    # waybar
+    - name: Remove existing waybar directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/waybar"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for waybar
+      file:
+        src: "{{ playbook_dir }}/waybar"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/waybar"
+        state: link
+        force: true
+
+    # wofi
+    - name: Remove existing wofi directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for wofi
+      file:
+        src: "{{ playbook_dir }}/wofi"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
         state: link
         force: true
 

@@ -1,0 +1,51 @@
+{
+    "layer": "top",
+    "modules-left": ["sway/workspaces"],
+    "modules-center": ["clock"],
+    "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery"],
+    "tray": {
+        "spacing": 10
+    },
+    "clock": {
+        "interval": 60,
+        "format": "{:%a, %d. %b  %H:%M}",
+        "tooltip": false,
+    },
+    "cpu": {
+        "interval": 5,
+        "format": "   {usage}%"
+    },
+    "memory": {
+        "interval": 5,
+        "format": "  {}%"
+    },
+    "battery": {
+        "states": {
+            "good": 95,
+            "warning": 30,
+            "critical": 20
+        },
+        "format": "{icon}   {capacity}%",
+        "format-charging": "  {capacity}%",
+        "format-plugged": "  {capacity}%",
+        "format-alt": "{time} {icon}",
+        "format-icons": ["", "", "", "", ""],
+        "interval": 5
+    },
+    "network": {
+        "format-wifi": "󰒢  {essid}",
+        "format-ethernet": "{ifname}: {ipaddr}/{cidr} ethernet",
+        "format-disconnected": "⚠",
+        "on-click": "nm-connection-editor"
+    },
+    "pulseaudio": {
+		"tooltip": false,
+		"scroll-step": 5,
+		"format": "{icon}    {volume}%",
+		"format-muted": "{icon} {volume}%",
+		"on-click": "pavucontrol",
+		"format-icons": {
+			"default": ["", "", ""]
+		}
+	},
+}

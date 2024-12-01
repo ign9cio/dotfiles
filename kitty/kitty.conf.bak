@@ -7,7 +7,7 @@ cursor_shape block
 
 # Opacity
 dynamic_background_opacity yes
-background_opacity 0.9
+background_opacity 1
 map ctrl+page_up set_background_opacity +0.1
 map ctrl+page_down set_background_opacity -0.1
 
@@ -27,6 +27,6 @@ hide_window_decorations yes
 
 
 # BEGIN_KITTY_THEME
-# Kanagawa
+# Rosé Pine
 include current-theme.conf
 # END_KITTY_THEME
