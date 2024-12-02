@@ -1,5 +1,4 @@
 vim.keymap.set('n', '<leader>e', ':Ex<CR>', {silent=true}, {description='Explorer'})
-vim.keymap.set('n', '<leader>t', ':tabnew<CR>:Ex<CR>', {silent=true}, {description='New tab'})
 vim.keymap.set('n', '<c-h>', ':wincmd h<CR>', {silent=true}, {description='Move left'})
 vim.keymap.set('n', '<c-l>', ':wincmd l<CR>', {silent=true}, {description='Move right'})
 vim.keymap.set('n', '<c-k>', ':wincmd k<CR>', {silent=true}, {description='Move up'})
@@ -12,4 +11,3 @@ vim.keymap.set('v', '<Tab>', '>gv', { noremap = true, silent = true }, {descript
 vim.keymap.set('v', '<S-Tab>', '<gv', { noremap = true, silent = true }, {description='Unindent visual mode'})
 vim.keymap.set('n', '<leader>jb', '<C-o>', { noremap = true, silent = true }, {description='Jump back'})
 vim.keymap.set('n', '<leader>jf', '<C-i>', { noremap = true, silent = true }, {description='Jump forward'})
-

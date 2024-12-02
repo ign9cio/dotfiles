@@ -2,7 +2,8 @@ require('config.lazy')
 require('set')
 require('vanilla_keymaps')
 
--- Set copilot workspace on startup
+
+-- set copilot workspace on startup
 local function set_current_dir_as_copilot_workspace()
     local current_dir = vim.fn.getcwd()
     vim.g.copilot_workspace_folders = {current_dir}
