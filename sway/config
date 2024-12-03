@@ -106,7 +106,6 @@ mode "resize" {
     bindsym $down resize grow height 10px
     bindsym $up resize shrink height 10px
     bindsym $right resize grow width 10px
-
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }

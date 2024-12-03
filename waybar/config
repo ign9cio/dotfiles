@@ -50,7 +50,7 @@
         "format-ethernet": "󰈀  {ifname}",
         "format-disconnected": "󰞃",
         "on-click-right": "kitty nmtui",
-        "tooltip-format": "{essid}\n󰩠  {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
+        "tooltip-format": "󰢾  {essid}\n󰩠  {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
         "interval": 5
     },
     "pulseaudio": {
