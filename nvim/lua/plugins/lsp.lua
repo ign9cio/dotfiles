@@ -163,7 +163,7 @@ local config = function()
 
     vim.keymap.set('n', '<leader>rl', ':LspRestart<CR>', {silent=true}, {description='Restart LSP'})
     vim.keymap.set('n', '<leader>ca', ':lua vim.lsp.buf.code_action()<CR>', {silent=true}, {description='Code action'})
-    vim.keymap.set('n', '<leader>jd', ':tab split | lua vim.lsp.buf.definition()<CR>', {silent=true}, {description='Definition'})
+    vim.keymap.set('n', '<leader>jd', ':lua vim.lsp.buf.definition()<CR>', {silent=true}, {description='Definition'})
     vim.keymap.set('n', '<leader>i', ':lua vim.lsp.buf.hover()<CR>', {silent=true}, {description='Hover'})
     vim.keymap.set('n', '<leader>rn', ':lua vim.lsp.buf.rename()<CR>', {silent=true}, {description='Rename'})
 end
