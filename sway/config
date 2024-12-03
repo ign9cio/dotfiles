@@ -19,7 +19,7 @@ client.focused          #e5e9f0 #e5e9f0 #000000
 # Touchpad
 input "1267:12494:ELAN1200:00_04F3:30CE_Touchpad" {
     dwt enabled
-    tap disabled
+    tap enabled
     natural_scroll disabled
     middle_emulation enabled
 }

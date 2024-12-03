@@ -7,13 +7,10 @@ git config --global user.name ign9cio
 git config --global user.email ig.peralta@proton.me
 
 # INSTALL THINGS
-sudo pacman -S ansible zsh fzf ripgrep neovim kitty go eza neofetch btop dbeaver docker docker-compose zellij lazygit
+sudo pacman -S ansible zsh fzf ripgrep neovim kitty go eza neofetch btop dbeaver docker docker-compose zellij lazygit ttf-firacode-nerd ttf-font-awesome wofi discord unzip wl-clipboard
 
 # ZSH AS DEFAULT
-chsh -s $(which zsh)
-
-# BUILD BAT CACHE
-batcat cache --build
+chsh -s /usr/bin/zsh
 
 # LAZYDOCKER
 curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash
@@ -33,4 +30,4 @@ npm -v
 curl -sS https://starship.rs/install.sh | sh
 
 # ATUIN
-bash <(curl --proto '=https' --tlsv1.2 -sSf https://setup.atuin.sh)
+curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh

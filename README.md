@@ -14,7 +14,7 @@ Please make my life easier
     ```
 * Run Install script (in scripts directory)
     ```bash
-    bash install.sh
+    sh install.sh
     ```
 * Ansible playbook
     ```bash
