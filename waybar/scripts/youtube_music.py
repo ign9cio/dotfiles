@@ -9,7 +9,6 @@ def escape_html(text):
                 .replace('"', '&quot;')
                 .replace("'", '&#39;'))
 
-
 def get_player_metadata(player, metadata_field):
     try:
         result = subprocess.run(
@@ -46,7 +45,6 @@ def main():
         elif status == "paused":
             icon = ""
             print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
-
 
 if __name__ == "__main__":
     main()
