@@ -1,8 +1,8 @@
 {
     "layer": "top",
+    "position": "bottom",
     "modules-left": ["sway/workspaces", "sway/mode", "custom/music"],
-    "modules-center": ["clock"],
-    "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery"],
+    "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery", "clock"],
     "sway/workspaces": {
         "persistent-workspaces": {
             "1": [],
@@ -17,8 +17,8 @@
     },
     "clock": {
         "interval": 60,
-        "format": "{:%a, %d %b  %H:%M}",
-        "tooltip": false,
+        "format": "{:%H:%M}",
+        "tooltip-format": "{:%A\n  %D}",
     },
     "cpu": {
         "interval": 5,
