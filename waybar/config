@@ -26,14 +26,10 @@
     },
     "memory": {
         "interval": 5,
-        "format": " | {used}GiB",
+        "format": " / {used}GiB",
+        "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
     },
     "battery": {
-        "states": {
-            "good": 95,
-            "warning": 30,
-            "critical": 20
-        },
         "format": "{icon} {capacity}%",
         "format-charging": "{icon}  {capacity}%",
         "format-plugged": " {capacity}%",
@@ -47,7 +43,6 @@
     "network": {
         "format-wifi": "󰒢  {signalStrength}%",
         "format-alt": "󰒢  {essid}",
-        "format-ethernet": "󰈀  {ifname}",
         "format-disconnected": "󰞃",
         "on-click-right": "kitty nmtui",
         "tooltip-format": "󰢾  {essid}\n󰩠  {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
@@ -59,9 +54,10 @@
 		"format": "{icon}    {volume}%",
 		"format-muted": "{icon} {volume}%",
 		"on-click": "pavucontrol",
-        "tooltip": "{format_source}",
+        "smooth-scrolling-threshold": 2,
+        "scroll-step": 10,
 		"format-icons": {
-			"default": ["", "", "", "", "", "", ""]
+			"default": ["", "", "", "", "", "", "", ""]
 		}
 	},
     "custom/music": {
