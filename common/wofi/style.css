@@ -1,0 +1,59 @@
+window {
+    margin: 0px;
+    background-color: #000000;
+    border-radius: 0px;
+    border: 2px solid #ffffff;
+    color: #e0def4;
+    font-family: 'FiraCode Nerd Font';
+    font-size: 15px;
+}
+
+#input {
+    margin: 5px;
+    border-radius: 0px;
+    border: none;
+    border-radius: 0px;
+    color: #ffffff;
+    font-weight: 500;
+    background-color: #323232;
+}
+
+#inner-box {
+    margin: 5px;
+    border: none;
+    background-color: #323232;
+    color: #ffffff; /* arrow color */
+    border-radius: 0px;
+}
+
+#outer-box {
+    margin: 15px;
+    border: none;
+    background-color: #000000;
+}
+
+#scroll {
+    margin: 0px;
+    border: none;
+}
+
+#text {
+    margin: 5px;
+    border: none;
+    color: #e0def4;
+} 
+
+#entry:selected {
+    background-color: #ffffff;
+    color: #000000;
+    border-radius: 0px;
+    outline: none;
+}
+
+#entry:selected * {
+    background-color: #ffffff;
+    color: #000000;
+    border-radius: 0px;
+    outline: none;
+    font-weight: 600;
+}
