@@ -1,10 +1,15 @@
 - hosts: localhost
   become: yes
   tasks:
+    # hostname
+    - name: Get hostname
+      command: uname -n
+      register: hostname
+
     # zshrc
     - name: Create symlink for .zshrc
       file:
-        src: "{{ playbook_dir }}/zsh/zshrc"
+        src: "{{ playbook_dir }}/common/zsh/zshrc"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.zshrc"
         state: link
         force: true
@@ -19,7 +24,7 @@
     # starship
     - name: Create symlink for starship.toml
       file:
-        src: "{{ playbook_dir }}/starship/starship.toml"
+        src: "{{ playbook_dir }}/common/starship/starship.toml"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/starship.toml"
         state: link
         force: true
@@ -33,7 +38,7 @@
 
     - name: Create symlink for nvim config
       file:
-        src: "{{ playbook_dir }}/nvim"
+        src: "{{ playbook_dir }}/common/nvim"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/nvim"
         state: link
         force: true
@@ -47,7 +52,7 @@
 
     - name: Create symlink for kitty config
       file:
-        src: "{{ playbook_dir }}/kitty"
+        src: "{{ playbook_dir }}/common/kitty"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/kitty"
         state: link
         force: true
@@ -61,7 +66,7 @@
 
     - name: Create symlink for zellij config
       file:
-        src: "{{ playbook_dir }}/zellij"
+        src: "{{ playbook_dir }}/common/zellij"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/zellij"
         state: link
         force: true
@@ -75,7 +80,7 @@
 
     - name: Create symlink for btop
       file:
-        src: "{{ playbook_dir }}/btop"
+        src: "{{ playbook_dir }}/common/btop"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/btop"
         state: link
         force: true
@@ -89,8 +94,30 @@
 
     - name: Create symlink for atuin
       file:
-        src: "{{ playbook_dir }}/atuin"
+        src: "{{ playbook_dir }}/common/atuin"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/atuin"
+        state: link
+        force: true
+
+    # wofi
+    - name: Remove existing wofi directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for wofi
+      file:
+        src: "{{ playbook_dir }}/common/wofi"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
+        state: link
+        force: true
+
+    # sessionizer
+    - name: Create symlink for sessionizer
+      file:
+        src: "{{ playbook_dir }}/common/sessionizer/sessionizer.sh"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer.sh"
         state: link
         force: true
 
@@ -103,7 +130,7 @@
 
     - name: Create symlink for sway
       file:
-        src: "{{ playbook_dir }}/sway"
+        src: "{{ playbook_dir }}/{{ hostname.stdout }}/sway"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sway"
         state: link
         force: true
@@ -117,29 +144,7 @@
 
     - name: Create symlink for waybar
       file:
-        src: "{{ playbook_dir }}/waybar"
+        src: "{{ playbook_dir }}/{{ hostname.stdout }}/waybar"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/waybar"
-        state: link
-        force: true
-
-    # wofi
-    - name: Remove existing wofi directory
-      file:
-        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
-        state: absent
-      ignore_errors: yes
-
-    - name: Create symlink for wofi
-      file:
-        src: "{{ playbook_dir }}/wofi"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/wofi"
-        state: link
-        force: true
-
-    # sessionizer
-    - name: Create symlink for sessionizer
-      file:
-        src: "{{ playbook_dir }}/sessionizer/sessionizer.sh"
-        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer.sh"
         state: link
         force: true
