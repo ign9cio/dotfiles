@@ -26,13 +26,15 @@ keybinds {
         unbind "Ctrl l"
         unbind "Ctrl j"
         unbind "Ctrl k"
+        unbind "Ctrl s"
         bind "Ctrl n" { SwitchToMode "move"; }
+        bind "Ctrl f" { SwitchToMode "scroll"; }
         bind "Alt x" { CloseFocus; }
-        bind "Alt t" { NewTab; }
         bind "Ctrl d" { Detach; }
+        bind "Alt t" { NewTab; }
     }
     shared_except "locked" {
-    bind "Ctrl e" {
+    bind "Ctrl w" {
         LaunchOrFocusPlugin "file:~/.config/zellij/plugins/room.wasm" {
                 floating true
                 ignore_case true

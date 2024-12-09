@@ -18,6 +18,10 @@ alias icat="kitten icat"
 alias kill-sessions="zellij kill-all-sessions"
 alias delete-sessions="zellij delete-all-sessions"
 alias docker-compose="docker compose"
+alias sarcophagus="cd ~/sarcophagus"
+alias principia="cd ~/principia"
+alias duoc="cd ~/duoc"
+alias spotify="spotify_player"
 
 # fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
@@ -56,3 +60,5 @@ eval "$(starship init zsh)"
 . "$HOME/.atuin/bin/env"
 
 eval "$(atuin init zsh)"
+
+export ATAC_KEY_BINDINGS=~/.config/atac/keybindings/vim.toml

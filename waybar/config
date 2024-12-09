@@ -9,7 +9,7 @@
             "2": [],
             "3": [],
             "4": [],
-            "5": []
+            "5": [],
         }
     },
     "tray": {
@@ -63,8 +63,8 @@
     "custom/music": {
         "interval": 1,
         "return-type": "json",
-        "exec": "~/.config/waybar/scripts/youtube_music.py",
-        "exec-if": "pgrep firefox",
-        "on-click": "playerctl play-pause",
+        "exec": "~/.config/waybar/scripts/music.py",
+        "exec-if": "pgrep spotify_player",
+        "on-click": "spotify_player playback play-pause",
     }
 }
