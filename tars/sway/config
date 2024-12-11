@@ -16,6 +16,12 @@ gaps inner 5
 smart_borders on
 client.focused          #e5e9f0 #e5e9f0 #000000
 
+# Mouse
+input type:pointer {
+    accel_profile flat
+    pointer_accel 0
+}
+
 # Touchpad
 input "1267:12494:ELAN1200:00_04F3:30CE_Touchpad" {
     dwt enabled
