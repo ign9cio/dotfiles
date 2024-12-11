@@ -5,12 +5,12 @@ return {
     cmd = "Trouble",
     keys = {
         {
-            "<leader>TD",
+            "<leader>LE",
             "<cmd>Trouble diagnostics toggle focus=true auto_close=true<cr>",
             desc = "Diagnostics (Trouble)",
         },
         {
-            "<leader>td",
+            "<leader>le",
             "<cmd>Trouble diagnostics toggle filter.buf=0 focus=true auto_close=true<cr>",
             desc = "Buffer Diagnostics (Trouble)",
         },
@@ -20,9 +20,14 @@ return {
             desc = "Symbols (Trouble)",
         },
         {
-            "<leader>tl",
-            "<cmd>Trouble lsp toggle focus=true<cr>",
-            desc = "LSP Definitions / references / ... (Trouble)",
+            "<leader>ld",
+            "<cmd>Trouble lsp_definitions toggle focus=true<cr>",
+            desc = "LSP definitions (Trouble)",
+        },
+        {
+            "<leader>lr",
+            "<cmd>Trouble lsp_references toggle focus=true<cr>",
+            desc = "LSP references (Trouble)",
         },
     },
 }
