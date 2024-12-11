@@ -2,7 +2,7 @@ return {
     'github/copilot.vim',
     config = function()
         local notify = require("notify")
-        local copilot_notify = {title = 'Copilot', timeout = 1000, animate = false, icon = ''}
+        local copilot_notify = { title = 'Copilot', timeout = 1000, animate = false, icon = '' }
         _G.copilot_enable = true
         local function toggle_copilot()
             if _G.copilot_enable then
