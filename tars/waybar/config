@@ -42,10 +42,13 @@
     },
     "network": {
         "format-wifi": "󰒢  {signalStrength}%",
-        "format-alt": "󰒢  {essid}",
+        "format-ethernet": "󰈀  {ifname}",
         "format-disconnected": "󰞃",
-        "on-click-right": "kitty nmtui",
-        "tooltip-format": "󰢾  {essid}\n󰩠  {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
+        "on-click": "nm-applet",
+        "on-click-right": "killall nm-applet",
+        "tooltip-format-wifi": "󰢾  {essid}\n󰩠  {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
+        "tooltip-format-ethernet": "󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
+        "tooltip-format-disconnected": "󰞃  Disconnected",
         "interval": 5
     },
     "pulseaudio": {
