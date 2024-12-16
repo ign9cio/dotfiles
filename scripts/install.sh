@@ -7,7 +7,7 @@ git config --global user.name ign9cio
 git config --global user.email ig.peralta@proton.me
 
 # INSTALL THINGS
-sudo pacman -S ansible zsh fzf ripgrep neovim kitty go eza neofetch btop dbeaver docker docker-compose zellij lazygit ttf-firacode-nerd ttf-font-awesome wofi discord unzip wl-clipboard
+sudo pacman -S ansible zsh fzf ripgrep neovim kitty go eza neofetch btop dbeaver docker docker-compose zellij lazygit ttf-firacode-nerd ttf-font-awesome wofi discord unzip wl-clipboard xdg-desktop-portal xdg-desktop-portal-wlr
 
 # ZSH AS DEFAULT
 chsh -s /usr/bin/zsh
