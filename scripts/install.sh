@@ -1,6 +1,7 @@
 # CREATE DIRECTORIES
 mkdir ~/principia
 mkdir ~/duoc
+mkdir ~/screenshots
 
 # SET UP GIT
 git config --global user.name ign9cio
