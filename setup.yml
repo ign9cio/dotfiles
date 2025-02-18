@@ -57,6 +57,20 @@
         state: link
         force: true
 
+    # ghostty
+    - name: Remove existing ghostty config
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/ghostty"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for ghostty config
+      file:
+        src: "{{ playbook_dir }}/common/ghostty"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/ghostty"
+        state: link
+        force: true
+
     # zellij
     - name: Remove existing zellij config
       file:

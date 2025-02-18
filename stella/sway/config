@@ -4,7 +4,7 @@ set $left h
 set $down j
 set $up k
 set $right l
-set $term kitty
+set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper

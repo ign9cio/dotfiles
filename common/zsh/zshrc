@@ -20,7 +20,7 @@ alias delete-sessions="zellij delete-all-sessions"
 alias docker-compose="docker compose"
 alias downloads="cd ~/Downloads"
 alias sarcophagus="cd ~/sarcophagus"
-alias principia="cd ~/principia"
+# alias principia="cd ~/principia"
 alias duoc="cd ~/duoc"
 alias spotify="spotify_player"
 
