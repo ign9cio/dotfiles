@@ -35,16 +35,16 @@ def main():
         artist = escape_html(artist)
         album = escape_html(album)
 
-        tooltip = f'󰎇 {title}\\n󰠃 {artist}'
+        tooltip = f'󰎇 {title}\\n󰠃  {artist}'
         if album:
             tooltip += f'\\n󰀥 {album}'
 
         if status == 'playing':
             icon = ""
-            print(f'{{"text": "{icon} {title} | {artist}", "tooltip": "{tooltip}"}}')
+            print(f'{{"text": "{icon}   {title} | {artist}", "tooltip": "{tooltip}"}}')
         elif status == 'paused':
             icon = ""
-            print(f'{{"text": "{icon} {title} | {artist}", "tooltip": "{tooltip}"}}')
+            print(f'{{"text": "{icon}   {title} | {artist}", "tooltip": "{tooltip}"}}')
 
 if __name__ == '__main__':
     main()
