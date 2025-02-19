@@ -8,7 +8,7 @@ set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
-output * bg ~/sarcophagus/dotfiles/extras/wallpaper/civic.jpg fill
+output * bg ~/sarcophagus/dotfiles/extras/wallpaper/moon.jpg fill
 output DP-1 mode 1920x1080@144Hz pos 0 0
 
 # Border, gaps and colors
@@ -31,7 +31,7 @@ input type:pointer {
 
 # Auto move
 for_window [app_id="firefox"] move --no-auto-back-and-forth container to workspace 1
-for_window [app_id="kitty"] move --no-auto-back-and-forth container to workspace 2
+for_window [app_id="com.mitchellh.ghostty"] move --no-auto-back-and-forth container to workspace 2
 for_window [app_id="DBeaver"] move --no-auto-back-and-forth container to workspace 3
 for_window [instance="postman"] move --no-auto-back-and-forth container to workspace 4
 for_window [instance="discord"] move --no-auto-back-and-forth container to workspace 5
