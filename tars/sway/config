@@ -8,7 +8,7 @@ set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
-output * bg ~/sarcophagus/dotfiles/extras/wallpaper/civic.jpg fill
+output * bg ~/sarcophagus/dotfiles/extras/wallpaper/mitaka.png fill
 
 # Border, gaps and colors
 default_border pixel 2
