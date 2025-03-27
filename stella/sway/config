@@ -8,8 +8,8 @@ set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
-output * bg ~/sarcophagus/dotfiles/extras/wallpaper/moon.jpg fill
-output DP-1 mode 1920x1080@144Hz pos 0 0
+output * bg ~/sarcophagus/dotfiles/extras/wallpaper/mitaka.png fill
+output DP-2 mode 1920x1080@144Hz pos 0 0
 
 # Border, gaps and colors
 default_border pixel 2
