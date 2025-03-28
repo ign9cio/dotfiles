@@ -35,6 +35,7 @@ for_window [app_id="com.mitchellh.ghostty"] move --no-auto-back-and-forth contai
 for_window [app_id="DBeaver"] move --no-auto-back-and-forth container to workspace 3
 for_window [instance="postman"] move --no-auto-back-and-forth container to workspace 4
 for_window [instance="discord"] move --no-auto-back-and-forth container to workspace 5
+for_window [instance="spotify"] move --no-auto-back-and-forth container to workspace 5
 
 # Force floating
 for_window [app_id="pavucontrol"] floating enable
