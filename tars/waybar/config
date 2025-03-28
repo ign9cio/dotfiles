@@ -2,7 +2,7 @@
     "layer": "top",
     "position": "bottom",
     "modules-left": ["sway/workspaces", "sway/mode", "custom/music"],
-    "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery", "clock"],
+    "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery", "clock", "custom/suspend"],
     "sway/workspaces": {
         "persistent-workspaces": {
             "1": [],
@@ -22,7 +22,7 @@
     },
     "cpu": {
         "interval": 5,
-        "format": "   {usage}%"
+        "format": "  {usage}%"
     },
     "memory": {
         "interval": 5,
@@ -54,7 +54,7 @@
     "pulseaudio": {
 		"tooltip": false,
 		"scroll-step": 5,
-		"format": "{icon}    {volume}%",
+		"format": "{icon}   {volume}%",
 		"format-muted": "{icon} {volume}%",
 		"on-click": "pavucontrol",
         "smooth-scrolling-threshold": 2,
@@ -69,5 +69,10 @@
         "exec": "~/.config/waybar/scripts/spotify.py",
         "exec-if": "pgrep spotify",
         "on-click": "playerctl play-pause",
+    },
+    "custom/suspend": {
+        "format": "󰤄",
+        "tooltip": false,
+        "on-click": "systemctl suspend"
     }
 }

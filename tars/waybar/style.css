@@ -1,7 +1,7 @@
 * {
     border: none;
     border-radius: 0;
-    font-size: 14px;
+    font-size: 13px;
     min-height: 24px;
 }
 
@@ -30,16 +30,20 @@ window#waybar {
 }
 
 #battery, #cpu, #temperature, #network, #pulseaudio, #tray, #clock {
-    margin-left: 13px;
+    margin-left: 12px;
 }
 
 #custom-music {
-    font-size: 13px;
+    font-size: 12px;
     margin-left: 12px;
     background: #e5e9f0;
     color: #000000;
     padding: 0 10px 0 10px;
     font-weight: 600;
+}
+
+#custom-suspend {
+  margin-right: 8px;
 }
 
 #clock {
