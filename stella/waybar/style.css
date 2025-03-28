@@ -38,7 +38,11 @@ window#waybar {
 #custom-music {
     font-size: 13px;
     color: #e5e9f0;
-    margin-left: 11px;
+    margin-left: 12px;
+    background: #e5e9f0;
+    color: #000000;
+    padding: 0 8px 0 8px;
+    font-weight: 600;
 }
 
 #clock {
