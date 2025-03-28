@@ -39,10 +39,10 @@ def main():
 
     if status == 'playing':
         icon = ""
-        print(f'{{"text": "{icon} {title} | {artist}", "tooltip": "{tooltip}"}}')
+        print(f'{{"text": "{icon}   {title} | {artist}", "tooltip": "{tooltip}"}}')
     elif status == 'paused':
         icon = ""
-        print(f'{{"text": "{icon} {title} | {artist}", "tooltip": "{tooltip}"}}')
+        print(f'{{"text": "{icon}   {title} | {artist}", "tooltip": "{tooltip}"}}')
 
 if __name__ == '__main__':
     main()
