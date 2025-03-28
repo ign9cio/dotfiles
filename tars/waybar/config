@@ -66,8 +66,8 @@
     "custom/music": {
         "interval": 1,
         "return-type": "json",
-        "exec": "~/.config/waybar/scripts/youtube_music.py",
-        "exec-if": "pgrep firefox",
+        "exec": "~/.config/waybar/scripts/spotify.py",
+        "exec-if": "pgrep spotify",
         "on-click": "playerctl play-pause",
     }
 }
