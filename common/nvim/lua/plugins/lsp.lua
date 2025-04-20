@@ -22,6 +22,7 @@ local ensure_installed = {
     -- "tailwindcss",
     "pyright",
     "bashls",
+    "csharp_ls"
 }
 
 local config = function()
@@ -72,6 +73,10 @@ local config = function()
     })
 
     lspconfig.angularls.setup({
+        capabilities = capabilities
+    })
+
+    lspconfig.csharp_ls.setup({
         capabilities = capabilities
     })
 
