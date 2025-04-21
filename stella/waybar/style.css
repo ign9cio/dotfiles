@@ -9,7 +9,7 @@
 
 window#waybar {
     background: #000000;
-    color: #e5e9f0;
+    color: #e0def4;
 }
 
 #workspaces button {
@@ -21,8 +21,8 @@ window#waybar {
 
 #workspaces button.focused {
     background: #353535;
-    color: #e5e9f0;
-    border-bottom: 3px solid #e5e9f0;
+    color: #e0def4;
+    border-bottom: 3px solid #e0def4;
     font-weight: 600;
 }
 
@@ -37,41 +37,35 @@ window#waybar {
 
 #custom-music {
     font-size: 13px;
-    color: #e5e9f0;
     margin-left: 12px;
-    background: #e5e9f0;
+    background: #e0def4;
     color: #000000;
     padding: 0 8px 0 8px;
     font-weight: 600;
 }
 
 #clock {
-    color: #e5e9f0;
     font-weight: 600;
     margin-right: 10px;
-    background: #e5e9f0;
+    background: #e0def4;
     color: #000000;
     padding: 0 8px 0 8px;
 }
 
 #battery {
-    color: #e5e9f0;
+    color: #e0def4;
 }
 
 #cpu {
-    color: #e5e9f0;
+    color: #e0def4;
 }
 
 #memory {
-    color: #e5e9f0;
-}
-
-#network {
-    color: #e5e9f0;
+    color: #e0def4;
 }
 
 #pulseaudio {
-    color: #e5e9f0;
+    color: #e0def4;
 }
 
 #temperature {
@@ -79,5 +73,5 @@ window#waybar {
 }
 
 #tray {
-    color: #e5e9f0;
+    color: #e0def4;
 }
