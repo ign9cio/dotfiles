@@ -3,7 +3,7 @@ theme[main_bg]="#191724"
 # Base
 
 # Main text color
-theme[main_fg]="#e0def4"
+theme[main_fg]="#e5e9f0"
 # Text
 
 # Title color for boxes
@@ -11,7 +11,7 @@ theme[title]="#908caa"
 # Subtle
 
 # Highlight color for keyboard shortcuts
-theme[hi_fg]="#e0def4"
+theme[hi_fg]="#e5e9f0"
 # Text
 
 # Background color of selected item in processes box

@@ -6,6 +6,7 @@ return {
             palette = {
                 main = {
                     rose = '#ea9a97',
+                    text = '#e5e9f0',
                 }
             }
         })

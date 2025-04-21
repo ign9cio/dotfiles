@@ -8,7 +8,7 @@ set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
-output * bg ~/sarcophagus/dotfiles/extras/wallpaper/mitaka.png fill
+output * bg ~/sarcophagus/dotfiles/extras/wallpaper/deku2.png fill
 output DP-2 mode 1920x1080@144Hz pos 0 0
 
 # Border, gaps and colors
