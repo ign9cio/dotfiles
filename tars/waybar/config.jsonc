@@ -68,13 +68,13 @@
     "tooltip": false,
     "scroll-step": 5,
     "format": "{icon} {volume}% {format_source}",
-    "format-muted": " {volume}% {format_source}",
+    "format-muted": " mute {format_source}",
     "format-source": "",
     "format-source-muted": "󰍭",
     "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
     "on-click-right": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
     "on-click-middle": "pavucontrol",
-    "smooth-scrolling-threshold": 3,
+    "smooth-scrolling-threshold": 4,
     "format-icons": {
       "default": ["", "", "", "", "", "", ""]
     }
