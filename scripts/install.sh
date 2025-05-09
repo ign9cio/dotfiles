@@ -28,6 +28,7 @@ sudo pacman -S ansible \
     ttf-font-awesome \
     wofi \
     bluez \
+    bluez-utils \
     bluetui \
     discord \
     unzip \
