@@ -8,7 +8,7 @@ set $term ghostty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
-output * bg ~/sarcophagus/dotfiles/extras/wallpaper/mitaka.png fill
+output * bg ~/sarcophagus/dotfiles/extras/wallpaper/moon.jpg fill
 output eDP-1 scale 1.2
 
 # Border, gaps and colors

@@ -1,9 +1,9 @@
-@define-color background #000000;
-@define-color foreground #e5e9f0;
-@define-color background-alt #e5e9f0;
-@define-color foreground-alt #000000;
-@define-color background-focused #353535;
-@define-color foreground-urgent #eb6f92;
+@define-color background #191724;
+@define-color foreground #e0def4;
+@define-color background-alt #26233a;
+@define-color foreground-alt #e0def4;
+@define-color foreground-unactive #353535;
+@define-color foreground-urgent #6e6a86;
 
 @keyframes urgent {
   50% {
@@ -30,8 +30,8 @@ window#waybar {
 
 #workspaces button {
   all: unset;
-  border-color: @background;
   padding: 0 5px;
+  color: @foreground-unactive;
 }
 #workspaces button.urgent {
   animation-name: urgent;
@@ -39,6 +39,9 @@ window#waybar {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-direction: alternate;
+}
+#workspaces button.focused {
+  color: @foreground;
 }
 
 #custom-music {
@@ -81,15 +84,15 @@ window#waybar {
 }
 #network {
   border-radius: 10px 0 0 10px;
-  margin: 5px 1px 5px 15px;
-  padding: 0 13px 0 15px;
+  margin: 5px 0 5px 15px;
+  padding: 0 7px 0 17px;
 }
 #pulseaudio {
-  margin: 5px 1px 5px 0;
-  padding: 0 13px 0 13px;
+  margin: 5px 0 5px 0;
+  padding: 0 7px 0 7px;
 }
 #battery {
   border-radius: 0 10px 10px 0;
   margin: 5px 0 5px 0;
-  padding: 0 15px 0 13px;
+  padding: 0 17px 0 7px;
 }
