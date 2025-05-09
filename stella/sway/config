@@ -4,7 +4,7 @@ set $left h
 set $down j
 set $up k
 set $right l
-set $term ghostty
+set $term kitty
 set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
@@ -32,6 +32,7 @@ input type:pointer {
 # Auto move
 for_window [app_id="firefox"] move --no-auto-back-and-forth container to workspace 1
 for_window [app_id="com.mitchellh.ghostty"] move --no-auto-back-and-forth container to workspace 2
+for_window [app_id="kitty"] move --no-auto-back-and-forth container to workspace 2
 for_window [app_id="DBeaver"] move --no-auto-back-and-forth container to workspace 3
 for_window [instance="postman"] move --no-auto-back-and-forth container to workspace 4
 for_window [instance="discord"] move --no-auto-back-and-forth container to workspace 5
