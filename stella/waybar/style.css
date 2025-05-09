@@ -1,113 +1,98 @@
-{
-  "layer": "top",
-  "position": "bottom",
-  "modules-left": ["sway/workspaces", "sway/mode", "custom/music"],
-  "modules-center": ["custom/hostname"],
-  "modules-right": ["tray", "group/info", "clock", "group/power"],
-  "sway/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "1": "",
-      "2": "",
-      "3": "",
-      "4": "",
-      "5": "",
-      "focused": "",
-      "default": "" 
-    },
-    "persistent-workspaces": {
-      "1": [],
-      "2": [],
-      "3": [],
-      "4": [],
-      "5": []
-    }
-  },
-  "cpu": {
-    "interval": 5,
-    "format": "cpu {usage}%"
-  },
-  "memory": {
-    "interval": 5,
-    "format": "mem {used}GiB",
-    "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
-  },
-  "tray": {
-    "spacing": 10
-  },
-  "clock": {
-    "interval": 60,
-    "format": "{:%H:%M}",
-    "tooltip-format": "{:%A\n %D}",
-  },
-  "network": {
-    "format-wifi": "󰒢 {bandwidthDownBytes}",
-    "format-ethernet": "󰈀 {ifname}",
-    "format-disconnected": "󰞃",
-    "on-click": "nm-applet",
-    "on-click-right": "killall nm-applet",
-    "tooltip-format-wifi": "󰢾 {essid} | {signalStrength}%\n󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
-    "tooltip-format-ethernet": "󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
-    "tooltip-format-disconnected": "󰞃 Disconnected",
-    "interval": 5
-  },
-  "pulseaudio": {
-    "tooltip": false,
-    "scroll-step": 5,
-    "format": "{icon} {volume}%",
-    "format-muted": "{icon} {volume}%",
-    "on-click": "pavucontrol",
-    "smooth-scrolling-threshold": 3,
-    "tooltip": "{format_source}",
-    "format-icons": {
-      "default": ["", "", "", "", "", "", ""]
-    }
-  },
-  "battery": {
-    "format": "{icon} {capacity}%",
-    "format-charging": "{icon} {capacity}%",
-    "format-plugged": " {capacity}%",
-    "format-alt": "{time} {icon}",
-    "format-icons": {
-      "discharging": ["󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
-    },
-    "interval": 3
-  },
-  "group/info": {
-    "orientation": "horizontal",
-    "modules": ["network", "pulseaudio", "battery"]
-  },
-  "custom/music": {
-    "interval": 1,
-    "return-type": "json",
-    "exec": "~/.config/waybar/scripts/spotify.py",
-    "exec-if": "pgrep spotify",
-    "on-click": "playerctl --player spotify play-pause",
-    "on-click-right": "playerctl next",
-    "on-click-middle": "playerctl previous"
-  },
-  "custom/sleep": {
-    "format": "󰤄",
-    "tooltip": false,
-    "on-click": "systemctl hydrid-sleep"
-  },
-  "custom/poweroff": {
-    "format": "⏻",
-    "tooltip": false,
-    "on-click": "systemctl poweroff"
-  },
-  "group/power": {
-    "orientation": "horizontal",
-    "modules": ["custom/sleep", "custom/poweroff"],
-    "drawer": {
-      "transition-duration": 250,
-      "transition-left-to-right": false
-    }
-  },
-  "custom/hostname": {
-    "interval": "once",
-    "tooltip": false,
-    "exec": "echo \"$(whoami)@$(cat /proc/sys/kernel/hostname)\""
+@define-color background #191724;
+@define-color foreground #e0def4;
+@define-color background-alt #26233a;
+@define-color foreground-alt #e0def4;
+@define-color foreground-unactive #353535;
+@define-color foreground-urgent #6e6a86;
+
+@keyframes urgent {
+  50% {
+    color: @foreground-urgent;
   }
+  to {
+    color: @foreground-urgent;
+  }
+}
+
+* {
+  border: none;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 600;
+  min-height: 28px;
+  min-width: 20px;
+  font-family: 'FiraCode Nerd Font';
+}
+window#waybar {
+  background: alpha(@background, 1);
+  color: @foreground;
+}
+
+#workspaces button {
+  all: unset;
+  padding: 0 5px;
+  color: @foreground-unactive;
+}
+#workspaces button.urgent {
+  animation-name: urgent;
+  animation-duration: 1s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+#workspaces button.focused {
+  color: @foreground;
+}
+
+#custom-music {
+  font-size: 13px;
+  background: @background-alt;
+  color: @foreground-alt;
+  border-radius: 10px;
+  margin: 5px 0 5px 15px;
+  padding: 0 15px 0 15px;
+}
+
+#mode {
+  margin-left: 15px;
+}
+
+#custom-sleep {
+  margin-right: 7px;
+  margin-left: 10px;
+}
+
+#custom-poweroff {
+  margin-left: 10px;
+}
+
+#clock {
+  font-size: 14px;
+  background: @background-alt;
+  color: @foreground-alt;
+  border-radius: 10px;
+  margin: 5px 0 5px 15px;
+  padding: 0 13px 0 13px;
+}
+
+#battery,
+#network,
+#pulseaudio {
+  font-size: 14px;
+  background: @background-alt;
+  color: @foreground-alt;
+}
+#network {
+  border-radius: 10px 0 0 10px;
+  margin: 5px 0 5px 15px;
+  padding: 0 7px 0 17px;
+}
+#pulseaudio {
+  margin: 5px 0 5px 0;
+  padding: 0 7px 0 7px;
+}
+#battery {
+  border-radius: 0 10px 10px 0;
+  margin: 5px 0 5px 0;
+  padding: 0 17px 0 7px;
 }
