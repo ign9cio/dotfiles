@@ -1,7 +1,7 @@
 {
   "layer": "top",
   "position": "top",
-  "modules-left": ["sway/workspaces", "sway/mode", "custom/music"],
+  "modules-left": ["sway/workspaces", "sway/mode", "custom/music", "power-profiles-daemon"],
   "modules-center": ["custom/hostname"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
   "sway/workspaces": {
@@ -22,6 +22,9 @@
       "4": [],
       "5": []
     }
+  },
+  "sway/mode": {
+    "format": "󰙖"
   },
   "cpu": {
     "interval": 5,
@@ -123,5 +126,16 @@
     "interval": "once",
     "tooltip": false,
     "exec": "echo \"$(whoami)@$(cat /proc/sys/kernel/hostname)\""
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
+    "tooltip": true,
+    "format-icons": {
+      "default": "",
+      "performance": "",
+      "balanced": "",
+      "power-saver": ""
+    }
   }
 }

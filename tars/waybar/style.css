@@ -27,10 +27,12 @@ window#waybar {
   background: alpha(@background, 0);
   color: @foreground;
 }
-
+#workspaces {
+  margin-left: 5px
+}
 #workspaces button {
   all: unset;
-  padding: 0 5px;
+  padding: 5px 5px 0px 5px;
   color: @foreground-unactive;
 }
 #workspaces button.urgent {
@@ -49,12 +51,12 @@ window#waybar {
   background: @background-alt;
   color: @foreground-alt;
   border-radius: 10px;
-  margin: 5px 0 0 15px;
+  margin: 5px 0 0 5px;
   padding: 0 15px 0 15px;
 }
 
 #mode {
-  margin-left: 15px;
+  margin: 0px 8px;
 }
 
 #custom-sleep {
@@ -62,10 +64,17 @@ window#waybar {
   margin-left: 10px;
   color: #f6c177;
 }
-
 #custom-poweroff {
   margin-left: 10px;
   color: @foreground-urgent;
+}
+
+#custom-sleep,
+#custom-poweroff,
+#custom-hostname,
+#mode,
+#tray {
+  padding: 5px 0 0 0;
 }
 
 #clock {
@@ -77,8 +86,13 @@ window#waybar {
   padding: 0 13px 0 13px;
 }
 
-#tray {
-  padding: 5px 0 0 0;
+#power-profiles-daemon {
+  font-size: 14px;
+  background: @background-alt;
+  color: @foreground-alt;
+  border-radius: 10px;
+  margin: 5px 0 0 5px;
+  padding: 0 13px 0 13px;
 }
 
 #battery,

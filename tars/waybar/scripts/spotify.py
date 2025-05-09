@@ -20,16 +20,23 @@ def get_player_metadata(player, metadata_field):
         return ''
 
 
+def truncate_title(title, max_length=30):
+    if len(title) > max_length:
+        return title[:max_length] + "..."
+    return title
+
+
 def main():
     player = 'spotify'
 
+    icon = ""
     status = get_player_metadata(player, '{{lc(status)}}')
 
     title = get_player_metadata(player, '{{xesam:title}}')
     artist = get_player_metadata(player, '{{xesam:artist}}')
     album = get_player_metadata(player, '{{xesam:album}}')
 
-    title = escape_html(title)
+    title = truncate_title(escape_html(title))
     artist = escape_html(artist)
     album = escape_html(album)
 
@@ -37,12 +44,7 @@ def main():
     if album:
         tooltip += f'\\n󰀥 {album}'
 
-    if status == 'playing':
-        icon = ""
-        print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
-    elif status == 'paused':
-        icon = ""
-        print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
+    print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
 
 if __name__ == '__main__':
     main()
