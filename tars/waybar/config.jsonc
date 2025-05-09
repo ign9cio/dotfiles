@@ -88,6 +88,7 @@
       "discharging": ["󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
       "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
     },
+    "tooltip-format": "{timeTo}\nCycles: {cycles}\nHealth: {health}%",
     "interval": 3
   },
   "group/info": {
