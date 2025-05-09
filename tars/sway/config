@@ -48,9 +48,7 @@ for_window [instance="spotify"] move --no-auto-back-and-forth container to works
 
 # Force floating
 for_window [app_id="pavucontrol"] floating enable
-for_window [app_id="pavucontrol"] resize set 600 px 500 px
-for_window [app_id="nm-connection-editor"] floating enable
-for_window [app_id="nm-connection-editor"] resize set 600 px 600 px
+for_window [app_id="pavucontrol"] resize set 900 px 800 px
 
 ## Key bindings
 
