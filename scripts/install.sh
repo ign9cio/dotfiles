@@ -35,7 +35,8 @@ sudo pacman -S ansible \
     xdg-desktop-portal \
     xdg-desktop-portal-wlr \
     tldr \
-    spotify-launcher
+    spotify-launcher \
+    power-profiles-daemon
 
 # ENABLE SERVICE
 sudo systemctl enable docker
@@ -54,6 +55,7 @@ git clone https://aur.archlinux.org/yay-bin.git
 cd yay-bin
 makepkg -si
 cd ..
+rm -rf yay-bin
 
 # NODE
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
