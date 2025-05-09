@@ -22,7 +22,6 @@ local ensure_installed = {
     -- "tailwindcss",
     "pyright",
     "bashls",
-    "csharp_ls"
 }
 
 local config = function()
@@ -32,7 +31,7 @@ local config = function()
     local mason_lspconfig = require("mason-lspconfig")
 
     mason.setup(mason_opts)
-    mason_lspconfig.setup({ ensure_installed, automatic_installation = true })
+    mason_lspconfig.setup({ ensure_installed = ensure_installed, automatic_installation = true })
 
     lspconfig.lua_ls.setup({
         capabilities = capabilities,
@@ -76,16 +75,17 @@ local config = function()
         capabilities = capabilities
     })
 
-    lspconfig.csharp_ls.setup({
-        capabilities = capabilities
-    })
-
     lspconfig.gopls.setup({
         capabilities = capabilities,
     })
 
     lspconfig.cssls.setup({
         capabilities = capabilities,
+        settings = {
+            less = {
+                enable = true
+            }
+        }
     })
 
     lspconfig.html.setup({
