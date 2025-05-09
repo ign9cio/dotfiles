@@ -73,8 +73,12 @@ window#waybar {
   background: @background-alt;
   color: @foreground-alt;
   border-radius: 10px;
-  margin: 5px 0 0 15px;
+  margin: 5px 0 0 5px;
   padding: 0 13px 0 13px;
+}
+
+#tray {
+  padding: 5px 0 0 0;
 }
 
 #battery,
@@ -88,15 +92,15 @@ window#waybar {
 #bluetooth {
   border-radius: 10px 0 0 10px;
   margin: 5px 0 0 15px;
-  padding: 0 7px 0 17px;
+  padding: 0 10px 0 17px;
 }
 #network,
 #pulseaudio {
   margin: 5px 0 0 0;
-  padding: 0 7px 0 7px;
+  padding: 0 10px 0 10px;
 }
 #battery {
   border-radius: 0 10px 10px 0;
   margin: 5px 0 0 0;
-  padding: 0 17px 0 7px;
+  padding: 0 17px 0 10px;
 }
