@@ -1,8 +1,10 @@
 * {
     border: none;
     border-radius: 0;
-    font-size: 13px;
-    min-height: 24px;
+    font-size: 15.5px;
+    font-weight: 500;
+    min-height: 27px;
+    font-family: 'FiraCode Nerd Font';
 }
 
 window#waybar {
@@ -30,7 +32,7 @@ window#waybar {
 }
 
 #battery, #cpu, #temperature, #network, #pulseaudio, #tray, #clock {
-    margin-left: 12px;
+    margin-left: 15px;
 }
 
 #custom-music {

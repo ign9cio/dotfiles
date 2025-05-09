@@ -9,6 +9,7 @@ set $menu wofi --show drun --sort-order=alphabetical
 
 # Wallpaper
 output * bg ~/sarcophagus/dotfiles/extras/wallpaper/mitaka.png fill
+output eDP-1 scale 1.2
 
 # Border, gaps and colors
 default_border pixel 2
@@ -23,7 +24,7 @@ input type:pointer {
 }
 
 # Touchpad
-input "1267:12494:ELAN1200:00_04F3:30CE_Touchpad" {
+input "1267:12780:ELAN07A8:00_04F3:31EC_Touchpad" {
     dwt enabled
     tap enabled
     drag disabled
