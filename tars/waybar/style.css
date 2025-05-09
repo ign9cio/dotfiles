@@ -79,16 +79,18 @@ window#waybar {
 
 #battery,
 #network,
+#bluetooth,
 #pulseaudio {
   font-size: 14px;
   background: @background-alt;
   color: @foreground-alt;
 }
-#network {
+#bluetooth {
   border-radius: 10px 0 0 10px;
   margin: 5px 0 5px 15px;
   padding: 0 7px 0 17px;
 }
+#network,
 #pulseaudio {
   margin: 5px 0 5px 0;
   padding: 0 7px 0 7px;
