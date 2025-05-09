@@ -1,8 +1,7 @@
 {
   "layer": "top",
-  "position": "top",
-  "modules-left": ["sway/workspaces", "sway/mode", "custom/music", "power-profiles-daemon"],
-  "modules-center": ["custom/hostname"],
+  "position": "bottom",
+  "modules-left": ["sway/workspaces", "sway/mode", "custom/music", "power-profiles-daemon", "group/stats"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
   "sway/workspaces": {
     "format": "{icon}",
@@ -25,14 +24,40 @@
   "sway/mode": {
     "format": "󰙖"
   },
+  "power-profiles-daemon": {
+    "format": "{icon} {profile}",
+    "tooltip": false,
+    "format-icons": {
+      "default": "󰾆",
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰾆"
+    }
+  },
   "cpu": {
-    "interval": 5,
-    "format": "cpu {usage}%"
+    "interval": 2,
+    "format": "󰍛 {usage}%"
   },
   "memory": {
-    "interval": 5,
-    "format": "mem {used}GiB",
+    "interval": 2,
+    "format": " {used}GiB",
     "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
+  },
+  "disk": {
+    "interval": 30,
+    "format": "󱛟 {percentage_used}%",
+    "tooltip-format": "Used {used} of {total}",
+    "path": "/"
+  },
+  "temperature": {
+    "interval": 2,
+    "format": " {temperatureC}°C",
+    "critical-threshold": 80,
+    "tooltip": false
+  },
+  "group/stats": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "memory", "disk", "temperature"]
   },
   "tray": {
     "spacing": 10
@@ -45,7 +70,8 @@
   "network": {
     "format-wifi": "󰒢 {bandwidthDownBytes}",
     "format-ethernet": "󰈀 {ifname}",
-    "format-disconnected": "󰞃",
+    "format-disconnected": "󰞃 disconnected",
+    "format-linked": " {bandwidthDownBytes}",
     "on-click": "nm-applet",
     "on-click-right": "killall nm-applet",
     "tooltip-format-wifi": "󰢾 {essid} | {signalStrength}%\n󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
@@ -56,7 +82,6 @@
   "bluetooth": {
     "format": " {status}",
     "format-connected": " {device_alias}",
-    "format-connected-battery": " {device_alias} 󰥃 {device_battery_percentage}%",
     // "format-device-preference": [ "device1", "device2" ], // preference list deciding the displayed device
     "tooltip-format": "{controller_alias} | {controller_address}\n{num_connections} connected",
     "tooltip-format-connected": "{controller_alias} | {controller_address}\n{num_connections} connected\n{device_enumerate}",
@@ -87,6 +112,12 @@
     "format-icons": {
       "discharging": ["󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
       "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+    },
+    "states": {
+      "critical": 29,
+      "warning": 39,
+      "normal": 79,
+      "charged": 100
     },
     "tooltip-format": "{timeTo}\nCycles: {cycles}\nHealth: {health}%",
     "interval": 3
@@ -126,16 +157,5 @@
     "interval": "once",
     "tooltip": false,
     "exec": "echo \"$(whoami)@$(cat /proc/sys/kernel/hostname)\""
-  },
-  "power-profiles-daemon": {
-    "format": "{icon}",
-    "tooltip-format": "Power profile: {profile}\nDriver: {driver}",
-    "tooltip": true,
-    "format-icons": {
-      "default": "󰾆",
-      "performance": "󰓅",
-      "balanced": "󰾅",
-      "power-saver": "󰾆"
-    }
   }
 }

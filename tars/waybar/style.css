@@ -38,17 +38,18 @@ tooltip * {
   border-radius: 10px;
 }
 window#waybar {
-  background: alpha(@base, 0);
+  background: alpha(@base, 1);
   color: @text;
 }
 
 /* WORKSPACES */
 #workspaces {
-  margin-left: 5px
+  margin-left: 5px;
+  margin-right: 5px;
 }
 #workspaces button {
   all: unset;
-  padding: 5px 5px 0px 5px;
+  padding: 0px 5px 0px 5px;
   color: @muted;
 }
 #workspaces button.urgent {
@@ -63,53 +64,27 @@ window#waybar {
 }
 
 /* MUSIC AND MODE */
+#mode {
+  margin-right: 10px;
+  /* padding-top: 5px; */
+}
 #custom-music {
   font-size: 13px;
   background: @surface;
   color: @text;
   border-radius: 10px;
-  margin: 5px 0 0 5px;
   padding: 0 15px 0 15px;
-}
-#mode {
-  margin: 0px 8px;
+  margin-right: 5px;
 }
 
-/* POWER GROUP */
-#custom-sleep {
-  margin-right: 7px;
-  margin-left: 7px;
-  color: @gold;
-}
-#custom-poweroff {
-  margin-left: 7px;
-  color: @love;
-}
-#custom-sleep,
-#custom-poweroff,
-#custom-hostname,
-#mode,
-#tray {
-  padding: 5px 0 0 0;
-}
-
-/* CLOCK */
-#clock {
-  font-size: 14px;
-  background: @surface;
-  color: @text;
-  border-radius: 10px;
-  margin: 5px 0 0 5px;
-  padding: 0 13px 0 13px;
-}
-
+/* POWER PROFILES */
 #power-profiles-daemon {
   font-size: 14px;
   background: @surface;
   color: @text;
   border-radius: 10px;
-  margin: 5px 0 0 5px;
-  padding: 0 5px 0 5px;
+  padding: 0 13px 0 13px;
+  margin-right: 5px;
 }
 #power-profiles-daemon.performance {
   color: @love;
@@ -119,6 +94,36 @@ window#waybar {
 }
 #power-profiles-daemon.power-saver {
   color: @foam;
+}
+
+/* STATS GROUP */
+#cpu,
+#memory,
+#temperature,
+#disk {
+  font-size: 14px;
+  background: @surface;
+  color: @text;
+}
+#cpu {
+  border-radius: 10px 0 0 10px;
+  padding: 0 7px 0 17px;
+}
+#disk,
+#memory {
+  padding: 0 7px 0 7px;
+}
+#temperature {
+  border-radius: 0 10px 10px 0;
+  padding: 0 17px 0 7px;
+}
+#temperature.critical {
+  color: @love;
+}
+
+/* TRAY */
+#tray {
+  margin-right: 10px;
 }
 
 /* MAIN INFO GROUP */
@@ -132,16 +137,64 @@ window#waybar {
 }
 #bluetooth {
   border-radius: 10px 0 0 10px;
-  margin: 5px 0 0 15px;
   padding: 0 10px 0 17px;
 }
 #network,
 #pulseaudio {
-  margin: 5px 0 0 0;
   padding: 0 10px 0 10px;
 }
 #battery {
   border-radius: 0 10px 10px 0;
-  margin: 5px 0 0 0;
   padding: 0 17px 0 10px;
+  margin-right: 5px;
+}
+#battery.critical {
+  color: @love;
+}
+#battery.warning {
+  color: @gold;
+}
+#battery.normal {
+  color: @text;
+}
+#battery.charged {
+  color: @foam;
+}
+
+/* CLOCK */
+#clock {
+  font-size: 14px;
+  background: @surface;
+  color: @text;
+  border-radius: 10px;
+  padding: 0 13px 0 13px;
+}
+
+/* POWER GROUP */
+#custom-sleep {
+  margin-right: 7px;
+  margin-left: 9px;
+  color: @gold;
+}
+#custom-poweroff {
+  margin-left: 12px;
+  color: @love;
+}
+#custom-sleep,
+#custom-poweroff,
+#custom-hostname,
+#mode,
+#tray {
+  /* padding-top: 5px; */
+}
+
+/* VERTICAL MARGINS */
+#custom-music,
+#cpu, #memory, #disk, #temperature,
+#power-profiles-daemon,
+#bluetooth, #network, #pulseaudio, #battery,
+#clock,
+#custom-sleep, #custom-poweroff {
+  margin-top: 5px;
+  margin-bottom: 5px
 }
