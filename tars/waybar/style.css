@@ -3,7 +3,7 @@
 @define-color background-alt #26233a;
 @define-color foreground-alt #e0def4;
 @define-color foreground-unactive #353535;
-@define-color foreground-urgent #6e6a86;
+@define-color foreground-urgent #eb6f92;
 
 @keyframes urgent {
   50% {
@@ -21,7 +21,7 @@
   font-weight: 600;
   min-height: 28px;
   min-width: 20px;
-  font-family: 'FiraCode Nerd Font';
+  font-family: 'FiraCode Nerd Font Propo';
 }
 window#waybar {
   background: alpha(@background, 1);
@@ -60,10 +60,12 @@ window#waybar {
 #custom-sleep {
   margin-right: 7px;
   margin-left: 10px;
+  color: #f6c177;
 }
 
 #custom-poweroff {
   margin-left: 10px;
+  color: @foreground-urgent;
 }
 
 #clock {
