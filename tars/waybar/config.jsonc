@@ -107,7 +107,7 @@
   "custom/sleep": {
     "format": "󰤄",
     "tooltip": false,
-    "on-click": "systemctl hydrid-sleep"
+    "on-click": "systemctl sleep"
   },
   "custom/poweroff": {
     "format": "⏻",
