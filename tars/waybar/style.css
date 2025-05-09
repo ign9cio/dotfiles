@@ -2,7 +2,7 @@
 @define-color foreground #e0def4;
 @define-color background-alt #26233a;
 @define-color foreground-alt #e0def4;
-@define-color foreground-unactive #353535;
+@define-color foreground-unactive #524f67;
 @define-color foreground-urgent #eb6f92;
 
 @keyframes urgent {
@@ -24,7 +24,7 @@
   font-family: 'FiraCode Nerd Font Propo';
 }
 window#waybar {
-  background: alpha(@background, 1);
+  background: alpha(@background, 0);
   color: @foreground;
 }
 
@@ -49,7 +49,7 @@ window#waybar {
   background: @background-alt;
   color: @foreground-alt;
   border-radius: 10px;
-  margin: 5px 0 5px 15px;
+  margin: 5px 0 0 15px;
   padding: 0 15px 0 15px;
 }
 
@@ -73,7 +73,7 @@ window#waybar {
   background: @background-alt;
   color: @foreground-alt;
   border-radius: 10px;
-  margin: 5px 0 5px 15px;
+  margin: 5px 0 0 15px;
   padding: 0 13px 0 13px;
 }
 
@@ -87,16 +87,16 @@ window#waybar {
 }
 #bluetooth {
   border-radius: 10px 0 0 10px;
-  margin: 5px 0 5px 15px;
+  margin: 5px 0 0 15px;
   padding: 0 7px 0 17px;
 }
 #network,
 #pulseaudio {
-  margin: 5px 0 5px 0;
+  margin: 5px 0 0 0;
   padding: 0 7px 0 7px;
 }
 #battery {
   border-radius: 0 10px 10px 0;
-  margin: 5px 0 5px 0;
+  margin: 5px 0 0 0;
   padding: 0 17px 0 7px;
 }
