@@ -2,8 +2,19 @@
   "layer": "top",
   "position": "bottom",
   "modules-left": ["sway/workspaces", "sway/mode", "custom/music"],
-  "modules-right": ["tray", "cpu", "memory", "pulseaudio", "network", "battery", "clock"],
+  "modules-center": ["custom/hostname"],
+  "modules-right": ["tray", "group/info", "clock", "group/power"],
   "sway/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "focused": "",
+      "default": "" 
+    },
     "persistent-workspaces": {
       "1": [],
       "2": [],
@@ -11,6 +22,15 @@
       "4": [],
       "5": []
     }
+  },
+  "cpu": {
+    "interval": 5,
+    "format": "cpu {usage}%"
+  },
+  "memory": {
+    "interval": 5,
+    "format": "mem {used}GiB",
+    "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
   },
   "tray": {
     "spacing": 10
@@ -20,22 +40,13 @@
     "format": "{:%H:%M}",
     "tooltip-format": "{:%A\n %D}",
   },
-  "cpu": {
-    "interval": 5,
-    "format": " {usage}%"
-  },
-  "memory": {
-    "interval": 5,
-    "format": "/{used}GiB",
-    "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
-  },
   "network": {
-    "format-wifi": "󰒢 {signalStrength}%",
+    "format-wifi": "󰒢 {bandwidthDownBytes}",
     "format-ethernet": "󰈀 {ifname}",
     "format-disconnected": "󰞃",
     "on-click": "nm-applet",
     "on-click-right": "killall nm-applet",
-    "tooltip-format-wifi": "󰢾 {essid}\n󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
+    "tooltip-format-wifi": "󰢾 {essid} | {signalStrength}%\n󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
     "tooltip-format-ethernet": "󰩠 {ipaddr}\n {bandwidthUpBits} |  {bandwidthDownBits}",
     "tooltip-format-disconnected": "󰞃 Disconnected",
     "interval": 5
@@ -46,10 +57,26 @@
     "format": "{icon} {volume}%",
     "format-muted": "{icon} {volume}%",
     "on-click": "pavucontrol",
-        "tooltip": "{format_source}",
+    "smooth-scrolling-threshold": 3,
+    "tooltip": "{format_source}",
     "format-icons": {
       "default": ["", "", "", "", "", "", ""]
     }
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "{icon} {capacity}%",
+    "format-plugged": " {capacity}%",
+    "format-alt": "{time} {icon}",
+    "format-icons": {
+      "discharging": ["󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+    },
+    "interval": 3
+  },
+  "group/info": {
+    "orientation": "horizontal",
+    "modules": ["network", "pulseaudio", "battery"]
   },
   "custom/music": {
     "interval": 1,
@@ -59,5 +86,28 @@
     "on-click": "playerctl --player spotify play-pause",
     "on-click-right": "playerctl next",
     "on-click-middle": "playerctl previous"
+  },
+  "custom/sleep": {
+    "format": "󰤄",
+    "tooltip": false,
+    "on-click": "systemctl hydrid-sleep"
+  },
+  "custom/poweroff": {
+    "format": "⏻",
+    "tooltip": false,
+    "on-click": "systemctl poweroff"
+  },
+  "group/power": {
+    "orientation": "horizontal",
+    "modules": ["custom/sleep", "custom/poweroff"],
+    "drawer": {
+      "transition-duration": 250,
+      "transition-left-to-right": false
+    }
+  },
+  "custom/hostname": {
+    "interval": "once",
+    "tooltip": false,
+    "exec": "echo \"$(whoami)@$(cat /proc/sys/kernel/hostname)\""
   }
 }
