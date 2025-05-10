@@ -1,6 +1,6 @@
 {
   "layer": "top",
-  "position": "bottom",
+  "position": "top",
   "modules-left": ["sway/workspaces", "sway/mode", "custom/music", "power-profiles-daemon", "group/stats"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
   "sway/workspaces": {
