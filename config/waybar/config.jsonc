@@ -145,7 +145,7 @@
   "custom/lock": {
     "format": "",
     "tooltip": false,
-    "on-click": "sh ~/.config/hypr/scripts/exec_hyprlock.sh"
+    "on-click": "hyprlock -q"
   },
   "custom/reboot": {
     "format": "",
