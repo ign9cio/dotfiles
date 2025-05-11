@@ -1,9 +1,9 @@
 {
   "layer": "top",
   "position": "top",
-  "modules-left": ["sway/workspaces", "sway/mode", "custom/music", "power-profiles-daemon", "group/stats"],
+  "modules-left": ["hyprland/workspaces", "sway/mode", "custom/music", "power-profiles-daemon", "group/stats"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
-  "sway/workspaces": {
+  "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": {
       "1": "",
@@ -11,7 +11,7 @@
       "3": "",
       "4": "",
       "5": "",
-      "focused": "",
+      "active": "",
     },
     "persistent-workspaces": {
       "1": [],
@@ -20,9 +20,6 @@
       "4": [],
       "5": []
     }
-  },
-  "sway/mode": {
-    "format": "󰙖"
   },
   "power-profiles-daemon": {
     "format": "{icon} {profile}",
@@ -52,7 +49,7 @@
   "temperature": {
     "interval": 2,
     "format": " {temperatureC}°C",
-    "critical-threshold": 80,
+    "critical-threshold": 70,
     "tooltip": false
   },
   "group/stats": {
@@ -114,9 +111,9 @@
       "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
     },
     "states": {
-      "critical": 29,
-      "warning": 39,
-      "normal": 79,
+      "critical": 35,
+      "warning": 40,
+      "normal": 80,
       "charged": 100
     },
     "tooltip-format": "{timeTo}\nCycles: {cycles}\nHealth: {health}%",
@@ -145,17 +142,22 @@
     "tooltip": false,
     "on-click": "systemctl poweroff"
   },
+  "custom/logout": {
+    "format": "󰍃",
+    "tooltip": false,
+    "on-click": "hyprctl dispatch exit"
+  },
+  "custom/reboot": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "reboot"
+},
   "group/power": {
     "orientation": "horizontal",
-    "modules": ["custom/sleep", "custom/poweroff"],
+    "modules": ["custom/sleep", "custom/poweroff", "custom/reboot", "custom/logout"],
     "drawer": {
       "transition-duration": 250,
       "transition-left-to-right": false
     }
-  },
-  "custom/hostname": {
-    "interval": "once",
-    "tooltip": false,
-    "exec": "echo \"$(whoami)@$(cat /proc/sys/kernel/hostname)\""
   }
 }

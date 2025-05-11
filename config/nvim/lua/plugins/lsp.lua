@@ -17,10 +17,7 @@ local ensure_installed = {
     "html",
     "lua_ls",
     "ts_ls",
-    "gopls",
     "angularls",
-    -- "tailwindcss",
-    "pyright",
     "bashls",
 }
 
@@ -63,20 +60,12 @@ local config = function()
         return orig_util_open_floating_preview(contents, syntax, opts, ...)
     end
 
-    -- lspconfig.tailwindcss.setup({
-    --     capabilities = capabilities
-    -- })
-
     lspconfig.lua_ls.setup({
         capabilities = capabilities,
     })
 
     lspconfig.angularls.setup({
         capabilities = capabilities
-    })
-
-    lspconfig.gopls.setup({
-        capabilities = capabilities,
     })
 
     lspconfig.cssls.setup({
@@ -93,10 +82,6 @@ local config = function()
     })
 
     lspconfig.ts_ls.setup({
-        capabilities = capabilities,
-    })
-
-    lspconfig.pyright.setup({
         capabilities = capabilities,
     })
 

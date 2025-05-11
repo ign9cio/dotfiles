@@ -19,11 +19,21 @@
   }
 }
 
+/* BASE CONTAINER STYLES */
+#custom-music,
+#power-profiles-daemon,
+#cpu, #memory, #disk, #temperature,
+#bluetooth, #network, #pulseaudio, #battery,
+#clock {
+  background: @surface;
+  color: @text;
+}
+
 /* GENERAL */
 * {
   border: none;
   border-radius: 0;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   min-height: 28px;
   min-width: 20px;
@@ -60,7 +70,7 @@ window#waybar {
   animation-iteration-count: infinite;
   animation-direction: alternate;
 }
-#workspaces button.focused {
+#workspaces button.active {
   color: @text;
 }
 
@@ -70,19 +80,12 @@ window#waybar {
   /* padding-top: 5px; */
 }
 #custom-music {
-  font-size: 13px;
-  background: @surface;
-  color: @text;
-  border-radius: 10px;
   padding: 0 15px 0 15px;
   margin-right: 5px;
 }
 
 /* POWER PROFILES */
 #power-profiles-daemon {
-  font-size: 14px;
-  background: @surface;
-  color: @text;
   border-radius: 10px;
   padding: 0 13px 0 13px;
   margin-right: 5px;
@@ -98,14 +101,6 @@ window#waybar {
 }
 
 /* STATS GROUP */
-#cpu,
-#memory,
-#temperature,
-#disk {
-  font-size: 14px;
-  background: @surface;
-  color: @text;
-}
 #cpu {
   border-radius: 10px 0 0 10px;
   padding: 0 7px 0 17px;
@@ -128,14 +123,6 @@ window#waybar {
 }
 
 /* MAIN INFO GROUP */
-#battery,
-#network,
-#bluetooth,
-#pulseaudio {
-  font-size: 14px;
-  background: @surface;
-  color: @text-alt;
-}
 #bluetooth {
   border-radius: 10px 0 0 10px;
   padding: 0 10px 0 17px;
@@ -164,37 +151,44 @@ window#waybar {
 
 /* CLOCK */
 #clock {
-  font-size: 14px;
-  background: @surface;
-  color: @text;
   border-radius: 10px;
   padding: 0 13px 0 13px;
+  margin-right: 5px;
 }
 
 /* POWER GROUP */
 #custom-sleep {
   margin-right: 7px;
-  margin-left: 9px;
   color: @gold;
 }
 #custom-poweroff {
-  margin-left: 12px;
   color: @love;
+  margin-right: 3px;
+  margin-left: 3px;
+}
+#custom-logout {
+  color: @foam;
+  margin-right: 3px;
+  margin-left: 3px;
+}
+#custom-reboot {
+  margin-right: 3px;
+  margin-left:3px;
 }
 #custom-sleep,
 #custom-poweroff,
-#custom-hostname,
-#mode,
-#tray {
-  /* padding-top: 5px; */
+#custom-logout,
+#custom-reboot {
+  font-size: 14px;
 }
 
 /* VERTICAL MARGINS */
 #custom-music,
 #cpu, #memory, #disk, #temperature,
 #power-profiles-daemon,
+#tray,
 #bluetooth, #network, #pulseaudio, #battery,
 #clock,
-#custom-sleep, #custom-poweroff {
+#custom-sleep, #custom-logout, #custom-poweroff, #custom-reboot {
   margin-top: 5px;
 }

@@ -13,8 +13,6 @@ sudo pacman -S ansible \
     fzf \
     ripgrep \
     neovim \
-    kitty \
-    go \
     eza \
     neofetch \
     btop \
@@ -33,11 +31,12 @@ sudo pacman -S ansible \
     discord \
     unzip \
     wl-clipboard \
-    xdg-desktop-portal \
-    xdg-desktop-portal-wlr \
-    tldr \
     spotify-launcher \
-    power-profiles-daemon
+    power-profiles-daemon \
+    brightnessctl \
+    hyprpaper \
+    inotify-tools \
+    waybar
 
 # ENABLE SERVICE
 sudo systemctl enable docker
@@ -60,12 +59,9 @@ rm -rf yay-bin
 
 # NODE
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+\. "$HOME/.nvm/nvm.sh"
 nvm install 22
 node -v
-npm -v
 
 # STARSHIP
 curl -sS https://starship.rs/install.sh | sh
