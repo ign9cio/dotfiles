@@ -41,6 +41,9 @@ sudo pacman -S ansible \
     hyprlock \
     fprintd
 
+# DOCKER THINGY
+sudo usermod -aG docker $USER
+
 # ENABLE SERVICE
 sudo systemctl enable docker
 sudo systemctl enable bluetooth
