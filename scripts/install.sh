@@ -11,6 +11,7 @@ git config --global user.email ig.peralta@proton.me
 sudo pacman -S ansible \
     zsh \
     fzf \
+    pavucontrol \
     ripgrep \
     neovim \
     eza \
@@ -36,7 +37,9 @@ sudo pacman -S ansible \
     brightnessctl \
     hyprpaper \
     inotify-tools \
-    waybar
+    waybar \
+    hyprlock \
+    fprintd
 
 # ENABLE SERVICE
 sudo systemctl enable docker

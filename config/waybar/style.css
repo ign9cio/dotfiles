@@ -166,7 +166,7 @@ window#waybar {
   margin-right: 3px;
   margin-left: 3px;
 }
-#custom-logout {
+#custom-lock {
   color: @foam;
   margin-right: 3px;
   margin-left: 3px;
@@ -177,7 +177,7 @@ window#waybar {
 }
 #custom-sleep,
 #custom-poweroff,
-#custom-logout,
+#custom-lock,
 #custom-reboot {
   font-size: 14px;
 }
@@ -189,6 +189,6 @@ window#waybar {
 #tray,
 #bluetooth, #network, #pulseaudio, #battery,
 #clock,
-#custom-sleep, #custom-logout, #custom-poweroff, #custom-reboot {
+#custom-sleep, #custom-lock, #custom-poweroff, #custom-reboot {
   margin-top: 5px;
 }

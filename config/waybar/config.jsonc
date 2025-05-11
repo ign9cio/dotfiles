@@ -135,17 +135,17 @@
   "custom/sleep": {
     "format": "󰤄",
     "tooltip": false,
-    "on-click": "systemctl sleep"
+    "on-click": "systemctl sleep && hyprlock -q"
   },
   "custom/poweroff": {
     "format": "⏻",
     "tooltip": false,
     "on-click": "systemctl poweroff"
   },
-  "custom/logout": {
-    "format": "󰍃",
+  "custom/lock": {
+    "format": "",
     "tooltip": false,
-    "on-click": "hyprctl dispatch exit"
+    "on-click": "hyprlock -q"
   },
   "custom/reboot": {
     "format": "",
@@ -154,7 +154,7 @@
 },
   "group/power": {
     "orientation": "horizontal",
-    "modules": ["custom/sleep", "custom/poweroff", "custom/reboot", "custom/logout"],
+    "modules": ["custom/sleep", "custom/poweroff", "custom/reboot", "custom/lock"],
     "drawer": {
       "transition-duration": 250,
       "transition-left-to-right": false
