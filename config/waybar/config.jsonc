@@ -113,7 +113,7 @@
     "states": {
       "critical": 35,
       "warning": 40,
-      "normal": 80,
+      "normal": 79,
       "charged": 100
     },
     "tooltip-format": "{timeTo}\nCycles: {cycles}\nHealth: {health}%",
