@@ -176,3 +176,17 @@
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/waybar"
         state: link
         force: true
+
+    # dunst
+    - name: Remove existing dunst directory
+      file:
+        path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/dunst"
+        state: absent
+      ignore_errors: yes
+
+    - name: Create symlink for dunst
+      file:
+        src: "{{ playbook_dir }}/config/dunst"
+        dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/dunst"
+        state: link
+        force: true
