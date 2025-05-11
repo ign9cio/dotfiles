@@ -132,10 +132,10 @@
     "on-click-right": "playerctl next",
     "on-click-middle": "playerctl previous"
   },
-  "custom/sleep": {
+  "custom/suspend": {
     "format": "󰤄",
     "tooltip": false,
-    "on-click": "systemctl sleep && hyprlock -q"
+    "on-click": "systemctl suspend && hyprlock -q"
   },
   "custom/poweroff": {
     "format": "",
@@ -154,7 +154,7 @@
 },
   "group/power": {
     "orientation": "horizontal",
-    "modules": ["custom/sleep", "custom/poweroff", "custom/reboot", "custom/lock"],
+    "modules": ["custom/suspend", "custom/poweroff", "custom/reboot", "custom/lock"],
     "drawer": {
       "transition-duration": 250,
       "transition-left-to-right": false

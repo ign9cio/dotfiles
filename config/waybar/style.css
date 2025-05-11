@@ -154,7 +154,7 @@ window#waybar {
 }
 
 /* POWER GROUP */
-#custom-sleep {
+#custom-suspend {
   margin-right: 8px;
   color: @gold;
 }
@@ -172,7 +172,7 @@ window#waybar {
   margin-right: 3px;
   margin-left:3px;
 }
-#custom-sleep,
+#custom-suspend,
 #custom-poweroff,
 #custom-lock,
 #custom-reboot {
@@ -186,6 +186,6 @@ window#waybar {
 #tray,
 #bluetooth, #network, #pulseaudio, #battery,
 #clock,
-#custom-sleep, #custom-lock, #custom-poweroff, #custom-reboot {
+#custom-suspend, #custom-lock, #custom-poweroff, #custom-reboot {
   margin-top: 8px;
 }
