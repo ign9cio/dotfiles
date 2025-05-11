@@ -187,5 +187,5 @@ window#waybar {
 #bluetooth, #network, #pulseaudio, #battery,
 #clock,
 #custom-sleep, #custom-lock, #custom-poweroff, #custom-reboot {
-  margin-top: 10px;
+  margin-top: 8px;
 }
