@@ -29,7 +29,6 @@ def truncate_title(title, max_length=30):
 def main():
     player = 'spotify'
 
-    icon = ""
     status = get_player_metadata(player, '{{lc(status)}}')
 
     title = get_player_metadata(player, '{{xesam:title}}')
@@ -43,6 +42,11 @@ def main():
     tooltip = f'󰎇 {title}\\n󰠃 {artist}'
     if album:
         tooltip += f'\\n󰀥 {album}'
+
+    if status == 'paused':
+        icon = ""
+    else:
+        icon = ""
 
     print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
 
