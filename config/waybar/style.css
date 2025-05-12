@@ -54,7 +54,7 @@ window#waybar {
 
 /* WORKSPACES */
 #workspaces {
-  margin-left: 10px;
+  margin-left: 8px;
   margin-right: 8px;
   padding-top: 10px;
 }
@@ -150,12 +150,12 @@ window#waybar {
 #clock {
   border-radius: 10px;
   padding: 0 13px 0 13px;
-  margin-right: 5px;
+  margin-right: 10px;
 }
 
 /* POWER GROUP */
 #custom-suspend {
-  margin-right: 8px;
+  margin-right: 10px;
   color: @gold;
 }
 #custom-poweroff {
