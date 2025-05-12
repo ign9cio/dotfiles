@@ -55,7 +55,7 @@ window#waybar {
 /* WORKSPACES */
 #workspaces {
   margin-left: 10px;
-  margin-right: 5px;
+  margin-right: 8px;
   padding-top: 10px;
 }
 #workspaces button {
