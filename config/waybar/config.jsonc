@@ -103,18 +103,17 @@
   },
   "battery": {
     "format": "{icon} {capacity}%",
-    "format-charging": "{icon} {capacity}%",
-    "format-plugged": " {capacity}%",
-    "format-alt": "{time} {icon}",
+    "format-alt": "{icon}",
     "format-icons": {
       "discharging": ["󰂃", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"]
+      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"],
+      "plugged": [""]
     },
     "states": {
       "critical": 35,
       "warning": 40,
-      "normal": 79,
-      "charged": 100
+      "normal": 84,
+      "full": 100
     },
     "tooltip-format": "{timeTo}\nCycles: {cycles}\nHealth: {health}%",
     "interval": 3

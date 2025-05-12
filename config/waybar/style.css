@@ -142,8 +142,11 @@ window#waybar {
 #battery.normal {
   color: @text;
 }
-#battery.charged {
+#battery.full {
   color: @foam;
+}
+#battery.plugged {
+  color: @iris;
 }
 
 /* CLOCK */
