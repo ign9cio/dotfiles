@@ -4,16 +4,16 @@
 [global]
 # Display
 follow = mouse
-width = 350
+width = 400
 height = (0, 300)
-origin = top-right
-offset = (35, 35)
+origin = bottom-right
+offset = (15, 15)
 indicate_hidden = yes
 notification_limit = 5
 gap_size = 12
-padding = 12
-horizontal_padding = 20
-frame_width = 1
+padding = 15
+horizontal_padding = 15
+frame_width = 2
 sort = no
 
 # Progress bar
@@ -21,12 +21,11 @@ progress_bar_frame_width = 0
 progress_bar_corner_radius = 3
 
 # Colors
-foreground = "#cdd1dc"
-frame_color = "#2d303c"
-highlight = "#2274d5, #82aad9"
+foreground = "#e0def4"
+background = "#191724B3"
 
 # Text
-font = FiraCode Nerd Font
+font = FiraCode Nerd Font 10
 markup = full
 format = "<small>%a</small>\n<b>%s</b>\n%b"
 alignment = left
@@ -36,14 +35,14 @@ hide_duplicate_count = false
 
 # Icon
 icon_position = left
-min_icon_size = 54
-max_icon_size = 80
+min_icon_size = 64
+max_icon_size = 64
 icon_path = /usr/share/icons/Arc/status/96:/usr/share/icons/Arc/status/symbolic
-icon_corner_radius = 4
+icon_corner_radius = 3
 
 # Misc/Advanced
 dmenu = wofi --show drun --prompt 'Open with'
-corner_radius = 10
+corner_radius = 5
 
 # Mouse
 mouse_left_click = close_current
@@ -51,17 +50,17 @@ mouse_middle_click = do_action, close_current
 mouse_right_click = close_all
 
 [urgency_low]
-background = "#383c4af0"
-timeout = 3
+frame_color = "#e0def4"
+timeout = 4
 
 [urgency_normal]
-background = "#383c4af0"
+frame_color = "#e0def4"
 timeout = 8
 
 [urgency_critical]
-background = "#9b4d4bf0"
-frame_color = "#ab6d6b"
+frame_color = "#eb6f92"
 highlight = "#eb4d4b"
+foreground = "#eb6f92"
 timeout = 0
 
 # Rules
@@ -70,4 +69,8 @@ fullscreen = delay
 
 [fullscreen_show_critical]
 msg_urgency = critical
+fullscreen = show
+
+[fullscreen_show_normal]
+msg_urgency = normal
 fullscreen = show
