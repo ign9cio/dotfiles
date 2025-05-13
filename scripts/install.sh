@@ -123,22 +123,22 @@ setup_ssh_services() {
 }
 
 main() {
-    # create_directories
-    # setup_git
-    # install_packages
-    # setup_docker
-    # enable_services
-    # set_zsh_default
-    # install_lazydocker
-    # install_yay
-    # install_postman
-    # install_node
-    # install_starship
-    # install_atuin
-    # remove_ly
+    create_directories
+    setup_git
+    install_packages
+    setup_docker
+    enable_services
+    set_zsh_default
+    install_lazydocker
+    install_yay
+    install_postman
+    install_node
+    install_starship
+    install_atuin
+    remove_ly
     setup_autologin
     fix_fprintd_restart
-    # autostart_hyprland
+    autostart_hyprland
     setup_ssh_services
 
     log "Setup complete!"
