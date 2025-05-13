@@ -1,6 +1,5 @@
 [Unit]
 Description=SSH Agent
-After=default.target
 
 [Service]
 Type=simple
@@ -9,3 +8,4 @@ ExecStart=/usr/bin/ssh-agent -D -a %t/ssh-agent.socket
 
 [Install]
 WantedBy=default.target
+
