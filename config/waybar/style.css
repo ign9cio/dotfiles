@@ -143,8 +143,11 @@ window#waybar {
 #battery.normal {
   color: @text;
 }
-#battery.full {
+#battery.charged {
   color: @foam;
+}
+#battery.full {
+  color: @iris;
 }
 #battery.plugged {
   color: @iris;
