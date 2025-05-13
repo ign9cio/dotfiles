@@ -30,16 +30,6 @@ local config = function()
     mason.setup(mason_opts)
     mason_lspconfig.setup({ ensure_installed = ensure_installed, automatic_installation = true })
 
-    lspconfig.lua_ls.setup({
-        capabilities = capabilities,
-        settings = {
-            Lua = {
-                diagnostics = {
-                    globals = { "vim", "describe", "it", "before_each", "after_each" },
-                },
-            },
-        },
-    })
 
     local border = {
         { "┏", "FloatBorder" }, -- upper left
@@ -62,6 +52,13 @@ local config = function()
 
     lspconfig.lua_ls.setup({
         capabilities = capabilities,
+        settings = {
+            Lua = {
+                diagnostics = {
+                    globals = { "vim", "describe", "it", "before_each", "after_each" },
+                },
+            },
+        },
     })
 
     lspconfig.angularls.setup({
