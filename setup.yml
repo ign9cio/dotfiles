@@ -135,20 +135,6 @@
         state: link
         force: true
 
-    # sway
-    # - name: Remove existing sway directory
-    #   file:
-    #     path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sway"
-    #     state: absent
-    #   ignore_errors: yes
-
-    # - name: Create symlink for sway
-    #   file:
-    #     src: "{{ playbook_dir }}/{{ hostname.stdout }}/sway"
-    #     dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.config/sway"
-    #     state: link
-    #     force: true
-
     # hyprland
     - name: Remove existing hyprland directory
       file:

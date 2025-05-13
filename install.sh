@@ -3,8 +3,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-USER_HOME="$HOME"
-TARGET_USER="$USER"
+CONFIG_DIR="$HOME/.config"
 DOTFILES_DIR="$HOME/sarcophagus/dotfiles"
 
 log() {
@@ -17,7 +16,7 @@ run_cmd() {
 
 create_directories() {
     log "Creating directories..."
-    mkdir -p "$USER_HOME"/{principia,duoc,screenshots}
+    mkdir -p "$HOME"/{principia,duoc,screenshots}
 }
 
 setup_git() {
@@ -40,7 +39,7 @@ install_packages() {
 
 setup_docker() {
     log "Setting up Docker..."
-    sudo usermod -aG docker "$TARGET_USER"
+    sudo usermod -aG docker "$USER"
     sudo systemctl enable --now docker
 }
 
@@ -110,23 +109,61 @@ fix_fprintd_restart() {
 
 autostart_hyprland() {
     log "Setting up Hyprland autostart via systemd..."
-    sudo ln -sf "$DOTFILES_DIR/system/hyprland.service" "$USER_HOME/.config/systemd/user/hyprland.service"
+    sudo ln -sf "$DOTFILES_DIR/system/hyprland.service" "$CONFIG_DIR/systemd/user/hyprland.service"
     systemctl --user enable --now hyprland.service
 }
 
 setup_docker_notify() {
     log "Setting up Docker Notify..."
-    sudo ln -sf "$DOTFILES_DIR/system/docker-notify.service" "$USER_HOME/.config/systemd/user/docker-notify.service"
+    sudo ln -sf "$DOTFILES_DIR/system/docker-notify.service" "$CONFIG_DIR/systemd/user/docker-notify.service"
+    chmod +x "$DOTFILES_DIR/system/scripts/docker_notify.sh"
     systemctl --user enable --now docker-notify.service
 }
 
 setup_ssh_services() {
     log "Setting up SSH Agent and SSH Add services..."
-    sudo ln -sf "$DOTFILES_DIR/system/ssh-agent.service" "$USER_HOME/.config/systemd/user/ssh-agent.service"
-    sudo ln -sf "$DOTFILES_DIR/system/ssh-add.service" "$USER_HOME/.config/systemd/user/ssh-add.service"
+    sudo ln -sf "$DOTFILES_DIR/system/ssh-agent.service" "$CONFIG_DIR/systemd/user/ssh-agent.service"
+    sudo ln -sf "$DOTFILES_DIR/system/ssh-add.service" "$CONFIG_DIR/systemd/user/ssh-add.service"
     systemctl --user enable --now ssh-agent.service
     systemctl --user enable --now ssh-add.service
 }
+
+create_symlink() {
+  local src="$1"
+  local dest="$2"
+  if [ -e "$dest" ]; then
+    echo "Removing existing $dest"
+    rm -rf "$dest"
+  fi
+  echo "Creating symlink from $src to $dest"
+  ln -sf "$src" "$dest"
+}
+
+setup_dotfiles() {
+  # array of source-destination pairs (src:dest)
+  declare -A symlinks=(
+    ["$DOTFILES_DIR/config/zsh/zshrc"]="$HOME/.zshrc"
+    ["$DOTFILES_DIR/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
+    ["$DOTFILES_DIR/config/nvim"]="$CONFIG_DIR/nvim"
+    ["$DOTFILES_DIR/config/kitty"]="$CONFIG_DIR/kitty"
+    ["$DOTFILES_DIR/config/zellij"]="$CONFIG_DIR/zellij"
+    ["$DOTFILES_DIR/config/btop"]="$CONFIG_DIR/btop"
+    ["$DOTFILES_DIR/config/atuin"]="$CONFIG_DIR/atuin"
+    ["$DOTFILES_DIR/config/wofi"]="$CONFIG_DIR/wofi"
+    ["$DOTFILES_DIR/scripts/sessionizer.sh"]="$HOME/.sessionizer.sh"
+    ["$DOTFILES_DIR/config/hypr"]="$CONFIG_DIR/hypr"
+    ["$DOTFILES_DIR/config/waybar"]="$CONFIG_DIR/waybar"
+    ["$DOTFILES_DIR/config/dunst"]="$CONFIG_DIR/dunst"
+  )
+
+  for src in "${!symlinks[@]}"; do
+    dest="${symlinks[$src]}"
+    create_symlink "$src" "$dest"
+  done
+
+  log "Dotfiles setup complete!"
+}
+
 
 main() {
     # create_directories
@@ -142,11 +179,12 @@ main() {
     # install_starship
     # install_atuin
     # remove_ly
-    # setup_autologin
-    # fix_fprintd_restart
-    # autostart_hyprland
+    setup_autologin
+    fix_fprintd_restart
+    autostart_hyprland
     setup_docker_notify
-    # setup_ssh_services
+    setup_ssh_services
+    setup_dotfiles
 
     log "Setup complete!"
 }
