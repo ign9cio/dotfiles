@@ -37,7 +37,7 @@
   },
   "memory": {
     "interval": 2,
-    "format": " {used}GiB",
+    "format": " {percentage}%",
     "tooltip-format": "Used: {used}GiB\nAvailable: {avail}GiB\nTotal: {total}GiB"
   },
   "disk": {
@@ -62,7 +62,7 @@
   "clock": {
     "interval": 60,
     "format": "{:%H:%M}",
-    "tooltip-format": "{:%A\n %D}",
+    "tooltip-format": "{:%A  %d/%m/%Y}\n\n{calendar}",
   },
   "network": {
     "format-wifi": "󰒢 {bandwidthDownBytes}",

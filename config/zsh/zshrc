@@ -10,9 +10,8 @@ zstyle ':completion:*' menu no
 
 # aliases
 alias ls='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --group-directories-first'
-alias la='eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first'
+alias la='eza --color=always --long --git --icons=always --no-time --no-user --all --group-directories-first'
 alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions --all --tree --level=3 --group-directories-first'
-alias bat="batcat"
 alias venv="source .venv/bin/activate"
 alias icat="kitten icat"
 alias kill-sessions="zellij kill-all-sessions"

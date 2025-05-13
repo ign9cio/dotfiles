@@ -40,12 +40,13 @@
   font-family: 'FiraCode Nerd Font Propo';
 }
 tooltip {
-  background: @base;
+  background: alpha(@surface, 1);
+  border: solid 1px alpha(@muted, 0.8);
+  border-radius: 10px;
+  color: @text;
 }
 tooltip * {
-  background: @base;
-  color: @text;
-  border-radius: 10px;
+  background: transparent;
 }
 window#waybar {
   background: alpha(@base, 0);
@@ -60,7 +61,7 @@ window#waybar {
 }
 #workspaces button {
   all: unset;
-  padding: 0px 5px 0px 5px;
+  padding: 0px 4px 0px 4px;
   color: @muted;
 }
 #workspaces button.urgent {
