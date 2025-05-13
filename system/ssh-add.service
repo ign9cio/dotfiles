@@ -1,0 +1,12 @@
+[Unit]
+Description=Add SSH Keys to Agent
+Requires=ssh-agent.service
+After=ssh-agent.service
+
+[Service]
+Type=oneshot
+Environment=SSH_AUTH_SOCK=%t/ssh-agent.socket
+ExecStart=/usr/bin/ssh-add /home/physx/.ssh/github
+
+[Install]
+WantedBy=default.target

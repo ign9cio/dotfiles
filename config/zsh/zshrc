@@ -1,6 +1,5 @@
-# ssh-agent
-eval $(ssh-agent -s) >/dev/null
-ssh-add ~/.ssh/github >/dev/null 2>&1
+# SSH SOCKET
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 # completions
 zstyle ':completion:*:git-checkout:*' sort false
@@ -17,11 +16,6 @@ alias icat="kitten icat"
 alias kill-sessions="zellij kill-all-sessions"
 alias delete-sessions="zellij delete-all-sessions"
 alias docker-compose="docker compose"
-alias downloads="cd ~/Downloads"
-alias sarcophagus="cd ~/sarcophagus"
-# alias principia="cd ~/principia"
-alias duoc="cd ~/duoc"
-alias spotify="spotify_player"
 
 # fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
@@ -34,10 +28,6 @@ export FZF_DEFAULT_OPTS="
 
 # path
 export PATH=$PATH:/usr/local/go/bin
-export BAT_CONFIG_PATH="$HOME/.config/bat/bat.conf"
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # list zellij sessions
 zellij_sessions() {
@@ -60,5 +50,3 @@ eval "$(starship init zsh)"
 . "$HOME/.atuin/bin/env"
 
 eval "$(atuin init zsh)"
-
-export ATAC_KEY_BINDINGS=~/.config/atac/keybindings/vim.toml

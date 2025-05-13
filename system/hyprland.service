@@ -1,0 +1,14 @@
+[Unit]
+Description=Start Hyprland Wayland Compositor
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/Hyprland
+Restart=always
+Environment=XDG_SESSION_TYPE=wayland
+Environment=MOZ_ENABLE_WAYLAND=1
+Environment=QT_QPA_PLATFORM=wayland
+Environment=SDL_VIDEODRIVER=wayland
+
+[Install]
+WantedBy=default.target
