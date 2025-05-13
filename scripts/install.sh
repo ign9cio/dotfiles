@@ -114,6 +114,12 @@ autostart_hyprland() {
     systemctl --user enable --now hyprland.service
 }
 
+setup_docker_notify() {
+    log "Setting up Docker Notify..."
+    sudo ln -sf "$DOTFILES_DIR/system/docker-notify.service" "$USER_HOME/.config/systemd/user/docker-notify.service"
+    systemctl --user enable --now docker-notify.service
+}
+
 setup_ssh_services() {
     log "Setting up SSH Agent and SSH Add services..."
     sudo ln -sf "$DOTFILES_DIR/system/ssh-agent.service" "$USER_HOME/.config/systemd/user/ssh-agent.service"
@@ -123,23 +129,24 @@ setup_ssh_services() {
 }
 
 main() {
-    create_directories
-    setup_git
-    install_packages
-    setup_docker
-    enable_services
-    set_zsh_default
-    install_lazydocker
-    install_yay
-    install_postman
-    install_node
-    install_starship
-    install_atuin
-    remove_ly
-    setup_autologin
-    fix_fprintd_restart
-    autostart_hyprland
-    setup_ssh_services
+    # create_directories
+    # setup_git
+    # install_packages
+    # setup_docker
+    # enable_services
+    # set_zsh_default
+    # install_lazydocker
+    # install_yay
+    # install_postman
+    # install_node
+    # install_starship
+    # install_atuin
+    # remove_ly
+    # setup_autologin
+    # fix_fprintd_restart
+    # autostart_hyprland
+    setup_docker_notify
+    # setup_ssh_services
 
     log "Setup complete!"
 }
