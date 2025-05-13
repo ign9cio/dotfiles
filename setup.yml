@@ -130,7 +130,7 @@
     # sessionizer
     - name: Create symlink for sessionizer
       file:
-        src: "{{ playbook_dir }}/config/sessionizer/sessionizer.sh"
+        src: "{{ playbook_dir }}/scripts/sessionizer.sh"
         dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.sessionizer.sh"
         state: link
         force: true
