@@ -23,13 +23,14 @@ local ensure_installed = {
 
 local config = function()
     local lspconfig = require("lspconfig")
-    local capabilities = require("cmp_nvim_lsp").default_capabilities()
     local mason = require("mason")
     local mason_lspconfig = require("mason-lspconfig")
 
     mason.setup(mason_opts)
-    mason_lspconfig.setup({ ensure_installed = ensure_installed, automatic_installation = true })
-
+    mason_lspconfig.setup({
+        ensure_installed = ensure_installed,
+        automatic_installation = true,
+    })
 
     local border = {
         { "┏", "FloatBorder" }, -- upper left
@@ -49,42 +50,6 @@ local config = function()
         opts.border = opts.border or border
         return orig_util_open_floating_preview(contents, syntax, opts, ...)
     end
-
-    lspconfig.lua_ls.setup({
-        capabilities = capabilities,
-        settings = {
-            Lua = {
-                diagnostics = {
-                    globals = { "vim", "describe", "it", "before_each", "after_each" },
-                },
-            },
-        },
-    })
-
-    lspconfig.angularls.setup({
-        capabilities = capabilities
-    })
-
-    lspconfig.cssls.setup({
-        capabilities = capabilities,
-        settings = {
-            less = {
-                enable = true
-            }
-        }
-    })
-
-    lspconfig.html.setup({
-        capabilities = capabilities,
-    })
-
-    lspconfig.ts_ls.setup({
-        capabilities = capabilities,
-    })
-
-    lspconfig.bashls.setup({
-        capabilities = capabilities,
-    })
 
     local kind_icons = {
         Text = "",
