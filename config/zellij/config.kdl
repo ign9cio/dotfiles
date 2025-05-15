@@ -18,6 +18,7 @@ theme "rose-pine"
 simplified_ui true
 default_layout "zjstatusbar"
 pane_frames false
+default_shell "zsh"
 
 keybinds {
     normal {
