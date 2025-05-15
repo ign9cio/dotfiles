@@ -102,11 +102,6 @@ setup_autologin() {
     sudo cp -f "$DOTFILES_DIR/system/autologin.conf" "/etc/systemd/system/getty@tty1.service.d/autologin.conf"
 }
 
-fix_fprintd_restart() {
-    log "Fixing fprintd service restart behavior..."
-    sudo cp -f "$DOTFILES_DIR/system/fprintd.override.conf" "/etc/systemd/system/fprintd.service.d/override.conf"
-}
-
 autostart_hyprland() {
     log "Setting up Hyprland autostart via systemd..."
     sudo ln -sf "$DOTFILES_DIR/system/hyprland.service" "$CONFIG_DIR/systemd/user/hyprland.service"
@@ -180,7 +175,6 @@ main() {
     install_atuin
     remove_ly
     setup_autologin
-    fix_fprintd_restart
     autostart_hyprland
     setup_docker_notify
     setup_ssh_services
