@@ -267,6 +267,7 @@ setup_dotfiles() {
         ["$DOTFILES_DIR/config/hypr"]="$CONFIG_DIR/hypr"
         ["$DOTFILES_DIR/config/waybar"]="$CONFIG_DIR/waybar"
         ["$DOTFILES_DIR/config/dunst"]="$CONFIG_DIR/dunst"
+        ["$DOTFILES_DIR/config/environment.d"]="$CONFIG_DIR/environment.d"
     )
 
     for src in "${!symlinks[@]}"; do
