@@ -142,7 +142,7 @@ install_misc_tools() {
     log "Installing lazydocker..."
     local lazydocker_install_script
     lazydocker_install_script=$(curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh)
-    run_cmd bash -c "$lazydocker_install_script"
+    bash -c "$lazydocker_install_script"
     # Attempt to move to a system PATH, ignore if it fails
     sudo mv ~/.local/bin/lazydocker /usr/local/bin || warn "Could not move lazydocker to /usr/local/bin"
     run_cmd rm -rf ~/.local/bin/lazydocker # Clean up potentially lingering binary
@@ -150,7 +150,7 @@ install_misc_tools() {
     log "Installing Node.js via NVM..."
     local nvm_install_script
     nvm_install_script=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh)
-    run_cmd bash -c "$nvm_install_script"
+    bash -c "$nvm_install_script"
     # Source NVM for the current shell to use it immediately
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -165,12 +165,12 @@ install_misc_tools() {
     log "Installing Starship prompt..."
     local starship_install_script
     starship_install_script=$(curl -sS https://starship.rs/install.sh)
-    run_cmd bash -c "$starship_install_script -- -y"
+    sh -c "$starship_install_script -- -y"
 
     log "Installing Atuin..."
     local atuin_install_script
     atuin_install_script=$(curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh)
-    run_cmd bash -c "$atuin_install_script"
+    bash -c "$atuin_install_script"
 }
 
 configure_login_and_display() {
@@ -301,3 +301,5 @@ main() {
     log "All setup steps completed!"
     log "Please consider logging out and back in for changes to take effect (especially shell changes and Docker group membership)."
 }
+
+main
