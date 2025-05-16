@@ -47,6 +47,8 @@ def main():
         icon = ""
     else:
         icon = ""
+    if not title:
+        tooltip = "loading..."
 
     print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
 
