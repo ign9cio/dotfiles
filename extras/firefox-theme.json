@@ -1,0 +1,39 @@
+{
+  "manifest_version": 2,
+  "version": "1.0",
+  "name": "rose-pine modified",
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        "images/bg-000-5672c42860d5b06e1058dc477397f3ef.svg"
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "top"
+      ],
+      "additional_backgrounds_tiling": [
+        "repeat"
+      ]
+    },
+    "colors": {
+      "toolbar": "rgb(31, 29, 46)",
+      "toolbar_text": "rgb(224, 222, 244)",
+      "frame": "rgb(25, 23, 36)",
+      "tab_background_text": "rgb(224, 222, 244)",
+      "toolbar_field": "rgb(38, 35, 58)",
+      "toolbar_field_text": "rgb(224, 222, 244)",
+      "tab_line": "rgb(31, 29, 46)",
+      "popup": "rgb(31, 29, 46)",
+      "popup_text": "rgb(224, 222, 244)",
+      "ntp_background": "rgb(25, 23, 36)",
+      "toolbar_bottom_separator": "rgb(31, 29, 46)",
+      "tab_loading": "rgb(31, 29, 46)"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{aeb58bd0-c2ff-4a2c-ae77-d994f7d4147a}"
+    }
+  }
+}
