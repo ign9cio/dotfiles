@@ -59,7 +59,7 @@ window#waybar {
   color: @foam;
   font-size: 17px;
   margin-left: 15px;
-  margin-right: 13px;
+  margin-right: 10px;
 }
 
 /* STATS GROUP */
@@ -160,12 +160,12 @@ window#waybar {
 #clock {
   border-radius: 7px;
   padding: 0 13px 0 13px;
-  margin-right: 12px;
+  margin-right: 10px;
 }
 
 /* POWER GROUP */
 #custom-suspend {
-  margin-right: 13px;
+  margin-right: 12px;
   color: @gold;
 }
 #custom-poweroff {

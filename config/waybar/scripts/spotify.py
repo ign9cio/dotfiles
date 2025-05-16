@@ -17,7 +17,7 @@ def get_player_metadata(player, metadata_field):
         )
         return result.stdout.strip()
     except subprocess.CalledProcessError:
-        return ''
+        return 'loading...'
 
 
 def truncate_title(title, max_length=30):
@@ -47,8 +47,6 @@ def main():
         icon = ""
     else:
         icon = ""
-    if not title:
-        tooltip = "loading..."
 
     print(f'{{"text": "{icon} {title}", "tooltip": "{tooltip}"}}')
 

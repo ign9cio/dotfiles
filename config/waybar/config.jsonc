@@ -8,43 +8,14 @@
   "modules-left": ["custom/logo", "group/stats", "custom/music"],
   "modules-center": ["hyprland/workspaces"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
+
   "custom/logo": {
     "format": "󰣇",
     "return-type": "json",
     "exec": "sh ~/.config/waybar/scripts/specs.sh",
     "interval": 60
+  },
 
-  },
-  "hyprland/workspaces": {
-    "format": "{icon}",
-    "format-icons": {
-      "1": "",
-      "2": "",
-      "3": "",
-      "4": "",
-      "5": "",
-      "6": "",
-      "active": "",
-    },
-    "persistent-workspaces": {
-      "1": [],
-      "2": [],
-      "3": [],
-      "4": [],
-      "5": [],
-      "6": []
-    }
-  },
-  "power-profiles-daemon": {
-    "format": "{icon}",
-    "tooltip": false,
-    "format-icons": {
-      "default": "󰾆",
-      "performance": "󰓅",
-      "balanced": "󰾅",
-      "power-saver": "󰾆"
-    }
-  },
   "cpu": {
     "interval": 2,
     "format": "󰍛 {usage}%"
@@ -66,18 +37,56 @@
     "critical-threshold": 70,
     "tooltip": false
   },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "tooltip": false,
+    "format-icons": {
+      "default": "󰾆",
+      "performance": "󰓅",
+      "balanced": "󰾅",
+      "power-saver": "󰾆"
+    }
+  },
   "group/stats": {
     "orientation": "horizontal",
     "modules": ["cpu", "memory", "temperature", "power-profiles-daemon"],
   },
+
+  "custom/music": {
+    "interval": 1,
+    "return-type": "json",
+    "exec": "~/.config/waybar/scripts/spotify.py",
+    "exec-if": "pgrep spotify",
+    "on-click": "playerctl --player spotify play-pause",
+    "on-click-right": "playerctl next",
+    "on-click-middle": "playerctl previous"
+  },
+
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "",
+      "2": "",
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "active": "",
+    },
+    "persistent-workspaces": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": []
+    }
+  },
+
   "tray": {
     "spacing": 10
   },
-  "clock": {
-    "interval": 60,
-    "format": "{:%H:%M}",
-    "tooltip-format": "{:%A  %d/%m/%Y}\n\n{calendar}",
-  },
+
   "network": {
     "format-wifi": "󰒢 {bandwidthDownBytes}",
     "format-ethernet": "󰈀 {ifname}",
@@ -140,15 +149,13 @@
     "orientation": "horizontal",
     "modules": ["bluetooth", "network", "pulseaudio", "battery"]
   },
-  "custom/music": {
-    "interval": 1,
-    "return-type": "json",
-    "exec": "~/.config/waybar/scripts/spotify.py",
-    "exec-if": "pgrep spotify",
-    "on-click": "playerctl --player spotify play-pause",
-    "on-click-right": "playerctl next",
-    "on-click-middle": "playerctl previous"
+
+  "clock": {
+    "interval": 60,
+    "format": "{:%H:%M}",
+    "tooltip-format": " {:%A, %B %d}\n\n{calendar}",
   },
+
   "custom/suspend": {
     "format": "󰤄",
     "tooltip": false,
