@@ -309,7 +309,6 @@ main() {
 
     setup_system_basics
     install_core_packages
-    remove_unnecessary_packages
     setup_docker
     enable_system_services
     set_default_shell
