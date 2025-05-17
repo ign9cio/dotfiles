@@ -31,4 +31,4 @@ waybar
 hyprlock
 hypridle
 fprintd
-nautilus
+gnome-themes-extra
