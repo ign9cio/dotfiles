@@ -8,6 +8,7 @@ CONFIG_DIR="$HOME/.config"
 DOTFILES_DIR="$HOME/sarcophagus/dotfiles" # Assuming dotfiles are here
 PACMAN_PACKAGES_FILE="packages_pacman.txt"
 YAY_PACKAGES_FILE="packages_yay.txt"
+UNNECESSARY_PACKAGES_FILE="unnecessary_packages.txt"
 
 # --- Logging ---
 log() {
@@ -71,6 +72,25 @@ install_core_packages() {
     else
         warn "No pacman packages listed in $PACMAN_PACKAGES_FILE"
     fi
+}
+
+remove_unnecessary_packages() {
+    log "Removing unnecessary packages..."
+    if [ ! -f "$UNNECESSARY_PACKAGES_FILE" ]; then
+        error "Unnecessary packages file not found: $UNNECESSARY_PACKAGES_FILE"
+        exit 1
+    fi
+
+    local unnecessary_packages
+    readarray -t unnecessary_packages < "$UNNECESSARY_PACKAGES_FILE"
+
+    for pkg in "${unnecessary_packages[@]}"; do
+        if pacman -Qq "$pkg" &> /dev/null; then
+            run_cmd sudo pacman -R --noconfirm "$pkg"
+        else
+            warn "$pkg not found, skipping removal."
+        fi
+    done
 }
 
 setup_docker() {
@@ -289,6 +309,7 @@ main() {
 
     setup_system_basics
     install_core_packages
+    remove_unnecessary_packages
     setup_docker
     enable_system_services
     set_default_shell
