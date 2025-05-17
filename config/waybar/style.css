@@ -43,7 +43,7 @@
 tooltip {
   background: alpha(@base, 1);
   border: solid 2px alpha(@muted, 0.8);
-  border-radius: 10px;
+  border-radius: 5px;
   color: @text;
 }
 tooltip * {
