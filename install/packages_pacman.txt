@@ -31,3 +31,4 @@ waybar
 hyprlock
 hypridle
 fprintd
+nautilus
