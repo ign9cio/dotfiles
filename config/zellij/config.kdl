@@ -19,6 +19,7 @@ simplified_ui true
 default_layout "zjstatusbar"
 pane_frames false
 default_shell "zsh"
+copy_on_select true
 
 keybinds {
     normal {
