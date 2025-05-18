@@ -32,3 +32,4 @@ hyprlock
 hypridle
 fprintd
 gnome-themes-extra
+tldr
