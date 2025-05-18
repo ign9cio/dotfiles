@@ -23,17 +23,12 @@ copy_on_select true
 
 keybinds {
     normal {
-        unbind "Ctrl q"
         unbind "Ctrl h"
         unbind "Ctrl l"
         unbind "Ctrl j"
         unbind "Ctrl k"
-        unbind "Ctrl s"
-        bind "Ctrl n" { SwitchToMode "move"; }
-        bind "Ctrl f" { SwitchToMode "scroll"; }
-        bind "Alt x" { CloseFocus; }
+        bind "Ctrl m" { SwitchToMode "move"; }
         bind "Ctrl d" { Detach; }
-        bind "Alt t" { NewTab; }
     }
     shared_except "locked" {
     bind "Ctrl w" {
