@@ -14,6 +14,7 @@ alias lt='eza --color=always --long --git --no-filesize --icons=always --no-time
 alias venv="source .venv/bin/activate"
 alias icat="kitten icat"
 alias docker-compose="docker compose"
+alias django="python3 manage.py"
 
 # fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
@@ -56,6 +57,14 @@ delete-session() {
         echo "No session selected."
     fi
 }
+attach-session() {
+    session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
+    if [ -n "$session" ]; then
+        zellij attach "$session"
+    else
+        echo "No session selected."
+    fi
+}
 alias list-sessions="zellij list-sessions"
 alias kill-sessions="zellij kill-all-sessions"
 alias delete-sessions="zellij delete-all-sessions"
@@ -70,3 +79,11 @@ eval "$(starship init zsh)"
 . "$HOME/.atuin/bin/env"
 
 eval "$(atuin init zsh)"
+
+# pnpm
+export PNPM_HOME="/home/physx/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
