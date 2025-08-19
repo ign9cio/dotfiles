@@ -1,7 +1,7 @@
 /* COLORS */
 @define-color base #191724;
-@define-color text #e0def4;
 @define-color surface #1f1d2e;
+@define-color text #e0def4;
 @define-color muted #524f67;
 @define-color love #eb6f92;
 @define-color gold #f6c177;
@@ -15,6 +15,7 @@
   50% {
     color: @love;
   }
+
   to {
     color: @love;
   }
@@ -23,8 +24,14 @@
 /* BASE CONTAINER STYLES */
 #custom-music,
 #power-profiles-daemon,
-#cpu, #memory, #disk, #temperature,
-#bluetooth, #network, #pulseaudio, #battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
 #clock {
   background: @surface;
   color: @text;
@@ -40,15 +47,18 @@
   min-width: 20px;
   font-family: 'FiraCode Nerd Font Propo';
 }
+
 tooltip {
   background: alpha(@base, 1);
   border: solid 2px alpha(@muted, 0.8);
   border-radius: 5px;
   color: @text;
 }
+
 tooltip * {
   background: transparent;
 }
+
 window#waybar {
   background: alpha(@base, 1);
   color: @text;
@@ -68,25 +78,31 @@ window#waybar {
   border-radius: 5px 0 0 5px;
   padding: 0 7px 0 16px;
 }
+
 #disk,
 #memory,
 #temperature {
   padding: 0 7px 0 7px;
 }
+
 #power-profiles-daemon {
   border-radius: 0 5px 5px 0;
   padding: 0 12px 0 7px;
   margin-right: 5px;
 }
+
 #power-profiles-daemon.performance {
   color: @love;
 }
+
 #power-profiles-daemon.balanced {
   color: @iris;
 }
+
 #power-profiles-daemon.power-saver {
   color: @foam;
 }
+
 #temperature.critical {
   color: @love;
 }
@@ -103,11 +119,13 @@ window#waybar {
   /* margin-left: 15px; */
   /* margin-right: 8px; */
 }
+
 #workspaces button {
   all: unset;
   padding: 0px 2px 0px 2px;
   color: @muted;
 }
+
 #workspaces button.urgent {
   animation-name: urgent;
   animation-duration: 1s;
@@ -115,6 +133,7 @@ window#waybar {
   animation-iteration-count: infinite;
   animation-direction: alternate;
 }
+
 #workspaces button.active {
   color: @text;
 }
@@ -129,30 +148,38 @@ window#waybar {
   border-radius: 5px 0 0 5px;
   padding: 0 10px 0 17px;
 }
+
 #network,
 #pulseaudio {
   padding: 0 10px 0 10px;
 }
+
 #battery {
   border-radius: 0 5px 5px 0;
   padding: 0 17px 0 10px;
   margin-right: 5px;
 }
+
 #battery.critical {
   color: @love;
 }
+
 #battery.warning {
   color: @gold;
 }
+
 #battery.normal {
   color: @text;
 }
+
 #battery.charged {
   color: @foam;
 }
+
 #battery.full {
   color: @iris;
 }
+
 #battery.plugged {
   color: @iris;
 }
@@ -169,20 +196,24 @@ window#waybar {
   margin-right: 12px;
   color: @gold;
 }
+
 #custom-poweroff {
   color: @love;
   margin-right: 3px;
   margin-left: 3px;
 }
+
 #custom-lock {
   color: @foam;
   margin-right: 3px;
   margin-left: 3px;
 }
+
 #custom-reboot {
   margin-right: 3px;
-  margin-left:3px;
+  margin-left: 3px;
 }
+
 #custom-suspend,
 #custom-poweroff,
 #custom-lock,
@@ -192,12 +223,21 @@ window#waybar {
 
 /* VERTICAL MARGINS */
 #custom-music,
-#cpu, #memory, #disk, #temperature,
+#cpu,
+#memory,
+#disk,
+#temperature,
 #power-profiles-daemon,
 #tray,
-#bluetooth, #network, #pulseaudio, #battery,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
 #clock,
-#custom-suspend, #custom-lock, #custom-poweroff, #custom-reboot {
+#custom-suspend,
+#custom-lock,
+#custom-poweroff,
+#custom-reboot {
   margin-top: 8px;
   margin-bottom: 8px;
 }
