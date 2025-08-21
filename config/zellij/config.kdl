@@ -33,7 +33,7 @@ keybinds {
     shared_except "locked" {
     bind "Ctrl w" {
         LaunchOrFocusPlugin "file:~/.config/zellij/plugins/room.wasm" {
-                floating true
+                floating false
                 ignore_case true
                 quick_jump true
             }
