@@ -1,12 +1,28 @@
 return {
   "folke/trouble.nvim",
   opts = {
+    modes = {
+      all_diagnostics = {
+        mode = "diagnostics",
+        filter = {
+          any = {
+            buf = 0,
+            {
+              severity = vim.diagnostic.severity.ERROR, -- errors only
+              function(item)
+                return item.filename:find((vim.loop or vim.uv).cwd(), 1, true)
+              end,
+            },
+          },
+        },
+      }
+    },
   },
   cmd = "Trouble",
   keys = {
     {
       "<leader>LE",
-      "<cmd>Trouble diagnostics toggle focus=true auto_close=true<cr>",
+      "<cmd>Trouble all_diagnostics toggle focus=true auto_close=true<cr>",
       desc = "Diagnostics (Trouble)",
     },
     {
@@ -16,7 +32,7 @@ return {
     },
     {
       "<leader>ls",
-      "<cmd>Trouble symbols toggle focus=true win.position=left<cr>",
+      "<cmd>Trouble symbols toggle focus=true win.position=bottom<cr>",
       desc = "Symbols (Trouble)",
     },
     {
