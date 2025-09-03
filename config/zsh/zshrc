@@ -15,6 +15,7 @@ alias venv="source .venv/bin/activate"
 alias icat="kitten icat"
 alias docker-compose="docker compose"
 alias django="python3 manage.py"
+alias github='xdg-open "$(git remote get-url origin | sed "s/git@github.com:/https:\/\/github.com\//; s/\.git$//")"'
 
 # fzf config
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
