@@ -1,6 +1,9 @@
 # SSH SOCKET
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
+# editor
+export EDITOR='nvim'
+
 # completions
 zstyle ':completion:*:git-checkout:*' sort false
 zstyle ':completion:*:descriptions' format '[%d]'
