@@ -135,7 +135,13 @@ local config = function()
         end
     })
 
-    vim.keymap.set('n', '<leader>rl', ':LspRestart<CR>', { silent = true }, { description = 'Restart LSP' })
+    local function restart_lsp()
+        local notify = require("notify")
+        vim.cmd('LspRestart<CR>')
+        notify('LSP restarted', 'info', { title = "LSP", timeout = 2000, animate = false, icon = "" })
+    end
+
+    vim.keymap.set('n', '<leader>rl', restart_lsp, { silent = true }, { description = 'Restart LSP' })
     vim.keymap.set('n', '<leader>ca', ':lua vim.lsp.buf.code_action()<CR>', { silent = true },
         { description = 'Code action' })
     vim.keymap.set('n', '<leader>jd', ':lua vim.lsp.buf.definition()<CR>', { silent = true }, {

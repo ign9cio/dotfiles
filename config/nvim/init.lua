@@ -11,7 +11,7 @@ local function clear_buffers()
         end
     end
     local notify = require('notify')
-    local notify_config = { title = 'Neovim', timeout = 1000, animate = false, icon = '' }
+    local notify_config = { title = 'Neovim', timeout = 2000, animate = false, icon = '' }
     notify('Buffers cleaned', 'info', notify_config)
 end
 
