@@ -19,7 +19,8 @@ local ensure_installed = {
     "ts_ls",
     "angularls",
     "bashls",
-    "pylsp"
+    "pylsp",
+    "gopls"
 }
 
 local config = function()
