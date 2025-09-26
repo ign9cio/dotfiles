@@ -284,6 +284,7 @@ setup_dotfiles() {
         ["$DOTFILES_DIR/config/atuin"]="$CONFIG_DIR/atuin"
         ["$DOTFILES_DIR/config/wofi"]="$CONFIG_DIR/wofi"
         ["$DOTFILES_DIR/scripts/sessionizer.sh"]="$HOME/.sessionizer.sh"
+        ["$DOTFILES_DIR/scripts/wallpaper_changer.sh"]="$HOME/.wallpaper_changer.sh"
         ["$DOTFILES_DIR/config/hypr"]="$CONFIG_DIR/hypr"
         ["$DOTFILES_DIR/config/waybar"]="$CONFIG_DIR/waybar"
         ["$DOTFILES_DIR/config/dunst"]="$CONFIG_DIR/dunst"

@@ -37,7 +37,9 @@ export NVM_DIR="$HOME/.nvm"
 
 # sessionizer
 export WORKSPACES="principia duoc sarcophagus"
+export DOTFILES_REPO="$HOME/sarcophagus/dotfiles"
 source $HOME/.sessionizer.sh
+source $HOME/.wallpaper_changer.sh
 
 # starship prompt
 eval "$(starship init zsh)"
