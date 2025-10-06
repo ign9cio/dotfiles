@@ -5,7 +5,6 @@ pavucontrol
 ripgrep
 neovim
 eza
-neofetch
 btop
 dbeaver
 docker
