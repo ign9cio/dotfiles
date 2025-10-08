@@ -12,7 +12,7 @@ setwall() {
 
     if [[ "$1" == "list" ]]; then
         echo -e "${COLOR_TITLE}Available wallpapers:${COLOR_RESET}"
-        echo "$wallpapers" | while read wp; do
+        echo "$wallpapers" | while read -r wp; do
             echo -e "  ${COLOR_WALL}${wp}${COLOR_RESET}"
         done
         return
@@ -20,7 +20,10 @@ setwall() {
 
     local name="$1"
     if [[ -z "$name" ]]; then
-        name=$(echo "$wallpapers" | fzf)
+        # FZF with Kitty icat horizontal preview (scaled down)
+        name=$(echo "$wallpapers" | fzf \
+            --preview "kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --place 60x20@0x0 '$wpdir/{}.png'" \
+            --preview-window=down:60%:wrap)
         [[ -z "$name" ]] && echo -e "${COLOR_ERROR}No wallpaper selected.${COLOR_RESET}" && return 1
     fi
 
