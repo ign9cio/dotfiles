@@ -57,3 +57,4 @@ esac
 # pnpm end
 
 export PATH=$PATH:/home/physx/.spicetify
+export PATH="$HOME/.cargo/bin:$PATH"
