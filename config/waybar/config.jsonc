@@ -32,6 +32,7 @@
     "path": "/"
   },
   "temperature": {
+    "hwmon-path": "/sys/class/hwmon/hwmon5/temp1_input",
     "interval": 2,
     "format": " {temperatureC}°C",
     "critical-threshold": 70,
