@@ -1,2 +1,3 @@
 postman-bin
 describe-commit
+neofetch
