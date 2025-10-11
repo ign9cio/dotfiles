@@ -102,7 +102,7 @@ setup_docker() {
 enable_system_services() {
     log "Enabling system services..."
     run_cmd sudo systemctl enable --now bluetooth
-    run_cmd systemctl --user enable --now hypridle.service
+    # run_cmd systemctl --user enable --now hypridle.service
 }
 
 set_default_shell() {

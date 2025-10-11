@@ -28,7 +28,6 @@ hyprpaper
 inotify-tools
 waybar
 hyprlock
-hypridle
 fprintd
 gnome-themes-extra
 tldr
