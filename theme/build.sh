@@ -5,9 +5,9 @@ SCRIPT_DIR=$(dirname "$0")
 . "$SCRIPT_DIR/colors.sh"
 
 TEMPLATES="
-$HOME/.config/waybar/style.css.template:config/waybar/style.css
-$HOME/.config/wofi/style.css.template:config/wofi/style.css
-$HOME/.config/dunst/dunstrc.template:config/dunst/dunstrc
+.config/waybar/style.css.template:.config/waybar/style.css
+.config/wofi/style.css.template:.config/wofi/style.css
+.config/dunst/dunstrc.template:.config/dunst/dunstrc
 "
 
 echo "Building theme files..."
@@ -15,8 +15,8 @@ for entry in $TEMPLATES; do
     TEMPLATE_FILE=$(echo "$entry" | cut -d: -f1)
     OUTPUT_FILE=$(echo "$entry" | cut -d: -f2)
 
-    TEMPLATE_PATH="$TEMPLATE_FILE"
-    OUTPUT_PATH="$OUTPUT_FILE"
+    TEMPLATE_PATH="$HOME/$TEMPLATE_FILE"
+    OUTPUT_PATH="$HOME/$OUTPUT_FILE"
 
     if [ ! -f "$TEMPLATE_PATH" ]; then
         echo "Template file not found: $TEMPLATE_PATH"
