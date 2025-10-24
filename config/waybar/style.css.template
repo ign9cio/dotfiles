@@ -1,0 +1,247 @@
+/* COLORS */
+@define-color base %%THEME_BASE%%;
+@define-color surface %%THEME_SURFACE%%;
+@define-color overlay %%THEME_OVERLAY%%;
+@define-color muted %%THEME_MUTED%%;
+@define-color text %%THEME_TEXT%%;
+@define-color love %%THEME_LOVE%%;
+@define-color gold %%THEME_GOLD%%;
+@define-color rose %%THEME_ROSE%%;
+@define-color pine %%THEME_PINE%%;
+@define-color foam %%THEME_FOAM%%;
+@define-color iris %%THEME_IRIS%%;
+@define-color highlightLow %%THEME_HIGHLIGHT_LOW%%;
+@define-color highlightMed %%THEME_HIGHLIGHT_MED%%;
+@define-color highlightHigh %%THEME_HIGHLIGHT_HIGH%%;
+
+/* URGENT ANIMATION */
+@keyframes urgent {
+  50% {
+    color: @love;
+  }
+
+  to {
+    color: @love;
+  }
+}
+
+/* BASE CONTAINER STYLES */
+#custom-music,
+#power-profiles-daemon,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
+#clock {
+  background: @surface;
+  color: @text;
+}
+
+/* GENERAL */
+* {
+  border: none;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 28px;
+  min-width: 20px;
+  font-family: 'FiraCode Nerd Font Propo';
+}
+
+tooltip {
+  background: alpha(@base, 1);
+  border: solid 2px alpha(@muted, 0.8);
+  border-radius: 5px;
+  color: @text;
+}
+
+tooltip * {
+  background: transparent;
+}
+
+window#waybar {
+  background: alpha(@base, 1);
+  color: @text;
+  border-radius: 8px;
+}
+
+/* LOGO */
+#custom-logo {
+  color: @foam;
+  font-size: 17px;
+  margin-left: 15px;
+  margin-right: 10px;
+}
+
+/* STATS GROUP */
+#cpu {
+  border-radius: 5px 0 0 5px;
+  padding: 0 7px 0 16px;
+}
+
+#disk,
+#memory,
+#temperature {
+  padding: 0 7px 0 7px;
+}
+
+#power-profiles-daemon {
+  border-radius: 0 5px 5px 0;
+  padding: 0 12px 0 7px;
+  margin-right: 5px;
+}
+
+#power-profiles-daemon.performance {
+  color: @love;
+}
+
+#power-profiles-daemon.balanced {
+  color: @iris;
+}
+
+#power-profiles-daemon.power-saver {
+  color: @foam;
+}
+
+#temperature.critical {
+  color: @love;
+}
+
+/* MUSIC */
+#custom-music {
+  padding: 0 15px 0 15px;
+  margin-right: 5px;
+  border-radius: 5px;
+}
+
+/* WORKSPACES */
+#workspaces {
+  /* margin-left: 15px; */
+  /* margin-right: 8px; */
+}
+
+#workspaces button {
+  all: unset;
+  padding: 0px 2px 0px 2px;
+  color: @muted;
+}
+
+#workspaces button.urgent {
+  animation-name: urgent;
+  animation-duration: 1s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+#workspaces button.active {
+  color: @text;
+}
+
+/* TRAY */
+#tray {
+  margin-right: 10px;
+}
+
+/* MAIN INFO GROUP */
+#bluetooth {
+  border-radius: 5px 0 0 5px;
+  padding: 0 10px 0 17px;
+}
+
+#network,
+#pulseaudio {
+  padding: 0 10px 0 10px;
+}
+
+#battery {
+  border-radius: 0 5px 5px 0;
+  padding: 0 17px 0 10px;
+  margin-right: 5px;
+}
+
+#battery.critical {
+  color: @love;
+}
+
+#battery.warning {
+  color: @gold;
+}
+
+#battery.normal {
+  color: @text;
+}
+
+#battery.charged {
+  color: @foam;
+}
+
+#battery.full {
+  color: @iris;
+}
+
+#battery.plugged {
+  color: @iris;
+}
+
+/* CLOCK */
+#clock {
+  border-radius: 5px;
+  padding: 0 13px 0 13px;
+  margin-right: 10px;
+}
+
+/* POWER GROUP */
+#custom-suspend {
+  margin-right: 12px;
+  color: @gold;
+}
+
+#custom-poweroff {
+  color: @love;
+  margin-right: 3px;
+  margin-left: 3px;
+}
+
+#custom-lock {
+  color: @foam;
+  margin-right: 3px;
+  margin-left: 3px;
+}
+
+#custom-reboot {
+  margin-right: 3px;
+  margin-left: 3px;
+}
+
+#custom-suspend,
+#custom-poweroff,
+#custom-lock,
+#custom-reboot {
+  font-size: 14px;
+}
+
+/* VERTICAL MARGINS */
+#custom-music,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#power-profiles-daemon,
+#tray,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery,
+#clock,
+#custom-suspend,
+#custom-lock,
+#custom-poweroff,
+#custom-reboot {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}

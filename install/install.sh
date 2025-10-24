@@ -5,7 +5,7 @@ IFS=$'\n\t'
 
 # --- Configuration ---
 CONFIG_DIR="$HOME/.config"
-DOTFILES_DIR="$HOME/sarcophagus/dotfiles" # Assuming dotfiles are here
+DOTFILES_REPO="$HOME/sarcophagus/dotfiles" # Assuming dotfiles are here
 PACMAN_PACKAGES_FILE="packages_pacman.txt"
 YAY_PACKAGES_FILE="packages_yay.txt"
 UNNECESSARY_PACKAGES_FILE="unnecessary_packages.txt"
@@ -204,7 +204,7 @@ configure_login_and_display() {
     fi
 
     # log "Setting up TTY auto-login..."
-    # local autologin_conf_src="$DOTFILES_DIR/system/autologin.conf"
+    # local autologin_conf_src="$DOTFILES_REPO/system/autologin.conf"
     # local autologin_conf_dest="/etc/systemd/system/getty@tty1.service.d/autologin.conf"
     # if [ -f "$autologin_conf_src" ]; then
     #     run_cmd sudo mkdir -p "$(dirname "$autologin_conf_dest")"
@@ -214,7 +214,7 @@ configure_login_and_display() {
     # fi
 
     log "Setting up Hyprland autostart via systemd..."
-    local hyprland_service_src="$DOTFILES_DIR/system/hyprland.service"
+    local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
     local hyprland_service_dest="$CONFIG_DIR/systemd/user/hyprland.service"
      if [ -f "$hyprland_service_src" ]; then
         run_cmd mkdir -p "$(dirname "$hyprland_service_dest")"
@@ -229,9 +229,9 @@ setup_user_services() {
     log "Setting up user-specific services..."
 
     log "Setting up Docker Notify..."
-    local docker_notify_service_src="$DOTFILES_DIR/system/docker-notify.service"
+    local docker_notify_service_src="$DOTFILES_REPO/system/docker-notify.service"
     local docker_notify_service_dest="$CONFIG_DIR/systemd/user/docker-notify.service"
-    local docker_notify_script="$DOTFILES_DIR/system/scripts/docker_notify.sh"
+    local docker_notify_script="$DOTFILES_REPO/system/scripts/docker_notify.sh"
     if [ -f "$docker_notify_service_src" ] && [ -f "$docker_notify_script" ]; then
         run_cmd mkdir -p "$(dirname "$docker_notify_service_dest")"
         run_cmd ln -sf "$docker_notify_service_src" "$docker_notify_service_dest"
@@ -243,8 +243,8 @@ setup_user_services() {
 
 
     log "Setting up SSH Agent and SSH Add services..."
-    local ssh_agent_service_src="$DOTFILES_DIR/system/ssh-agent.service"
-    local ssh_add_service_src="$DOTFILES_DIR/system/ssh-add.service"
+    local ssh_agent_service_src="$DOTFILES_REPO/system/ssh-agent.service"
+    local ssh_add_service_src="$DOTFILES_REPO/system/ssh-add.service"
     local ssh_agent_service_dest="$CONFIG_DIR/systemd/user/ssh-agent.service"
     local ssh_add_service_dest="$CONFIG_DIR/systemd/user/ssh-add.service"
 
@@ -275,20 +275,21 @@ setup_dotfiles() {
 
     # array of source-destination pairs (src:dest)
     declare -A symlinks=(
-        ["$DOTFILES_DIR/config/zsh/zshrc"]="$HOME/.zshrc"
-        ["$DOTFILES_DIR/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
-        ["$DOTFILES_DIR/config/nvim"]="$CONFIG_DIR/nvim"
-        ["$DOTFILES_DIR/config/kitty"]="$CONFIG_DIR/kitty"
-        ["$DOTFILES_DIR/config/zellij"]="$CONFIG_DIR/zellij"
-        ["$DOTFILES_DIR/config/btop"]="$CONFIG_DIR/btop"
-        ["$DOTFILES_DIR/config/atuin"]="$CONFIG_DIR/atuin"
-        ["$DOTFILES_DIR/config/wofi"]="$CONFIG_DIR/wofi"
-        ["$DOTFILES_DIR/scripts/sessionizer.sh"]="$HOME/.sessionizer.sh"
-        ["$DOTFILES_DIR/scripts/wallpaper_changer.sh"]="$HOME/.wallpaper_changer.sh"
-        ["$DOTFILES_DIR/config/hypr"]="$CONFIG_DIR/hypr"
-        ["$DOTFILES_DIR/config/waybar"]="$CONFIG_DIR/waybar"
-        ["$DOTFILES_DIR/config/dunst"]="$CONFIG_DIR/dunst"
-        ["$DOTFILES_DIR/config/environment.d"]="$CONFIG_DIR/environment.d"
+        ["$DOTFILES_REPO/config/zsh/zshrc"]="$HOME/.zshrc"
+        ["$DOTFILES_REPO/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
+        ["$DOTFILES_REPO/config/nvim"]="$CONFIG_DIR/nvim"
+        ["$DOTFILES_REPO/config/kitty"]="$CONFIG_DIR/kitty"
+        ["$DOTFILES_REPO/config/zellij"]="$CONFIG_DIR/zellij"
+        ["$DOTFILES_REPO/config/btop"]="$CONFIG_DIR/btop"
+        ["$DOTFILES_REPO/config/atuin"]="$CONFIG_DIR/atuin"
+        ["$DOTFILES_REPO/config/wofi"]="$CONFIG_DIR/wofi"
+        ["$DOTFILES_REPO/theme"]="$HOME/.theme"
+        ["$DOTFILES_REPO/scripts/sessionizer.sh"]="$HOME/.sessionizer.sh"
+        ["$DOTFILES_REPO/scripts/wallpaper_changer.sh"]="$HOME/.wallpaper_changer.sh"
+        ["$DOTFILES_REPO/config/hypr"]="$CONFIG_DIR/hypr"
+        ["$DOTFILES_REPO/config/waybar"]="$CONFIG_DIR/waybar"
+        ["$DOTFILES_REPO/config/dunst"]="$CONFIG_DIR/dunst"
+        ["$DOTFILES_REPO/config/environment.d"]="$CONFIG_DIR/environment.d"
     )
 
     for src in "${!symlinks[@]}"; do
@@ -308,16 +309,16 @@ setup_dotfiles() {
 main() {
     log "Starting dotfiles and system setup script..."
 
-    setup_system_basics
-    install_core_packages
-    setup_docker
-    enable_system_services
-    set_default_shell
-    install_yay_helper
-    install_aur_packages
-    install_misc_tools
-    configure_login_and_display
-    setup_user_services
+    # setup_system_basics
+    # install_core_packages
+    # setup_docker
+    # enable_system_services
+    # set_default_shell
+    # install_yay_helper
+    # install_aur_packages
+    # install_misc_tools
+    # configure_login_and_display
+    # setup_user_services
     setup_dotfiles
 
     log "All setup steps completed!"

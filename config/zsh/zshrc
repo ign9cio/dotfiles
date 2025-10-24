@@ -1,5 +1,8 @@
-# SSH SOCKET
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+export DOTFILES_REPO="$HOME/sarcophagus/dotfiles"
+
+# theme
+source "$HOME/.theme/colors.sh"
 
 # editor
 export EDITOR='nvim'
@@ -20,32 +23,38 @@ alias docker-compose="docker compose"
 alias django="python3 manage.py"
 alias github='xdg-open "$(git remote get-url origin | sed "s/git@github.com:/https:\/\/github.com\//; s/\.git$//")"'
 
-# fzf config
-export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
-export FZF_DEFAULT_OPTS="
-	--color=fg:#908caa,hl:#ea9a97
-	--color=fg+:#e5e9f0,bg+:#26233a,hl+:#ea9a97
-	--color=border:#403d52,header:#31748f,gutter:#191724
-	--color=spinner:#f6c177,info:#9ccfd8
-	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#908caa"
-
-# path
+# go
 export PATH=$PATH:/usr/local/go/bin
+
+# nvm
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # sessionizer
 export WORKSPACES="principia duoc sarcophagus"
-export DOTFILES_REPO="$HOME/sarcophagus/dotfiles"
 source $HOME/.sessionizer.sh
+
+# wallpaper changer
 source $HOME/.wallpaper_changer.sh
+
+# theme builder
+alias build-theme="$HOME/.theme/build.sh"
+
+# fzf
+export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
+export FZF_DEFAULT_OPTS="
+	--color=fg:$THEME_SUBTLE,hl:$THEME_ROSE
+	--color=fg+:$THEME_TEXT,bg+:$THEME_OVERLAY,hl+:$THEME_ROSE
+	--color=border:$THEME_HIGHLIGHT_MED,header:$THEME_PINE,gutter:$THEME_BASE
+	--color=spinner:$THEME_GOLD,info:$THEME_FOAM
+	--color=pointer:$THEME_IRIS,marker:$THEME_LOVE,prompt:$THEME_MUTED"
 
 # starship prompt
 eval "$(starship init zsh)"
 
+# atuin
 . "$HOME/.atuin/bin/env"
-
 eval "$(atuin init zsh)"
 
 # pnpm
@@ -54,7 +63,9 @@ case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
-# pnpm end
 
+# spicetify
 export PATH=$PATH:/home/physx/.spicetify
+
+# rust/cargo
 export PATH="$HOME/.cargo/bin:$PATH"
