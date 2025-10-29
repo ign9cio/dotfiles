@@ -6,9 +6,10 @@ setwall() {
     local COLOR_ERROR="\e[1;31m"   # bold red
     local COLOR_RESET="\e[0m"      # reset
 
+    # Get all files (any extension)
     local wallpapers
-    wallpapers=$(find "$wpdir" -maxdepth 1 -type f -name '*.png' \
-                 -exec basename {} .png \; | sort)
+    wallpapers=$(find "$wpdir" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) \
+                  -exec basename {} \; | sort)
 
     if [[ "$1" == "list" ]]; then
         echo -e "${COLOR_TITLE}Available wallpapers:${COLOR_RESET}"
@@ -22,12 +23,12 @@ setwall() {
     if [[ -z "$name" ]]; then
         # FZF with Kitty icat horizontal preview (scaled down)
         name=$(echo "$wallpapers" | fzf \
-            --preview "kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --place 60x20@0x0 '$wpdir/{}.png'" \
+            --preview "kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --place 60x20@0x0 '$wpdir/{}'" \
             --preview-window=down:60%:wrap)
         [[ -z "$name" ]] && echo -e "${COLOR_ERROR}No wallpaper selected.${COLOR_RESET}" && return 1
     fi
 
-    local path="$wpdir/${name}.png"
+    local path="$wpdir/$name"
     if [[ ! -f "$path" ]]; then
         echo -e "${COLOR_ERROR}Wallpaper '$name' not found in $wpdir${COLOR_RESET}"
         return 1
@@ -38,3 +39,4 @@ setwall() {
 }
 
 alias wall='setwall'
+
