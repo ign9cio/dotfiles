@@ -15,4 +15,10 @@ local function clear_buffers()
     notify('Buffers cleaned', 'info', notify_config)
 end
 
+vim.api.nvim_create_user_command("Love", function()
+  local file = vim.fn.expand("%:p:h")
+  vim.cmd("!love " .. file)
+end, {})
+
+
 vim.keymap.set('n', '<leader>cb', clear_buffers, { silent = true, desc = 'Clear Buffers' })
