@@ -16,9 +16,9 @@ local function clear_buffers()
 end
 
 vim.api.nvim_create_user_command("Love", function()
-  local file = vim.fn.expand("%:p:h")
-  vim.cmd("!love " .. file)
+  local cwd = vim.fn.getcwd()
+  vim.cmd("!love " .. cwd)
 end, {})
 
-
 vim.keymap.set('n', '<leader>cb', clear_buffers, { silent = true, desc = 'Clear Buffers' })
+vim.keymap.set('n', '<leader>l', ':Love<CR>', { silent = true, desc = 'Run Love2D' })
