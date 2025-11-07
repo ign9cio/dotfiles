@@ -125,7 +125,8 @@
     "on-click-middle": "pavucontrol",
     "smooth-scrolling-threshold": 4,
     "format-icons": {
-      "default": ["", "", "", "", "", "", ""]
+      "default": ["", "", "", "", "", "", ""],
+      "headphone": ["󰟎", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋", "󰋋"],
     }
   },
   "battery": {
