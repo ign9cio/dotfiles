@@ -191,6 +191,14 @@ install_misc_tools() {
     local atuin_install_script
     atuin_install_script=$(curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh)
     bash -c "$atuin_install_script"
+
+    log "Installing pnpm..."
+    local pnpm_install_script=$(curl -fsSL https://get.pnpm.io/install.sh)
+    bash -c "$pnpm_install_script"
+
+    log "Installing Bun..."
+    local bun_install_script=$(curl -fsSL https://bun.sh/install)
+    bash -c "$bun_install_script"
 }
 
 configure_login_and_display() {
