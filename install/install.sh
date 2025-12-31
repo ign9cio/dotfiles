@@ -204,13 +204,13 @@ install_misc_tools() {
 configure_login_and_display() {
     log "Configuring login manager and display server autostart..."
 
-    if pacman -Qq ly &> /dev/null; then
-        log "Removing LY login manager..."
-        run_cmd sudo pacman -R --noconfirm ly
-    else
-        log "LY login manager not found, skipping removal."
-    fi
-
+    # if pacman -Qq ly &> /dev/null; then
+    #     log "Removing LY login manager..."
+    #     run_cmd sudo pacman -R --noconfirm ly
+    # else
+    #     log "LY login manager not found, skipping removal."
+    # fi
+    #
     # log "Setting up TTY auto-login..."
     # local autologin_conf_src="$DOTFILES_REPO/system/autologin.conf"
     # local autologin_conf_dest="/etc/systemd/system/getty@tty1.service.d/autologin.conf"
@@ -317,16 +317,16 @@ setup_dotfiles() {
 main() {
     log "Starting dotfiles and system setup script..."
 
-    # setup_system_basics
-    # install_core_packages
-    # setup_docker
-    # enable_system_services
-    # set_default_shell
-    # install_yay_helper
-    # install_aur_packages
-    # install_misc_tools
-    # configure_login_and_display
-    # setup_user_services
+    setup_system_basics
+    install_core_packages
+    setup_docker
+    enable_system_services
+    set_default_shell
+    install_yay_helper
+    install_aur_packages
+    install_misc_tools
+    configure_login_and_display
+    setup_user_services
     setup_dotfiles
 
     log "All setup steps completed!"
