@@ -3,7 +3,7 @@ Description=Start Hyprland Wayland Compositor
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/Hyprland
+ExecStart=/usr/bin/start-hyprland
 Restart=always
 Environment=XDG_SESSION_TYPE=wayland
 Environment=MOZ_ENABLE_WAYLAND=1
