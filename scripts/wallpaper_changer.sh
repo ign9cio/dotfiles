@@ -1,5 +1,5 @@
 setwall() {
-    local wpdir="$DOTFILES_REPO/extras/wallpapers"
+    local wpdir="$DOTFILES_REPO/theme/wallpapers"
 
     local COLOR_TITLE="\e[1;36m"   # bold cyan
     local COLOR_WALL="\e[1;32m"    # bold green
