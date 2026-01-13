@@ -34,7 +34,7 @@ setwall() {
         return 1
     fi
 
-    /usr/bin/hyprctl hyprpaper reload ,"$path"
+    /usr/bin/hyprctl hyprpaper wallpaper eDP-1,"$path"
     echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALL} $name${COLOR_RESET}"
 }
 
