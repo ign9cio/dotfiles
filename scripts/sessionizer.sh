@@ -4,13 +4,42 @@ function sessionizer() {
         "${workspaces[@]/#/$HOME/}"
     )
 
+    local rows cols
+    rows=$(tput lines)
+    cols=$(tput cols)
+
+    local pad_v
+    pad_v=$(( rows / 12 ))
+    (( pad_v < 2 )) && pad_v=2
+    (( pad_v > 6 )) && pad_v=6
+
+    local pad_h
+    if (( cols >= 160 )); then
+        pad_h=$(( cols / 6 )) 
+    elif (( cols >= 120 )); then
+        pad_h=$(( cols / 10 ))
+    else
+        pad_h=2
+    fi
+
     local repo=$(
         find "${search_dirs[@]}" \
             -maxdepth 2 \
             -name ".git" \
             -type d \
-            -exec dirname {} \; |
-        fzf
+            -exec dirname {} \; 2>/dev/null |
+        fzf \
+            --border=rounded \
+            --layout=reverse \
+            --border-label=" Sessionizer " \
+            --header=" Select a repository... " \
+            --header-first \
+            --header-border=rounded \
+            --prompt="> " \
+            --info=hidden \
+            --list-border=rounded \
+            --no-separator \
+            --padding="$pad_v,$pad_h,$pad_v,$pad_h"
     )
 
     if [[ -z "$repo" ]]; then
@@ -28,7 +57,14 @@ function sessionizer() {
         zellij attach "$session_name"
     fi
 }
+
 bindkey -s '^a' 'sessionizer\n'
+
+
+
+
+
+# UTILS
 
 function active_sessions() {
     session=$(zellij list-sessions | sed 's/\x1b\[[0-9;]*m//g' | awk '{print $1}' | fzf)
