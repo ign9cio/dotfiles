@@ -79,7 +79,7 @@ window#waybar {
 /* STATS GROUP */
 #cpu {
   border-radius: 15px 0 0 15px;
-  padding: 0 7px 0 16px;
+  padding: 0 7px 0 20px;
 }
 
 #disk,
@@ -90,7 +90,7 @@ window#waybar {
 
 #power-profiles-daemon {
   border-radius: 0 15px 15px 0;
-  padding: 0 12px 0 7px;
+  padding: 0 16px 0 7px;
   margin-right: 5px;
 }
 
@@ -149,7 +149,7 @@ window#waybar {
 /* MAIN INFO GROUP */
 #bluetooth {
   border-radius: 15px 0 0 15px;
-  padding: 0 10px 0 17px;
+  padding: 0 10px 0 21px;
 }
 
 #network,
@@ -159,7 +159,7 @@ window#waybar {
 
 #battery {
   border-radius: 0 15px 15px 0;
-  padding: 0 17px 0 10px;
+  padding: 0 21px 0 10px;
   margin-right: 5px;
 }
 
@@ -190,7 +190,7 @@ window#waybar {
 /* CLOCK */
 #clock {
   border-radius: 15px;
-  padding: 0 13px 0 13px;
+  padding: 0 16px 0 16px;
   margin-right: 10px;
 }
 
