@@ -165,11 +165,6 @@
     "tooltip": false,
     "on-click": "systemctl poweroff"
   },
-  "custom/lock": {
-    "format": "",
-    "tooltip": false,
-    "on-click": "hyprlock -q"
-  },
   "custom/reboot": {
     "format": "",
     "tooltip": false,
@@ -177,7 +172,7 @@
   },
   "group/power": {
     "orientation": "horizontal",
-    "modules": ["custom/suspend", "custom/poweroff", "custom/reboot", "custom/lock"],
+    "modules": ["custom/suspend", "custom/poweroff", "custom/reboot"],
     "drawer": {
       "transition-duration": 250,
       "transition-left-to-right": false
