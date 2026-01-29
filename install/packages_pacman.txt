@@ -27,5 +27,4 @@ brightnessctl
 hyprpaper
 inotify-tools
 waybar
-hyprlock
 tldr

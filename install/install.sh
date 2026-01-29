@@ -204,23 +204,6 @@ install_misc_tools() {
 configure_login_and_display() {
     log "Configuring login manager and display server autostart..."
 
-    # if pacman -Qq ly &> /dev/null; then
-    #     log "Removing LY login manager..."
-    #     run_cmd sudo pacman -R --noconfirm ly
-    # else
-    #     log "LY login manager not found, skipping removal."
-    # fi
-    #
-    # log "Setting up TTY auto-login..."
-    # local autologin_conf_src="$DOTFILES_REPO/system/autologin.conf"
-    # local autologin_conf_dest="/etc/systemd/system/getty@tty1.service.d/autologin.conf"
-    # if [ -f "$autologin_conf_src" ]; then
-    #     run_cmd sudo mkdir -p "$(dirname "$autologin_conf_dest")"
-    #     run_cmd sudo cp -f "$autologin_conf_src" "$autologin_conf_dest"
-    # else
-    #     error "Autologin config file not found: $autologin_conf_src"
-    # fi
-
     log "Setting up Hyprland autostart via systemd..."
     local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
     local hyprland_service_dest="$CONFIG_DIR/systemd/user/hyprland.service"

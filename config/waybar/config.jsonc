@@ -158,7 +158,7 @@
   "custom/suspend": {
     "format": "󰤄",
     "tooltip": false,
-    "on-click": "systemctl suspend && hyprlock -q"
+    "on-click": "systemctl suspend"
   },
   "custom/poweroff": {
     "format": "",
