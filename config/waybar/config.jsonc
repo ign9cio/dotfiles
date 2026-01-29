@@ -150,7 +150,7 @@
 
   "clock": {
     "interval": 60,
-    "format": "{:%H:%M}",
+    "format": "{:%I:%M %p}",
     "tooltip-format": " {:%A, %B %d}\n\n{calendar}",
   },
 
