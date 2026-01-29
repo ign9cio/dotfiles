@@ -73,14 +73,15 @@ function sessionizer() {
     done
 
 
-    local selection=$(
+    local user_input=$(
         print -rl -- "${tagged_repos[@]}" |
         fzf \
             --ansi \
+            --expect=enter,ctrl-x,ctrl-d \
             --border=rounded \
             --layout=reverse \
             --border-label=" Sessionizer " \
-            --header=" Select a repository... " \
+            --header=$'Enter: attach   Ctrl-X: stop   Ctrl-D: delete' \
             --header-first \
             --header-border=rounded \
             --prompt="> " \
@@ -89,17 +90,42 @@ function sessionizer() {
             --no-separator \
             --padding="$pad_v,$pad_h,$pad_v,$pad_h"
     )
-    if [[ -z "$selection" ]]; then
+
+    if [[ -z "$user_input" ]]; then
       echo "No selection."
       return 0
     fi
 
-    selection="${selection##*  }"
-    
-    cd "$selection" || return 1
-    
-    local session_name="${selection:t}"
-    
-    zellij attach -c "$session_name"
+    local key raw_repo
+    key="${user_input%%$'\n'*}"
+    raw_repo="${user_input#*$'\n'}"
+
+    local repo="${raw_repo##*  }"
+    local session_name="${repo:t}"
+    local session_status="${SESSION_STATUS["$session_name"]:-NONE}"
+
+    if [[ "$key" == ctrl-x ]]; then
+        if [[ "$session_status" == ACTIVE ]]; then
+            zellij kill-session "$session_name"
+            print "Session killed: $session_name"
+        else
+            print "Session not active: $session_name"
+        fi
+        return 0
+    fi
+
+    if [[ "$key" == ctrl-d ]]; then
+        if [[ "$session_status" == ACTIVE || "$session_status" == EXITED ]]; then
+            zellij delete-session "$session_name"
+        else
+            print "Session does not exist: $session_name"
+        fi
+        return 0
+    fi
+
+    if [[ "$key" == enter ]]; then
+        zellij attach -c "$session_name"
+        return 1
+    fi
 }
 bindkey -s '^a' 'sessionizer\n'
