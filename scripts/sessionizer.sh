@@ -41,15 +41,6 @@ function sessionizer() {
 
     local -a repos
     repos=("${(@f)$(find "${search_dirs[@]}" -maxdepth 2 -name ".git" -type d -exec dirname {} \; 2>/dev/null)}")
-
-    for repo in "${repos[@]}"; do
-        local session_name="${repo:t}"
-        local session_status="${SESSION_STATUS["$session_name"]}"
-        if [[ -z "$session_status" ]]; then
-            SESSION_STATUS["$session_name"]="NONE"
-        fi
-    done
-
     local -a tagged_repos
 
     for repo in "${repos[@]}"; do
