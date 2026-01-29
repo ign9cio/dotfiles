@@ -49,7 +49,7 @@
   font-weight: 600;
   min-height: 28px;
   min-width: 20px;
-  font-family: 'FiraCode Nerd Font Propo';
+  font-family: 'CaskaydiaCove Nerd Font Propo';
 }
 
 tooltip {

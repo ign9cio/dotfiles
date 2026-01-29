@@ -12,7 +12,7 @@ docker-compose
 zellij
 lazygit
 noto-fonts-cjk
-ttf-firacode-nerd
+ttf-cascadia-code-nerd
 ttf-font-awesome
 wofi
 bluez

@@ -25,7 +25,7 @@ foreground = "#e0def4"
 background = "#1f1d2e"
 
 # Text
-font = FiraCode Nerd Font 10
+font = CaskaydiaCove Nerd Font 10
 markup = full
 format = "<small>%a</small>\n<b>%s</b>\n%b"
 alignment = left

@@ -1,6 +1,6 @@
 window-decoration = false
 shell-integration-features = no-cursor
-font-family = FiraCode Nerd Font Med
+font-family = CaskaydiaCove Nerd Font Med
 theme = rose-pine-moon
 background = 000000
 bold-is-bright = true
