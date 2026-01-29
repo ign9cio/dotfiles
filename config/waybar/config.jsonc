@@ -9,7 +9,8 @@
     "format": "󰣇",
     "return-type": "json",
     "exec": "sh ~/.config/waybar/scripts/specs.sh",
-    "interval": 60
+    "interval": 60,
+    "on-click": "wofi --show drun"
   },
 
   "cpu": {
