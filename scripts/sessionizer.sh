@@ -80,14 +80,14 @@ function sessionizer() {
             --expect=enter,ctrl-x,ctrl-d \
             --border=rounded \
             --layout=reverse \
-            --border-label=" Sessionizer " \
-            --header=$'Enter: attach   Ctrl-X: stop   Ctrl-D: delete' \
+            --border-label="Sessionizer" \
+            --ghost="Select a repository to attach to or manage its session." \
+            --footer="enter: attach   ctrl-x: stop   ctrl-d: delete" \
+            --footer-border=rounded \
             --header-first \
-            --header-border=rounded \
             --prompt="> " \
             --info=hidden \
             --list-border=rounded \
-            --no-separator \
             --padding="$pad_v,$pad_h,$pad_v,$pad_h"
     )
 
@@ -111,7 +111,7 @@ function sessionizer() {
         else
             print "Session not active: $session_name"
         fi
-        return 0
+        sessionizer
     fi
 
     if [[ "$key" == ctrl-d ]]; then
@@ -120,7 +120,7 @@ function sessionizer() {
         else
             print "Session does not exist: $session_name"
         fi
-        return 0
+        sessionizer
     fi
 
     if [[ "$key" == enter ]]; then
