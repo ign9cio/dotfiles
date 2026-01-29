@@ -1,17 +1,31 @@
 function sessionizer() {
     local workspaces=(${=WORKSPACES})
-    local search_dirs=("${workspaces[@]/#/$HOME/}")
-    local eza_config="eza --color=always --long --git --icons=always --no-time --no-user --no-permissions --all --group-directories-first {}"
-    local repo=$(find "${search_dirs[@]}" -maxdepth 2 -name ".git" -type d -exec dirname {} \; | fzf --preview "$eza_config")
-    if [[ -n "$repo" ]]; then
-        cd "$repo"
-        local session_name=$(basename "$repo")
-        if ! zellij options --session-name "$session_name"; then
-            clear
-            zellij attach "$session_name"
-        fi
-    else
+    local search_dirs=(
+        "${workspaces[@]/#/$HOME/}"
+    )
+
+    local repo=$(
+        find "${search_dirs[@]}" \
+            -maxdepth 2 \
+            -name ".git" \
+            -type d \
+            -exec dirname {} \; |
+        fzf
+    )
+
+    if [[ -z "$repo" ]]; then
         echo "No repo selected."
+        return 0
+    fi
+
+    cd "$repo" || return 1
+
+    local session_name
+    session_name="$(basename "$repo")"
+
+    if ! zellij options --session-name "$session_name"; then
+        clear
+        zellij attach "$session_name"
     fi
 }
 bindkey -s '^a' 'sessionizer\n'
