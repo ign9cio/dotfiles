@@ -28,7 +28,4 @@ hyprpaper
 inotify-tools
 waybar
 hyprlock
-fprintd
-gnome-themes-extra
 tldr
-cargo
