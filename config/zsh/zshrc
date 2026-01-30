@@ -1,9 +1,6 @@
 export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 export DOTFILES_REPO="$HOME/sarcophagus/dotfiles"
 
-# theme
-source "$HOME/.theme/colors.sh"
-
 # editor
 export EDITOR='nvim'
 
