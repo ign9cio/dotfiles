@@ -174,9 +174,7 @@ install install_npm_packages() {
     fi
 }
 
-install_misc_tools() {
-    log "Installing miscellaneous tools..."
-
+install_npm() {
     log "Installing Node.js via NVM..."
     local nvm_install_script
     nvm_install_script=$(curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh)
@@ -190,7 +188,10 @@ install_misc_tools() {
     else
         error "NVM did not install correctly. Node.js not installed."
     fi
+}
 
+install_shell_tools() {
+    log "Installing additional shell tools..."
 
     log "Installing Starship prompt..."
     local starship_install_script
@@ -203,7 +204,7 @@ install_misc_tools() {
     bash -c "$atuin_install_script"
 }
 
-configure_login_and_display() {
+setup_hyprland_autostart() {
     log "Setting up Hyprland autostart via systemd..."
     local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
     local hyprland_service_dest="$CONFIG_DIR/systemd/user/hyprland.service"
@@ -304,10 +305,12 @@ main() {
     setup_docker
     enable_system_services
     set_default_shell
+    install_shell_tools
     install_yay_helper
+    install_npm
     install_aur_packages
-    install_misc_tools
-    configure_login_and_display
+    install_npm_packages
+    setup_hyprland_autostart
     setup_user_services
     setup_dotfiles
 
