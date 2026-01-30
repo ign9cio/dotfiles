@@ -54,11 +54,10 @@ export FZF_DEFAULT_OPTS="
 eval "$(starship init zsh)"
 
 # atuin
-. "$HOME/.atuin/bin/env"
 eval "$(atuin init zsh)"
 
 # pnpm
-export PNPM_HOME="/home/physx/.local/share/pnpm"
+export PNPM_HOME="/home/ign9cio/.local/share/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME:"*) ;;
   *) export PATH="$PNPM_HOME:$PATH" ;;
@@ -67,9 +66,3 @@ esac
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-
-# spicetify
-export PATH=$PATH:/home/physx/.spicetify
-
-# rust/cargo
-export PATH="$HOME/.cargo/bin:$PATH"

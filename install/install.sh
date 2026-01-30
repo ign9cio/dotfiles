@@ -157,7 +157,7 @@ install_aur_packages() {
     fi
 }
 
-install install_npm_packages() {
+install_npm_packages() {
     log "Installing global NPM packages..."
     if [ ! -f "$NPM_PACKAGES_FILE" ]; then
         error "NPM packages file not found: $NPM_PACKAGES_FILE"
@@ -187,19 +187,6 @@ install_npm() {
         run_cmd node -v
     else
         error "NVM did not install correctly. Node.js not installed."
-    fi
-}
-
-setup_hyprland_autostart() {
-    log "Setting up Hyprland autostart via systemd..."
-    local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
-    local hyprland_service_dest="$CONFIG_DIR/systemd/user/hyprland.service"
-     if [ -f "$hyprland_service_src" ]; then
-        run_cmd mkdir -p "$(dirname "$hyprland_service_dest")"
-        run_cmd ln -sf "$hyprland_service_src" "$hyprland_service_dest"
-        run_cmd systemctl --user enable --now hyprland.service
-    else
-        error "Hyprland service file not found: $hyprland_service_src"
     fi
 }
 
@@ -286,17 +273,15 @@ setup_dotfiles() {
 main() {
     log "Starting dotfiles and system setup script..."
 
-    setup_system_basics
-    install_core_packages
-    setup_docker
-    enable_system_services
-    set_default_shell
-    install_shell_tools
-    install_yay_helper
-    install_npm
-    install_aur_packages
-    install_npm_packages
-    setup_hyprland_autostart
+    # setup_system_basics
+    # install_core_packages
+    # setup_docker
+    # enable_system_services
+    # set_default_shell
+    # install_yay_helper
+    # install_npm
+    # install_aur_packages
+    # install_npm_packages
     setup_user_services
     setup_dotfiles
 

@@ -1,8 +1,8 @@
 jq
+which
 zsh
 fzf
 pavucontrol
-ripgrep
 neovim
 eza
 btop
@@ -15,15 +15,11 @@ lazydocker
 noto-fonts-cjk
 ttf-cascadia-code-nerd
 ttf-font-awesome
-wofi
-bluez
-bluez-utils
 bluetui
 discord
 unzip
 wl-clipboard
 spotify-launcher
-power-profiles-daemon
 brightnessctl
 hyprpaper
 inotify-tools
