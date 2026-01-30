@@ -1,0 +1,3 @@
+pnpm
+bun
+opencode-ai

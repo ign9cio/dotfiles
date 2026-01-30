@@ -11,6 +11,7 @@ docker
 docker-compose
 zellij
 lazygit
+lazydocker
 noto-fonts-cjk
 ttf-cascadia-code-nerd
 ttf-font-awesome

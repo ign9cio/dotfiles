@@ -8,6 +8,7 @@ CONFIG_DIR="$HOME/.config"
 DOTFILES_REPO="$HOME/sarcophagus/dotfiles" # Assuming dotfiles are here
 PACMAN_PACKAGES_FILE="packages_pacman.txt"
 YAY_PACKAGES_FILE="packages_yay.txt"
+NPM_PACKAGES_FILE="packages_npm.txt"
 UNNECESSARY_PACKAGES_FILE="unnecessary_packages.txt"
 
 # --- Logging ---
@@ -156,16 +157,25 @@ install_aur_packages() {
     fi
 }
 
+install install_npm_packages() {
+    log "Installing global NPM packages..."
+    if [ ! -f "$NPM_PACKAGES_FILE" ]; then
+        error "NPM packages file not found: $NPM_PACKAGES_FILE"
+        exit 1
+    fi
+
+    local npm_packages
+    readarray -t npm_packages < "$NPM_PACKAGES_FILE"
+
+    if [ ${#npm_packages[@]} -gt 0 ]; then
+        run_cmd npm install -g "${npm_packages[@]}"
+    else
+        warn "No NPM packages listed in $NPM_PACKAGES_FILE"
+    fi
+}
+
 install_misc_tools() {
     log "Installing miscellaneous tools..."
-
-    log "Installing lazydocker..."
-    local lazydocker_install_script
-    lazydocker_install_script=$(curl -fsSL https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh)
-    bash -c "$lazydocker_install_script"
-    # Attempt to move to a system PATH, ignore if it fails
-    sudo mv ~/.local/bin/lazydocker /usr/local/bin || warn "Could not move lazydocker to /usr/local/bin"
-    run_cmd rm -rf ~/.local/bin/lazydocker # Clean up potentially lingering binary
 
     log "Installing Node.js via NVM..."
     local nvm_install_script
@@ -191,19 +201,9 @@ install_misc_tools() {
     local atuin_install_script
     atuin_install_script=$(curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh)
     bash -c "$atuin_install_script"
-
-    log "Installing pnpm..."
-    local pnpm_install_script=$(curl -fsSL https://get.pnpm.io/install.sh)
-    bash -c "$pnpm_install_script"
-
-    log "Installing Bun..."
-    local bun_install_script=$(curl -fsSL https://bun.sh/install)
-    bash -c "$bun_install_script"
 }
 
 configure_login_and_display() {
-    log "Configuring login manager and display server autostart..."
-
     log "Setting up Hyprland autostart via systemd..."
     local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
     local hyprland_service_dest="$CONFIG_DIR/systemd/user/hyprland.service"
