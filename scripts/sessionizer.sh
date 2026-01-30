@@ -3,13 +3,16 @@ function sessionizer() {
     local search_dirs=(
         "${workspaces[@]/#/$HOME/}"
     )
+
     local rows cols
     rows=$(tput lines)
     cols=$(tput cols)
+
     local pad_v
     pad_v=$(( rows / 12 ))
     (( pad_v < 2 )) && pad_v=2
     (( pad_v > 6 )) && pad_v=6
+
     local pad_h
     if (( cols >= 160 )); then
         pad_h=$(( cols / 6 ))
