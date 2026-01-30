@@ -115,6 +115,7 @@ function sessionizer() {
     fi
 
     if [[ "$key" == enter ]]; then
+        cd "$repo"
         zellij attach -c "$session_name"
         return 1
     fi
