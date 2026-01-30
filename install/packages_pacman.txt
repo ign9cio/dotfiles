@@ -29,3 +29,5 @@ hyprpaper
 inotify-tools
 waybar
 tldr
+atuin
+starship

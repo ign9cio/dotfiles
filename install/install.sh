@@ -190,20 +190,6 @@ install_npm() {
     fi
 }
 
-install_shell_tools() {
-    log "Installing additional shell tools..."
-
-    log "Installing Starship prompt..."
-    local starship_install_script
-    starship_install_script=$(curl -sS https://starship.rs/install.sh)
-    sh -c "$starship_install_script -- -y"
-
-    log "Installing Atuin..."
-    local atuin_install_script
-    atuin_install_script=$(curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh)
-    bash -c "$atuin_install_script"
-}
-
 setup_hyprland_autostart() {
     log "Setting up Hyprland autostart via systemd..."
     local hyprland_service_src="$DOTFILES_REPO/system/hyprland.service"
