@@ -95,29 +95,20 @@ function sessionizer() {
     local session_name="${repo:t}"
     local session_status="${SESSION_STATUS["$session_name"]:-NONE}"
 
-    if [[ "$key" == ctrl-x ]]; then
-        if [[ "$session_status" == ACTIVE ]]; then
-            zellij kill-session "$session_name"
-            print "Session killed: $session_name"
-        else
-            print "Session not active: $session_name"
-        fi
-        sessionizer
-    fi
-
-    if [[ "$key" == ctrl-d ]]; then
-        if [[ "$session_status" == ACTIVE || "$session_status" == EXITED ]]; then
-            zellij delete-session "$session_name"
-        else
-            print "Session does not exist: $session_name"
-        fi
-        sessionizer
-    fi
-
-    if [[ "$key" == enter ]]; then
-        cd "$repo"
-        zellij attach -c "$session_name"
-        return 1
-    fi
+    case "$key" in
+        ctrl-x)
+            [[ $session_status == ACTIVE ]] && zellij kill-session $session_name
+            sessionizer
+            ;;
+        ctrl-d)
+            [[ $session_status != NONE ]] && zellij delete-session $session_name
+            sessionizer
+            ;;
+        enter)
+            cd "$repo"
+            zellij attach -c $session_name
+            return 1
+            ;;
+    esac
 }
 bindkey -s '^a' 'sessionizer\n'
