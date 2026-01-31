@@ -51,7 +51,7 @@
 tooltip {
   background: alpha(@base, 1);
   border: solid 2px alpha(@muted, 0.8);
-  border-radius: 5px;
+  border-radius: 8px;
   color: @text;
 }
 
@@ -69,13 +69,13 @@ window#waybar {
   color: @foam;
   font-size: 17px;
   margin-left: 15px;
-  margin-right: 10px;
+  margin-right: 15px;
 }
 
 /* STATS GROUP */
 #cpu {
-  border-radius: 15px 0 0 15px;
-  padding: 0 7px 0 20px;
+  border-radius: 8px 0 0 8px;
+  padding: 0 7px 0 19px;
 }
 
 #disk,
@@ -85,9 +85,9 @@ window#waybar {
 }
 
 #power-profiles-daemon {
-  border-radius: 0 15px 15px 0;
-  padding: 0 16px 0 7px;
-  margin-right: 5px;
+  border-radius: 0 8px 8px 0;
+  padding: 0 15px 0 7px;
+  margin-right: 10px;
 }
 
 #power-profiles-daemon.performance {
@@ -110,7 +110,7 @@ window#waybar {
 #custom-music {
   padding: 0 15px 0 15px;
   margin-right: 5px;
-  border-radius: 5px;
+  border-radius: 8px;
 }
 
 /* WORKSPACES */
@@ -144,8 +144,8 @@ window#waybar {
 
 /* MAIN INFO GROUP */
 #bluetooth {
-  border-radius: 15px 0 0 15px;
-  padding: 0 10px 0 21px;
+  border-radius: 8px 0 0 8px;
+  padding: 0 10px 0 20px;
 }
 
 #network,
@@ -154,9 +154,9 @@ window#waybar {
 }
 
 #battery {
-  border-radius: 0 15px 15px 0;
-  padding: 0 21px 0 10px;
-  margin-right: 5px;
+  border-radius: 0 8px 8px 0;
+  padding: 0 20px 0 10px;
+  margin-right: 10px;
 }
 
 #battery.critical {
@@ -185,9 +185,9 @@ window#waybar {
 
 /* CLOCK */
 #clock {
-  border-radius: 15px;
-  padding: 0 16px 0 16px;
-  margin-right: 10px;
+  border-radius: 8px;
+  padding: 0 14px 0 14px;
+  margin-right: 15px;
 }
 
 /* POWER GROUP */
