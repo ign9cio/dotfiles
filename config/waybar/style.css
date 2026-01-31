@@ -1,5 +1,5 @@
 /* COLORS */
-@define-color base #090909;
+@define-color base #000000;
 @define-color surface #151515;
 @define-color muted #606060;
 @define-color text #ffffff;
@@ -62,13 +62,14 @@ tooltip * {
 window#waybar {
   background: alpha(@base, 1);
   color: @text;
+  border-radius: 10px;
 }
 
 /* LOGO */
 #custom-logo {
   color: @foam;
   font-size: 17px;
-  margin-left: 15px;
+  margin-left: 20px;
   margin-right: 15px;
 }
 
@@ -192,7 +193,7 @@ window#waybar {
 
 /* POWER GROUP */
 #custom-suspend {
-  margin-right: 12px;
+  margin-right: 16px;
   color: @gold;
 }
 

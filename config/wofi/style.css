@@ -1,6 +1,6 @@
 window {
     margin: 0px;
-    background-color: #090909;
+    background-color: #000000;
     border-radius: 7px;
     border: 2px solid #606060;
     color: #ffffff;
@@ -29,7 +29,7 @@ window {
 #outer-box {
     margin: 15px;
     border: none;
-    background-color: #090909;
+    background-color: #000000;
 }
 
 #scroll {

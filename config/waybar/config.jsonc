@@ -1,6 +1,10 @@
 {
   "layer": "top",
   "position": "top",
+  "margin-left": 5,
+  "margin-right": 5,
+  "margin-top": 5,
+  "margin-bottom": 0,
   "modules-left": ["custom/logo", "group/stats", "custom/music"],
   "modules-center": ["hyprland/workspaces"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
