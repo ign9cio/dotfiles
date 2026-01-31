@@ -5,6 +5,7 @@ return {
             styles = { transparency = true },
             palette = {
                 main = {
+                    text = '#ffffff',
                     rose = '#ea9a97',
                 }
             }
