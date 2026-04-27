@@ -1,4 +1,12 @@
 local config = function()
+
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = "markdown",
+      callback = function()
+        vim.treesitter.stop(0)
+      end,
+    })
+
     local treesitter = require("nvim-treesitter.configs")
 
     treesitter.setup({
@@ -8,6 +16,10 @@ local config = function()
         highlight = {
             enable = true,
             additional_vim_regex_highlighting = false,
+            disable = {
+                "markdown",
+                "markdown_inline",
+            }
         },
         textobjects = {
             select = {
