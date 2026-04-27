@@ -12,11 +12,7 @@ Please make my life easier
     ```bash
     git clone git@github.com:ign9cio/dotfiles.git
     ```
-* Run Install script (in scripts directory)
+* Run Install script
     ```bash
     sh install.sh
-    ```
-* Ansible playbook
-    ```bash
-    ansible-playbook --become-user $(whoami) setup.yml
     ```
