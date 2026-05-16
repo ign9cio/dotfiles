@@ -62,7 +62,6 @@ tooltip * {
 window#waybar {
   background: alpha(@base, 1);
   color: @text;
-  border-radius: 10px;
 }
 
 /* LOGO */
