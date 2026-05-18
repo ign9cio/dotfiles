@@ -30,10 +30,10 @@ export NVM_DIR="$HOME/.nvm"
 
 # sessionizer
 export WORKSPACES="principia duoc sarcophagus"
-source $HOME/.sessionizer.sh
+source $HOME/.scripts/sessionizer.sh
 
 # wallpaper changer
-source $HOME/.wallpaper_changer.sh
+source $HOME/.scripts/wallpaper_changer.sh
 
 # theme builder
 alias build-theme="$HOME/.theme/build.sh"
