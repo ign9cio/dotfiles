@@ -2,7 +2,7 @@
 Description=Docker Container Start Notifier
 
 [Service]
-ExecStart=/home/physx/sarcophagus/dotfiles/system/scripts/docker_notify.sh
+ExecStart=%h/sarcophagus/dotfiles/system/scripts/docker_notify.sh
 Restart=always
 
 [Install]
