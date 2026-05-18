@@ -242,6 +242,7 @@ setup_dotfiles() {
     declare -A symlinks=(
         ["$DOTFILES_REPO/config/zsh/zshrc"]="$HOME/.zshrc"
         ["$DOTFILES_REPO/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
+        ["$DOTFILES_REPO/config/opencode/AGENTS.md"]="$CONFIG_DIR/opencode/AGENTS.md"
         ["$DOTFILES_REPO/config/nvim"]="$CONFIG_DIR/nvim"
         ["$DOTFILES_REPO/config/kitty"]="$CONFIG_DIR/kitty"
         ["$DOTFILES_REPO/config/zellij"]="$CONFIG_DIR/zellij"
