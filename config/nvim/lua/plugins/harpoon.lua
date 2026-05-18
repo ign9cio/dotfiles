@@ -57,7 +57,13 @@ return {
         vim.keymap.set("n", "<leader>h4", function()
             harpoon:list():replace_at(4)
             notify('Setted as file 4', 'info', notify_opts)
-        end, { noremap = true, silent = true }, {desc='Setted as file 4'})
+        end, { noremap = true, silent = true, desc='Setted as file 4' })
+
+        vim.keymap.set("n", "<leader>hr", function()
+            harpoon.data = require("harpoon.data").Data:new(harpoon.config)
+            harpoon.lists = {}
+            notify('Harpoon marks reloaded from disk', 'info', notify_opts)
+        end, { noremap = true, silent = true, desc='Reload Harpoon data from disk' })
     end
 }
 
