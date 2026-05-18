@@ -271,15 +271,15 @@ setup_dotfiles() {
 main() {
     log "Starting dotfiles and system setup script..."
 
-    # setup_system_basics
-    # install_core_packages
-    # setup_docker
-    # enable_system_services
-    # set_default_shell
-    # install_yay_helper
-    # install_npm
-    # install_aur_packages
-    # install_npm_packages
+    setup_system_basics
+    install_core_packages
+    setup_docker
+    enable_system_services
+    set_default_shell
+    install_yay_helper
+    install_npm
+    install_aur_packages
+    install_npm_packages
     setup_user_services
     setup_dotfiles
 
