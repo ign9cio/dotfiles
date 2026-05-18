@@ -14,15 +14,6 @@ return {
 
         local notify_opts = { title = "Harpoon", timeout = 1500, animate = false }
 
-        vim.keymap.set("n", "<leader>a", function()
-            harpoon:list():add()
-            notify('File added', 'info', notify_opts)
-        end, { noremap = true, silent = true }, {desc='Add file to harpoon'})
-
-        vim.keymap.set("n", "<leader>lh", function()
-            harpoon.ui:toggle_quick_menu(harpoon:list())
-        end, { noremap = true, silent = true }, {desc='Toggle harpoon menu'})
-
         vim.keymap.set("n", "<leader>1", function()
             harpoon:list():select(1)
         end, { noremap = true, silent = true }, {desc='Select harpoon file 1'})
