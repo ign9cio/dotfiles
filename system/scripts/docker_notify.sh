@@ -2,7 +2,7 @@
 
 docker events --filter event=start --filter event=die --format '{{json .}}' |
 while read -r line; do
-    status=$(echo "$line" | jq -r '.status')
+    status=$(echo "$line" | jq -r '.status // .Action')
     name=$(echo "$line" | jq -r '.Actor.Attributes.name')
 
     if [[ "$status" == "start" ]]; then
