@@ -14,41 +14,16 @@ return {
 
         local notify_opts = { title = "Harpoon", timeout = 1500, animate = false }
 
-        vim.keymap.set("n", "<leader>1", function()
-            harpoon:list():select(1)
-        end, { noremap = true, silent = true }, {desc='Select harpoon file 1'})
+        for i = 1, 5 do
+            vim.keymap.set("n", "<leader>" .. i, function()
+                harpoon:list():select(i)
+            end, { noremap = true, silent = true, desc = 'Select harpoon file ' .. i })
 
-        vim.keymap.set("n", "<leader>2", function()
-            harpoon:list():select(2)
-        end, { noremap = true, silent = true }, {desc='Select harpoon file 2'})
-
-        vim.keymap.set("n", "<leader>3", function()
-            harpoon:list():select(3)
-        end, { noremap = true, silent = true }, {desc='Select harpoon file 3'})
-
-        vim.keymap.set("n", "<leader>4", function()
-            harpoon:list():select(4)
-        end, { noremap = true, silent = true }, {desc='Select harpoon file 4'})
-
-        vim.keymap.set("n", "<leader>h1", function()
-            harpoon:list():replace_at(1)
-            notify('Setted as file 1', 'info', notify_opts)
-        end, { noremap = true, silent = true }, {desc='Setted as file 1'})
-
-        vim.keymap.set("n", "<leader>h2", function()
-            harpoon:list():replace_at(2)
-            notify('Setted as file 2', 'info', notify_opts)
-        end, { noremap = true, silent = true }, {desc='Setted as file 2'})
-
-        vim.keymap.set("n", "<leader>h3", function()
-            harpoon:list():replace_at(3)
-            notify('Setted as file 3', 'info', notify_opts)
-        end, { noremap = true, silent = true }, {desc='Setted as file 3'})
-
-        vim.keymap.set("n", "<leader>h4", function()
-            harpoon:list():replace_at(4)
-            notify('Setted as file 4', 'info', notify_opts)
-        end, { noremap = true, silent = true, desc='Setted as file 4' })
+            vim.keymap.set("n", "<leader>h" .. i, function()
+                harpoon:list():replace_at(i)
+                notify('Setted as file ' .. i, 'info', notify_opts)
+            end, { noremap = true, silent = true, desc = 'Setted as file ' .. i })
+        end
 
         vim.keymap.set("n", "<leader>hr", function()
             harpoon.data = require("harpoon.data").Data:new(harpoon.config)
