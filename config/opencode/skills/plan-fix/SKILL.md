@@ -1,7 +1,7 @@
-# Skill: plan-fix
-
-## Description
-Orchestrates the "Bug Fix & Incident Resolution Workflow". Acts as a Staff Engineer helping triage a bug or incident to determine severity, and conditionally generates a Change Design Document (CDD) for complex fixes.
+---
+name: plan-fix
+description: Orchestrates the "Bug Fix & Incident Resolution Workflow". Acts as a Staff Engineer helping triage a bug or incident to determine severity, and conditionally generates a Change Design Document (CDD) for complex fixes.
+---
 
 ## Interaction Style (The "Grill-Me" Approach)
 - **DO NOT generate documents immediately.**

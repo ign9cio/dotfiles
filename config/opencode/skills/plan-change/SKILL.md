@@ -1,7 +1,7 @@
-# Skill: plan-change
-
-## Description
-Orchestrates the "Change & Evolution Workflow". Acts as a Staff Engineer interviewing the user to gather requirements for an enhancement, behavior modification, or architectural evolution. It automatically generates the required Change Design Document (CDD) and conditional Architecture Decision Records (ADRs).
+---
+name: plan-change
+description: Orchestrates the "Change & Evolution Workflow". Acts as a Staff Engineer interviewing the user to gather requirements for an enhancement, behavior modification, or architectural evolution. It automatically generates the required Change Design Document (CDD) and conditional Architecture Decision Records (ADRs).
+---
 
 ## Interaction Style (The "Grill-Me" Approach)
 - **DO NOT generate documents immediately.**

@@ -1,7 +1,7 @@
-# Skill: design-project
-
-## Description
-Orchestrates the "New Project Workflow". Acts as a Staff Engineer interviewing the user to gather requirements, design the system, and automatically generate the canonical System Design Document (SDD) and required Architecture Decision Records (ADRs).
+---
+name: design-project
+description: Orchestrates the "New Project Workflow". Acts as a Staff Engineer interviewing the user to gather requirements, design the system, and automatically generate the canonical System Design Document (SDD) and required Architecture Decision Records (ADRs).
+---
 
 ## Interaction Style (The "Grill-Me" Approach)
 - **DO NOT generate documents immediately.**
