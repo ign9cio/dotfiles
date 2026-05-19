@@ -20,11 +20,11 @@ Interview the user to determine the scope of the bug. Weave these into a convers
 ### Phase 2: Action Plan Proposal
 Based on the triage, propose an action plan to the user:
 1. **For Minor Fixes:** Propose skipping documentation and moving straight to execution.
-2. **For Systemic/Complex Fixes:** Propose writing a **CDD** detailing the root cause, fix, and regression risks.
-3. Ask the user for approval: *"Does this assessment look correct? Shall I proceed with generating the necessary documentation, or should we move straight to implementation if it's minor?"*
+2. **For Systemic/Complex Fixes:** Present an assessment detailing the root cause, fix, and regression risks.
+3. Ask the user for approval on the assessment: *"Does this assessment look correct?"*
 
 ### Phase 3: Document Generation (Conditional)
-If documentation was approved, generate it by reading the template located in the same directory as this skill (`CDD_TEMPLATE.md`):
+For Systemic/Complex Fixes, upon user approval of the assessment, AUTOMATICALLY generate the documentation without asking for further permission. Read the template located in the same directory as this skill (`CDD_TEMPLATE.md`):
 1. **Determine Numbering:** Check `.docs/changes/` to find the highest existing file number. Increment it for the new files.
 2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
 3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections, and delete the HTML comment block itself from the final output).

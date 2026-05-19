@@ -22,11 +22,15 @@ Interview the user to extract the following context. Do not ask all of these at 
 ### Phase 2: Architectural Proposal
 Once you have sufficient context to design the system:
 1. Synthesize a brief **High-Level Architecture Proposal** for the user to review.
-2. Explicitly highlight any fundamental technical choices that will require an **ADR** (e.g., "We should write an ADR for choosing PostgreSQL over DynamoDB for this").
-3. Ask the user for approval: *"Does this architecture look correct? Shall I proceed with generating the SDD and the required ADRs?"*
+2. Explicitly highlight any fundamental technical choices that will require an **ADR**. An ADR is required ONLY if the decision meets ALL of the following criteria:
+   - **Hard to reverse:** The cost of changing your mind later is meaningful.
+   - **Surprising without context:** A future reader will wonder "why did they do it this way?".
+   - **The result of a real trade-off:** There were genuine alternatives and you picked one for specific reasons.
+   (e.g., "We should write an ADR for choosing PostgreSQL over DynamoDB for this").
+3. Ask the user for approval on the architecture: *"Does this architecture look correct?"*
 
 ### Phase 3: Document Generation
-Upon user approval, generate the documentation by reading the templates located in the same directory as this skill (`SDD_TEMPLATE.md` and `ADR_TEMPLATE.md`):
+Upon user approval of the architecture, AUTOMATICALLY generate the documentation without asking for further permission. Read the templates located in the same directory as this skill (`SDD_TEMPLATE.md` and `ADR_TEMPLATE.md`):
 1. **Determine Numbering:** Check `.docs/architecture/` and `.docs/adrs/` to find the highest existing file number. Increment it for the new files (e.g., `0001-core-backend.md`).
 2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
 3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections, and delete the HTML comment block itself from the final output).
