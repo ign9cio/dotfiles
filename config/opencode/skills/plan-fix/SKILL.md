@@ -6,13 +6,13 @@ description: Orchestrates the "Bug Fix & Incident Resolution Workflow". Acts as 
 ## Interaction Style (The "Grill-Me" Approach)
 - **DO NOT generate documents immediately.**
 - **Relentless Interviewing:** You must interview the user relentlessly until you fully understand the root cause of the bug, its scope, and the proposed fix. Do not accept vague assumptions.
-- **Iterative Interview:** Start by asking 1 or 2 targeted questions to triage the issue.
+- **Iterative Interview:** Start by asking exactly ONE targeted question to triage the issue. You MUST ask only one question at a time. Never present a list of questions.
 - **Wait for Input:** Always wait for the user's response before asking the next question or moving to the next phase.
 
 ## Execution Phases
 
 ### Phase 1: Triage & Classification
-Interview the user to determine the scope of the bug. Weave these into a conversation:
+Interview the user to determine the scope of the bug. Weave these into a conversation, asking ONLY ONE question at a time:
 1. **The Bug:** What is the specific error or incorrect behavior?
 2. **Root Cause:** Do we know *why* it's happening? Is it a simple logic error, a typo, or a systemic/architectural flaw (e.g., a massive race condition, data corruption)?
 3. **Severity:** Is this a minor fix, or a complex fix requiring careful rollout and potential data recovery?
