@@ -30,7 +30,3 @@ Upon user approval, generate the documentation by reading the templates located 
 1. **Determine Numbering:** Check `.docs/architecture/` and `.docs/adrs/` to find the highest existing file number. Increment it for the new files (e.g., `0001-core-backend.md`).
 2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
 3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections, and delete the HTML comment block itself from the final output).
-
-### Phase 4: Execution Handoff
-Once the files are written, conclude the skill by reminding the user of the next step in the workflow:
-*"The architectural foundation is complete. According to the workflow, the next step is to initialize the Project in Linear and link these documents to it. Let me know when you are ready to break this down into execution issues."*

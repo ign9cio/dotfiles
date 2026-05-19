@@ -8,7 +8,6 @@ INSTRUCTION FOR GENERATION:
 
 **Date:** YYYY-MM-DD
 **Status:** [Draft | Under Review | Approved | Implemented]
-**Author(s):** [Name(s)]
 **Related ADRs:** [Links to ADRs if this change requires fundamental architectural decisions]
 
 ## 1. Change Summary

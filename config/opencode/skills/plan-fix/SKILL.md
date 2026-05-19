@@ -28,7 +28,3 @@ If documentation was approved, generate it by reading the template located in th
 1. **Determine Numbering:** Check `.docs/changes/` to find the highest existing file number. Increment it for the new files.
 2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
 3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections, and delete the HTML comment block itself from the final output).
-
-### Phase 4: Execution Handoff
-Conclude the skill by guiding the user to the next step:
-*"The documentation phase for this fix is complete. The next step is to create or update the Linear Issue for the implementation, ensuring any generated CDD is linked. Let me know when you are ready to begin the execution phase."*

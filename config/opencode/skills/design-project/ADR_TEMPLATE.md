@@ -8,7 +8,6 @@ INSTRUCTION FOR GENERATION:
 
 **Date:** YYYY-MM-DD
 **Status:** [Proposed | Accepted | Rejected | Superseded by ADR-XXX]
-**Author(s):** [Name(s)]
 
 ## 1. Context and Problem Statement
 *What is the context? What problem are we trying to solve? Keep it objective and concise.*

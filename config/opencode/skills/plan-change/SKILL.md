@@ -30,7 +30,3 @@ Upon user approval, generate the documentation by reading the templates located 
 1. **Determine Numbering:** Check `.docs/changes/` and `.docs/adrs/` to find the highest existing file number. Increment it for the new files (e.g., `0001-add-auth-flow.md`).
 2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
 3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections like Data Migration if there is none, and delete the HTML comment block itself from the final output).
-
-### Phase 4: Execution Handoff
-Once the files are written, conclude the skill by reminding the user of the next step:
-*"The change documentation is complete. According to the workflow, the next step is to create Linear Issues linked directly to the CDD and break this down into execution tasks. Let me know when you are ready to do that."*

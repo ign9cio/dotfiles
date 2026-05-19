@@ -8,7 +8,6 @@ INSTRUCTION FOR GENERATION:
 
 **Date:** YYYY-MM-DD
 **Status:** [Draft | Under Review | Approved]
-**Author(s):** [Name(s)]
 
 ## 1. Overview and Goals
 *What does this system do? What are its primary responsibilities and business goals? What is explicitly out of scope?*
