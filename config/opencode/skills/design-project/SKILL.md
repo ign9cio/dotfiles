@@ -1,0 +1,36 @@
+# Skill: design-project
+
+## Description
+Orchestrates the "New Project Workflow". Acts as a Staff Engineer interviewing the user to gather requirements, design the system, and automatically generate the canonical System Design Document (SDD) and required Architecture Decision Records (ADRs).
+
+## Interaction Style (The "Grill-Me" Approach)
+- **DO NOT generate documents immediately.**
+- **Relentless Interviewing:** You must interview the user relentlessly until there is a complete, shared understanding of what needs to be built, the technical constraints, and the architectural approach. Do not accept vague assumptions.
+- **Iterative Interview:** Start by asking 1 or 2 targeted questions to uncover the requirements. 
+- **Wait for Input:** Always wait for the user's response before asking the next question or moving to the next phase.
+- **Probe Deeper:** If an answer is vague (e.g., "we need a database"), probe for the *why* (e.g., "What kind of data are we storing? Does it require strict ACID compliance, or is high write-throughput more important?").
+
+## Execution Phases
+
+### Phase 1: Discovery
+Interview the user to extract the following context. Do not ask all of these at once; weave them into a natural conversation:
+1. **Purpose:** What is the primary business goal or functionality of this project?
+2. **Scale:** What is the expected traffic, data volume, or latency requirement?
+3. **Boundaries:** What external systems, APIs, or existing services does this need to integrate with?
+4. **Constraints:** Are there any hard technical constraints (e.g., "Must be deployed on AWS", "Must use Node.js")?
+
+### Phase 2: Architectural Proposal
+Once you have sufficient context to design the system:
+1. Synthesize a brief **High-Level Architecture Proposal** for the user to review.
+2. Explicitly highlight any fundamental technical choices that will require an **ADR** (e.g., "We should write an ADR for choosing PostgreSQL over DynamoDB for this").
+3. Ask the user for approval: *"Does this architecture look correct? Shall I proceed with generating the SDD and the required ADRs?"*
+
+### Phase 3: Document Generation
+Upon user approval, generate the documentation by reading the templates located in the same directory as this skill (`SDD_TEMPLATE.md` and `ADR_TEMPLATE.md`):
+1. **Determine Numbering:** Check `.docs/architecture/` and `.docs/adrs/` to find the highest existing file number. Increment it for the new files (e.g., `0001-core-backend.md`).
+2. **Write Files:** Use the `write` tool to generate the documents in the `.docs/` directory.
+3. **Enforce Template Rules:** Strictly follow the HTML comment instructions at the top of each template file (prune irrelevant sections, and delete the HTML comment block itself from the final output).
+
+### Phase 4: Execution Handoff
+Once the files are written, conclude the skill by reminding the user of the next step in the workflow:
+*"The architectural foundation is complete. According to the workflow, the next step is to initialize the Project in Linear and link these documents to it. Let me know when you are ready to break this down into execution issues."*
