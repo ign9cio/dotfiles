@@ -31,7 +31,6 @@ Different types of engineering information evolve at different rates and should 
 | How a system is designed | SDD (System Design Document) | `.docs/architecture/` |
 | How an existing system changes | CDD (Change Design Document) | `.docs/changes/` |
 | What must be implemented | Linear Issues/Projects | (Linear) |
-| How the system is operated | Runbook | `.docs/runbooks/` |
 
 ## 2. Architecture Must Be Long-Lived
 
@@ -68,9 +67,6 @@ Reliability, observability, deployment, rollback, and failure handling are consi
 - **Scope:** Architectural delta.
 - **Lifespan:** Medium/Long.
 
-## Runbooks
-- **Purpose:** Document operational procedures (incident response, deployments, rollbacks).
-
 ---
 
 # Workflows
@@ -92,9 +88,6 @@ Identify the correct context (team, workspace, etc) in Linear and create the new
 **Phase 5: Execution Breakdown (Linear Issues)**
 Break down the SDD into actionable, implementation-focused Linear Issues within the newly created Project. No architectural design should happen in this step.
 
-**Phase 6: Operations (Runbooks)**
-Document operational procedures as implementation progresses in `.docs/runbooks/`.
-
 ---
 
 ## 2. Change & Evolution Workflow
@@ -114,7 +107,6 @@ Create Linear Issues (or a Linear Project if the effort is large enough) linked 
 
 **Phase 5: Execution & System Updates**
 Implement the issues. Once complete:
-- Update existing Runbooks if operational procedures changed.
 - If the change was a significant architectural evolution (from Phase 2), update the canonical System Design Document (SDD) in `.docs/architecture/` to reflect the new reality.
 
 ---
@@ -132,5 +124,5 @@ Identify the bug and determine its scope. Assess whether it is a minor implement
 **Phase 3: Linear Execution**
 Create a Linear Issue (or update the existing bug report). If a CDD was created in Phase 2, link it directly in the issue body. Ensure the issue focuses purely on the execution of the fix.
 
-**Phase 4: Execution & Operations (Runbooks)**
-Implement the fix. Crucially, if this bug caused an incident or revealed a gap in observability, update the Runbooks in `.docs/runbooks/` with new alerting thresholds, troubleshooting steps, or recovery scripts.
+**Phase 4: Execution**
+Implement the fix.
