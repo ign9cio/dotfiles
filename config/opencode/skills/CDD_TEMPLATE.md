@@ -1,6 +1,8 @@
 <!-- 
 INSTRUCTION FOR GENERATION:
-This template is a structural guide. Every change is different. If a change has no Data Impact, API Impact, or specific Rollout Strategy, completely remove those sections. Keep the document focused only on the actual architectural delta. Remove this comment block in the final document.
+- File Naming: Must follow the format `NNNN-short-description.md` (e.g., `0001-add-auth-flow.md`). Increment `NNNN` based on the highest existing number in the `.docs/changes/` directory.
+- Content: This template is a structural guide. Every change is different. If a change has no Data Impact, API Impact, or specific Rollout Strategy, completely remove those sections. Keep the document focused only on the actual architectural delta. 
+- Remove this comment block in the final document.
 -->
 # CDD: [Title of the Change]
 

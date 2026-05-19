@@ -1,6 +1,8 @@
 <!-- 
 INSTRUCTION FOR GENERATION:
-This template is a structural guide. Do not blindly include every section if it is not relevant to the specific decision being made. Omit sections that add no value or context. Remove this comment block in the final document.
+- File Naming: Must follow the format `NNNN-short-description.md` (e.g., `0001-use-postgres.md`). Increment `NNNN` based on the highest existing number in the `.docs/adrs/` directory.
+- Content: This template is a structural guide. Do not blindly include every section if it is not relevant to the specific decision being made. Omit sections that add no value or context. 
+- Remove this comment block in the final document.
 -->
 # ADR: [Title of the Decision]
 

@@ -1,6 +1,8 @@
 <!-- 
 INSTRUCTION FOR GENERATION:
-This template is a structural guide. The architecture of different systems varies greatly. Omit any sections (e.g., Data Design, API Contracts) that are not applicable to the system being designed. Remove this comment block in the final document.
+- File Naming: Must follow the format `NNNN-short-description.md` (e.g., `0001-core-backend.md`). Increment `NNNN` based on the highest existing number in the `.docs/architecture/` directory.
+- Content: This template is a structural guide. The architecture of different systems varies greatly. Omit any sections (e.g., Data Design, API Contracts) that are not applicable to the system being designed. 
+- Remove this comment block in the final document.
 -->
 # System Design Document: [System Name]
 

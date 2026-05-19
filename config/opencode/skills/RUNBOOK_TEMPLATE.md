@@ -1,6 +1,8 @@
 <!-- 
 INSTRUCTION FOR GENERATION:
-This template is a structural guide. Omit any sections that are not strictly necessary for executing the specific operational procedure safely. Remove this comment block in the final document.
+- File Naming: Must follow the format `NNNN-short-description.md` (e.g., `0001-db-failover.md`). Increment `NNNN` based on the highest existing number in the `.docs/runbooks/` directory.
+- Content: This template is a structural guide. Omit any sections that are not strictly necessary for executing the specific operational procedure safely. 
+- Remove this comment block in the final document.
 -->
 # Runbook: [Procedure Name]
 
