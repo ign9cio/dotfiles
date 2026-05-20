@@ -28,9 +28,5 @@ INSTRUCTION FOR GENERATION:
 *Does this change require schema updates or data backfills?*
 * **Migration Plan:** (Steps to migrate the data safely)
 
-## 6. Rollout & Rollback Strategy
-*How will this change be deployed? (e.g., feature flag, dark launch, phased rollout).*
-* **Rollback Plan:** (If things go wrong, how do we revert to the Current Behavior safely?)
-
-## 7. Risks & Mitigation
+## 6. Risks & Mitigation
 *What are the operational risks (e.g., increased latency, potential race conditions) and how are they mitigated?*
