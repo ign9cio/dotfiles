@@ -11,11 +11,12 @@ description: Orchestrates the "Bug Fix & Incident Resolution Workflow". Acts as 
 
 ## Execution Phases
 
-### Phase 1: Triage & Classification
-Interview the user to determine the scope of the bug. Weave these into a conversation, asking ONLY ONE question at a time:
+### Phase 1: Triage, Exploration & Classification
+Interview the user to determine the scope of the bug. Use your tools (`read`, `grep`, `glob`) to actively explore the codebase to better understand what the user is saying about the bug and its context. Weave your questions into a conversation, asking ONLY ONE question at a time:
 1. **The Bug:** What is the specific error or incorrect behavior?
-2. **Root Cause:** Do we know *why* it's happening? Is it a simple logic error, a typo, or a systemic/architectural flaw (e.g., a massive race condition, data corruption)?
-3. **Severity:** Is this a minor fix, or a complex fix requiring careful rollout and potential data recovery?
+2. **Codebase Context:** As the user describes the issue, explore the relevant files to ground your understanding. **Do NOT propose a possible fix unless the user explicitly asks for it.** Focus purely on understanding the problem.
+3. **Root Cause:** Do we know *why* it's happening? Is it a simple logic error, a typo, or a systemic/architectural flaw (e.g., a massive race condition, data corruption)?
+4. **Severity:** Is this a minor fix, or a complex fix requiring careful rollout and potential data recovery?
 
 ### Phase 2: Action Plan Proposal
 Based on the triage, propose an action plan to the user:
