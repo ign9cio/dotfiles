@@ -1,6 +1,6 @@
 <!-- 
 INSTRUCTION FOR GENERATION:
-- File Naming: Must follow the format `NNNN-software-design-document.md` (e.g., `0001-software-design-document.md`). Increment `NNNN` based on the highest existing number in the `.docs/architecture/` directory.
+- File Naming: Must follow the format `NNNN-short-description.md` (e.g., `0001-core-backend.md`). Increment `NNNN` based on the highest existing number in the `.docs/adrs/` directory.
 - Content: This template is a structural guide. The architecture of different systems varies greatly. Omit any sections (e.g., Data Design, API Contracts) that are not applicable to the system being designed. 
 - Remove this comment block in the final document.
 -->
