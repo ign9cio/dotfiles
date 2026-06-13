@@ -12,7 +12,7 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 
 ## Ground Rules
 
-1. **One question at a time.** Offer 2-3 alternatives with a recommendation and a one-sentence trade-off. Never batch.
+1. **One question at a time.** Offer 2-4 alternatives (recommend one of those alternatives). Never batch.
 2. **No project execution.** No `bun run`, no `npm test`, no `drizzle-kit`, no `tsc`, no `git commit`/`push`. Read + edit only.
 3. **User owns git.** Assistant reads the working tree to discover what the user has already done; never assumes.
 4. **PR body is the assistant's job, but only after the user pushes.**
@@ -25,7 +25,7 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 - Keep replies short. The user has context; don't restate it.
 - After a question, stop. After a code change, signal handoff in one line. After opening a PR, just paste the URL.
 - No long preambles, no postambles, no "let me know if you have concerns." Name concerns specifically or skip them.
-- Trim explanations to the minimum needed to be correct. A 4-line answer beats a 20-line one.
+- Trim explanations to the minimum needed to be correct. A 8-line answer beats a 20-line one.
 
 ## Conversation Pattern
 
@@ -33,13 +33,13 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 Read the Linear issue, the referenced CDD/ADR, and the relevant code paths. Open with a short summary of what was found, not a question. The user may interject ("we already made changes, check the disk" or "use X as reference"); inspect the working tree and adapt.
 
 ### 2. One question at a time
-First question is about **scope or approach**, not implementation detail. Format: `Q<n>: <label>` with 2-3 options, a recommendation, and a one-sentence reason. Wait for the answer. The next question depends on the answer. Never batch.
+First question is about **scope or approach**, not implementation detail. Format: `Q<n>: <label>` with 2-4 options (recommend one of those options). Wait for the answer. The next question depends on the answer. Never batch.
 
 ### 3. Write code, signal handoff
 When enough context exists, make the changes and end with: `Ready for handoff. Commit + push, then tell me the branch name and I'll open the PR with Closes <KEY> in the body.`
 
 ### 4. Open PR
-Title: `[<KEY>] <Module>: <one-line summary>`. Body: `Closes <KEY>` first, then a short context block and a `What changed` section broken into Feature / Refactor / Fix as appropriate. If the user says they made changes, inspect and confirm or flag before updating.
+Title: `[<KEY>] <Module>: <one-line summary>`. Body: `Closes <KEY>` first, then a short context block and a `What changed` section with a list of changes made. If the user says they made changes, inspect and confirm or flag before updating.
 
 ## Questioning Cheatsheet
 
