@@ -33,7 +33,7 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 Before starting any work, perform the following git operations as a one-time exception:
 1. Checkout to `main` (or `master` if the project uses that)
 2. Pull the latest changes
-3. Checkout to a new local branch named after the issue (e.g., `LIN-123/short-description` or `LIN-123/issue-title`)
+3. Checkout to a new local branch named after the issue (follow linear suggestions or existing branch naming patterns).
 
 Use the `question` tool to confirm the branch name pattern if unsure.
 
