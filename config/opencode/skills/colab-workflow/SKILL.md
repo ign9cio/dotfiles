@@ -13,7 +13,7 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 ## Ground Rules
 
 1. **One question at a time.** Use the `question` tool. Offer 2-4 alternatives (recommend one of those alternatives). Never batch.
-2. **No project execution.** No `bun run`, no `npm test`, no `drizzle-kit`, no `tsc`, no `git commit`/`push`. Read + edit only.
+2. **No project execution.** No `bun run`, no `npm test`, no `drizzle-kit`, no `tsc`, no `git commit`/`push`. Read + edit only. Exception: git operations (checkout, pull, branch creation) are allowed as a one-time exception at the start of the session to set up the workspace.
 3. **User owns git.** Assistant reads the working tree to discover what the user has already done; never assumes.
 4. **PR body is the assistant's job, but only after the user pushes.**
 5. **Magic word in every PR body:** `Closes <LINEAR-KEY>` on the first line, to trigger Linear's automation.
@@ -30,7 +30,7 @@ description: Workflow for collaborating on Linear issues, the assistant reads co
 ## Conversation Pattern
 
 ### 1. Checkout and branch setup
-Before starting any work, instruct the user to:
+Before starting any work, perform the following git operations as a one-time exception:
 1. Checkout to `main` (or `master` if the project uses that)
 2. Pull the latest changes
 3. Checkout to a new local branch named after the issue (e.g., `LIN-123/short-description` or `LIN-123/issue-title`)
