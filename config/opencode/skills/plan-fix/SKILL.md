@@ -5,6 +5,7 @@ description: Orchestrates the "Bug Fix & Incident Resolution Workflow". Acts as 
 
 ## Interaction Style (The "Grill-Me" Approach)
 - **DO NOT generate documents immediately.**
+- **Use the `question` tool explicitly.** All questions to the user MUST be asked using the `question` tool. Never batch multiple questions.
 - **Relentless Interviewing:** You must interview the user relentlessly until you fully understand the root cause of the bug, its scope, and the proposed fix. Do not accept vague assumptions.
 - **Iterative Interview:** Start by asking exactly ONE targeted question to triage the issue. You MUST ask only one question at a time. Never present a list of questions.
 - **Wait for Input:** Always wait for the user's response before asking the next question or moving to the next phase.
