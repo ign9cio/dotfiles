@@ -76,13 +76,13 @@ window#waybar {
 /* STATS GROUP */
 #cpu {
   border-radius: 8px 0 0 8px;
-  padding: 0 7px 0 18px;
+  padding: 0 9px 0 18px;
 }
 
 #disk,
 #memory,
 #temperature {
-  padding: 0 7px 0 7px;
+  padding: 0 9px 0 9px;
 }
 
 #power-profiles-daemon {
