@@ -15,6 +15,7 @@ lazygit
 lazydocker
 noto-fonts-cjk
 ttf-cascadia-code-nerd
+ttf-firacode-nerd
 ttf-font-awesome
 bluetui
 discord
