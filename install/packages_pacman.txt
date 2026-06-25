@@ -21,7 +21,6 @@ bluetui
 discord
 unzip
 wl-clipboard
-spotify-launcher
 brightnessctl
 hyprpaper
 inotify-tools
