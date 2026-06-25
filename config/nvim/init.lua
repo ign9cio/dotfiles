@@ -22,3 +22,4 @@ end, {})
 
 vim.keymap.set('n', '<leader>cb', clear_buffers, { silent = true, desc = 'Clear Buffers' })
 vim.keymap.set('n', '<leader>l', ':Love<CR>', { silent = true, desc = 'Run Love2D' })
+vim.keymap.set("n", "gf", "<cmd>edit <cfile><cr>")
