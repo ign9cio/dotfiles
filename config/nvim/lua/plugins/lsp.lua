@@ -16,7 +16,7 @@ local ensure_installed = {
     "cssls",
     "html",
     "lua_ls",
-    "ts_ls",
+    "vtsls",
     "angularls",
     "bashls",
     "pylsp",
