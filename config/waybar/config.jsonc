@@ -5,7 +5,7 @@
   "margin-right": 0,
   "margin-top": 0,
   "margin-bottom": 0,
-  "modules-left": ["custom/logo", "group/stats", "custom/music"],
+  "modules-left": ["custom/logo", "group/stats"],
   "modules-center": ["hyprland/workspaces"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
 
@@ -52,16 +52,6 @@
   "group/stats": {
     "orientation": "horizontal",
     "modules": ["cpu", "memory", "temperature", "power-profiles-daemon"],
-  },
-
-  "custom/music": {
-    "interval": 1,
-    "return-type": "json",
-    "exec": "~/.config/waybar/scripts/spotify.py",
-    "exec-if": "pgrep spotify",
-    "on-click": "playerctl --player spotify play-pause",
-    "on-click-right": "playerctl next",
-    "on-click-middle": "playerctl previous"
   },
 
   "hyprland/workspaces": {

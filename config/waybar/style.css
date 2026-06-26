@@ -22,7 +22,6 @@
 }
 
 /* BASE CONTAINER STYLES */
-#custom-music,
 #power-profiles-daemon,
 #cpu,
 #memory,
@@ -105,13 +104,6 @@ window#waybar {
 
 #temperature.critical {
   color: @love;
-}
-
-/* MUSIC */
-#custom-music {
-  padding: 0 16px 0 16px;
-  margin-right: 5px;
-  border-radius: 5px;
 }
 
 /* WORKSPACES */
@@ -222,7 +214,6 @@ window#waybar {
 }
 
 /* VERTICAL MARGINS */
-#custom-music,
 #cpu,
 #memory,
 #disk,
