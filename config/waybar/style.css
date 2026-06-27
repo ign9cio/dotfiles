@@ -2,6 +2,7 @@
 @define-color base #000000;
 @define-color surface #151515;
 @define-color muted #606060;
+@define-color gray #909090;
 @define-color text #ffffff;
 @define-color love #eb6f92;
 @define-color gold #f6c177;
@@ -31,6 +32,7 @@
 #network,
 #pulseaudio,
 #battery,
+#custom-docker,
 #clock {
   background: @surface;
   color: @text;
@@ -176,6 +178,25 @@ window#waybar {
   color: @iris;
 }
 
+/* DOCKER */
+#custom-docker {
+  border-radius: 5px;
+  padding: 0 10px 0 10px;
+  margin-right: 10px;
+}
+
+#custom-docker.running {
+  color: @foam;
+}
+
+#custom-docker.empty {
+  color: @gray;
+}
+
+#custom-docker.off {
+  color: @love;
+}
+
 /* CLOCK */
 #clock {
   border-radius: 5px;
@@ -224,6 +245,7 @@ window#waybar {
 #network,
 #pulseaudio,
 #battery,
+#custom-docker,
 #clock,
 #custom-suspend,
 #custom-lock,

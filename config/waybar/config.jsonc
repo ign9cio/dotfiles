@@ -5,7 +5,7 @@
   "margin-right": 0,
   "margin-top": 0,
   "margin-bottom": 0,
-  "modules-left": ["custom/logo", "group/stats"],
+  "modules-left": ["custom/logo", "group/stats", "custom/docker"],
   "modules-center": ["hyprland/workspaces"],
   "modules-right": ["tray", "group/info", "clock", "group/power"],
 
@@ -62,7 +62,6 @@
       "3": "",
       "4": "",
       "5": "",
-      "6": "",
       "active": "",
     },
     "persistent-workspaces": {
@@ -71,7 +70,6 @@
       "3": [],
       "4": [],
       "5": [],
-      "6": []
     }
   },
 
@@ -141,6 +139,15 @@
   "group/info": {
     "orientation": "horizontal",
     "modules": ["bluetooth", "network", "pulseaudio", "battery"]
+  },
+
+  "custom/docker": {
+    "format": " {text}",
+    "return-type": "json",
+    "exec": "sh ~/.config/waybar/scripts/docker.sh",
+    "interval": 5,
+    "on-click": "kitty -e lazydocker",
+    "tooltip": true
   },
 
   "clock": {
