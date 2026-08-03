@@ -119,7 +119,7 @@
   // ── Clock ─────────────────────────────────────────────────
   "clock": {
     "interval": 60,
-    "format": "{:%I:%M %p}",
+    "format": "{:%H:%M}",
     "tooltip-format": "<big>{:%A, %d %B}</big>\n\n{calendar}"
   },
 
