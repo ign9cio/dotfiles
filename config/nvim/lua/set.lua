@@ -33,7 +33,7 @@ vim.opt.updatetime = 50
 vim.opt.cursorline = true
 
 vim.g.mapleader = ' '
-vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#D4BE98" })
+vim.api.nvim_set_hl(0, "CursorLineNr", { fg = "#f6c177" })
 vim.fn.sign_define("DiagnosticSignError", { text = '󰅚', texthl = "DiagnosticSignError" })
 vim.fn.sign_define("DiagnosticSignWarn", { text = '󰀪', texthl = "DiagnosticSignWarn" })
 vim.fn.sign_define("DiagnosticSignInfo", { text = '󰋽', texthl = "DiagnosticSignInfo" })

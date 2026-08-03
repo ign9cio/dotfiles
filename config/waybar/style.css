@@ -1,15 +1,19 @@
 /* COLORS */
-@define-color base #000000;
-@define-color surface #151515;
-@define-color muted #606060;
-@define-color gray #909090;
-@define-color text #ffffff;
+@define-color base #191724;
+@define-color surface #1f1d2e;
+@define-color overlay #26233a;
+@define-color muted #6e6a86;
+@define-color subtle #908caa;
+@define-color text #e0def4;
 @define-color love #eb6f92;
 @define-color gold #f6c177;
-@define-color rose #ea9a97;
+@define-color rose #ebbcba;
 @define-color pine #31748f;
 @define-color foam #9ccfd8;
 @define-color iris #c4a7e7;
+@define-color highlightLow #21202e;
+@define-color highlightMed #403d52;
+@define-color highlightHigh #524f67;
 
 /* URGENT ANIMATION */
 @keyframes urgent {
@@ -34,7 +38,7 @@
 #battery,
 #custom-docker,
 #clock {
-  background: @surface;
+  background: @overlay;
   color: @text;
 }
 
@@ -190,7 +194,7 @@ window#waybar {
 }
 
 #custom-docker.empty {
-  color: @gray;
+  color: @subtle;
 }
 
 #custom-docker.off {

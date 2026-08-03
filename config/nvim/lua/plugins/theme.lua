@@ -2,11 +2,11 @@ return {
     "rose-pine/neovim", name = "rose-pine",
     config = function ()
         require("rose-pine").setup({
-            styles = { transparency = true },
+            styles = { transparency = false },
             palette = {
                 main = {
-                    text = '#ffffff',
-                    rose = '#ea9a97',
+                    text = '#e0def4',
+                    rose = '#ebbcba',
                 }
             }
         })

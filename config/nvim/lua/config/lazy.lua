@@ -22,7 +22,7 @@ require("lazy").setup({
     spec = {
         { import = "plugins" },
     },
-    install = { colorscheme = { "gruvbox" } },
+    install = { colorscheme = { "rose-pine" } },
     checker = { enabled = true },
     ui = {
         border = "single",
