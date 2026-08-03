@@ -54,7 +54,7 @@ tooltip label {
 #power {
   background: alpha(@surface, 1);
   border-radius: 999px;
-  margin-bottom: 6px;
+  margin-top: 6px;
   padding: 0 10px;
 }
 
@@ -72,7 +72,7 @@ tooltip label {
 
 /* Did this because padding on this pill was off compared to other modules */
 #info {
-  margin-bottom: 6px;
+  margin-top: 6px;
   background: alpha(@surface, 1);
   border-radius: 999px;
   padding-right: 10px;
