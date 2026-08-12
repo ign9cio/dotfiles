@@ -429,3 +429,17 @@ hl.window_rule({
     },
     no_focus = true,
 })
+
+-- more floating
+hl.window_rule({
+    name = "nmgui-float",
+    match = { class = "^(com.network.manager)$" },
+    float = true,
+    size = "480 720",
+})
+hl.window_rule({
+    name = "pavucontrol-float",
+    match = { class = "^(org.pulseaudio.pavucontrol)$" },
+    float = true,
+    size = "720 480",
+})
