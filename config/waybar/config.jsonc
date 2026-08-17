@@ -66,12 +66,13 @@
     "modules": ["bluetooth", "network", "pulseaudio", "battery"]
   },
   "bluetooth": {
-    "format": "<span color='#c4a7e7'></span>",
+    "format": "<span color='#c4a7e7'>󰂯</span>",
     "format-off": "<span color='#6e6a86'>󰂲</span>",
     "format-disabled": "<span color='#6e6a86'>󰂲</span>",
-    "format-connected": "<span color='#c4a7e7'></span> {device_alias}",
+    "format-paused": "<span color='#908caa'>󰂯</span>",
+    "format-connected": "<span color='#c4a7e7'>󰂱</span> {device_alias}",
     "tooltip-format": "{controller_alias}\n{num_connections} connected",
-    "tooltip-format-connected": "{controller_alias}\n{num_connections} connected\n{device_enumerate}",
+    "tooltip-format-connected": "{controller_alias}\n{num_connections} connected\n\n󰂱 {device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias} · {device_address}",
     "tooltip-format-enumerate-connected-battery": "{device_alias} · {device_address} · 󰥃 {device_battery_percentage}%",
     "on-click": "sh ~/.config/waybar/scripts/toggle_bluetooth.sh"

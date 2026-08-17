@@ -151,6 +151,10 @@ tooltip label {
   color: @muted;
 }
 
+#bluetooth.paused {
+  color: @subtle;
+}
+
 #pulseaudio.muted {
   color: @muted;
 }
