@@ -6,12 +6,12 @@ while read -r line; do
     name=$(echo "$line" | jq -r '.Actor.Attributes.name')
 
     if [[ "$status" == "start" ]]; then
-        notify-send -a "Docker" "  Container Started" "Container: $name"
+        notify-send -a "Docker" "  Container Started" "Container: $name" -u low
     elif [[ "$status" == "die" ]]; then
         exit_code=$(echo "$line" | jq -r '.Actor.Attributes.exitCode')
 
         if [[ "$exit_code" == "0" ]]; then
-            notify-send -a "Docker" "  Container Stopped" "$name exited gracefully"
+            notify-send -a "Docker" "  Container Stopped" "$name exited gracefully" -u normal
         else
             notify-send -a "Docker" -u critical "  Container Crashed" "$name (exit code: $exit_code)"
         fi
