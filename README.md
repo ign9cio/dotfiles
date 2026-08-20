@@ -43,6 +43,7 @@ bash install.sh
 
 * `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Waybar, Nvim, Zellij, etc.).
 * `install/` - Package manifests (`packages_pacman.txt`, `packages_yay.txt`, `packages_npm.txt`) and the main bootstrapper script.
-* `scripts/` - Custom shell scripts, including the `sessionizer.sh` and `wallpaper_changer.sh`.
+* `scripts/` - Custom shell scripts, including the `sessionizer.sh`.
+* `config/hypr/scripts/` - Hyprland helper scripts (`reload`, `screenshot`, `scratch`, `wallpaper_picker`).
 * `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
 * `theme/` - Aesthetic assets including wallpapers and a custom Firefox Rosé Pine theme.
