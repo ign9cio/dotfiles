@@ -51,7 +51,7 @@ mouse_right_click = close_all
 
 [urgency_low]
 frame_color = "#6e6a8699"
-timeout = 3
+timeout = 2
 
 [urgency_normal]
 frame_color = "#6e6a8699"

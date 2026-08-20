@@ -5,20 +5,21 @@
 
 mode="${1:-region}"
 dir="$HOME/screenshots"
-file="$dir/screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
+file_name="screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
+file_path="$dir/$file_name"
 
 mkdir -p "$dir"
 
 case "$mode" in
     region)
         geometry="$(slurp)" || { echo "screenshot cancelled"; exit 1; }
-        grim -g "$geometry" "$file"
+        grim -g "$geometry" "$file_path"
         ;;
     full)
-        grim "$file"
+        grim "$file_path"
         ;;
     window)
-        grim -g "$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" "$file"
+        grim -g "$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" "$file_path"
         ;;
     *)
         echo "usage: screenshot.sh [region|full|window]" >&2
@@ -26,10 +27,10 @@ case "$mode" in
         ;;
 esac
 
-if [ ! -s "$file" ]; then
-    notify-send "Screenshot failed" "No image was captured" --icon="camera-photo" -u critical
+if [ ! -s "$file_path" ]; then
+    notify-send -a "Screenshot" "󰗟 Failed" "No image was captured" -u critical
     exit 1
 fi
 
-wl-copy < "$file"
-notify-send "Screenshot saved" "$file" --icon="camera-photo"
+wl-copy < "$file_path"
+notify-send -a "Screenshot" "󰻛 Saved" "$file_name" -u low
