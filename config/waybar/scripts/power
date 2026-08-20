@@ -9,6 +9,8 @@
 # Date:    August 19, 2025
 # License: MIT
 
+source "$HOME/.config/zsh/modules/fzf.zsh"
+
 main() {
 	local list=(
 		"Lock"

@@ -11,6 +11,8 @@
 # Date:    August 19, 2025
 # License: MIT
 
+source "$HOME/.config/zsh/modules/fzf.zsh"
+
 print_help() {
 	local script=${0##*/}
 

@@ -7,6 +7,8 @@
 #   - fzf
 #   - kitty (icat preview)
 
+source "$HOME/.config/zsh/modules/fzf.zsh"
+
 print_help() {
 	local script=${0##*/}
 
