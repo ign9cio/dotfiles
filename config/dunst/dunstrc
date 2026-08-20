@@ -13,7 +13,7 @@ notification_limit = 5
 gap_size = 12
 padding = 15
 horizontal_padding = 15
-frame_width = 2
+frame_width = 1
 sort = no
 
 # Progress bar
@@ -51,17 +51,17 @@ mouse_right_click = close_all
 
 [urgency_low]
 frame_color = "#6e6a8699"
-timeout = 4
+timeout = 3
 
 [urgency_normal]
 frame_color = "#6e6a8699"
-timeout = 8
+timeout = 5
 
 [urgency_critical]
 frame_color = "#eb6f9299"
 highlight = "#eb6f92"
 foreground = "#eb6f92"
-timeout = 0
+timeout = 5
 
 # Rules
 [fullscreen_delay_everything]
