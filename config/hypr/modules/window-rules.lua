@@ -105,3 +105,10 @@ hl.window_rule({
     float = true,
     size = "720 480",
 })
+
+-- Scratchpad windows open from the top and close back up (drawer)
+hl.window_rule({
+    name = "scratchpad-anim",
+    match = { workspace = "s[true]" },
+    animation = "slide top",
+})
