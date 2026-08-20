@@ -228,6 +228,26 @@ setup_user_services() {
     else
         error "SSH Add service file not found: $ssh_add_service_src. Skipping setup."
     fi
+
+
+    log "Setting up Waybar auto-restart and Hyprland session target..."
+    local waybar_service_src="$DOTFILES_REPO/system/waybar.service"
+    local waybar_service_dest="$CONFIG_DIR/systemd/user/waybar.service"
+    local hyprland_session_target_src="$DOTFILES_REPO/system/hyprland-session.target"
+    local hyprland_session_target_dest="$CONFIG_DIR/systemd/user/hyprland-session.target"
+
+    if [ -f "$waybar_service_src" ]; then
+        create_symlink "$waybar_service_src" "$waybar_service_dest"
+        run_cmd systemctl --user enable waybar.service
+    else
+        error "Waybar service file not found: $waybar_service_src. Skipping setup."
+    fi
+
+    if [ -f "$hyprland_session_target_src" ]; then
+        create_symlink "$hyprland_session_target_src" "$hyprland_session_target_dest"
+    else
+        error "Hyprland session target not found: $hyprland_session_target_src. Skipping setup."
+    fi
 }
 
 

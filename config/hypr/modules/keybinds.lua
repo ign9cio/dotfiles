@@ -23,7 +23,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 hl.bind(control .. " + space", hl.dsp.exec_cmd(settings.menu))
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
-hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("hyprctl reload"))
+hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/reload.sh"))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
 hl.bind("Print", hl.dsp.exec_cmd([[grim -g "$(slurp)" ~/screenshots/screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png && cat ~/screenshots/screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png | wl-copy]]))
