@@ -16,7 +16,6 @@ local w3         = settings.w3
 local w4         = settings.w4
 local w5         = settings.w5
 
--- Example binds
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
