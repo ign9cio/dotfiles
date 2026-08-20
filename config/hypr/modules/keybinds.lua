@@ -25,7 +25,10 @@ hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/reload.sh"))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
+-- Screenshots: region (Print), full screen (SUPER+Print), active window (SHIFT+Print)
 hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh full"))
+hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh window"))
 
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + " .. left, hl.dsp.focus({ direction = "left" }))
