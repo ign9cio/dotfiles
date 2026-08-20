@@ -30,6 +30,9 @@ hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh full"))
 hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh window"))
 
+-- Wallpaper picker in a scratchpad
+hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/scratch.sh wall \"kitty -e ~/.config/hypr/scripts/wallpaper_changer.sh\""))
+
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + " .. left, hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + " .. right, hl.dsp.focus({ direction = "right" }))
