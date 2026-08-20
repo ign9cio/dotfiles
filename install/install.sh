@@ -50,7 +50,6 @@ create_symlink() {
 
 setup_system_basics() {
     log "Setting up basic system directories and configurations..."
-    run_cmd mkdir -p "$HOME"/{principia,duoc,screenshots}
     log "Setting up git config..."
     run_cmd git config --global user.name "ign9cio"
     run_cmd git config --global user.email "ig.peralta@proton.me"
