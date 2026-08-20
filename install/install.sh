@@ -270,7 +270,6 @@ setup_dotfiles() {
         ["$DOTFILES_REPO/config/btop"]="$CONFIG_DIR/btop"
         ["$DOTFILES_REPO/config/atuin"]="$CONFIG_DIR/atuin"
         ["$DOTFILES_REPO/config/wofi"]="$CONFIG_DIR/wofi"
-        ["$DOTFILES_REPO/scripts"]="$HOME/.scripts"
         ["$DOTFILES_REPO/config/hypr"]="$CONFIG_DIR/hypr"
         ["$DOTFILES_REPO/config/waybar"]="$CONFIG_DIR/waybar"
         ["$DOTFILES_REPO/config/dunst"]="$CONFIG_DIR/dunst"

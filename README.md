@@ -13,7 +13,7 @@ A reproducible, Hyprland-based Arch Linux developer environment.
 * **Shell:** [Zsh](https://www.zsh.org/) customized with [Starship](https://starship.rs/) prompt, `fzf`, `eza`, and [Atuin](https://atuin.sh/) shell history.
 * **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`)
 * **Application Launcher:** [Wofi](https://hg.sr.ht/~scoopta/wofi)
-* **Workflow Automation:** Includes a custom Zellij `sessionizer` script for rapidly jumping between isolated project environments.
+* **Workflow Automation:** Includes a custom Zellij `sessionizer` script (in `config/zsh/`) for rapidly jumping between isolated project environments.
 
 ## Installation
 
@@ -43,7 +43,6 @@ bash install.sh
 
 * `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Waybar, Nvim, Zellij, etc.).
 * `install/` - Package manifests (`packages_pacman.txt`, `packages_yay.txt`, `packages_npm.txt`) and the main bootstrapper script.
-* `scripts/` - Custom shell scripts, including the `sessionizer.sh`.
 * `config/hypr/scripts/` - Hyprland helper scripts (`reload`, `screenshot`, `scratch`, `wallpaper_picker`).
 * `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
 * `wallpapers/` - Wallpaper images, copied to `~/wallpapers` during install.

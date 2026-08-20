@@ -1,3 +1,3 @@
 # sessionizer
 export WORKSPACES="principia duoc sarcophagus"
-source $HOME/.scripts/sessionizer.sh
+source "$HOME/.config/zsh/sessionizer.sh"
