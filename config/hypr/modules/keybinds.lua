@@ -22,16 +22,16 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 hl.bind(control .. " + space", hl.dsp.exec_cmd(settings.menu))
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
-hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/reload.sh"))
+hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/hypr/scripts/reload"))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
 -- Screenshots: region (Print), full screen (SUPER+Print), active window (SHIFT+Print)
-hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh full"))
-hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh window"))
+hl.bind("Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot full"))
+hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot window"))
 
 -- Wallpaper picker in a scratchpad
-hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/scratch.sh wall \"kitty -e ~/.config/hypr/scripts/wallpaper_changer.sh\""))
+hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/scratch wall \"kitty -e ~/.config/hypr/scripts/wallpaper_changer\""))
 
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + " .. left, hl.dsp.focus({ direction = "left" }))
