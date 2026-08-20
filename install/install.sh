@@ -259,7 +259,8 @@ setup_dotfiles() {
 
     # array of source-destination pairs (src:dest)
     declare -A symlinks=(
-        ["$DOTFILES_REPO/config/zsh/zshrc"]="$HOME/.zshrc"
+        ["$DOTFILES_REPO/config/zsh"]="$CONFIG_DIR/zsh"
+        ["$DOTFILES_REPO/config/zsh/.zshrc"]="$HOME/.zshrc"
         ["$DOTFILES_REPO/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
         ["$DOTFILES_REPO/config/opencode/AGENTS.md"]="$CONFIG_DIR/opencode/AGENTS.md"
         ["$DOTFILES_REPO/config/opencode/skills"]="$CONFIG_DIR/opencode/skills"
