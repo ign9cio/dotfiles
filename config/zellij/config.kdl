@@ -15,7 +15,7 @@ themes {
 }
 
 theme "rose-pine"
-simplified_ui true
+simplified_ui false
 default_layout "zjstatusbar"
 pane_frames false
 default_shell "zsh"
@@ -35,7 +35,7 @@ keybinds {
     shared_except "locked" {
     bind "Ctrl w" {
         LaunchOrFocusPlugin "file:~/.config/zellij/plugins/room.wasm" {
-                floating false
+                floating true
                 ignore_case true
                 quick_jump true
             }
