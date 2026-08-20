@@ -1,0 +1,91 @@
+/* Left modules */
+
+#custom-user {
+	padding: 0 16px;
+}
+
+#workspaces {
+	padding: 0 1px;
+	background-color: @bg-1;
+}
+
+#window {
+	padding: 0 12px;
+	/* Prevent large Unicode characters from increasing the bar height
+	 * https://github.com/Alexays/Waybar/issues/2026
+	 */
+	margin: -50px 0;
+}
+#window label {
+	font-weight: normal;
+}
+
+/* Center modules */
+
+#temperature {
+	background-color: @bg-1;
+}
+
+#memory {
+	background-color: @bg-2;
+}
+
+#cpu {
+	background-color: @bg-3;
+}
+
+#custom-distro {
+	padding: 0 5px;
+	background-color: @accent;
+	color: @bg-0;
+}
+
+#clock.time {
+  padding: 0 6px 0 10px;
+	background-color: @bg-3;
+}
+
+#clock.date {
+	padding-left: 6px;
+	background-color: @bg-2;
+}
+
+#bluetooth {
+	padding: 0 5px;
+	background-color: @bg-1;
+}
+#custom-update {
+	padding: 0 8px 0 2px;
+	background-color: @bg-1;
+}
+
+/* Right modules */
+
+#tray {
+  margin-right: 10px;
+}
+
+#mpris {
+	padding: 0 12px;
+	font-weight: normal;
+}
+
+#pulseaudio {
+	background-color: @bg-1;
+}
+
+#network {
+	padding: 0 6px 0 6px;
+	background-color: @bg-2;
+}
+
+#battery {
+	background-color: @bg-3;
+  padding-right: 4px;
+}
+
+#custom-power {
+	border-radius: 16px;
+	padding: 0 19px 0 16px;
+	color: @accent;
+}

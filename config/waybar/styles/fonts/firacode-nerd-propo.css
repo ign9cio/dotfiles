@@ -1,0 +1,21 @@
+* {
+	font-family: "FiraCode Nerd Font Propo";
+	font-size: 13px;
+}
+
+#workspaces button.active label,
+#workspaces button.focused label,
+#custom-distro {
+	font-size: 18.5px;
+}
+
+#custom-power {
+	font-size: 16px;
+}
+
+#custom-left,
+#custom-left.inverse,
+#custom-right,
+#custom-right.inverse {
+	font-size: 18.5px;
+}

@@ -87,8 +87,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in = 8,
-        gaps_out = 8,
+        gaps_in = 5,
+        gaps_out = 5,
 
         border_size = 2,
 
@@ -106,7 +106,7 @@ hl.config({
     },
 
     decoration = {
-        rounding = 12,
+        rounding = 5,
         rounding_power = 2,
 
         active_opacity = 1.0,

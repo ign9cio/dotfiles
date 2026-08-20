@@ -1,219 +1,50 @@
-/* ═══════════════════════════════════════════════════════════
-   WAYBAR · Rosé Pine "floating islands"
-   Transparent bar — every logical unit is a rounded capsule.
-   ═══════════════════════════════════════════════════════════ */
+/* Ignore GTK theme
+ * https://github.com/Alexays/Waybar/issues/1351
+ */
+* { all: initial; }
 
-/* ── Palette ─────────────────────────────────────────────── */
-@define-color base #191724;
-@define-color surface #1f1d2e;
-@define-color overlay #26233a;
-@define-color muted #6e6a86;
-@define-color subtle #908caa;
-@define-color text #e0def4;
-@define-color love #eb6f92;
-@define-color gold #f6c177;
-@define-color rose #ebbcba;
-@define-color pine #31748f;
-@define-color foam #9ccfd8;
-@define-color iris #c4a7e7;
-@define-color highlightLow #21202e;
-@define-color highlightMed #403d52;
-@define-color highlightHigh #524f67;
+@import "styles/fonts/firacode-nerd-propo.css";
+@import "styles/themes/rose-pine.css";
 
-/* ── Reset / base ────────────────────────────────────────── */
 * {
-  border: none;
-  border-radius: 0;
-  min-height: 0;
-  font-family: "FiraCode Nerd Font Propo";
-  font-size: 13px;
-  font-weight: 600;
+	font-weight: bold;
+	color: @fg;
 }
 
-window#waybar {
-  background: transparent;
-  color: @text;
+#waybar {
+	background-color: @shadow;
+}
+#waybar > box {
+	margin: 3px;
+	background-color: @bg-0;
+}
+
+/* Vertically align modules */
+.module {
+	margin-bottom: -1px;
+}
+
+button {
+	border-radius: 16px;
+	padding: 0 10px;
+	min-width: 16px;
+}
+button:hover {
+	background-color: @hover-bg;
+	color: @hover-fg;
 }
 
 tooltip {
-  background: @overlay;
-  border: 1px solid @highlightMed;
-  border-radius: 8px;
+	border: 2px solid @br;
+	background-color: @bg-0;
 }
-
+tooltip > box {
+	padding: 0 6px;
+}
 tooltip label {
-  color: @text;
-  padding: 4px 6px;
+	font-weight: normal;
 }
 
-/* ── Pills ───────────────────────────────────────────────── */
-#stats,
-#workspaces,
-#info,
-#clock,
-#power {
-  background: alpha(@surface, 1);
-  border-radius: 999px;
-  margin-top: 6px;
-  padding: 0 10px;
-}
-
-/* Modules inside group pills */
-#cpu,
-#memory,
-#temperature,
-#power-profiles-daemon,
-#bluetooth,
-#pulseaudio,
-#battery {
-  background: transparent;
-  padding: 0 8px;
-}
-
-/* Did this because padding on this pill was off compared to other modules */
-#info {
-  margin-top: 6px;
-  background: alpha(@surface, 1);
-  border-radius: 999px;
-  padding-right: 10px;
-  padding-left: 2px;
-}
-#network {
-  background: transparent;
-  padding-right: 8px;
-}
-
-/* ── Stats states ────────────────────────────────────────── */
-#temperature.critical {
-  color: @love;
-}
-
-#power-profiles-daemon.performance {
-  color: @love;
-}
-
-#power-profiles-daemon.balanced {
-  color: @iris;
-}
-
-#power-profiles-daemon.power-saver {
-  color: @foam;
-}
-
-/* ── Workspaces ──────────────────────────────────────────── */
-#workspaces {
-  padding: 0 6px;
-}
-
-#workspaces button {
-  background: transparent;
-  box-shadow: none;
-  color: @muted;
-  border-radius: 999px;
-  padding: 0 8px;
-  margin: 4px 3px;
-  transition: background-color 200ms ease, color 200ms ease;
-}
-
-#workspaces button.empty {
-  color: alpha(@muted, 0.4);
-}
-
-#workspaces button.active {
-  background: @iris;
-  color: @base;
-}
-
-#workspaces button.urgent {
-  background: @love;
-  color: @base;
-}
-
-#workspaces button:hover {
-  background: @highlightMed;
-  color: @text;
-}
-
-#workspaces button.active:hover {
-  background: @iris;
-  color: @base;
-}
-
-/* ── Tray ────────────────────────────────────────────────── */
-#tray {
-  margin: 4px 0;
-  padding: 0 8px;
-  padding-top: 6px;
-}
-
-/* ── Info states ─────────────────────────────────────────── */
-#network.disconnected {
-  color: @muted;
-}
-
-#bluetooth.paused {
-  color: @subtle;
-}
-
-#pulseaudio.muted {
-  color: @muted;
-}
-
-@keyframes blink {
-  to {
-    color: @love;
-  }
-}
-
-#battery.critical {
-  color: @love;
-  animation: blink 1.2s ease-in-out infinite alternate;
-}
-
-#battery.warning {
-  color: @gold;
-}
-
-#battery.charging {
-  color: @foam;
-}
-
-#battery.plugged,
-#battery.full {
-  color: @iris;
-}
-
-/* ── Clock (accent anchor) ───────────────────────────────── */
-#clock {
-  background: @iris;
-  color: @base;
-  font-weight: 700;
-  padding: 0 16px;
-  font-size: 14px;
-}
-
-/* ── Power drawer ────────────────────────────────────────── */
-#custom-powermenu,
-#custom-suspend,
-#custom-reboot,
-#custom-poweroff {
-  background: transparent;
-  font-size: 16px;
-  padding: 0 8px;
-}
-
-#custom-powermenu {
-  color: @foam;
-}
-
-#custom-suspend {
-  color: @gold;
-}
-
-#custom-reboot {
-  color: @iris;
-}
-
-#custom-poweroff {
-  color: @love;
-}
+@import "styles/dividers.css";
+@import "styles/modules.css";
+@import "styles/states.css";
