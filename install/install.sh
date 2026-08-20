@@ -286,6 +286,14 @@ setup_dotfiles() {
         fi
     done
 
+    log "Copying wallpapers to ~/wallpapers..."
+    if [ -d "$DOTFILES_REPO/wallpapers" ]; then
+        mkdir -p "$HOME/wallpapers"
+        cp -rn "$DOTFILES_REPO/wallpapers/." "$HOME/wallpapers/"
+    else
+        warn "Wallpapers directory not found: $DOTFILES_REPO/wallpapers. Skipping."
+    fi
+
     log "Dotfiles setup complete!"
 }
 

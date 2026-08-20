@@ -46,4 +46,4 @@ bash install.sh
 * `scripts/` - Custom shell scripts, including the `sessionizer.sh`.
 * `config/hypr/scripts/` - Hyprland helper scripts (`reload`, `screenshot`, `scratch`, `wallpaper_picker`).
 * `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
-* `theme/` - Aesthetic assets including wallpapers and a custom Firefox Rosé Pine theme.
+* `wallpapers/` - Wallpaper images, copied to `~/wallpapers` during install.

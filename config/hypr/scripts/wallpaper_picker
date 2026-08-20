@@ -20,13 +20,8 @@ print_help() {
 }
 
 set_wallpaper() {
-	local wallpaper_directory="${DOTFILES_REPO:+$DOTFILES_REPO/theme/wallpapers}"
-	if [[ -z "$wallpaper_directory" && -n "${BASH_SOURCE:-}" ]]; then
-		local script_directory
-		script_directory="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-		wallpaper_directory="$(cd "$script_directory/../../.." && pwd)/theme/wallpapers"
-	fi
-	if [[ -z "$wallpaper_directory" || ! -d "$wallpaper_directory" ]]; then
+	local wallpaper_directory="$HOME/wallpapers"
+	if [[ ! -d "$wallpaper_directory" ]]; then
 		echo "Unable to locate wallpapers directory" >&2
 		return 1
 	fi
