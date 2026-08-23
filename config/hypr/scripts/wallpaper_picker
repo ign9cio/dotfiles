@@ -75,7 +75,7 @@ set_wallpaper() {
 	[[ -n "$pct" ]] || pct=55
 
 	local opts=(
-		--border="rounded"
+		--border="sharp"
 		--border-label=" Wallpaper Picker "
 		--color="label:#31748f,preview-label:#31748f"
 		--cycle
@@ -88,7 +88,7 @@ set_wallpaper() {
 		--margin="1,2"
 		--preview="$preview"
 		--preview-label=" Preview "
-		--preview-window="right:${pct}%:border-rounded"
+		--preview-window="right:${pct}%:border-sharp"
 		--prompt="❯ "
 		--scrollbar="▐"
 		--with-nth="-1"

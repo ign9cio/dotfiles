@@ -42,7 +42,6 @@ icon_corner_radius = 3
 
 # Misc/Advanced
 dmenu = wofi --show drun --prompt 'Open with'
-corner_radius = 5
 
 # Mouse
 mouse_left_click = close_current

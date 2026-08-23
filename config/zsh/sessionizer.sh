@@ -72,16 +72,16 @@ function sessionizer() {
         fzf \
             --ansi \
             --expect=enter,ctrl-x,ctrl-d \
-            --border=rounded \
+            --border=sharp \
             --layout=reverse \
             --border-label="Sessionizer" \
             --ghost="Select a repository to attach to or manage its session." \
             --footer="enter: attach   ctrl-x: stop   ctrl-d: delete" \
-            --footer-border=rounded \
+            --footer-border=sharp \
             --header-first \
             --prompt="> " \
             --info=hidden \
-            --list-border=rounded \
+            --list-border=sharp \
             --padding="$pad_v,$pad_h,$pad_v,$pad_h"
     )
 
