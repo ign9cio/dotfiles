@@ -6,7 +6,7 @@
 
 #workspaces {
 	padding: 0 1px;
-	background-color: @bg-1;
+	background-color: @bg-3;
 }
 
 #window {
@@ -23,11 +23,11 @@
 /* Center modules */
 
 #temperature {
-	background-color: @bg-1;
+	background-color: @bg-3;
 }
 
 #memory {
-	background-color: @bg-2;
+	background-color: @bg-3;
 }
 
 #cpu {
@@ -47,16 +47,16 @@
 
 #clock.date {
 	padding: 0 4px 0 6px;
-	background-color: @bg-2;
+	background-color: @bg-3;
 }
 
 #bluetooth {
 	padding: 0 5px;
-	background-color: @bg-1;
+	background-color: @bg-3;
 }
 #custom-update {
 	padding: 0 8px 0 2px;
-	background-color: @bg-1;
+	background-color: @bg-3;
 }
 
 /* Right modules */
@@ -71,12 +71,12 @@
 }
 
 #pulseaudio {
-	background-color: @bg-1;
+	background-color: @bg-3;
 }
 
 #network {
 	padding: 0 6px 0 6px;
-	background-color: @bg-2;
+	background-color: @bg-3;
 }
 
 #battery {

@@ -12,7 +12,7 @@
 }
 
 #waybar {
-	background-color: @shadow;
+	background-color: @bg-0;
 }
 #waybar > box {
 	margin: 3px;
