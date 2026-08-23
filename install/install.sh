@@ -193,9 +193,9 @@ setup_user_services() {
     log "Setting up user-specific services..."
 
     log "Setting up Docker Notify..."
-    local docker_notify_service_src="$DOTFILES_REPO/system/docker-notify.service"
+    local docker_notify_service_src="$DOTFILES_REPO/config/systemd/user/docker-notify.service"
     local docker_notify_service_dest="$CONFIG_DIR/systemd/user/docker-notify.service"
-    local docker_notify_script="$DOTFILES_REPO/system/scripts/docker_notify.sh"
+    local docker_notify_script="$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh"
     if [ -f "$docker_notify_service_src" ] && [ -f "$docker_notify_script" ]; then
         run_cmd mkdir -p "$(dirname "$docker_notify_service_dest")"
         run_cmd ln -sf "$docker_notify_service_src" "$docker_notify_service_dest"
@@ -207,8 +207,8 @@ setup_user_services() {
 
 
     log "Setting up SSH Agent and SSH Add services..."
-    local ssh_agent_service_src="$DOTFILES_REPO/system/ssh-agent.service"
-    local ssh_add_service_src="$DOTFILES_REPO/system/ssh-add.service"
+    local ssh_agent_service_src="$DOTFILES_REPO/config/systemd/user/ssh-agent.service"
+    local ssh_add_service_src="$DOTFILES_REPO/config/systemd/user/ssh-add.service"
     local ssh_agent_service_dest="$CONFIG_DIR/systemd/user/ssh-agent.service"
     local ssh_add_service_dest="$CONFIG_DIR/systemd/user/ssh-add.service"
 
@@ -230,9 +230,9 @@ setup_user_services() {
 
 
     log "Setting up Waybar auto-restart and Hyprland session target..."
-    local waybar_service_src="$DOTFILES_REPO/system/waybar.service"
+    local waybar_service_src="$DOTFILES_REPO/config/systemd/user/waybar.service"
     local waybar_service_dest="$CONFIG_DIR/systemd/user/waybar.service"
-    local hyprland_session_target_src="$DOTFILES_REPO/system/hyprland-session.target"
+    local hyprland_session_target_src="$DOTFILES_REPO/config/systemd/user/hyprland-session.target"
     local hyprland_session_target_dest="$CONFIG_DIR/systemd/user/hyprland-session.target"
 
     if [ -f "$waybar_service_src" ]; then
