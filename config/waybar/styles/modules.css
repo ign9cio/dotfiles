@@ -1,11 +1,10 @@
 /* Left modules */
 
 #custom-user {
-	padding: 0 16px;
+	padding: 0 12px;
 }
 
 #workspaces {
-	padding: 0 1px;
 	background-color: @bg-alt;
 }
 
@@ -14,10 +13,7 @@
 	font-weight: normal;
 }
 
-/* Center modules */
-
 #temperature {
-  padding-right: 2px;
 	background-color: @bg-alt;
 }
 
@@ -27,17 +23,6 @@
 
 #cpu {
 	background-color: @bg-alt;
-}
-
-#clock.date {
-	padding: 0 8px;
-	background-color: @bg-alt;
-}
-
-#clock.time {
-  padding: 0 8px;
-	background-color: @accent;
-  color: @bg;
 }
 
 /* Right modules */
@@ -66,8 +51,19 @@
   padding: 0 15px 0 6px;
 }
 
+#clock.date {
+	padding: 0 6px;
+	background-color: @bg-alt;
+}
+
+#clock.time {
+  padding: 0 6px;
+	background-color: @accent;
+  color: @bg;
+}
+
 #custom-power {
 	border-radius: 16px;
-	padding: 0 19px 0 16px;
-	color: @accent;
+	padding: 0 12px;
+	color: @fg;
 }
