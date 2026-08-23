@@ -104,7 +104,9 @@ set_wallpaper() {
 		return 1
 	fi
 
-	/usr/bin/hyprctl hyprpaper wallpaper eDP-1,"$path"
+	hyprctl monitors -j | jq -r '.[].name' | sort -u | while read -r monitor; do
+		hyprctl hyprpaper wallpaper "$monitor","$path",cover
+	done
 	echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALLPAPER} ${path##*/}${COLOR_RESET}"
 }
 
