@@ -17,7 +17,7 @@
 	"modules-left": [
 		"custom/user",
 
-		"custom/left#bg-3",
+		"custom/right#inverse",
 		"hyprland/workspaces",
 		"custom/right#bg-3",
 
