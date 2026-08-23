@@ -107,6 +107,8 @@ set_wallpaper() {
 	hyprctl monitors -j | jq -r '.[].name' | sort -u | while read -r monitor; do
 		hyprctl hyprpaper wallpaper "$monitor","$path",cover
 	done
+
+	sed -i "s|^[[:space:]]*path = .*|    path = $path|" "$HOME/.config/hypr/hyprpaper.conf"
 	echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALLPAPER} ${path##*/}${COLOR_RESET}"
 }
 
