@@ -17,7 +17,7 @@
 /* Center modules */
 
 #temperature {
-  padding-left: 4px;
+  padding-right: 2px;
 	background-color: @bg-alt;
 }
 
@@ -29,15 +29,15 @@
 	background-color: @bg-alt;
 }
 
-#clock.time {
-  padding: 0 6px;
-	background-color: @accent;
-  color: @bg;
+#clock.date {
+	padding: 0 8px;
+	background-color: @bg-alt;
 }
 
-#clock.date {
-	padding: 0 6px;
-	background-color: @bg-alt;
+#clock.time {
+  padding: 0 8px;
+	background-color: @accent;
+  color: @bg;
 }
 
 /* Right modules */
@@ -53,7 +53,7 @@
 
 #pulseaudio {
 	background-color: @bg-alt;
-	padding: 0 4px 0 7px;
+	padding: 0 4px 0 6px;
 }
 
 #network {
