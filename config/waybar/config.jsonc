@@ -21,11 +21,11 @@
 		"hyprland/workspaces",
 		"custom/right",
 
-    "custom/right#inverse",
-    "cpu",
-    "memory",
-    "temperature",
-    "custom/right",
+    // "custom/right#inverse",
+    // "cpu",
+    // "memory",
+    // "temperature",
+    // "custom/right",
 
     "mpris"
 	],
