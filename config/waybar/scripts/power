@@ -24,6 +24,7 @@ main() {
 	local opts=(
 		--border-label=" Power Menu "
 		--border="sharp"
+		--color="label:#c4a7e7"
 		--cycle
 		--ghost="Search"
 		--highlight-line

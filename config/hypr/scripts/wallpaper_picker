@@ -77,7 +77,7 @@ set_wallpaper() {
 	local opts=(
 		--border="sharp"
 		--border-label=" Wallpaper Picker "
-		--color="label:#31748f,preview-label:#31748f"
+		--color="label:#c4a7e7,preview-label:#c4a7e7"
 		--cycle
 		--delimiter="/"
 		--ghost="Search"

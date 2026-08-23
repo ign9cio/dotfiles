@@ -78,6 +78,7 @@ main() {
 				--bind="start,every(2):reload-sync($networks)"
 				--border-label=" Wi-Fi Networks "
 				--border="sharp"
+				--color="label:#c4a7e7,header:#9ccfd8"
 				--cycle
 				--ghost="Search"
 				--header="$header"
