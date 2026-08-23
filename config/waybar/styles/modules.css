@@ -40,19 +40,6 @@
 	background-color: @bg-alt;
 }
 
-#custom-weather {
-	padding: 0 8px 0 2px;
-	background-color: @bg-alt;
-}
-
-.waybar-weather.hot {
-	color: @critical;
-}
-
-.waybar-weather.cold {
-	color: @charging;
-}
-
 /* Right modules */
 
 #tray {
