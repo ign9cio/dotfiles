@@ -34,42 +34,78 @@ set_wallpaper() {
 	local COLOR_RESET="\e[0m"          # reset
 
 	local wallpapers
-	wallpapers=$(find "$wallpaper_directory" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) \
-	              -exec basename {} \; | sort)
+	wallpapers=$(find "$wallpaper_directory" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) | sort)
 
 	if [[ "$1" == "list" ]]; then
 		echo -e "${COLOR_TITLE}Available wallpapers:${COLOR_RESET}"
 		echo "$wallpapers" | while read -r wallpaper; do
-			echo -e "  ${COLOR_WALLPAPER}${wallpaper}${COLOR_RESET}"
+			echo -e "  ${COLOR_WALLPAPER}${wallpaper##*/}${COLOR_RESET}"
 		done
 		return
 	fi
 
-	local opts=(
-		--border-label=" Wallpaper Picker "
-		--border="sharp"
-		--cycle
-		--ghost="Search"
-		--highlight-line
-		--info="inline-right"
-		--reverse
-		--preview "kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --place 60x20@0x0 '$wallpaper_directory/{}'"
-		--preview-window=down:60%:wrap
+	local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-picker"
+	local preview
+	preview=$(cat <<-EOF
+		file='{}'
+		name="\${file##*/}"
+		cache="$cache_dir/\${name%.*}.jpg"
+		mkdir -p "$cache_dir" 2>/dev/null
+		[[ -f "\$cache" && "\$cache" -nt "\$file" ]] || ffmpeg -loglevel error -y -i "\$file" -vf scale=2560:1440:force_original_aspect_ratio=increase,crop=2560:1440 -frames:v 1 "\$cache" 2>/dev/null
+		[[ -f "\$cache" ]] && kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --scale-up --place \${FZF_PREVIEW_COLUMNS:-60}x\$(( \${FZF_PREVIEW_LINES:-20} - 3 ))@\${FZF_PREVIEW_LEFT:-0}x\${FZF_PREVIEW_TOP:-0} "\$cache"
+		printf '\n\e[38;5;117m  %s\e[0m  \e[38;5;240m%s\e[0m\n' "\$(file -b {} | grep -oE '[0-9]+ ?x ?[0-9]+' | head -1 | tr -d ' ')" "\$(numfmt --to=iec --suffix=B "\$(stat -c %s {})")"
+	EOF
 	)
 
-	local name
-	name=$(echo "$wallpapers" | fzf "${opts[@]}")
+	local cols lines pct
+	cols=$(tput cols)
+	lines=$(tput lines)
+	pct=$(kitty +kitten icat --print-window-size 2>/dev/null | awk -F'x' -v c="$cols" -v l="$lines" '
+		/^[0-9]+x[0-9]+$/ && $1 > 0 && $2 > 0 {
+			cw = $1 / c
+			ch = $2 / l
+			pw = (l - 4) * ch * 16 / 9
+			p = pw / $1 * 100
+			if (p < 45) p = 45
+			if (p > 80) p = 80
+			printf "%.0f", p
+			exit
+		}
+	')
+	[[ -n "$pct" ]] || pct=55
 
-	[[ -z "$name" ]] && echo -e "${COLOR_ERROR}No wallpaper selected.${COLOR_RESET}" && return 1
+	local opts=(
+		--border="rounded"
+		--border-label=" Wallpaper Picker "
+		--color="label:#31748f,preview-label:#31748f"
+		--cycle
+		--delimiter="/"
+		--ghost="Search"
+		--header="$(printf '%d wallpapers · ↑/↓ browse · ↵ set' "$(wc -l <<<"$wallpapers")")"
+		--highlight-line
+		--info="inline-right"
+		--layout="reverse-list"
+		--margin="1,2"
+		--preview="$preview"
+		--preview-label=" Preview "
+		--preview-window="right:${pct}%:border-rounded"
+		--prompt="❯ "
+		--scrollbar="▐"
+		--with-nth="-1"
+	)
 
-	local path="$wallpaper_directory/$name"
+	local path
+	path=$(echo "$wallpapers" | fzf "${opts[@]}")
+
+	[[ -z "$path" ]] && echo -e "${COLOR_ERROR}No wallpaper selected.${COLOR_RESET}" && return 1
+
 	if [[ ! -f "$path" ]]; then
-		echo -e "${COLOR_ERROR}Wallpaper '$name' not found in $wallpaper_directory${COLOR_RESET}"
+		echo -e "${COLOR_ERROR}Wallpaper '$path' not found${COLOR_RESET}"
 		return 1
 	fi
 
 	/usr/bin/hyprctl hyprpaper wallpaper eDP-1,"$path"
-	echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALLPAPER} $name${COLOR_RESET}"
+	echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALLPAPER} ${path##*/}${COLOR_RESET}"
 }
 
 main() {
