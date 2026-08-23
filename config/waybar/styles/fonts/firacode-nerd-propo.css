@@ -4,8 +4,7 @@
 }
 
 #workspaces button.active label,
-#workspaces button.focused label,
-#custom-distro {
+#workspaces button.focused label {
 	font-size: 18.5px;
 }
 
@@ -18,4 +17,9 @@
 #custom-right,
 #custom-right.inverse {
 	font-size: 18.5px;
+}
+
+#custom-left.inverse-accent,
+#custom-right.inverse-accent {
+  font-size: 19px;
 }

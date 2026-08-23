@@ -6,57 +6,51 @@
 
 #workspaces {
 	padding: 0 1px;
-	background-color: @bg-3;
+	background-color: @bg-alt;
 }
 
-#window {
+#mpris {
 	padding: 0 12px;
-	/* Prevent large Unicode characters from increasing the bar height
-	 * https://github.com/Alexays/Waybar/issues/2026
-	 */
-	margin: -50px 0;
-}
-#window label {
 	font-weight: normal;
 }
 
 /* Center modules */
 
 #temperature {
-	background-color: @bg-3;
+  padding-left: 4px;
+	background-color: @bg-alt;
 }
 
 #memory {
-	background-color: @bg-3;
+	background-color: @bg-alt;
 }
 
 #cpu {
-	background-color: @bg-3;
-}
-
-#custom-distro {
-	padding: 0 5px;
-	background-color: @accent;
-	color: @bg-0;
+	background-color: @bg-alt;
 }
 
 #clock.time {
-  padding: 0 6px 0 10px;
-	background-color: @bg-3;
+  padding: 0 6px;
+	background-color: @accent;
+  color: @bg;
 }
 
 #clock.date {
-	padding: 0 4px 0 6px;
-	background-color: @bg-3;
+	padding: 0 6px;
+	background-color: @bg-alt;
 }
 
-#bluetooth {
-	padding: 0 5px;
-	background-color: @bg-3;
-}
-#custom-update {
+#custom-weather {
 	padding: 0 8px 0 2px;
-	background-color: @bg-3;
+	background-color: @bg-alt;
+}
+
+.waybar-weather.hot {
+	color: @critical;
+}
+
+.waybar-weather.cold {
+	color: @charging;
 }
 
 /* Right modules */
@@ -65,23 +59,24 @@
   margin-right: 10px;
 }
 
-#mpris {
-	padding: 0 12px;
-	font-weight: normal;
+#bluetooth {
+  padding: 0 6px;
+	background-color: @bg-alt;
 }
 
 #pulseaudio {
-	background-color: @bg-3;
+	background-color: @bg-alt;
+	padding: 0 4px 0 7px;
 }
 
 #network {
-	padding: 0 6px 0 6px;
-	background-color: @bg-3;
+	padding: 0 7px 0 6px;
+	background-color: @bg-alt;
 }
 
 #battery {
-	background-color: @bg-3;
-  padding-right: 4px;
+	background-color: @bg-alt;
+  padding: 0 15px 0 6px;
 }
 
 #custom-power {

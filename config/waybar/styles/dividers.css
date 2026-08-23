@@ -3,22 +3,17 @@
 	color: @accent;
 }
 
-#custom-left.bg-1,
-#custom-right.bg-1 {
-	color: @bg-1;
-}
-
-#custom-left.bg-2,
-#custom-right.bg-2 {
-	color: @bg-2;
-}
-
-#custom-left.bg-3,
-#custom-right.bg-3 {
-	color: @bg-3;
+#custom-left,
+#custom-right {
+	color: @bg-alt;
 }
 
 #custom-left.inverse,
 #custom-right.inverse {
-	color: @bg-3;
+	color: @bg-alt;
+}
+
+#custom-left.inverse-accent,
+#custom-right.inverse-accent {
+	color: @accent;
 }

@@ -5,8 +5,6 @@
 		"format-connected": "󰂱",
 		"format-off": "󰂲",
 		"format-disabled": "󰂲",
-		"min-length": 2,
-		"max-length": 2,
 		"on-click": "~/.config/hypr/scripts/scratch bt \"kitty -e ~/.config/waybar/scripts/bluetooth menu\"",
 		"on-click-right": "~/.config/waybar/scripts/bluetooth off",
 		"tooltip-format": "Device Addr: {device_address}",

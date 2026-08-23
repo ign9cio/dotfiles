@@ -18,10 +18,8 @@
 /* Base colors */
 @define-color accent       @iris;
 @define-color fg           @text;
-@define-color bg-0         @base;
-@define-color bg-1         @surface;
-@define-color bg-2         @highlightLow;
-@define-color bg-3         @overlay;
+@define-color bg           @base;
+@define-color bg-alt       @overlay;
 @define-color br           @subtle;
 @define-color shadow       shade(@bg-0, 0.75);
 

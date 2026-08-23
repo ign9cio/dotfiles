@@ -12,11 +12,11 @@
 }
 
 #waybar {
-	background-color: @bg-0;
+	background-color: @bg;
 }
 #waybar > box {
 	margin: 3px;
-	background-color: @bg-0;
+	background-color: @bg;
 }
 
 /* Vertically align modules */
@@ -36,7 +36,7 @@ button:hover {
 
 tooltip {
 	border: 2px solid @br;
-	background-color: @bg-0;
+	background-color: @bg;
 }
 tooltip > box {
 	padding: 0 6px;

@@ -2,7 +2,7 @@
 	"network": {
 		"interval": 10,
 		"format": "󰤨",
-		"format-wifi": "{icon} {signalStrength}%",
+		"format-wifi": "{icon}",
 		"format-icons": [
 			"󰤟", "󰤢", "󰤥", "󰤨"
 		],

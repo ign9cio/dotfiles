@@ -19,44 +19,28 @@
 
 		"custom/right#inverse",
 		"hyprland/workspaces",
-		"custom/right#bg-3",
+		"custom/right",
 
     "mpris"
-	],
-
-	"modules-center": [
-		"custom/left#bg-3",
-		"temperature",
-
-		"memory",
-
-		"cpu",
-		"custom/left#inverse",
-
-		"custom/left#accent",
-		"custom/distro",
-		"custom/right#accent",
-
-		"custom/right#inverse",
-		"clock#time",
-
-		"clock#date",
-
-		"bluetooth",
-		"custom/update",
-		"custom/right#bg-3"
 	],
 
 	"modules-right": [
     "tray",
 
-		"custom/left#bg-3",
+		"custom/left",
 		"group/pulseaudio",
-
+		"bluetooth",
 		"network",
-
 		"battery",
-		"custom/left#inverse",
+    "custom/left#inverse",
+
+    "custom/left",
+    "clock#date",
+    "custom/left#inverse",
+
+    "custom/left#accent",
+		"clock#time",
+		"custom/left#inverse-accent",
 
 		"custom/power"
 	]

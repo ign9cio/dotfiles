@@ -3,19 +3,15 @@
 		"format": "",
 		"tooltip": false
 	},
-	"custom/left#bg-1": {
-		"format": "",
-		"tooltip": false
-	},
-	"custom/left#bg-2": {
-		"format": "",
-		"tooltip": false
-	},
-	"custom/left#bg-3": {
+	"custom/left": {
 		"format": "",
 		"tooltip": false
 	},
 	"custom/left#inverse": {
+		"format": "",
+		"tooltip": false
+	},
+	"custom/left#inverse-accent": {
 		"format": "",
 		"tooltip": false
 	},
@@ -24,19 +20,15 @@
 		"format": "",
 		"tooltip": false
 	},
-	"custom/right#bg-1": {
-		"format": "",
-		"tooltip": false
-	},
-	"custom/right#bg-2": {
-		"format": "",
-		"tooltip": false
-	},
-	"custom/right#bg-3": {
+	"custom/right": {
 		"format": "",
 		"tooltip": false
 	},
 	"custom/right#inverse": {
+		"format": "",
+		"tooltip": false
+	},
+	"custom/right#inverse-accent": {
 		"format": "",
 		"tooltip": false
 	}
