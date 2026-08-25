@@ -43,6 +43,6 @@ bash install.sh
 
 * `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Waybar, Nvim, Zellij, etc.).
 * `install/` - Package manifests (`packages_pacman.txt`, `packages_yay.txt`, `packages_npm.txt`) and the main bootstrapper script.
-* `config/scripts/` - Shared scripts (fzf menus, Hyprland helpers: `network`, `bluetooth`, `power`, `wallpaper_picker`, `reload`, `screenshot`, `scratch`).
+* `config/scripts/` - Shared scripts (fzf menus, Hyprland helpers: `network`, `bluetooth`, `power`, `wallpaper_picker`, `reload`, `screenshot`, `scratch`, `volume`).
 * `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
 * `wallpapers/` - Wallpaper images, copied to `~/wallpapers` during install.

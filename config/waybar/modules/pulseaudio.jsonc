@@ -20,9 +20,9 @@
 			"headset": "󰋎",
 			"headset-muted": "󰋐"
 		},
-		"on-click": "~/.config/waybar/scripts/volume output mute",
-		"on-scroll-up": "~/.config/waybar/scripts/volume output up",
-		"on-scroll-down": "~/.config/waybar/scripts/volume output down",
+		"on-click": "~/.config/scripts/volume output mute",
+		"on-scroll-up": "~/.config/scripts/volume output up",
+		"on-scroll-down": "~/.config/scripts/volume output down",
 		"tooltip-format": "<b>Output Device</b>: {desc}"
 	},
 
@@ -32,9 +32,9 @@
 		"format-source-muted": "󰍭 {volume}%",
 		"min-length": 7,
 		"max-length": 7,
-		"on-click": "~/.config/waybar/scripts/volume input mute",
-		"on-scroll-up": "~/.config/waybar/scripts/volume input up",
-		"on-scroll-down": "~/.config/waybar/scripts/volume input down",
+		"on-click": "~/.config/scripts/volume input mute",
+		"on-scroll-up": "~/.config/scripts/volume input up",
+		"on-scroll-down": "~/.config/scripts/volume input down",
 		"tooltip-format": "<b>Input Device</b>: {desc}"
 	}
 }
