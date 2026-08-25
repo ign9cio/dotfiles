@@ -34,7 +34,7 @@ set_wallpaper() {
 	local COLOR_RESET="\e[0m"          # reset
 
 	local wallpapers
-	wallpapers=$(find "$wallpaper_directory" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' \) | sort)
+	wallpapers=$(find "$wallpaper_directory" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' \) | sort)
 
 	if [[ "$1" == "list" ]]; then
 		echo -e "${COLOR_TITLE}Available wallpapers:${COLOR_RESET}"
