@@ -48,7 +48,7 @@ rows_hub() {
 	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
 	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
 	printf '󰒲 Power\0info\x1fhub:power\n'
-	printf '󰋙 Wallpaper\0info\x1fhub:wallpaper\n'
+	printf ' Wallpaper\0info\x1fhub:wallpaper\n'
 }
 
 rows_power() {
