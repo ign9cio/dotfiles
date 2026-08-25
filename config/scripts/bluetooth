@@ -38,7 +38,7 @@ turn_bluetooth_on() {
 		off-blocked) rfkill unblock bluetooth ;;
 	esac
 
-	notify-send "Bluetooth On" --icon "network-bluetooth-activated" \
+	notify-send -a "System" "󰂯 Bluetooth On" -u low \
 		--hint "string:x-canonical-private-synchronous:bluetooth"
 }
 
@@ -50,7 +50,7 @@ toggle_bluetooth() {
 		on)
 			bluetoothctl power off
 
-			notify-send "Bluetooth Off" --icon "network-bluetooth-inactive" \
+			notify-send -a "System" "󰂲 Bluetooth Off" -u low \
 				--hint "string:x-canonical-private-synchronous:bluetooth"
 			;;
 		off | off-blocked)
@@ -71,7 +71,7 @@ main() {
 		off)
 			bluetoothctl power off
 
-			notify-send "Bluetooth Off" --icon "network-bluetooth-inactive" \
+			notify-send -a "System" "󰂲 Bluetooth Off" -u low \
 				--hint "string:x-canonical-private-synchronous:bluetooth"
 			;;
 		on)
@@ -115,8 +115,7 @@ main() {
 				awk '/Connected/ {print $2}')
 
 			if [[ $connected == yes ]]; then
-				notify-send "Bluetooth" "Already connected to this device" \
-					--icon "package-install"
+				notify-send -a "System" "󰂯 Bluetooth" "Already connected to this device" -u low
 				return 0
 			fi
 
@@ -128,13 +127,11 @@ main() {
 			fi
 
 			if ! bluetoothctl connect "$address"; then
-				notify-send "Bluetooth" "Failed to connect" \
-					--icon "package-purge"
+				notify-send -a "System" "󰅙 Bluetooth" "Failed to connect" -u critical
 				return 1
 			fi
 
-			notify-send "Bluetooth" "Successfully connected" \
-				--icon "package-install"
+			notify-send -a "System" "󰄲 Bluetooth" "Successfully connected" -u low
 			;;
 		*)
 			print_help >&2

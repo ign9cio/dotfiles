@@ -23,6 +23,7 @@ progress_bar_corner_radius = 3
 # Colors
 foreground = "#e0def4"
 background = "#1f1d2e"
+highlight = "#c4a7e7"
 
 # Text
 font = CaskaydiaCove Nerd Font 10

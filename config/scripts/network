@@ -36,7 +36,7 @@ turn_wifi_on() {
 		disabled) nmcli radio wifi on ;;
 	esac
 
-	notify-send "Wi-Fi On" --icon "network-wireless-on" \
+	notify-send -a "System" "󰤨 Wi-Fi On" -u low \
 		--hint "string:x-canonical-private-synchronous:network"
 }
 
@@ -52,7 +52,7 @@ main() {
 		off)
 			nmcli radio wifi off
 
-			notify-send "Wi-Fi Off" --icon "network-wireless-off" \
+			notify-send -a "System" "󰤮 Wi-Fi Off" -u low \
 				--hint "string:x-canonical-private-synchronous:network"
 			;;
 		on)
@@ -93,20 +93,18 @@ main() {
 			[[ -z $bssid ]] && return 1
 
 			if [[ $bssid == '*' ]]; then
-				notify-send "Wi-Fi" "Already connected to this network" \
-					--icon "package-install"
+				notify-send -a "System" "󰤨 Wi-Fi" "Already connected to this network" -u low
 				return 0
 			fi
 
 			printf "Connecting...\n"
 
 			if ! nmcli --ask device wifi connect "$bssid"; then
-				notify-send "Wi-Fi" "Failed to connect" --icon "package-purge"
+				notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect" -u critical
 				return 1
 			fi
 
-			notify-send "Wi-Fi" "Successfully connected" \
-				--icon "package-install"
+			notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
 			;;
 		*)
 			print_help >&2

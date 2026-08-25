@@ -47,23 +47,12 @@ get_volume() {
 		tr -d "%"
 }
 
-get_icon() {
-	local status=$1
-	local volume=$2
-
-	case $status in
-		muted)
-			printf "%s-muted" "$DEVICE_ICON"
-			;;
-		unmuted)
-			if ((volume < MAX * 33 / 100)); then
-				printf "%s-low" "$DEVICE_ICON"
-			elif ((volume < MAX * 66 / 100)); then
-				printf "%s-medium" "$DEVICE_ICON"
-			else
-				printf "%s-high" "$DEVICE_ICON"
-			fi
-			;;
+get_glyph() {
+	case "$DEVICE_TYPE:$1" in
+		sink:muted)    printf "󰝟" ;;
+		sink:unmuted)  printf "󰕾" ;;
+		source:muted)  printf "󰍭" ;;
+		source:unmuted) printf "󰍬" ;;
 	esac
 }
 
@@ -75,11 +64,10 @@ set_volume() {
 
 	pactl "set-${DEVICE_TYPE}-volume" "$DEVICE_NAME" "${volume}%"
 
-	local status icon
+	local status
 	status=$(get_status)
-	icon=$(get_icon "$status" "$volume")
 
-	notify-send "${device^}: ${volume}%" --icon "$icon" \
+	notify-send -a "System" "$(get_glyph "$status") ${device^}: ${volume}%" -u low \
 		--hint "int:value:${volume}" \
 		--hint "string:x-canonical-private-synchronous:volume"
 }
@@ -98,12 +86,10 @@ main() {
 		input)
 			DEVICE_TYPE="source"
 			DEVICE_NAME="@DEFAULT_SOURCE@"
-			DEVICE_ICON="mic-volume"
 			;;
 		output)
 			DEVICE_TYPE="sink"
 			DEVICE_NAME="@DEFAULT_SINK@"
-			DEVICE_ICON="audio-volume"
 			;;
 		*)
 			print_help >&2
@@ -115,12 +101,11 @@ main() {
 		mute)
 			pactl "set-${DEVICE_TYPE}-mute" "$DEVICE_NAME" toggle
 
-			local status volume icon
+			local status volume
 			status=$(get_status)
 			volume=$(get_volume)
-			icon=$(get_icon "$status" "$volume")
 
-			notify-send "${device^}: ${status^}" --icon "$icon" \
+			notify-send -a "System" "$(get_glyph "$status") ${device^}: ${status^}" -u low \
 				--hint "string:x-canonical-private-synchronous:volume"
 			;;
 		up)
