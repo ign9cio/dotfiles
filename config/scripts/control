@@ -47,7 +47,7 @@ rows_hub() {
 	printf '󰇘 Apps\0info\x1fhub:apps\n'
 	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
 	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
-	printf '󰒲 Power\0info\x1fhub:power\n'
+	printf '󰐥 Power\0info\x1fhub:power\n'
 	printf ' Wallpaper\0info\x1fhub:wallpaper\n'
 }
 
@@ -246,7 +246,13 @@ rescan_wifi() {
 
 main() {
 	if [[ ${ROFI_RETV:-0} == 0 ]]; then
-		rows_hub
+		case ${1:-} in
+			apps)   rows_apps ;;
+			bt)     rows_bluetooth ;;
+			wifi)   rows_wifi ;;
+			power)  rows_power ;;
+			*)      rows_hub ;;
+		esac
 		exit 0
 	fi
 

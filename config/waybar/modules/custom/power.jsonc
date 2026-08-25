@@ -1,7 +1,7 @@
 {
 	"custom/power": {
-		"format": "󰤄",
-		"on-click": "~/.config/scripts/scratch power \"kitty -e ~/.config/scripts/power\"",
+		"format": "󰐥",
+		"on-click": "rofi -show menu -modes \"menu:$HOME/.config/scripts/control power\"",
 		"tooltip-format": "Power Menu"
 	}
 }
