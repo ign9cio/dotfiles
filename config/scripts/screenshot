@@ -33,4 +33,5 @@ if [ ! -s "$file_path" ]; then
 fi
 
 wl-copy < "$file_path"
-notify-send -a "Screenshot" "󰻛 Saved" "$file_name" -u low
+notify-send -a "Screenshot" "󰻛 Saved" "$file_name" -u low \
+    --hint "string:image-path:$file_path"
