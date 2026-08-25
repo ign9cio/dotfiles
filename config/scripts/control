@@ -52,12 +52,9 @@ rows_power() {
 	opt data "menu:power"
 	opt use-hot-keys true
 	opt no-custom true
-	printf '󰌾 Lock\0info\x1fpw:lock\n'
 	printf '󰍃 Logout\0info\x1fpw:logout\n'
-	printf '󰒲 Suspend\0info\x1fpw:suspend\n'
-	printf '󰒲 Hibernate\0info\x1fpw:hibernate\n'
-	printf '󰒱 Reboot\0info\x1fpw:reboot\n'
-	printf '󰒲 Shutdown\0info\x1fpw:shutdown\n'
+	printf '󰑓 Reboot\0info\x1fpw:reboot\n'
+	printf '󰐥 Shutdown\0info\x1fpw:shutdown\n'
 }
 
 rows_apps() {
@@ -219,10 +216,7 @@ act_wifi() {
 
 act_power() {
 	case $1 in
-		lock)      loginctl lock-session ;;
 		logout)    loginctl terminate-session "$XDG_SESSION_ID" ;;
-		suspend)   systemctl suspend ;;
-		hibernate) systemctl hibernate ;;
 		reboot)    systemctl reboot ;;
 		shutdown)  systemctl poweroff ;;
 	esac
