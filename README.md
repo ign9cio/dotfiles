@@ -33,7 +33,7 @@ cd ~/sarcophagus/dotfiles
 ```
 
 ### 3. Run the Installer
-The automated `install.sh` script will process the package lists (`pacman`, `yay`, `npm`), install dependencies, and setup symlinks to `~/.config/`:
+The automated `install` script will process the package lists (`pacman`, `yay`, `npm`), install dependencies, and setup symlinks to `~/.config/`:
 ```bash
 cd install
 bash install.sh
