@@ -41,6 +41,7 @@ rows_hub() {
 	opt use-hot-keys true
 	opt no-custom true
 	printf '󰇘 Apps\0info\x1fhub:apps\n'
+	printf '󰭹 OpenCode\0info\x1fhub:opencode\n'
 	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
 	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
 	printf '󰐥 Power\0info\x1fhub:power\n'
@@ -255,6 +256,15 @@ main() {
 					*) rows_hub ;;
 				esac
 				;;
+			12)
+				case ${ROFI_DATA:-} in
+					menu:bt | menu:wifi | menu:power | menu:apps) rows_hub ;;
+					*)
+						pkill -x rofi 2>/dev/null || true
+						exit 0
+						;;
+				esac
+				;;
 			*)
 				case ${ROFI_DATA:-} in
 					menu:bt | menu:wifi | menu:power) rows_hub ;;
@@ -273,6 +283,11 @@ main() {
 		hub:power)       rows_power ;;
 		hub:wallpaper)
 			"$menu_dir/scratch" wall "kitty -e $menu_dir/wallpaper_picker" >/dev/null 2>&1 &
+			pkill -x rofi 2>/dev/null || true
+			exit 0
+			;;
+		hub:opencode)
+			"$menu_dir/scratch" oc "kitty -e opencode" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
