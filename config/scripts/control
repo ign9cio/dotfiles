@@ -43,6 +43,7 @@ rows_hub() {
 	printf '󰇘 Apps\0info\x1fhub:apps\n'
 	printf '󰭹 OpenCode\0info\x1fhub:opencode\n'
 	printf '󰒊 LocalSend\0info\x1fhub:localsend\n'
+	printf '󱎓 Games\0info\x1fhub:esde\n'
 	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
 	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
 	printf '󰐥 Power\0info\x1fhub:power\n'
@@ -294,6 +295,11 @@ main() {
 			;;
 		hub:localsend)
 			"$menu_dir/scratch" ls "localsend" >/dev/null 2>&1 &
+			pkill -x rofi 2>/dev/null || true
+			exit 0
+			;;
+		hub:esde)
+			"$menu_dir/scratch" esde "es-de" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;

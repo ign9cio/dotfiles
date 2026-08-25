@@ -39,6 +39,9 @@ hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/scripts/
 -- opencode in a scratchpad
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/scripts/scratch oc \"kitty -e opencode\""))
 
+-- ES-DE in a scratchpad
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))
+
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + " .. left, hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + " .. right, hl.dsp.focus({ direction = "right" }))
