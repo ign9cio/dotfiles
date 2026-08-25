@@ -4,3 +4,4 @@
 
 hyprctl reload
 systemctl --user restart waybar.service
+notify-send -a "System" "󰑓 Reloaded" "Hyprland and Waybar restarted" -u low
