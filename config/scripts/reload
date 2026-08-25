@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Reload the Hyprland config and restart Waybar (managed by systemd).
+# Reload Hyprland, Waybar and Dunst
 
 hyprctl reload
 systemctl --user restart waybar.service
