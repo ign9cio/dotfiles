@@ -30,6 +30,9 @@ hl.bind("Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot full"))
 hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot window"))
 
+-- System menu in a scratchpad
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("~/.config/scripts/scratch sys \"kitty -e ~/.config/scripts/control\""))
+
 -- Wallpaper picker in a scratchpad
 hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/scripts/scratch wall \"kitty -e ~/.config/scripts/wallpaper_picker\""))
 

@@ -1,6 +1,7 @@
 {
 	"custom/user": {
 		"format": "󰌽",
-		"tooltip-format": "No command set"
+		"on-click": "~/.config/scripts/scratch sys \"kitty -e ~/.config/scripts/control\"",
+		"tooltip-format": "System Menu"
 	}
 }

@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#
+# Central hub for the system menus
+#
+# Dependencies:
+#   - fzf
+#
+# Author:  ign9cio
+# Date:    August 25, 2026
+# License: MIT
+
+source "$HOME/.config/zsh/modules/fzf.zsh"
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+print_help() {
+	local script=${0##*/}
+
+	cat <<-EOF
+		$script: $script [option]
+		    Central hub for the system menus
+
+		    Options:
+		      menu      Launch the hub menu (default)
+	EOF
+}
+
+show_hub() {
+	local opts=(
+		--border-label=" System Menu "
+		--border="sharp"
+		--color="label:#c4a7e7,header:#9ccfd8"
+		--cycle
+		--ghost="Search"
+		--header="↑/↓ browse · ↵ open · esc close"
+		--highlight-line
+		--info="inline-right"
+		--reverse
+	)
+
+	local choice
+	choice=$(printf "%s\n" \
+		"󰂯 Bluetooth" \
+		"󰤨 Wi-Fi" \
+		"󰒲 Power" \
+		"󰋙 Wallpaper" | fzf "${opts[@]}")
+
+	[[ -z $choice ]] && return 1
+
+	case $choice in
+		*Bluetooth*) "$script_dir/bluetooth" menu ;;
+		*Wi-Fi*)     "$script_dir/network" menu ;;
+		*Power*)     "$script_dir/power" ;;
+		*Wallpaper*) "$script_dir/wallpaper_picker" ;;
+	esac
+}
+
+main() {
+	local option=$1
+
+	case $option in
+		'' | menu)
+			while show_hub; do :; done
+			;;
+		*)
+			print_help >&2
+			return 1
+			;;
+	esac
+}
+
+main "$@"
