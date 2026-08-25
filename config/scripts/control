@@ -193,7 +193,7 @@ rows_wifi() {
 }
 
 act_bluetooth() {
-	local mac=$1 state
+	local mac=$1 state connected paired
 	state=$(timeout 5 bluetoothctl show 2>/dev/null | awk '/PowerState/ {print $2}')
 
 	case $state in
@@ -201,15 +201,18 @@ act_bluetooth() {
 		off-blocked)  rfkill unblock bluetooth 2>/dev/null || true ;;
 	esac
 
-	notify-send -a "System" "󰂯 Bluetooth" "Connecting to $mac..." -u low
-
-	local connected paired
 	connected=$(timeout 5 bluetoothctl info "$mac" 2>/dev/null | awk '/Connected/ {print $2}')
 
 	if [[ $connected == yes ]]; then
-		notify-send -a "System" "󰂯 Bluetooth" "Already connected to this device" -u low
+		if timeout 5 bluetoothctl disconnect "$mac" >/dev/null 2>&1; then
+			notify-send -a "System" "󰂲 Bluetooth" "Disconnected" -u low
+		else
+			notify-send -a "System" "󰅙 Bluetooth" "Failed to disconnect" -u critical
+		fi
 		return
 	fi
+
+	notify-send -a "System" "󰂯 Bluetooth" "Connecting to $mac..." -u low
 
 	paired=$(timeout 5 bluetoothctl info "$mac" 2>/dev/null | awk '/Paired/ {print $2}')
 	[[ $paired == yes ]] || timeout 10 bluetoothctl pair "$mac" >/dev/null 2>&1 || true
