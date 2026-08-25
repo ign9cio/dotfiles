@@ -10,7 +10,6 @@ configuration {
     scroll-method: 0;
     kb-mode-next: "Alt+Tab";
     kb-mode-previous: "Alt+Shift+Tab";
-    kb-custom-1: "Control+r";
     kb-accept-entry: "Return,KP_Enter";
     kb-cancel: "Escape";
 }
