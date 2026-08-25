@@ -1,71 +1,304 @@
 #!/usr/bin/env bash
 #
-# Central hub for the system menus
+# Single-window system menu (rofi script mode)
+# Run with: rofi -show menu -modes "menu:~/.config/scripts/control"
 #
 # Dependencies:
-#   - fzf
+#   - rofi-wayland
+#   - bluez-utils (bluetoothctl)
+#   - networkmanager (nmcli)
+#   - libnotify (notify-send)
 #
 # Author:  ign9cio
 # Date:    August 25, 2026
 # License: MIT
 
-source "$HOME/.config/zsh/modules/fzf.zsh"
+set -euo pipefail
 
-script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+menu_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-print_help() {
-	local script=${0##*/}
+declare -A iconmap=()
 
-	cat <<-EOF
-		$script: $script [option]
-		    Central hub for the system menus
-
-		    Options:
-		      menu      Launch the hub menu (default)
-	EOF
+desktop_roots() {
+	printf '%s\n' \
+		"${XDG_DATA_HOME:-$HOME/.local/share}/applications" \
+		"$HOME/.local/share/flatpak/exports/share/applications" \
+		"/var/lib/flatpak/exports/share/applications" \
+		"/usr/share/applications"
 }
 
-show_hub() {
-	local opts=(
-		--border-label=" System Menu "
-		--border="sharp"
-		--color="label:#c4a7e7,header:#9ccfd8"
-		--cycle
-		--ghost="Search"
-		--header="↑/↓ browse · ↵ open · esc close"
-		--highlight-line
-		--info="inline-right"
-		--reverse
-	)
+collect_desktop_files() {
+	local d f
+	for d in $(desktop_roots); do
+		[[ -d "$d" ]] || continue
+		for f in "$d"/*.desktop; do
+			[[ -f $f ]] && printf '%s\n' "$f"
+		done
+	done
+}
 
-	local choice
-	choice=$(printf "%s\n" \
-		"󰂯 Bluetooth" \
-		"󰤨 Wi-Fi" \
-		"󰒲 Power" \
-		"󰋙 Wallpaper" | fzf "${opts[@]}")
+opt() { printf '\0%s\x1f%s\n' "$1" "$2"; }
 
-	[[ -z $choice ]] && return 1
+rows_hub() {
+	opt prompt "System Menu"
+	opt data "hub"
+	opt use-hot-keys true
+	opt no-custom true
+	printf '󰇘 Apps\0info\x1fhub:apps\n'
+	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
+	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
+	printf '󰒲 Power\0info\x1fhub:power\n'
+	printf '󰋙 Wallpaper\0info\x1fhub:wallpaper\n'
+}
 
-	case $choice in
-		*Bluetooth*) "$script_dir/bluetooth" menu ;;
-		*Wi-Fi*)     "$script_dir/network" menu ;;
-		*Power*)     "$script_dir/power" ;;
-		*Wallpaper*) "$script_dir/wallpaper_picker" ;;
+rows_power() {
+	opt prompt "Power"
+	opt data "menu:power"
+	opt use-hot-keys true
+	opt no-custom true
+	printf '󰌾 Lock\0info\x1fpw:lock\n'
+	printf '󰍃 Logout\0info\x1fpw:logout\n'
+	printf '󰒲 Suspend\0info\x1fpw:suspend\n'
+	printf '󰒲 Hibernate\0info\x1fpw:hibernate\n'
+	printf '󰒱 Reboot\0info\x1fpw:reboot\n'
+	printf '󰒲 Shutdown\0info\x1fpw:shutdown\n'
+}
+
+rows_apps() {
+	local name icon n p
+	local -a names=() icons=()
+	local -a desktop_files=()
+
+	mapfile -t desktop_files < <(collect_desktop_files)
+
+	while IFS=$'\t' read -r n p; do
+		iconmap["${n%.*}"]="$p"
+	done < <(find /usr/share/icons/hicolor /usr/share/pixmaps -type f \( -name '*.png' -o -name '*.svg' \) 2>/dev/null -printf '%f\t%p\n')
+
+	while IFS=$'\t' read -r name icon; do
+		[[ -n $name ]] || continue
+		[[ $icon != /* && -n $icon ]] && icon=${iconmap["$icon"]:-}
+		names+=("$name")
+		icons+=("$icon")
+	done < <(awk '
+			FNR == 1 { if (name != "") printf "%s\t%s\n", name, icon; name = ""; icon = "" }
+			/^Name=/ { name = substr($0, 6) }
+			/^Icon=/ { icon = substr($0, 6) }
+			END { if (name != "") printf "%s\t%s\n", name, icon }
+		' "${desktop_files[@]}" 2>/dev/null | sort -t$'\t' -u)
+
+	opt prompt "Apps"
+	opt data "menu:apps"
+	opt use-hot-keys true
+	opt no-custom true
+	for i in "${!names[@]}"; do
+		if [[ -n ${icons[$i]} ]]; then
+			printf '%s\0icon\x1f%s\x1finfo\x1fapp:%s\n' "${names[$i]}" "${icons[$i]}" "${names[$i]}"
+		else
+			printf '%s\0info\x1fapp:%s\n' "${names[$i]}" "${names[$i]}"
+		fi
+	done
+}
+
+act_app() {
+	local file exec_line
+	file=$(awk -v id="$1" '
+			/^Name=/ { name = substr($0, 6); if (name == id) { print FILENAME; exit } }
+		' $(collect_desktop_files) 2>/dev/null)
+
+	[[ -n $file ]] || return
+
+	exec_line=$(sed -n 's/^Exec=//p' "$file")
+	exec_line=${exec_line//%[fFuUdDnNickvm]/}
+	[[ -n $exec_line ]] && setsid bash -c "$exec_line" >/dev/null 2>&1 < /dev/null &
+}
+
+rows_bluetooth() {
+	local -a macs=() names=()
+	local mac name idx=0 active=()
+
+	while read -r _ mac name; do
+		[[ -n $mac ]] || continue
+		macs+=("$mac")
+		names+=("$name")
+		local conn
+		conn=$(bluetoothctl info "$mac" 2>/dev/null | awk '/Connected/ {print $2}')
+		if [[ $conn == yes ]]; then
+			active+=("$idx")
+		fi
+		idx=$((idx + 1))
+	done < <(bluetoothctl devices)
+
+	opt prompt "Bluetooth Devices"
+	opt data "menu:bt"
+	opt use-hot-keys true
+	opt no-custom true
+	[[ ${#active[@]} -gt 0 ]] && opt active "$(IFS=,; echo "${active[*]}")"
+	printf '󰑌 Rescan\0info\x1fbt:rescan\n'
+	printf '󰂲 Toggle Bluetooth\0info\x1fbt:toggle\n'
+	for i in "${!macs[@]}"; do
+		printf '󰂯 %s\0info\x1fbt:%s\n' "${names[$i]:-${macs[$i]}}" "${macs[$i]}"
+	done
+}
+
+rows_wifi() {
+	local line ssid
+	local -a rows=()
+
+	while read -r line; do
+		line=${line%:*}               # drop trailing signal field
+		ssid=${line//\\:/:}           # unescape \:
+		[[ -n $ssid ]] || continue
+		rows+=("$ssid")
+	done < <(nmcli -t -f SSID,SIGNAL device wifi list --rescan no 2>/dev/null | sort -u)
+
+	opt prompt "Wi-Fi Networks"
+	opt data "menu:wifi"
+	opt use-hot-keys true
+	opt no-custom true
+	printf '󰑌 Rescan\0info\x1fwifi:rescan\n'
+	printf '󰤮 Toggle Wi-Fi\0info\x1fwifi:toggle\n'
+	for ssid in "${rows[@]}"; do
+		printf '󰤨 %s\0info\x1fwifi:%s\n' "$ssid" "$ssid"
+	done
+}
+
+act_bluetooth() {
+	local mac=$1 state
+	state=$(bluetoothctl show 2>/dev/null | awk '/PowerState/ {print $2}')
+
+	case $state in
+		on)           return 0 ;;
+		off)          bluetoothctl power on >/dev/null 2>&1 || true ;;
+		off-blocked)  rfkill unblock bluetooth 2>/dev/null || true ;;
+	esac
+
+	local connected paired
+	connected=$(bluetoothctl info "$mac" 2>/dev/null | awk '/Connected/ {print $2}')
+
+	if [[ $connected == yes ]]; then
+		notify-send -a "System" "󰂯 Bluetooth" "Already connected to this device" -u low
+		return
+	fi
+
+	paired=$(bluetoothctl info "$mac" 2>/dev/null | awk '/Paired/ {print $2}')
+	[[ $paired == yes ]] || bluetoothctl pair "$mac" >/dev/null 2>&1 || true
+
+	if bluetoothctl connect "$mac" >/dev/null 2>&1; then
+		notify-send -a "System" "󰄲 Bluetooth" "Successfully connected" -u low
+	else
+		notify-send -a "System" "󰅙 Bluetooth" "Failed to connect" -u critical
+	fi
+}
+
+act_wifi() {
+	local arg=$1 ssid state
+	state=$(nmcli radio wifi)
+
+	if [[ $arg == toggle ]]; then
+		if [[ $state == enabled ]]; then
+			nmcli radio wifi off
+			notify-send -a "System" "󰤮 Wi-Fi Off" -u low
+		else
+			nmcli radio wifi on
+			notify-send -a "System" "󰤨 Wi-Fi On" -u low
+		fi
+		return
+	fi
+
+	ssid=$arg
+	if nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
+		notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
+	else
+		notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect (password required)" -u critical
+	fi
+}
+
+act_power() {
+	case $1 in
+		lock)      loginctl lock-session ;;
+		logout)    loginctl terminate-session "$XDG_SESSION_ID" ;;
+		suspend)   systemctl suspend ;;
+		hibernate) systemctl hibernate ;;
+		reboot)    systemctl reboot ;;
+		shutdown)  systemctl poweroff ;;
 	esac
 }
 
-main() {
-	local option=$1
+rescan_bt() {
+	notify-send -a "System" "󰂯 Bluetooth" "Scanning for devices..." -u low
+	pgrep -x bluetoothctl >/dev/null || bluetoothctl --timeout 15 scan on >/dev/null 2>&1 &
+	rows_bluetooth
+}
 
-	case $option in
-		'' | menu)
-			while show_hub; do :; done
+rescan_wifi() {
+	notify-send -a "System" "󰤨 Wi-Fi" "Scanning for networks..." -u low
+	nmcli device wifi rescan >/dev/null 2>&1 || true
+	rows_wifi
+}
+
+main() {
+	if [[ ${ROFI_RETV:-0} == 0 ]]; then
+		rows_hub
+		exit 0
+	fi
+
+	if [[ ${ROFI_RETV:-0} -ge 10 ]]; then
+		case ${ROFI_RETV:-0} in
+			10)
+				case ${ROFI_DATA:-} in
+					menu:bt)   rescan_bt ;;
+					menu:wifi) rescan_wifi ;;
+					*) exit 0 ;;
+				esac
+				;;
+			*)
+				case ${ROFI_DATA:-} in
+					menu:bt | menu:wifi | menu:power) rows_hub ;;
+					*) exit 0 ;;
+				esac
+				;;
+		esac
+		exit 0
+	fi
+
+	local info=${ROFI_INFO:-}
+	case $info in
+		hub:apps)        rows_apps ;;
+		hub:bt)          rows_bluetooth ;;
+		hub:wifi)        rows_wifi ;;
+		hub:power)       rows_power ;;
+		hub:wallpaper)
+			"$menu_dir/scratch" wall "kitty -e $menu_dir/wallpaper_picker" >/dev/null 2>&1 &
+			pkill -x rofi 2>/dev/null || true
+			exit 0
 			;;
-		*)
-			print_help >&2
-			return 1
+		bt:rescan)       rescan_bt ;;
+		bt:toggle)
+			local state
+			state=$(bluetoothctl show 2>/dev/null | awk '/PowerState/ {print $2}')
+			if [[ $state == on ]]; then
+				bluetoothctl power off
+				notify-send -a "System" "󰂲 Bluetooth Off" -u low
+			else
+				bluetoothctl power on
+				notify-send -a "System" "󰂯 Bluetooth On" -u low
+			fi
+			rows_bluetooth
 			;;
+		bt:*)            act_bluetooth "${info#bt:}"; rows_bluetooth ;;
+		app:*)
+			act_app "${info#app:}" || true
+			pkill -x rofi 2>/dev/null || true
+			exit 0
+			;;
+		wifi:*)          act_wifi "${info#wifi:}"; rows_wifi ;;
+		pw:*)
+			act_power "${info#pw:}"
+			pkill -x rofi 2>/dev/null || true
+			exit 0
+			;;
+		'')              exit 0 ;;
 	esac
 }
 

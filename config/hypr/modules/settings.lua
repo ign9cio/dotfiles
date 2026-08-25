@@ -3,7 +3,6 @@ local settings = {
     -- Programs
     terminal    = "kitty",
     fileManager = "dolphin",
-    menu        = "wofi --show drun",
     browser     = "brave",
 
     -- Modifiers

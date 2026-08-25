@@ -29,3 +29,4 @@ waybar
 tldr
 atuin
 starship
+rofi-wayland

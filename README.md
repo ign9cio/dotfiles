@@ -12,7 +12,7 @@ A reproducible, Hyprland-based Arch Linux developer environment.
 * **Terminal Multiplexer:** [Zellij](https://zellij.dev/)
 * **Shell:** [Zsh](https://www.zsh.org/) customized with [Starship](https://starship.rs/) prompt, `fzf`, `eza`, and [Atuin](https://atuin.sh/) shell history.
 * **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`)
-* **Application Launcher:** [Wofi](https://hg.sr.ht/~scoopta/wofi)
+* **Application Launcher:** [Rofi](https://github.com/lbonn/rofi) (`rofi-wayland`, drun + dmenu)
 * **Workflow Automation:** Includes a custom Zellij `sessionizer` script (in `config/zsh/`) for rapidly jumping between isolated project environments.
 
 ## Installation
