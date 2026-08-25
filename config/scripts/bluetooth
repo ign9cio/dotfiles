@@ -21,6 +21,7 @@ print_help() {
 		    Connect to a Bluetooth device
 
 		    Options:
+		      toggle    Toggle Bluetooth on/off
 		      off       Turn Bluetooth off
 		      on        Turn Bluetooth on
 		      menu      Turn Bluetooth on and launch the Bluetooth menu
@@ -41,6 +42,23 @@ turn_bluetooth_on() {
 		--hint "string:x-canonical-private-synchronous:bluetooth"
 }
 
+toggle_bluetooth() {
+	local state
+	state=$(bluetoothctl show | awk '/PowerState/ {print $2}')
+
+	case $state in
+		on)
+			bluetoothctl power off
+
+			notify-send "Bluetooth Off" --icon "network-bluetooth-inactive" \
+				--hint "string:x-canonical-private-synchronous:bluetooth"
+			;;
+		off | off-blocked)
+			turn_bluetooth_on
+			;;
+	esac
+}
+
 cleanup() {
 	kill "$PID"
 	wait "$PID"
@@ -58,6 +76,9 @@ main() {
 			;;
 		on)
 			turn_bluetooth_on
+			;;
+		toggle)
+			toggle_bluetooth
 			;;
 		menu)
 			turn_bluetooth_on
