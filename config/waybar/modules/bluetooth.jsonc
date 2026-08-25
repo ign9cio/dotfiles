@@ -6,7 +6,7 @@
 		"format-off": "󰂲",
 		"format-disabled": "󰂲",
 		"on-click": "rofi -show menu -modes \"menu:$HOME/.config/scripts/control bt\"",
-		"on-click-right": "~/.config/scripts/bluetooth toggle",
+		"on-click-right": "~/.config/waybar/scripts/bluetooth toggle",
 		"tooltip-format": "Device Addr: {device_address}",
 		"tooltip-format-on": "Bluetooth Disconnected",
 		"tooltip-format-connected": "Device: {device_alias}",
