@@ -3,11 +3,11 @@
 # Toggle a scratchpad (special workspace) for the given command.
 # If the scratchpad already has a window, toggle it open/closed.
 # Otherwise launch the command into the scratchpad.
-# Usage: scratch.sh <name> <command...>
+# Usage: scratch <name> <command...>
 
 set -euo pipefail
 
-name="${1:?usage: scratch.sh <name> <command...>}"
+name="${1:?usage: scratch <name> <command...>}"
 shift
 cmd="$*"
 

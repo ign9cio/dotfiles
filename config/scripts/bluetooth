@@ -1,30 +1,22 @@
 #!/usr/bin/env bash
 #
-# Connect to a Bluetooth device
+# Toggle Bluetooth ON/OFF
 #
 # Dependencies:
 #   - bluez-utils (bluetoothctl)
-#   - fzf
 #   - libnotify (notify-send)
-#
-# Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 19, 2025
-# License: MIT
-
-source "$HOME/.config/zsh/modules/fzf.zsh"
 
 print_help() {
 	local script=${0##*/}
 
 	cat <<-EOF
 		$script: $script <option>
-		    Connect to a Bluetooth device
+		    Toggle Bluetooth ON/OFF
 
 		    Options:
 		      toggle    Toggle Bluetooth on/off
 		      off       Turn Bluetooth off
 		      on        Turn Bluetooth on
-		      menu      Turn Bluetooth on and launch the Bluetooth menu
 	EOF
 }
 
@@ -38,8 +30,7 @@ turn_bluetooth_on() {
 		off-blocked) rfkill unblock bluetooth ;;
 	esac
 
-	notify-send -a "System" "󰂯 Bluetooth On" -u low \
-		--hint "string:x-canonical-private-synchronous:bluetooth"
+	notify-send -a "System" "󰂯 Bluetooth On" -u low
 }
 
 toggle_bluetooth() {
@@ -50,18 +41,12 @@ toggle_bluetooth() {
 		on)
 			bluetoothctl power off
 
-			notify-send -a "System" "󰂲 Bluetooth Off" -u low \
-				--hint "string:x-canonical-private-synchronous:bluetooth"
+			notify-send -a "System" "󰂲 Bluetooth Off" -u low
 			;;
 		off | off-blocked)
 			turn_bluetooth_on
 			;;
 	esac
-}
-
-cleanup() {
-	kill "$PID"
-	wait "$PID"
 }
 
 main() {
@@ -71,67 +56,13 @@ main() {
 		off)
 			bluetoothctl power off
 
-			notify-send -a "System" "󰂲 Bluetooth Off" -u low \
-				--hint "string:x-canonical-private-synchronous:bluetooth"
+			notify-send -a "System" "󰂲 Bluetooth Off" -u low
 			;;
 		on)
 			turn_bluetooth_on
 			;;
 		toggle)
 			toggle_bluetooth
-			;;
-		menu)
-			turn_bluetooth_on
-
-			trap cleanup EXIT
-
-			while true; do
-				bluetoothctl --timeout 10 scan on >/dev/null
-			done &
-			PID=$!
-
-			local list="bluetoothctl devices | sed 's/^Device //'"
-
-			local opts=(
-				--bind="start,every(2):reload-sync($list)"
-				--border-label=" Bluetooth Devices "
-				--border="sharp"
-				--color="label:#c4a7e7,header:#9ccfd8"
-				--cycle
-				--ghost="Search"
-				--header="MAC ADDRESS       NAME"
-				--highlight-line
-				--info="inline-right"
-				--reverse
-			)
-
-			local address
-			address=$(fzf "${opts[@]}" | awk '{print $1}')
-
-			[[ -z $address ]] && return 1
-
-			local connected
-			connected=$(bluetoothctl info "$address" |
-				awk '/Connected/ {print $2}')
-
-			if [[ $connected == yes ]]; then
-				notify-send -a "System" "󰂯 Bluetooth" "Already connected to this device" -u low
-				return 0
-			fi
-
-			local paired
-			paired=$(bluetoothctl info "$address" | awk '/Paired/ {print $2}')
-
-			if [[ $paired != yes ]]; then
-				bluetoothctl pair "$address"
-			fi
-
-			if ! bluetoothctl connect "$address"; then
-				notify-send -a "System" "󰅙 Bluetooth" "Failed to connect" -u critical
-				return 1
-			fi
-
-			notify-send -a "System" "󰄲 Bluetooth" "Successfully connected" -u low
 			;;
 		*)
 			print_help >&2

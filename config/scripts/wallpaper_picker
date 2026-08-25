@@ -44,7 +44,7 @@ set_wallpaper() {
 		return
 	fi
 
-	local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper-picker"
+	local cache_dir="$HOME/.cache/wallpaper-picker"
 	local preview
 	preview=$(cat <<-EOF
 		file='{}'

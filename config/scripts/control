@@ -8,10 +8,6 @@
 #   - bluez-utils (bluetoothctl)
 #   - networkmanager (nmcli)
 #   - libnotify (notify-send)
-#
-# Author:  ign9cio
-# Date:    August 25, 2026
-# License: MIT
 
 set -euo pipefail
 
@@ -21,7 +17,7 @@ declare -A iconmap=()
 
 desktop_roots() {
 	printf '%s\n' \
-		"${XDG_DATA_HOME:-$HOME/.local/share}/applications" \
+		"$HOME/.local/share/applications" \
 		"$HOME/.local/share/flatpak/exports/share/applications" \
 		"/var/lib/flatpak/exports/share/applications" \
 		"/usr/share/applications"

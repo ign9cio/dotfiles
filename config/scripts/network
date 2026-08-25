@@ -1,29 +1,21 @@
 #!/usr/bin/env bash
 #
-# Connect to a Wi-Fi network
+# Toggle Wi-Fi ON/OFF
 #
 # Dependencies:
 #   - networkmanager (nmcli)
-#   - fzf
 #   - libnotify (notify-send)
-#
-# Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 11, 2025
-# License: MIT
-
-source "$HOME/.config/zsh/modules/fzf.zsh"
 
 print_help() {
 	local script=${0##*/}
 
 	cat <<-EOF
 		$script: $script <option>
-		    Connect to a Wi-Fi network
+		    Toggle Wi-Fi ON/OFF
 
 		    Options:
 		      off       Turn Wi-Fi off
 		      on        Turn Wi-Fi on
-		      menu      Turn Wi-Fi on and launch the Wi-Fi menu
 	EOF
 }
 
@@ -36,13 +28,7 @@ turn_wifi_on() {
 		disabled) nmcli radio wifi on ;;
 	esac
 
-	notify-send -a "System" "󰤨 Wi-Fi On" -u low \
-		--hint "string:x-canonical-private-synchronous:network"
-}
-
-cleanup() {
-	kill "$PID"
-	wait "$PID"
+	notify-send -a "System" "󰤨 Wi-Fi On" -u low
 }
 
 main() {
@@ -51,60 +37,10 @@ main() {
 	case $option in
 		off)
 			nmcli radio wifi off
-
-			notify-send -a "System" "󰤮 Wi-Fi Off" -u low \
-				--hint "string:x-canonical-private-synchronous:network"
+			notify-send -a "System" "󰤮 Wi-Fi Off" -u low
 			;;
 		on)
 			turn_wifi_on
-			;;
-		menu)
-			turn_wifi_on
-
-			trap cleanup EXIT
-
-			while true; do
-				nmcli device wifi rescan
-				sleep 10
-			done &
-			PID=$!
-
-			local header
-			header=$(nmcli device wifi list --rescan no | head -n 1)
-
-			local networks="nmcli device wifi list --rescan no | tail -n +2"
-
-			local opts=(
-				--bind="start,every(2):reload-sync($networks)"
-				--border-label=" Wi-Fi Networks "
-				--border="sharp"
-				--color="label:#c4a7e7,header:#9ccfd8"
-				--cycle
-				--ghost="Search"
-				--header="$header"
-				--highlight-line
-				--info="inline-right"
-				--reverse
-			)
-
-			local bssid
-			bssid=$(fzf "${opts[@]}" | awk '{print $1}')
-
-			[[ -z $bssid ]] && return 1
-
-			if [[ $bssid == '*' ]]; then
-				notify-send -a "System" "󰤨 Wi-Fi" "Already connected to this network" -u low
-				return 0
-			fi
-
-			printf "Connecting...\n"
-
-			if ! nmcli --ask device wifi connect "$bssid"; then
-				notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect" -u critical
-				return 1
-			fi
-
-			notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
 			;;
 		*)
 			print_help >&2
