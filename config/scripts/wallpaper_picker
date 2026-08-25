@@ -109,6 +109,8 @@ set_wallpaper() {
 	done
 
 	sed -i "s|^[[:space:]]*path = .*|    path = $path|" "$HOME/.config/hypr/hyprpaper.conf"
+	notify-send -a "Wallpaper" " Wallpaper Changed" \
+		--hint "string:image-path:$path"
 	echo -e "${COLOR_TITLE}Wallpaper set to:${COLOR_WALLPAPER} ${path##*/}${COLOR_RESET}"
 }
 
