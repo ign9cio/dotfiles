@@ -249,16 +249,14 @@ act_wifi() {
 			nmcli radio wifi on
 			notify-send -a "System" "󰤨 Wi-Fi On" -u low
 		fi
-		return 2
+		return
 	fi
 
 	ssid=$arg
 	if nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
 		notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
-		return 0
 	else
 		notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect" -u critical
-		return 1
 	fi
 }
 
@@ -338,18 +336,9 @@ main() {
 		hub:apps)        rows_apps ;;
 		hub:bt)          rows_bluetooth ;;
 		hub:controller)
-			local cstate
 			act_bluetooth "$CONTROLLER_MAC"
-			if pgrep -f "bluetoothctl --timeout 15 scan on" >/dev/null; then
-				cstate=$(grep -F "|$CONTROLLER_MAC" /tmp/bt_devices_cache 2>/dev/null | head -1 | cut -d'|' -f2)
-			else
-				cstate=$(timeout 5 bluetoothctl info "$CONTROLLER_MAC" 2>/dev/null | awk '/Connected: / {print $2}')
-			fi
-			if [[ $cstate == yes ]]; then
-				pkill -x rofi 2>/dev/null || true
-				exit 0
-			fi
-			rows_hub
+			pkill -x rofi 2>/dev/null || true
+			exit 0
 			;;
 		hub:wifi)        rows_wifi ;;
 		hub:power)       rows_power ;;
@@ -387,17 +376,8 @@ main() {
 			rows_bluetooth
 			;;
 		bt:*)
-			local bmac=${info#bt:} cstate
+			local bmac=${info#bt:}
 			act_bluetooth "$bmac"
-			if pgrep -f "bluetoothctl --timeout 15 scan on" >/dev/null; then
-				cstate=$(grep -F "|$bmac" /tmp/bt_devices_cache 2>/dev/null | head -1 | cut -d'|' -f2)
-			else
-				cstate=$(timeout 5 bluetoothctl info "$bmac" 2>/dev/null | awk '/Connected: / {print $2}')
-			fi
-			if [[ $cstate == yes ]]; then
-				pkill -x rofi 2>/dev/null || true
-				exit 0
-			fi
 			rows_bluetooth
 			;;
 		app:*)
@@ -406,13 +386,7 @@ main() {
 			exit 0
 			;;
 		wifi:rescan)     rescan_wifi ;;
-		wifi:*)
-			if act_wifi "${info#wifi:}"; then
-				pkill -x rofi 2>/dev/null || true
-				exit 0
-			fi
-			rows_wifi
-			;;
+		wifi:*)          act_wifi "${info#wifi:}"; rows_wifi ;;
 		pw:*)
 			act_power "${info#pw:}"
 			pkill -x rofi 2>/dev/null || true
