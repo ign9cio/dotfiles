@@ -239,7 +239,7 @@ act_bluetooth() {
 }
 
 act_wifi() {
-	local arg=$1 ssid state
+	local arg=$1 state ssid pw
 	state=$(nmcli radio wifi)
 
 	if [[ $arg == toggle ]]; then
@@ -255,9 +255,24 @@ act_wifi() {
 
 	ssid=$arg
 	if nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
-		notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
-	else
-		notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect" -u critical
+		notify-send -a "System" "󰄲 Wi-Fi" "Connected to $ssid" -u low
+		return
+	fi
+
+	# Password needed: close the outer rofi (pidfile lock blocks a nested
+	# instance) and prompt in a fresh rofi with masked input.
+	pkill -x rofi 2>/dev/null || true
+	pw=$(rofi -dmenu -password -p "Password for $ssid" -theme "$HOME/.config/rofi/theme.rasi" 2>/dev/null || true)
+
+	if [[ -n $pw ]]; then
+		rofi -show menu -modes "menu:$HOME/.config/scripts/control wifi" >/dev/null 2>&1 &
+		notify-send -a "System" "󰤨 Wi-Fi" "Connecting to $ssid..." -u low
+
+		if nmcli device wifi connect "$ssid" password "$pw" >/dev/null 2>&1; then
+			notify-send -a "System" "󰄲 Wi-Fi" "Connected to $ssid" -u low
+		else
+			notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect to $ssid" -u critical
+		fi
 	fi
 }
 
