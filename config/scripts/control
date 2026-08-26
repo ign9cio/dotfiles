@@ -57,7 +57,7 @@ rows_hub() {
 	printf '󰭹 OpenCode\0info\x1fhub:opencode\n'
 	printf '󰒊 LocalSend\0info\x1fhub:localsend\n'
 	printf '󱎓 Games\0info\x1fhub:esde\n'
-	printf '󰆍 btop\0info\x1fhub:btop\n'
+	printf ' btop\0info\x1fhub:btop\n'
 	printf '󰂯 Bluetooth\0info\x1fhub:bt\n'
 	printf '󰤨 Wi-Fi\0info\x1fhub:wifi\n'
 	printf '󰐥 Power\0info\x1fhub:power\n'
