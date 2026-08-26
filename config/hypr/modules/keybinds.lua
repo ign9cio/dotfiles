@@ -39,6 +39,9 @@ hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/scripts/
 -- opencode in a scratchpad
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/scripts/scratch oc \"kitty -e opencode\""))
 
+-- btop in a scratchpad
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/scratch btop \"kitty -e btop\""))
+
 -- ES-DE in a scratchpad
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))
 
