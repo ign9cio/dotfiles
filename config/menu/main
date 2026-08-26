@@ -12,6 +12,7 @@
 set -euo pipefail
 
 menu_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+scripts_dir="$HOME/.config/scripts"
 
 CONTROLLER_MAC="41:42:59:C5:C0:6A"
 
@@ -359,27 +360,27 @@ main() {
 		hub:wifi)        rows_wifi ;;
 		hub:power)       rows_power ;;
 		hub:wallpaper)
-			"$menu_dir/scratch" wall "kitty -e $menu_dir/wallpaper_picker" >/dev/null 2>&1 &
+			"$scripts_dir/scratch" wall "kitty -e $scripts_dir/wallpaper_picker" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
 		hub:opencode)
-			"$menu_dir/scratch" oc "kitty -e opencode" >/dev/null 2>&1 &
+			"$scripts_dir/scratch" oc "kitty -e opencode" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
 		hub:localsend)
-			"$menu_dir/scratch" ls "localsend" >/dev/null 2>&1 &
+			"$scripts_dir/scratch" ls "localsend" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
 		hub:esde)
-			"$menu_dir/scratch" esde "es-de" >/dev/null 2>&1 &
+			"$scripts_dir/scratch" esde "es-de" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
 		hub:btop)
-			"$menu_dir/scratch" btop "kitty -e btop" >/dev/null 2>&1 &
+			"$scripts_dir/scratch" btop "kitty -e btop" >/dev/null 2>&1 &
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;

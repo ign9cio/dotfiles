@@ -20,7 +20,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
-hl.bind(control .. " + space", hl.dsp.exec_cmd("rofi -show menu -modes \"menu:$HOME/.config/scripts/control\""))
+hl.bind(control .. " + space", hl.dsp.exec_cmd("rofi -show menu -modes \"menu:$HOME/.config/menu/main\""))
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/scripts/reload"))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
@@ -31,7 +31,7 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot ful
 hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot window"))
 
 -- System menu
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("rofi -show menu -modes \"menu:$HOME/.config/scripts/control\""))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("rofi -show menu -modes \"menu:$HOME/.config/menu/main\""))
 
 -- Wallpaper picker in a scratchpad
 hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/scripts/scratch wall \"kitty -e ~/.config/scripts/wallpaper_picker\""))

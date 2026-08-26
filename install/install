@@ -289,6 +289,7 @@ setup_dotfiles() {
         ["$DOTFILES_REPO/config/waybar"]="$CONFIG_DIR/waybar"
         ["$DOTFILES_REPO/config/dunst"]="$CONFIG_DIR/dunst"
         ["$DOTFILES_REPO/config/scripts"]="$CONFIG_DIR/scripts"
+        ["$DOTFILES_REPO/config/menu"]="$CONFIG_DIR/menu"
     )
 
     for src in "${!symlinks[@]}"; do
