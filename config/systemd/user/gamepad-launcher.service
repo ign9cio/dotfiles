@@ -2,7 +2,7 @@
 Description=Launch ES-DE with the gamepad PS button
 
 [Service]
-ExecStart=%h/sarcophagus/dotfiles/config/systemd/scripts/gamepad_launcher.sh
+ExecStart=%h/.config/systemd/scripts/gamepad_launcher.sh
 Restart=always
 
 [Install]

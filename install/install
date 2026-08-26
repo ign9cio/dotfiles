@@ -197,8 +197,9 @@ setup_user_services() {
     local docker_notify_service_dest="$CONFIG_DIR/systemd/user/docker-notify.service"
     local docker_notify_script="$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh"
     if [ -f "$docker_notify_service_src" ] && [ -f "$docker_notify_script" ]; then
-        run_cmd mkdir -p "$(dirname "$docker_notify_service_dest")"
+        run_cmd mkdir -p "$(dirname "$docker_notify_service_dest")" "$CONFIG_DIR/systemd/scripts"
         run_cmd ln -sf "$docker_notify_service_src" "$docker_notify_service_dest"
+        run_cmd ln -sf "$docker_notify_script" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"
         run_cmd chmod +x "$docker_notify_script"
         run_cmd systemctl --user enable --now docker-notify.service
     else
@@ -212,6 +213,7 @@ setup_user_services() {
     local gamepad_script="$DOTFILES_REPO/config/systemd/scripts/gamepad_launcher.sh"
     if [ -f "$gamepad_service_src" ] && [ -f "$gamepad_script" ]; then
         run_cmd ln -sf "$gamepad_service_src" "$gamepad_service_dest"
+        run_cmd ln -sf "$gamepad_script" "$CONFIG_DIR/systemd/scripts/gamepad_launcher.sh"
         run_cmd chmod +x "$gamepad_script"
         run_cmd systemctl --user enable --now gamepad-launcher.service
     else
