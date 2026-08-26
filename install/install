@@ -206,6 +206,19 @@ setup_user_services() {
     fi
 
 
+    log "Setting up Gamepad launcher..."
+    local gamepad_service_src="$DOTFILES_REPO/config/systemd/user/gamepad-launcher.service"
+    local gamepad_service_dest="$CONFIG_DIR/systemd/user/gamepad-launcher.service"
+    local gamepad_script="$DOTFILES_REPO/config/systemd/scripts/gamepad_launcher.sh"
+    if [ -f "$gamepad_service_src" ] && [ -f "$gamepad_script" ]; then
+        run_cmd ln -sf "$gamepad_service_src" "$gamepad_service_dest"
+        run_cmd chmod +x "$gamepad_script"
+        run_cmd systemctl --user enable --now gamepad-launcher.service
+    else
+        error "Gamepad launcher service or script not found. Skipping setup."
+    fi
+
+
     log "Setting up SSH Agent and SSH Add services..."
     local ssh_agent_service_src="$DOTFILES_REPO/config/systemd/user/ssh-agent.service"
     local ssh_add_service_src="$DOTFILES_REPO/config/systemd/user/ssh-add.service"
