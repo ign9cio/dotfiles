@@ -195,7 +195,7 @@ setup_user_services() {
     log "Setting up Docker Notify..."
     local docker_notify_service_src="$DOTFILES_REPO/config/systemd/user/docker-notify.service"
     local docker_notify_service_dest="$CONFIG_DIR/systemd/user/docker-notify.service"
-    local docker_notify_script="$DOTFILES_REPO/config/systemd/scripts/docker_notify"
+    local docker_notify_script="$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh"
     if [ -f "$docker_notify_service_src" ] && [ -f "$docker_notify_script" ]; then
         run_cmd mkdir -p "$(dirname "$docker_notify_service_dest")"
         run_cmd ln -sf "$docker_notify_service_src" "$docker_notify_service_dest"
