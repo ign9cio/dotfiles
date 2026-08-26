@@ -13,6 +13,8 @@ set -euo pipefail
 
 menu_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+CONTROLLER_MAC="41:42:59:C5:C0:6A"
+
 declare -A iconmap=()
 
 desktop_roots() {
@@ -36,11 +38,22 @@ collect_desktop_files() {
 opt() { printf '\0%s\x1f%s\n' "$1" "$2"; }
 
 rows_hub() {
+	local ctrl_connected=false
+
+	if timeout 5 bluetoothctl devices Connected 2>/dev/null | grep -q "$CONTROLLER_MAC"; then
+		ctrl_connected=true
+	fi
+
 	opt prompt "System Menu"
 	opt data "hub"
 	opt use-hot-keys true
 	opt no-custom true
 	printf '󰇘 Apps\0info\x1fhub:apps\n'
+	if [[ $ctrl_connected == true ]]; then
+		printf '󰊵 Disconnect Controller\0info\x1fhub:controller\n'
+	else
+		printf '󰊴 Connect Controller\0info\x1fhub:controller\n'
+	fi
 	printf '󰭹 OpenCode\0info\x1fhub:opencode\n'
 	printf '󰒊 LocalSend\0info\x1fhub:localsend\n'
 	printf '󱎓 Games\0info\x1fhub:esde\n'
@@ -236,14 +249,16 @@ act_wifi() {
 			nmcli radio wifi on
 			notify-send -a "System" "󰤨 Wi-Fi On" -u low
 		fi
-		return
+		return 2
 	fi
 
 	ssid=$arg
 	if nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
 		notify-send -a "System" "󰄲 Wi-Fi" "Successfully connected" -u low
+		return 0
 	else
 		notify-send -a "System" "󰅙 Wi-Fi" "Failed to connect" -u critical
+		return 1
 	fi
 }
 
@@ -322,6 +337,20 @@ main() {
 	case $info in
 		hub:apps)        rows_apps ;;
 		hub:bt)          rows_bluetooth ;;
+		hub:controller)
+			local cstate
+			act_bluetooth "$CONTROLLER_MAC"
+			if pgrep -f "bluetoothctl --timeout 15 scan on" >/dev/null; then
+				cstate=$(grep -F "|$CONTROLLER_MAC" /tmp/bt_devices_cache 2>/dev/null | head -1 | cut -d'|' -f2)
+			else
+				cstate=$(timeout 5 bluetoothctl info "$CONTROLLER_MAC" 2>/dev/null | awk '/Connected: / {print $2}')
+			fi
+			if [[ $cstate == yes ]]; then
+				pkill -x rofi 2>/dev/null || true
+				exit 0
+			fi
+			rows_hub
+			;;
 		hub:wifi)        rows_wifi ;;
 		hub:power)       rows_power ;;
 		hub:wallpaper)
@@ -357,14 +386,33 @@ main() {
 			fi
 			rows_bluetooth
 			;;
-		bt:*)            act_bluetooth "${info#bt:}"; rows_bluetooth ;;
+		bt:*)
+			local bmac=${info#bt:} cstate
+			act_bluetooth "$bmac"
+			if pgrep -f "bluetoothctl --timeout 15 scan on" >/dev/null; then
+				cstate=$(grep -F "|$bmac" /tmp/bt_devices_cache 2>/dev/null | head -1 | cut -d'|' -f2)
+			else
+				cstate=$(timeout 5 bluetoothctl info "$bmac" 2>/dev/null | awk '/Connected: / {print $2}')
+			fi
+			if [[ $cstate == yes ]]; then
+				pkill -x rofi 2>/dev/null || true
+				exit 0
+			fi
+			rows_bluetooth
+			;;
 		app:*)
 			act_app "${info#app:}" || true
 			pkill -x rofi 2>/dev/null || true
 			exit 0
 			;;
 		wifi:rescan)     rescan_wifi ;;
-		wifi:*)          act_wifi "${info#wifi:}"; rows_wifi ;;
+		wifi:*)
+			if act_wifi "${info#wifi:}"; then
+				pkill -x rofi 2>/dev/null || true
+				exit 0
+			fi
+			rows_wifi
+			;;
 		pw:*)
 			act_power "${info#pw:}"
 			pkill -x rofi 2>/dev/null || true
