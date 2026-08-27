@@ -48,7 +48,20 @@ layout {
     default_tab_template {
         children
         pane size=1 borderless=true {
-            plugin location="file:~/.config/zellij/plugins/zj-status-bar.wasm"
+            plugin location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+                format_left   "{mode} #[fg=#7db2c9,bold]{session} "
+                format_center "{tabs}"
+                format_right  "{datetime} "
+                format_space  " "
+
+                mode_normal   "#[bg=#7db2c9,fg=#0b0f11,bold] N "
+
+                tab_normal    "#[fg=#5c656b] {name} "
+                tab_active    "#[fg=#c5d0fe,bold] {name} "
+
+                datetime        "#[fg=#a4acb2,bold] {format} "
+                datetime_format "%H:%M "
+            }
         }
     }
 }
