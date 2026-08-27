@@ -2,3 +2,5 @@ config/nvim/lazy-lock.json
 config/kitty/kitty.conf.bak
 config/btop/btop.log
 config/atuin/atuin-receipt.json
+config/hypr/scheme/current.lua
+config/btop/themes/caelestia.theme

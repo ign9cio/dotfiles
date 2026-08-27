@@ -14,7 +14,6 @@ zellij
 lazygit
 lazydocker
 noto-fonts-cjk
-ttf-cascadia-code-nerd
 ttf-firacode-nerd
 ttf-font-awesome
 bluetui
@@ -22,11 +21,12 @@ discord
 unzip
 wl-clipboard
 brightnessctl
-hyprpaper
 inotify-tools
 pacman-contrib
-waybar
 tldr
 atuin
 starship
-rofi-wayland
+polkit-gnome
+gnome-keyring
+geoclue
+mpris-proxy

@@ -244,18 +244,9 @@ setup_user_services() {
     fi
 
 
-    log "Setting up Waybar auto-restart and Hyprland session target..."
-    local waybar_service_src="$DOTFILES_REPO/config/systemd/user/waybar.service"
-    local waybar_service_dest="$CONFIG_DIR/systemd/user/waybar.service"
+    log "Setting up Hyprland session target..."
     local hyprland_session_target_src="$DOTFILES_REPO/config/systemd/user/hyprland-session.target"
     local hyprland_session_target_dest="$CONFIG_DIR/systemd/user/hyprland-session.target"
-
-    if [ -f "$waybar_service_src" ]; then
-        create_symlink "$waybar_service_src" "$waybar_service_dest"
-        run_cmd systemctl --user enable waybar.service
-    else
-        error "Waybar service file not found: $waybar_service_src. Skipping setup."
-    fi
 
     if [ -f "$hyprland_session_target_src" ]; then
         create_symlink "$hyprland_session_target_src" "$hyprland_session_target_dest"
@@ -277,19 +268,13 @@ setup_dotfiles() {
         ["$DOTFILES_REPO/config/zsh"]="$CONFIG_DIR/zsh"
         ["$DOTFILES_REPO/config/zsh/.zshrc"]="$HOME/.zshrc"
         ["$DOTFILES_REPO/config/starship/starship.toml"]="$CONFIG_DIR/starship.toml"
-        ["$DOTFILES_REPO/config/opencode/AGENTS.md"]="$CONFIG_DIR/opencode/AGENTS.md"
-        ["$DOTFILES_REPO/config/opencode/skills"]="$CONFIG_DIR/opencode/skills"
         ["$DOTFILES_REPO/config/nvim"]="$CONFIG_DIR/nvim"
         ["$DOTFILES_REPO/config/kitty"]="$CONFIG_DIR/kitty"
         ["$DOTFILES_REPO/config/zellij"]="$CONFIG_DIR/zellij"
         ["$DOTFILES_REPO/config/btop"]="$CONFIG_DIR/btop"
         ["$DOTFILES_REPO/config/atuin"]="$CONFIG_DIR/atuin"
-        ["$DOTFILES_REPO/config/rofi"]="$CONFIG_DIR/rofi"
         ["$DOTFILES_REPO/config/hypr"]="$CONFIG_DIR/hypr"
-        ["$DOTFILES_REPO/config/waybar"]="$CONFIG_DIR/waybar"
-        ["$DOTFILES_REPO/config/dunst"]="$CONFIG_DIR/dunst"
         ["$DOTFILES_REPO/config/scripts"]="$CONFIG_DIR/scripts"
-        ["$DOTFILES_REPO/config/menu"]="$CONFIG_DIR/menu"
     )
 
     for src in "${!symlinks[@]}"; do
@@ -302,10 +287,10 @@ setup_dotfiles() {
         fi
     done
 
-    log "Copying wallpapers to ~/wallpapers..."
+    log "Copying wallpapers to ~/Pictures/Wallpapers..."
     if [ -d "$DOTFILES_REPO/wallpapers" ]; then
-        mkdir -p "$HOME/wallpapers"
-        cp -rn "$DOTFILES_REPO/wallpapers/." "$HOME/wallpapers/"
+        mkdir -p "$HOME/Pictures/Wallpapers"
+        cp -rn "$DOTFILES_REPO/wallpapers/." "$HOME/Pictures/Wallpapers/"
     else
         warn "Wallpapers directory not found: $DOTFILES_REPO/wallpapers. Skipping."
     fi
