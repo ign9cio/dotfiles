@@ -166,9 +166,6 @@
                 }
             }
         },
-        "rounding": {
-            "scale": 0.8
-        },
         "transparency": {
             "enabled": false
         }
