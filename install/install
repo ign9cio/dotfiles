@@ -277,6 +277,7 @@ setup_dotfiles() {
         ["$DOTFILES_REPO/config/atuin"]="$CONFIG_DIR/atuin"
         ["$DOTFILES_REPO/config/hypr"]="$CONFIG_DIR/hypr"
         ["$DOTFILES_REPO/config/caelestia/shell.json"]="$CONFIG_DIR/caelestia/shell.json"
+        ["$DOTFILES_REPO/config/caelestia/cli.json"]="$CONFIG_DIR/caelestia/cli.json"
         ["$DOTFILES_REPO/config/caelestia/templates"]="$CONFIG_DIR/caelestia/templates"
         ["$DOTFILES_REPO/config/scripts"]="$CONFIG_DIR/scripts"
     )
