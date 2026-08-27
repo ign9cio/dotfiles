@@ -1,0 +1,19 @@
+// Caelestia zellij theme (user template)
+// Rendered by caelestia into ~/.local/state/caelestia/theme/zellij.kdl on every
+// scheme change; symlinked from ~/.config/zellij/themes/caelestia.kdl.
+
+themes {
+    caelestia {
+        bg "#{{ surface.hex }}"
+        fg "#{{ onSurfaceVariant.hex }}"
+        red "#{{ term1.hex }}"
+        green "#{{ primaryContainer.hex }}"
+        blue "#{{ term4.hex }}"
+        orange "#{{ term3.hex }}"
+        magenta "#{{ term5.hex }}"
+        yellow "#{{ term3.hex }}"
+        cyan "#{{ term6.hex }}"
+        black "#{{ surface.hex }}"
+        white "#{{ onSurfaceVariant.hex }}"
+    }
+}

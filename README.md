@@ -11,7 +11,7 @@ A reproducible, Hyprland-based Arch Linux developer environment.
 * **Terminal Emulator:** [Kitty](https://sw.kovidgoyal.net/kitty/)
 * **Terminal Multiplexer:** [Zellij](https://zellij.dev/)
 * **Shell:** [Zsh](https://www.zsh.org/) customized with [Starship](https://starship.rs/) prompt, `fzf`, `eza`, and [Atuin](https://atuin.sh/) shell history.
-* **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`)
+* **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`, colorscheme follows Caelestia)
 * **Application Launcher:** Caelestia's (Super + Super) or `Ctrl+Space`
 * **Workflow Automation:** Includes a custom Zellij `sessionizer` script (in `config/zsh/`) for rapidly jumping between isolated project environments.
 
