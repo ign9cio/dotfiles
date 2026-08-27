@@ -18,7 +18,7 @@ local w5         = settings.w5
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
-hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 
 -- Caelestia: launcher (also CTRL+SPACE), sidebar, session menu, lock
