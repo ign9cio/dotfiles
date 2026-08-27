@@ -24,6 +24,7 @@ brightnessctl
 inotify-tools
 pacman-contrib
 tldr
+fastfetch
 atuin
 starship
 polkit-gnome

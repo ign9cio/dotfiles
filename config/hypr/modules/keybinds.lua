@@ -21,11 +21,10 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 
--- Caelestia: launcher (also CTRL+SPACE), sidebar, session menu, lock
-hl.bind("SUPER + SUPER_L", hl.dsp.global("caelestia:launcher"), { release = true })
-hl.bind(mainMod .. " + A", hl.dsp.global("caelestia:sidebar"))
+hl.bind(control .. " + SPACE", hl.dsp.global("caelestia:launcher"), { release = true })
+hl.bind(mainMod .. " + S", hl.dsp.global("caelestia:sidebar"))
 hl.bind(mainMod .. " + E", hl.dsp.global("caelestia:session"), { locked = true })
-hl.bind(mainMod .. " + P", hl.dsp.global("caelestia:lock"), { locked = true })
+hl.bind(mainMod .. " + L", hl.dsp.global("caelestia:lock"), { locked = true })
 
 -- Restart the shell (replaces the old reload script)
 hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"), { release = true })

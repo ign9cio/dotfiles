@@ -102,7 +102,6 @@ setup_docker() {
 enable_system_services() {
     log "Enabling system services..."
     run_cmd sudo systemctl enable --now bluetooth
-    # run_cmd systemctl --user enable --now hypridle.service
 }
 
 set_default_shell() {
@@ -182,7 +181,7 @@ install_npm() {
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
     if command -v nvm &> /dev/null; then
-        run_cmd nvm install 22
+        run_cmd nvm install --lts
         run_cmd node -v
     else
         error "NVM did not install correctly. Node.js not installed."
@@ -236,7 +235,7 @@ setup_user_services() {
         error "SSH Agent service file not found: $ssh_agent_service_src. Skipping setup."
     fi
 
-     if [ -f "$ssh_add_service_src" ]; then
+    if [ -f "$ssh_add_service_src" ]; then
         create_symlink "$ssh_add_service_src" "$ssh_add_service_dest"
         run_cmd systemctl --user enable --now ssh-add.service
     else
@@ -311,6 +310,42 @@ setup_dotfiles() {
     log "Dotfiles setup complete!"
 }
 
+setup_brave_policy() {
+    log "Setting up Brave chrome-colour sync with caelestia..."
+
+    local policy_dir="/etc/brave/policies/managed"
+    local policy_file="$policy_dir/caelestia.json"
+    local sudoers_file="/etc/sudoers.d/caelestia"
+    local colour=""
+
+    if [ -r "$HOME/.local/state/caelestia/scheme.json" ] && command -v jq > /dev/null 2>&1; then
+        colour=$(jq -r '.colours.surface // empty' "$HOME/.local/state/caelestia/scheme.json")
+    fi
+
+    run_cmd sudo mkdir -p "$policy_dir"
+
+    # Let caelestia's apply_chromium (sudo -n tee/mkdir) refresh the policy on
+    # every scheme change without prompting.
+    printf '%s\n' \
+        "$USER ALL=(root) NOPASSWD: /usr/bin/mkdir -p /etc/brave/policies/managed" \
+        "$USER ALL=(root) NOPASSWD: /usr/bin/tee /etc/brave/policies/managed/caelestia.json" \
+        | sudo tee "$sudoers_file" > /dev/null
+    run_cmd sudo chmod 440 "$sudoers_file"
+    if sudo visudo -cf "$sudoers_file" > /dev/null 2>&1; then
+        log "sudoers rule installed and validated ($sudoers_file)"
+    else
+        error "sudoers rule failed validation; Brave will need manual policy updates."
+    fi
+
+    if [ -n "$colour" ]; then
+        printf '{"BrowserThemeColor": "#%s", "BrowserColorScheme": "device"}\n' "$colour" \
+            | sudo tee "$policy_file" > /dev/null
+        log "Wrote $policy_file with surface #$colour"
+    else
+        warn "No caelestia scheme.json yet; skpping initial policy (first scheme change will create it)."
+    fi
+}
+
 # --- Main Execution ---
 main() {
     log "Starting dotfiles and system setup script..."
@@ -325,6 +360,7 @@ main() {
     install_aur_packages
     install_npm_packages
     setup_user_services
+    setup_brave_policy
     setup_dotfiles
 
     log "All setup steps completed!"

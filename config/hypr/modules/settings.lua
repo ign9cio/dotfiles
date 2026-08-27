@@ -17,11 +17,11 @@ local settings = {
     down  = "j",
 
     -- Workspace keys
-    w1 = "z",
-    w2 = "x",
-    w3 = "c",
-    w4 = "v",
-    w5 = "b",
+    w1 = "x",
+    w2 = "c",
+    w3 = "v",
+    w4 = "b",
+    w5 = "n",
 }
 
 return settings

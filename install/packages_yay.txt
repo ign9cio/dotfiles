@@ -1,3 +1,2 @@
-neofetch
 brave-bin
 caelestia-shell
