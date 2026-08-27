@@ -262,6 +262,9 @@ setup_dotfiles() {
     # Ensure config directory exists
     run_cmd mkdir -p "$CONFIG_DIR"
     run_cmd mkdir -p "$CONFIG_DIR/systemd/user"
+    # caelestia's generated per-monitor configs live in monitors/, so only
+    # shell.json itself is tracked in the repo
+    run_cmd mkdir -p "$CONFIG_DIR/caelestia"
 
     # array of source-destination pairs (src:dest)
     declare -A symlinks=(
@@ -274,6 +277,7 @@ setup_dotfiles() {
         ["$DOTFILES_REPO/config/btop"]="$CONFIG_DIR/btop"
         ["$DOTFILES_REPO/config/atuin"]="$CONFIG_DIR/atuin"
         ["$DOTFILES_REPO/config/hypr"]="$CONFIG_DIR/hypr"
+        ["$DOTFILES_REPO/config/caelestia/shell.json"]="$CONFIG_DIR/caelestia/shell.json"
         ["$DOTFILES_REPO/config/scripts"]="$CONFIG_DIR/scripts"
     )
 
