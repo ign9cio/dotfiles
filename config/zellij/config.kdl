@@ -1,16 +1,16 @@
 themes {
 	rose-pine {
 		bg "#1f1d2e"
-		fg "#e0def4"
+		fg "#e5e1e7"
 		red "#eb6f92"
-		green "#31748f"
+		green "#7171ac"
 		blue "#9ccfd8"
 		orange "#f6c177"
 		magenta "#c4a7e7"
 		yellow "#f6c177"
 		cyan "#ebbcba"
-		black "#26233a"
-		white "#e0def4"
+		black "#201f23"
+		white "#e5e1e7"
 	}
 }
 

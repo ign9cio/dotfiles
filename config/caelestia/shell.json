@@ -1,5 +1,9 @@
 {
     "appearance": {
+        "deformScale": 1,
+        "font": {
+            "scale": 1
+        },
         "rounding": {
             "scale": 1
         },
@@ -11,7 +15,14 @@
         "wallpaperEnabled": true
     },
     "bar": {
-        "persistent": true
+        "activeWindow": {
+            "compact": true,
+            "showOnHover": false
+        },
+        "persistent": true,
+        "workspaces": {
+            "showWindows": true
+        }
     },
     "border": {
         "rounding": 8,
@@ -25,7 +36,9 @@
         }
     },
     "launcher": {
-        "enabled": true
+        "enabled": true,
+        "showOnHover": false,
+        "vimKeybinds": true
     },
     "services": {
         "useFahrenheit": false
