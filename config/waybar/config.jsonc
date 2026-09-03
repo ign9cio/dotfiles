@@ -21,30 +21,30 @@
 		"hyprland/workspaces",
 		"custom/right",
 
-    // "custom/right#inverse",
-    // "cpu",
-    // "memory",
-    // "temperature",
-    // "custom/right",
+        "custom/right#inverse",
+        "cpu",
+        "memory",
+        "temperature",
+        "custom/right",
 
-    "mpris"
+        "mpris"
 	],
 
 	"modules-right": [
-    "tray",
+        "tray",
 
 		"custom/left",
 		"group/pulseaudio",
 		"bluetooth",
 		"network",
 		"battery",
-    "custom/left#inverse",
+        "custom/left#inverse",
 
-    "custom/left",
-    "clock#date",
-    "custom/left#inverse",
+        "custom/left",
+        "clock#date",
+        "custom/left#inverse",
 
-    "custom/left#accent",
+        "custom/left#accent",
 		"clock#time",
 		"custom/left#inverse-accent",
 
