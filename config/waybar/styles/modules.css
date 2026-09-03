@@ -20,7 +20,7 @@
 
 #power-profiles-daemon {
 	background-color: @bg-alt;
-    padding-right: 12px;
+  padding: 0 10px;
 }
 
 #memory {
@@ -63,7 +63,7 @@
 }
 
 #clock.time {
-    padding: 0 6px;
+    padding: 0 8px;
 	background-color: @accent;
     color: @bg;
 }

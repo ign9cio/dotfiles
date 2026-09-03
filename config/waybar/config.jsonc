@@ -22,9 +22,6 @@
 		"custom/right",
 
         "custom/right#inverse",
-        "cpu",
-        "memory",
-        "temperature",
         "power-profiles-daemon",
         "custom/right",
 
