@@ -1,6 +1,7 @@
 theme "rose-pine"
 simplified_ui false
 pane_frames false
+default_layout "compact"
 
 show_startup_tips false
 show_release_notes false
