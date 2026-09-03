@@ -15,6 +15,18 @@
 	color: @charging;
 }
 
+#power-profiles-daemon.power-saver {
+	color: @foam;
+}
+
+#power-profiles-daemon.balanced {
+	color: @gold;
+}
+
+#power-profiles-daemon.performance {
+	color: @love;
+}
+
 #custom-power:hover {
 	background-color: @hover-bg;
 }

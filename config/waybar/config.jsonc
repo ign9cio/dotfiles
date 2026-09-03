@@ -25,6 +25,7 @@
         "cpu",
         "memory",
         "temperature",
+        "power-profiles-daemon",
         "custom/right",
 
         "mpris"
