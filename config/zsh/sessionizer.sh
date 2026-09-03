@@ -22,28 +22,10 @@ function sessionizer() {
         pad_h=2
     fi
 
-    # Status colours: vivid constants for the state dots (the material
-    # success/error tones are intentionally muted and hard to tell apart in a
-    # list); grey dot and the border label follow the caelestia scheme.
-    local scheme_json="$HOME/.local/state/caelestia/scheme.json"
-    local hex_green hex_yellow hex_gray hex_label
-    hex_green="98C379"; hex_yellow="EB6F92"; hex_gray="988e94"; hex_label="DABFD2"
-    if command -v jq >/dev/null 2>&1 && [[ -r "$scheme_json" ]]; then
-        local _hex
-        _hex=$(jq -r '.colours.outline // empty' "$scheme_json" 2>/dev/null); [[ -n "$_hex" ]] && hex_gray="$_hex"
-        _hex=$(jq -r '.colours.primary // empty' "$scheme_json" 2>/dev/null); [[ -n "$_hex" ]] && hex_label="$_hex"
-    fi
-
-    rgb() {
-        local h="${1#\#}"
-        printf '%s;%s;%s' $((16#${h:0:2})) $((16#${h:2:2})) $((16#${h:4:2}))
-    }
-
-    local GREEN YELLOW GRAY RESET
-    GREEN=$'\e[38;2;'"$(rgb "$hex_green")"'m'
-    YELLOW=$'\e[38;2;'"$(rgb "$hex_yellow")"'m'
-    GRAY=$'\e[38;2;'"$(rgb "$hex_gray")"'m'
-    RESET=$'\e[0m'
+    local GREEN=$'\e[32m'
+    local YELLOW=$'\e[33m'
+    local GRAY=$'\e[90m'
+    local RESET=$'\e[0m'
 
     strip_ansi() {
       sed -E 's/\x1B\[[0-9;]*[mK]//g'
@@ -93,7 +75,7 @@ function sessionizer() {
             --border=sharp \
             --layout=reverse \
             --border-label="Sessionizer" \
-            --color="label:#$hex_label" \
+            --color="label:#c4a7e7" \
             --ghost="Select a repository to attach to or manage its session." \
             --footer="enter: attach   ctrl-x: stop   ctrl-d: delete" \
             --footer-border=sharp \

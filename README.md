@@ -6,13 +6,13 @@ A reproducible, Hyprland-based Arch Linux developer environment.
 
 ## Features & Components
 
-* **Window Manager:** [Hyprland](https://hyprland.org/) (Lua config)
-* **Desktop Shell:** [Caelestia](https://github.com/caelestia-dots/shell) (bar, launcher, lock screen, notifications, colour schemes)
+* **Window Manager:** [Hyprland](https://hyprland.org/)
+* **Status Bar:** [Waybar](https://github.com/Alexays/Waybar)
 * **Terminal Emulator:** [Kitty](https://sw.kovidgoyal.net/kitty/)
 * **Terminal Multiplexer:** [Zellij](https://zellij.dev/)
 * **Shell:** [Zsh](https://www.zsh.org/) customized with [Starship](https://starship.rs/) prompt, `fzf`, `eza`, and [Atuin](https://atuin.sh/) shell history.
-* **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`, colorscheme follows Caelestia)
-* **Application Launcher:** Caelestia's (Super + Super) or `Ctrl+Space`
+* **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`)
+* **Application Launcher:** [Rofi](https://github.com/lbonn/rofi) (`rofi-wayland`, drun + dmenu)
 * **Workflow Automation:** Includes a custom Zellij `sessionizer` script (in `config/zsh/`) for rapidly jumping between isolated project environments.
 
 ## Installation
@@ -36,13 +36,13 @@ cd ~/sarcophagus/dotfiles
 The automated `install` script will process the package lists (`pacman`, `yay`, `npm`), install dependencies, and setup symlinks to `~/.config/`:
 ```bash
 cd install
-bash install
+bash install.sh
 ```
 
 ## Repository Structure
 
-* `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Caelestia schemes, Nvim, Zellij, etc.).
+* `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Waybar, Nvim, Zellij, etc.).
 * `install/` - Package manifests (`packages_pacman.txt`, `packages_yay.txt`, `packages_npm.txt`) and the main bootstrapper script.
-* `config/scripts/` - Shared scripts (`scratch`, etc.).
+* `config/scripts/` - System menu hub (`config/menu/main`) and shared scripts (`bluetooth`, `network`, `wallpaper_picker`, `reload`, `screenshot`, `scratch`, `volume`).
 * `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
-* `wallpapers/` - Wallpaper images, copied to `~/Pictures/Wallpapers` during install.
+* `wallpapers/` - Wallpaper images, copied to `~/wallpapers` during install.
