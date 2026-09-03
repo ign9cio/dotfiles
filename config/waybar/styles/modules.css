@@ -59,7 +59,6 @@
 }
 
 #clock.date {
-	padding: 0 6px;
 	background-color: @bg-alt;
 }
 

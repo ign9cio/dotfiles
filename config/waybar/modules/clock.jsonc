@@ -7,7 +7,7 @@
 	},
 
 	"clock#date": {
-		"format": "󰸗 {:%a %d/%m}",
+		"format": "{:%a %d/%m}",
 		"min-length": 12,
 		"max-length": 12,
 		"actions": {
