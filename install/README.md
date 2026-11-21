@@ -102,8 +102,9 @@ Your signed-in Tailscale device
 ```
 
 The server never binds to the LAN. Setup uses **Serve**, not public Funnel or
-OpenCode's public OpenTunnel remote access. Existing OpenCode authentication,
-provider credentials, configuration, and sessions remain local and are reused.
+OpenCode's public OpenTunnel remote access. Provider credentials, configuration,
+and chat sessions remain local and are reused. A server password is always required;
+activation can replace the generated/existing password without changing provider credentials.
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
@@ -130,10 +131,28 @@ your OpenCode pairing links as carefully as shell access.
    bash install/install --service opencode-tailscale --activate
    ```
 
+   After the Tailscale preflight, setup prompts for a new server password with hidden
+   input and confirmation. Use at least 8 characters. Press Enter to keep OpenCode's
+   generated/existing password. Input is validated before the OpenCode server is stopped.
+   Password changes invalidate existing browser/app pairings; unchanged passwords are not reset.
+
+   For unattended runs, supply `OPENCODE_PASSWORD` through your secret manager or
+   process environment. An explicitly empty value is rejected. Without a terminal
+   or that variable, setup preserves the generated/existing password. Preparation
+   without `--activate` and dry runs never change the password or prompt for it.
+
+   The password is saved using OpenCode's supported service commands in its private
+   configuration, not this repository or the PATH environment file. Setup does not
+   echo it, trace it with `bash -x`, or include it in its command output. However,
+   OpenCode's setter accepts the password as a process argument, which can briefly
+   be visible to local process inspection; consider that limitation on shared hosts.
+   Do not put passwords in shell history, Git, or setup logs.
+
    This enables `tailscaled`, enables user lingering for boot/logout startup,
    transfers the shared OpenCode server to `opencode.service`, disables OpenTunnel
-   remote access, checks that the backend requires authentication, and creates
-   a persistent private HTTPS proxy. Existing conflicting :443 Serve/Funnel
+   remote access, verifies HTTP 401 without credentials and HTTP 200 for any newly
+   supplied password, and creates a persistent private HTTPS proxy.
+   Existing conflicting :443 Serve/Funnel
    configuration is rejected; unrelated ports are not reset or overwritten.
 
 4. Use the private URL printed by the installer. Generate a short-lived one-time

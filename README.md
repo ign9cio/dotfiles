@@ -23,7 +23,8 @@ bash install/install --core
 ```
 
 The checkout can live anywhere. Existing conflicting configurations are backed up
-beside the original files. Git identity, private keys, and credentials are left alone.
+beside the original files. Git identity and private keys are left alone. OpenCode
+activation can set a server password; secrets stay outside this repository.
 The first package installation performs a full Arch upgrade to avoid partial upgrades.
 
 ### Optional desktop

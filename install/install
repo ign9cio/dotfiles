@@ -43,7 +43,10 @@ Examples:
   bash install/install --core --service all
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
-Existing conflicting configs are backed up. Git identity and secrets are not set.
+Existing conflicting configs are backed up. Git identity is left unchanged.
+OpenCode activation offers a hidden password prompt; Enter keeps its current one.
+Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
+Secrets are stored by OpenCode outside this repository, never printed by setup.
 Activation requires systemd and a user manager (including on WSL).
 The opencode-tailscale service requires --core or an existing OpenCode V2 install.
 OpenCode activation restarts its server; Tailscale login/HTTPS consent is manual.

@@ -1,6 +1,8 @@
 import json
 import os
 from pathlib import Path
+import pty
+import select
 import shlex
 import stat
 import subprocess
@@ -22,8 +24,11 @@ import sys
 
 name = Path(sys.argv[0]).name
 args = sys.argv[1:]
+logged_args = args
+if name == "opencode" and args[:3] == ["service", "set", "password"]:
+    logged_args = ["service", "set", "password", "<redacted>"]
 with open(os.environ["MOCK_LOG"], "a") as log:
-    log.write(json.dumps([name, *args]) + "\n")
+    log.write(json.dumps([name, *logged_args]) + "\n")
 if name == "sudo":
     target = Path(sys.argv[0]).parent / args[0]
     if not target.is_file():
@@ -34,7 +39,20 @@ elif name == "opencode":
         print("opencode v2.2.7")
     elif args[:2] == ["service", "get"]:
         settings = json.loads(os.environ.get("MOCK_OPENCODE_SETTINGS", "{}"))
-        print(settings.get(args[2], "false" if args[2] in ("remote", "disabled") else ""))
+        password_file = Path(os.environ["MOCK_PASSWORD_FILE"])
+        if args[2] == "password":
+            print(password_file.read_text() if password_file.exists() else settings.get("password", "generated-test-server-password"))
+        else:
+            print(settings.get(args[2], "false" if args[2] in ("remote", "disabled") else ""))
+    elif args[:3] == ["service", "set", "password"]:
+        # Deliberately echo the test secret: the installer must suppress both streams.
+        print(args[3])
+        print(args[3], file=sys.stderr)
+        if os.environ.get("MOCK_PASSWORD_SET_FAIL") == "1":
+            sys.exit(1)
+        password_file = Path(os.environ["MOCK_PASSWORD_FILE"])
+        password_file.write_text(args[3])
+        password_file.chmod(0o600)
     elif args[:2] not in (["service", "stop"], ["service", "set"]):
         sys.exit("Unexpected OpenCode command: " + repr(args))
 elif name == "tailscale":
@@ -45,7 +63,15 @@ elif name == "tailscale":
     elif args != ["serve", "--bg", "--https=443", "http://127.0.0.1:49374"]:
         sys.exit("Unexpected Tailscale command: " + repr(args))
 elif name == "curl":
-    print(os.environ.get("MOCK_HTTP_CODE", "401"), end="")
+    if "--config" in args:
+        credentials = json.loads(sys.stdin.read().partition("=")[2].strip())
+        password_file = Path(os.environ["MOCK_PASSWORD_FILE"])
+        settings = json.loads(os.environ.get("MOCK_OPENCODE_SETTINGS", "{}"))
+        expected = password_file.read_text() if password_file.exists() else settings.get("password", "generated-test-server-password")
+        code = "200" if credentials == "opencode:" + expected else "401"
+        print(os.environ.get("MOCK_AUTH_HTTP_CODE", code), end="")
+    else:
+        print(os.environ.get("MOCK_HTTP_CODE", "401"), end="")
 '''
 
 
@@ -72,9 +98,12 @@ class InstallerTests(unittest.TestCase):
             "USER": "not-the-real-user",
             "SUDO_USER": "also-not-the-real-user",
             "MOCK_LOG": str(self.log),
+            "MOCK_PASSWORD_FILE": str(self.directory / "server-password"),
             "MOCK_TAILSCALE_STATE": json.dumps({"BackendState": "Running", "Self": {"DNSName": HOST + "."}}),
             "MOCK_SERVE_CONFIG": "{}",
         }
+        # Never pass a real developer credential to mocked commands or test logs.
+        self.env.pop("OPENCODE_PASSWORD", None)
 
     def commands(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
@@ -178,8 +207,10 @@ source "$INSTALL_DIR/lib/common.sh"
 
     @unittest.skipIf(os.geteuid() == 0, "Real preparation correctly rejects root")
     def test_preparation_links_only_selected_units_and_never_activates(self):
+        self.env["OPENCODE_PASSWORD"] = "SECRET_MARKER-password"
         result = self.run_installer("--service", "all")
         self.assert_success(result)
+        self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
         units = self.home / ".config/systemd/user"
         self.assertTrue((units / "ssh-agent.service").is_symlink())
         self.assertTrue((units / "opencode.service").is_symlink())
@@ -187,6 +218,8 @@ source "$INSTALL_DIR/lib/common.sh"
         environment = self.home / ".config/dotfiles/opencode.env"
         self.assertEqual(stat.S_IMODE(environment.stat().st_mode), 0o600)
         self.assertIn(str(self.bin), environment.read_text())
+        self.assertNotIn("SECRET_MARKER", environment.read_text())
+        self.assertFalse(Path(self.env["MOCK_PASSWORD_FILE"]).exists())
         self.assertFalse(any(command[0] == "npm" for command in self.commands()))
         self.assertFalse(any(command[0] in ("systemctl", "loginctl", "tailscale") for command in self.commands()))
 
@@ -318,6 +351,128 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
 
     def activate_opencode(self):
         return self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_activate\n')
+
+    def test_password_is_set_verified_and_not_logged_even_with_tracing(self):
+        password = 'SECRET_MARKER correct horse \\ battery "staple"'
+        self.env["OPENCODE_PASSWORD"] = password
+        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nset -x\nopencode_tailscale_activate\n')
+        self.assert_success(result)
+        self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
+        self.assertEqual(Path(self.env["MOCK_PASSWORD_FILE"]).read_text(), password)
+        commands = self.commands()
+        self.assertIn(["opencode", "service", "set", "password", "<redacted>"], commands)
+        authenticated = next(i for i, command in enumerate(commands) if command[0] == "curl" and "--config" in command)
+        proxy = commands.index(["tailscale", "serve", "--bg", "--https=443", TARGET])
+        self.assertLess(authenticated, proxy)
+        self.assertFalse(any("SECRET_MARKER" in argument for command in commands for argument in command))
+
+    def test_invalid_password_is_rejected_before_stopping_server(self):
+        for password in ("", "short!!", "long-enough-password\nnewline", "long-enough-password\rcarriage"):
+            with self.subTest(password=password):
+                self.env["OPENCODE_PASSWORD"] = password
+                result = self.activate_opencode()
+                self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn(["opencode", "service", "stop"], self.commands())
+        self.assertFalse(Path(self.env["MOCK_PASSWORD_FILE"]).exists())
+
+    def test_eight_character_password_is_accepted(self):
+        self.env["OPENCODE_PASSWORD"] = "abc123!?"
+        self.assert_success(self.activate_opencode())
+        self.assertEqual(Path(self.env["MOCK_PASSWORD_FILE"]).read_text(), "abc123!?")
+
+    def test_password_set_failure_is_redacted_and_does_not_publish(self):
+        self.env.update(OPENCODE_PASSWORD="SECRET_MARKER-password", MOCK_PASSWORD_SET_FAIL="1")
+        result = self.activate_opencode()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Failed to set", result.stderr)
+        self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
+        self.assertNotIn(["tailscale", "serve", "--bg", "--https=443", TARGET], self.commands())
+
+    def test_rejected_configured_password_is_not_published(self):
+        self.env.update(OPENCODE_PASSWORD="SECRET_MARKER-password", MOCK_AUTH_HTTP_CODE="401")
+        result = self.activate_opencode()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("password was rejected", result.stderr)
+        self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
+        self.assertNotIn(["tailscale", "serve", "--bg", "--https=443", TARGET], self.commands())
+
+    def test_same_password_is_not_reset(self):
+        self.env["OPENCODE_PASSWORD"] = "generated-test-server-password"
+        result = self.activate_opencode()
+        self.assert_success(result)
+        self.assertIn("password is unchanged", result.stdout)
+        self.assertNotIn(["opencode", "service", "set", "password", "<redacted>"], self.commands())
+
+    def test_noninteractive_setup_without_password_preserves_existing_password(self):
+        self.assert_success(self.activate_opencode())
+        self.assertNotIn(["opencode", "service", "get", "password"], self.commands())
+        self.assertNotIn(["opencode", "service", "set", "password", "<redacted>"], self.commands())
+
+    def test_password_dry_run_never_reads_or_sets_secret(self):
+        self.env["OPENCODE_PASSWORD"] = "SECRET_MARKER-password"
+        result = self.run_installer("--service", "opencode-tailscale", "--activate", "--dry-run")
+        self.assert_success(result)
+        self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
+        self.assertEqual(self.commands(), [])
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def prompt_password(self, responses):
+        master, slave = pty.openpty()
+        code = '''set -euo pipefail
+INSTALL_DIR=$1
+source "$INSTALL_DIR/lib/common.sh"
+source "$INSTALL_DIR/services/opencode-tailscale.sh"
+password=$(opencode_read_password)
+[[ "$password" == "${EXPECTED_PASSWORD:-}" ]]
+'''
+        process = subprocess.Popen(
+            ["bash", "-c", code, "test", str(INSTALL)], cwd=self.directory, env=self.env,
+            stdin=slave, stdout=slave, stderr=slave,
+        )
+        os.close(slave)
+        output = b""
+        try:
+            for prompt, response in zip((b"Enter keeps existing): ", b"Confirm OpenCode password: "), responses):
+                while prompt not in output:
+                    readable, _, _ = select.select([master], [], [], 5)
+                    self.assertTrue(readable, "Password prompt timed out")
+                    chunk = os.read(master, 4096)
+                    self.assertTrue(chunk, "Password prompt closed unexpectedly")
+                    output += chunk
+                os.write(master, response.encode() + b"\n")
+            process.wait(timeout=5)
+            while select.select([master], [], [], 0)[0]:
+                try:
+                    chunk = os.read(master, 4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                output += chunk
+            return process.returncode, output.decode()
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait(timeout=5)
+            os.close(master)
+
+    def test_terminal_password_prompt_is_hidden_and_confirmed(self):
+        password = "SECRET_MARKER-strong-password"
+        self.env["EXPECTED_PASSWORD"] = password
+        code, output = self.prompt_password([password, password])
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("SECRET_MARKER", output)
+
+    def test_terminal_password_mismatch_is_rejected(self):
+        code, output = self.prompt_password(["SECRET_MARKER-strong-password", "different-password"])
+        self.assertNotEqual(code, 0)
+        self.assertIn("Passwords do not match", output)
+        self.assertNotIn("SECRET_MARKER", output)
+
+    def test_terminal_enter_keeps_existing_password(self):
+        code, output = self.prompt_password([""])
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("Confirm OpenCode password", output)
 
     def test_opencode_activation_requires_login_before_stopping_server(self):
         self.env["MOCK_TAILSCALE_STATE"] = '{"BackendState":"NeedsLogin"}'
