@@ -124,14 +124,6 @@ install_npm_manifest() {
     run_cmd npm install --global --prefix "$HOME/.local" "${packages[@]}"
 }
 
-OPENCODE_INSTALLED=false
-install_opencode() {
-    if ! "$OPENCODE_INSTALLED"; then
-        install_npm_manifest "$INSTALL_DIR/packages_opencode.txt"
-        OPENCODE_INSTALLED=true
-    fi
-}
-
 create_symlink() {
     local src="$1" dest="$2"
     if [[ ! -e "$src" ]]; then

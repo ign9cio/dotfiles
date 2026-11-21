@@ -5,7 +5,6 @@ prepare_core() {
     install_pacman_manifest "$INSTALL_DIR/packages_pacman.txt"
     install_aur_manifest "$INSTALL_DIR/packages_yay.txt"
     install_npm_manifest "$INSTALL_DIR/packages_npm.txt"
-    install_opencode
 
     local config
     for config in zsh nvim zellij btop atuin; do

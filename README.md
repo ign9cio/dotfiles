@@ -52,12 +52,14 @@ bash install/install --service docker --service ssh-agent --activate
 
 Available services: `docker`, `ssh-agent`, and `opencode-tailscale`.
 Selectors can be combined, and unselected services are never disabled or removed.
+The OpenCode CLI is installed by `--core`; its optional service only configures
+the server and Tailscale access, and requires the CLI to be installed already.
 Activation requires systemd and a running user manager. See [the installer guide](install/README.md)
 for WSL prerequisites, desktop integrations, and private OpenCode access over Tailscale.
 
 ## Components
 
-- **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, and Node/NPM tools.
+- **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, OpenCode, and Node/NPM tools.
 - **Desktop:** Hyprland, Waybar, Kitty, Rofi, Dunst, and shared desktop scripts.
 - **Services:** Docker, SSH agent, and an authenticated OpenCode V2 server behind Tailscale Serve.
 

@@ -9,16 +9,20 @@ or one or more `--service NAME` options.
 
 | Selector | Packages and configuration |
 | --- | --- |
-| `--core` | CLI development environment; no GUI packages or service activation |
+| `--core` | CLI development environment, including OpenCode; no GUI packages or service activation |
 | `--desktop` | Desktop packages, graphical configs, wallpapers, and graphical integration units |
 | `--service docker` | Docker, Compose, and lazydocker |
 | `--service ssh-agent` | OpenSSH and user agent units |
-| `--service opencode-tailscale` | OpenCode V2, Tailscale, and the shared server unit |
+| `--service opencode-tailscale` | Tailscale and the shared server unit; uses the core OpenCode CLI |
 | `--service all` | All three headless services above, once each, in dependency order |
 
 Selectors are additive and independent. `--service all` does **not** imply `--core`
 or `--desktop`. All installation commands support `--dry-run`, which does not
 install packages, download files, create links, or call service managers.
+
+OpenCode is a core NPM package, not a service dependency to install separately.
+The `opencode-tailscale` module requires an installed OpenCode CLI; on a new
+machine, combine `--core --service opencode-tailscale` or `--core --service all`.
 
 Without `--activate`, service preparation only installs packages and configuration.
 Add `--activate` to enable/start selected services. For the desktop profile, this
@@ -46,7 +50,7 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
   Global CLI packages go into the user's `~/.local` prefix, never a root-owned
   system prefix. Ensure `~/.local/bin` is on PATH (the core shell config does this).
-- OpenCode is pinned to the tested V2 version in `packages_opencode.txt`. Arch/AUR
+- OpenCode is pinned to the tested V2 version in `packages_npm.txt`. Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
 - Service activation needs both systemd and a user manager. Preparation can run
@@ -101,10 +105,11 @@ provider credentials, configuration, and sessions remain local and are reused.
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Prepare dependencies and the unit from your regular shell:
+1. Install core tools and prepare the service from your regular shell. Omit
+   `--core` if OpenCode V2 is already installed:
 
    ```bash
-   bash install/install --service opencode-tailscale
+   bash install/install --core --service opencode-tailscale
    sudo systemctl enable --now tailscaled.service
    sudo tailscale up
    ```

@@ -143,9 +143,10 @@ source "$INSTALL_DIR/lib/common.sh"
         result = self.run_installer("--service", "all", "--service=docker", "--service", "all", "--dry-run")
         self.assert_success(result)
         self.assertEqual(result.stdout.count("docker docker-compose lazydocker"), 1)
-        self.assertEqual(result.stdout.count("@opencode/cli@2.2.7"), 1)
+        self.assertNotIn("@opencode/cli", result.stdout)
         self.assertIn("openssh", result.stdout)
-        self.assertIn("tailscale curl git jq", result.stdout)
+        self.assertIn("tailscale curl jq", result.stdout)
+        self.assertNotIn("npm install", result.stdout)
         for unwanted in ("neovim", "hyprland", "waybar", "pnpm", "tree-sitter-cli", "usermod"):
             self.assertNotIn(unwanted, result.stdout)
         self.assertEqual(self.commands(), [])
@@ -176,7 +177,41 @@ source "$INSTALL_DIR/lib/common.sh"
         environment = self.home / ".config/dotfiles/opencode.env"
         self.assertEqual(stat.S_IMODE(environment.stat().st_mode), 0o600)
         self.assertIn(str(self.bin), environment.read_text())
+        self.assertFalse(any(command[0] == "npm" for command in self.commands()))
         self.assertFalse(any(command[0] in ("systemctl", "loginctl", "tailscale") for command in self.commands()))
+
+    def test_opencode_service_requires_core_cli_before_preparing_dependencies(self):
+        result = self.run_bash('''
+source "$INSTALL_DIR/services/opencode-tailscale.sh"
+command() {
+    if [[ "$*" == "-v opencode" ]]; then
+        return 1
+    fi
+    builtin command "$@"
+}
+opencode_tailscale_prepare
+''')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("OpenCode is part of --core", result.stderr)
+        self.assertEqual(self.commands(), [])
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_opencode_service_dry_run_allows_core_cli_to_be_installed_later(self):
+        result = self.run_bash('''
+source "$INSTALL_DIR/services/opencode-tailscale.sh"
+DRY_RUN=true
+command() {
+    if [[ "$*" == "-v opencode" ]]; then
+        return 1
+    fi
+    builtin command "$@"
+}
+opencode_tailscale_prepare
+''')
+        self.assert_success(result)
+        self.assertNotIn("npm install", result.stdout)
+        self.assertEqual(self.commands(), [])
+        self.assertEqual(list(self.home.iterdir()), [])
 
     def test_conflicting_config_is_backed_up_and_reruns_are_noops(self):
         source = self.directory / "source"

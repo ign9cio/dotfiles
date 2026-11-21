@@ -3,9 +3,15 @@
 OPENCODE_TARGET=http://127.0.0.1:49374
 
 opencode_tailscale_prepare() {
-    install_pacman tailscale curl git jq
-    # Share the tested version with --core without installing other core tools.
-    install_opencode
+    # Find the core-installed CLI even before the user's shell config is reloaded.
+    if [[ -x "$HOME/.local/bin/opencode" ]]; then
+        export PATH="$HOME/.local/bin:$PATH"
+    fi
+    if ! "$DRY_RUN" && ! command -v opencode >/dev/null 2>&1; then
+        die "OpenCode is part of --core. Install it first, or combine --core --service opencode-tailscale."
+    fi
+    log "Configuring remote serving for the existing core OpenCode CLI."
+    install_pacman tailscale curl jq
     link_user_unit opencode.service
     opencode_write_environment
     log "Before activation, start tailscaled and authenticate with sudo tailscale up."
