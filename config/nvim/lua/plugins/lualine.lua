@@ -9,13 +9,6 @@ local config = function()
                 'filename',
             },
             lualine_x = {
-                function()
-                    if _G.copilot_enable then
-                        return ' '
-                    else
-                        return ' '
-                    end
-                end,
                 "hostname",
                 "filetype",
             },
