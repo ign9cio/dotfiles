@@ -11,7 +11,6 @@ btop
 zellij
 lazygit
 unzip
-inotify-tools
 pacman-contrib
 tldr
 fastfetch
