@@ -1,0 +1,189 @@
+# Installer
+
+Run `bash install/install` from the repository root to see the full CLI.
+The script also works from another directory when invoked by its absolute path.
+It never runs a default installation: explicitly select `--core`, `--desktop`,
+or one or more `--service NAME` options.
+
+## Profiles and phases
+
+| Selector | Packages and configuration |
+| --- | --- |
+| `--core` | CLI development environment; no GUI packages or service activation |
+| `--desktop` | Desktop packages, graphical configs, wallpapers, and graphical integration units |
+| `--service docker` | Docker, Compose, and lazydocker |
+| `--service ssh-agent` | OpenSSH and user agent units |
+| `--service opencode-tailscale` | OpenCode V2, Tailscale, and the shared server unit |
+| `--service all` | All three headless services above, once each, in dependency order |
+
+Selectors are additive and independent. `--service all` does **not** imply `--core`
+or `--desktop`. All installation commands support `--dry-run`, which does not
+install packages, download files, create links, or call service managers.
+
+Without `--activate`, service preparation only installs packages and configuration.
+Add `--activate` to enable/start selected services. For the desktop profile, this
+enables Bluetooth and enables Waybar for the next graphical session; it does not
+launch a desktop inside the installer. `--activate` alone is an error.
+
+```bash
+bash install/install --core --desktop --service all --dry-run
+bash install/install --service docker --activate
+```
+
+Rerunning setup preserves existing data. Correct symlinks are left alone; conflicting
+files, directories, and links are moved to timestamped `.bak.*` paths, never deleted.
+No Git identity is set, no SSH keys are generated, and no unselected services are
+stopped or removed. OpenCode activation explicitly restarts its selected server.
+Use `systemctl` directly when you only need to start/stop an already configured service.
+
+## Requirements and package management
+
+- Arch Linux, Bash, Pacman, and a normal user with `sudo` access.
+- The first Pacman operation upgrades the system and installs selected dependencies
+  with `--needed`. Later operations in the same run do not repeat the upgrade.
+- AUR packages use yay, built as the invoking user only when a selected manifest is
+  nonempty and yay is missing. Build directories remain under the user's cache.
+- Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
+  Global CLI packages go into the user's `~/.local` prefix, never a root-owned
+  system prefix. Ensure `~/.local/bin` is on PATH (the core shell config does this).
+- OpenCode is pinned to the tested V2 version in `packages_opencode.txt`. Arch/AUR
+  manifests follow rolling repositories; this reproduces configuration, not a
+  byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
+- Service activation needs both systemd and a user manager. Preparation can run
+  without them. Run from your user login session, not a root shell.
+
+On WSL, enable systemd in `/etc/wsl.conf` if necessary (merge with existing settings):
+
+```ini
+[boot]
+systemd=true
+```
+
+Restart the distro from Windows with `wsl --shutdown` before attempting activation.
+WSL services are unavailable while Windows sleeps or the distro is stopped;
+systemd/lingering does not guarantee that Windows keeps a distro running or starts
+it after reboot. Prefer an always-on Linux host if you need continuous remote access.
+
+## Docker
+
+Activation enables the **system** Docker service and adds the actual invoking user
+(`id -un`, not a hardcoded name or `$USER`) to the Docker group. That group gives
+root-equivalent privileges. Log out and back in to use the new membership.
+No Docker group changes are made during preparation alone.
+
+## SSH agent
+
+Activation enables only the **user** `ssh-agent.service`. Shell configuration uses
+its runtime socket if present and otherwise preserves an existing `SSH_AUTH_SOCK`.
+Add the keys you want in an interactive terminal:
+
+```bash
+SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket" ssh-add ~/.ssh/your-key
+```
+
+`ssh-add.service` is available but is not enabled automatically. It uses OpenSSH's
+standard default key names, not a fixed username or `~/.ssh/github`. Custom names
+and passphrase prompts are best handled by interactive `ssh-add`.
+
+## OpenCode over Tailscale
+
+Traffic follows this path:
+
+```text
+Your signed-in Tailscale device
+  -> https://<host>.<tailnet>.ts.net:443 (Tailscale Serve)
+  -> http://127.0.0.1:49374 (authenticated OpenCode V2 shared server)
+```
+
+The server never binds to the LAN. Setup uses **Serve**, not public Funnel or
+OpenCode's public OpenTunnel remote access. Existing OpenCode authentication,
+provider credentials, configuration, and sessions remain local and are reused.
+Access still permits commands as your Linux user: protect both the tailnet and
+your OpenCode pairing links as carefully as shell access.
+
+1. Prepare dependencies and the unit from your regular shell:
+
+   ```bash
+   bash install/install --service opencode-tailscale
+   sudo systemctl enable --now tailscaled.service
+   sudo tailscale up
+   ```
+
+   Complete Tailscale sign-in yourself. Install Tailscale on your client devices
+   and join the same tailnet. No auth keys or credentials belong in this repo.
+
+2. Enable **MagicDNS** and **HTTPS Certificates** in the tailnet's
+   [DNS settings](https://console.tailscale.com/admin/dns). Serve can also print a
+   consent URL when prerequisites are missing. HTTPS certificates publish the
+   machine's DNS name in public certificate-transparency logs, not the service itself.
+
+3. **Outside an active OpenCode agent session**, activate:
+
+   ```bash
+   bash install/install --service opencode-tailscale --activate
+   ```
+
+   This enables `tailscaled`, enables user lingering for boot/logout startup,
+   transfers the shared OpenCode server to `opencode.service`, disables OpenTunnel
+   remote access, checks that the backend requires authentication, and creates
+   a persistent private HTTPS proxy. Existing conflicting :443 Serve/Funnel
+   configuration is rejected; unrelated ports are not reset or overwritten.
+
+4. Use the private URL printed by the installer. Generate a short-lived one-time
+   browser/app pairing link from the host:
+
+   ```bash
+   opencode pair --url https://your-host.your-tailnet.ts.net
+   ```
+
+   Do not paste pairing links into Git or public logs. For CLI clients, use
+   `opencode --server https://your-host.your-tailnet.ts.net` with `OPENCODE_PASSWORD`
+   set securely to your server password. Do not use the V1 password variable names.
+
+The unit captures the preparing shell's PATH in `~/.config/dotfiles/opencode.env`
+(mode 0600), so NVM-installed OpenCode and development tools work under systemd.
+Re-run preparation and restart the unit after changing your NVM/tool installation.
+Use systemd to manage the supervised server, rather than `opencode service restart`.
+
+```bash
+systemctl --user status opencode.service
+journalctl --user -u opencode.service
+sudo tailscale serve status
+systemctl --user restart opencode.service
+```
+
+Tailnet access rules still apply. On a shared tailnet, restrict TCP 443 on this
+host to your own identity/devices. Adding a narrow grant does not override an
+existing allow-all rule; review the complete policy. OpenCode authentication
+remains enabled as an additional layer. No public router ports need to be opened.
+
+To remove only this endpoint (without resetting unrelated Tailscale services):
+
+```bash
+sudo tailscale serve --bg --https=443 http://127.0.0.1:49374 off
+systemctl --user disable --now opencode.service
+```
+
+Lingering is account-wide; disable it only if no other user service needs it.
+Stopping this unit does not prevent a later OpenCode CLI invocation from starting
+its normal shared service again, but removing the Serve endpoint removes tailnet access.
+
+## Additional desktop integrations
+
+The desktop profile also links the Docker-notification unit and script without
+enabling it. Notifications need a graphical session and Docker access.
+Opt in manually when the dependencies are available:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now docker-notify.service
+```
+
+## Validation
+
+```bash
+python3 -m unittest discover -s install/tests -v
+```
+
+Tests use dry runs, temporary homes, and mocked external commands. They do not
+install packages, start services, authenticate devices, or restart your server.

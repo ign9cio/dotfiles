@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenCode shared API and web server (private Tailscale backend)
+Documentation=https://opencode.ai/docs/cli/web/
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+EnvironmentFile=%h/.config/dotfiles/opencode.env
+ExecStart=/usr/bin/env opencode serve --service --hostname 127.0.0.1 --port 49374
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=default.target

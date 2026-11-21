@@ -4,7 +4,7 @@
 # Run with: rofi -show menu -modes "menu:~/.config/scripts/control"
 #
 # Dependencies:
-#   - rofi-wayland
+#   - rofi
 #   - bluez-utils (bluetoothctl)
 #   - networkmanager (nmcli)
 #   - libnotify (notify-send)

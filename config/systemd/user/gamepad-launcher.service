@@ -1,9 +1,0 @@
-[Unit]
-Description=Launch ES-DE with the gamepad PS button
-
-[Service]
-ExecStart=%h/.config/systemd/scripts/gamepad_launcher.sh
-Restart=always
-
-[Install]
-WantedBy=default.target

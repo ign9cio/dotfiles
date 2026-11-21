@@ -2,47 +2,71 @@
 
 > *Please make my life easier.*
 
-A reproducible, Hyprland-based Arch Linux developer environment.
-
-## Features & Components
-
-* **Window Manager:** [Hyprland](https://hyprland.org/)
-* **Status Bar:** [Waybar](https://github.com/Alexays/Waybar)
-* **Terminal Emulator:** [Kitty](https://sw.kovidgoyal.net/kitty/)
-* **Terminal Multiplexer:** [Zellij](https://zellij.dev/)
-* **Shell:** [Zsh](https://www.zsh.org/) customized with [Starship](https://starship.rs/) prompt, `fzf`, `eza`, and [Atuin](https://atuin.sh/) shell history.
-* **Text Editor:** [Neovim](https://neovim.io/) (configured via Lua with `lazy.nvim`)
-* **Application Launcher:** [Rofi](https://github.com/lbonn/rofi) (`rofi-wayland`, drun + dmenu)
-* **Workflow Automation:** Includes a custom Zellij `sessionizer` script (in `config/zsh/`) for rapidly jumping between isolated project environments.
+A reproducible Arch Linux development environment. Core setup is desktop-independent,
+including for Arch on WSL. Hyprland and services are optional.
 
 ## Installation
 
-### 1. Pre-requisites (Pacman Setup)
-Ensure your package manager is initialized and up to date:
+Start with an initialized Arch installation, a normal user with `sudo` access, and Git.
+Run the installer as that user, **not** as root or through `sudo`.
+
 ```bash
-sudo pacman -Sy
-sudo pacman-key --init
-sudo pacman-key --populate
+git clone https://github.com/ign9cio/dotfiles.git ~/projects/dotfiles
+cd ~/projects/dotfiles
+
+# Full CLI help; makes no changes.
+bash install/install
+
+# Preview, then install the desktop-independent environment.
+bash install/install --core --dry-run
+bash install/install --core
 ```
 
-### 2. Clone the Repository
-*Make sure you have your SSH keys set up for GitHub before cloning.*
+The checkout can live anywhere. Existing conflicting configurations are backed up
+beside the original files. Git identity, private keys, and credentials are left alone.
+The first package installation performs a full Arch upgrade to avoid partial upgrades.
+
+### Optional desktop
+
 ```bash
-git clone git@github.com:ign9cio/dotfiles.git ~/sarcophagus/dotfiles
-cd ~/sarcophagus/dotfiles
+bash install/install --desktop
+# Or select both profiles together:
+bash install/install --core --desktop
 ```
 
-### 3. Run the Installer
-The automated `install` script will process the package lists (`pacman`, `yay`, `npm`), install dependencies, and setup symlinks to `~/.config/`:
+Includes Hyprland, Waybar, Kitty, Rofi, Dunst, graphical apps, fonts, and wallpapers.
+`--desktop` is independent of `--core`; it does not install core tools implicitly.
+
+### Optional services
+
 ```bash
-cd install
-bash install.sh
+# Prepare selected services, without starting or enabling them.
+bash install/install --service docker --service ssh-agent
+
+# Prepare every headless service. This does not select the desktop profile.
+bash install/install --service all
+
+# Explicitly enable/start selected services.
+bash install/install --service docker --service ssh-agent --activate
 ```
 
-## Repository Structure
+Available services: `docker`, `ssh-agent`, and `opencode-tailscale`.
+Selectors can be combined, and unselected services are never disabled or removed.
+Activation requires systemd and a running user manager. See [the installer guide](install/README.md)
+for WSL prerequisites, desktop integrations, and private OpenCode access over Tailscale.
 
-* `config/` - Application configurations intended to be linked into `~/.config/` (Hyprland, Waybar, Nvim, Zellij, etc.).
-* `install/` - Package manifests (`packages_pacman.txt`, `packages_yay.txt`, `packages_npm.txt`) and the main bootstrapper script.
-* `config/scripts/` - System menu hub (`config/menu/main`) and shared scripts (`bluetooth`, `network`, `wallpaper_picker`, `reload`, `screenshot`, `scratch`, `volume`).
-* `system/` - Custom systemd services (e.g., `docker-notify`, `ssh-agent`).
-* `wallpapers/` - Wallpaper images, copied to `~/wallpapers` during install.
+## Components
+
+- **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, and Node/NPM tools.
+- **Desktop:** Hyprland, Waybar, Kitty, Rofi, Dunst, and shared desktop scripts.
+- **Services:** Docker, SSH agent, and an authenticated OpenCode V2 server behind Tailscale Serve.
+
+## Repository structure
+
+- `config/` — application configurations, linked individually into `~/.config/`.
+- `config/systemd/` — user service units and their helper scripts.
+- `install/install` — CLI entry point; no arguments displays help only.
+- `install/core.sh`, `install/lib/` — core setup and shared installation helpers.
+- `install/desktop/` — desktop setup and package manifests.
+- `install/services/` — optional service modules with prepare and activation phases.
+- `wallpapers/` — copied to `~/wallpapers` only with `--desktop`.
