@@ -110,7 +110,7 @@ main() {
     done
 
     if "$core"; then
-        source "$INSTALL_DIR/core.sh"
+        source "$INSTALL_DIR/core/install.sh"
         prepare_core
     fi
     if "$desktop"; then

@@ -50,9 +50,11 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
   Global CLI packages go into the user's `~/.local` prefix, never a root-owned
   system prefix. Ensure `~/.local/bin` is on PATH (the core shell config does this).
-- OpenCode is pinned to the tested V2 version in `packages_npm.txt`. Arch/AUR
+- OpenCode is pinned to the tested V2 version in `core/packages_npm.txt`. Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
+- Core setup and package manifests live in `core/`, parallel to `desktop/`.
+  The legacy `core/unnecessary_packages.txt` list is retained but is not used to remove packages.
 - Service activation needs both systemd and a user manager. Preparation can run
   without them. Run from your user login session, not a root shell.
 

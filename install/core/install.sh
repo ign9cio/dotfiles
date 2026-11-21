@@ -2,9 +2,9 @@
 
 prepare_core() {
     log "Installing desktop-independent development tools."
-    install_pacman_manifest "$INSTALL_DIR/packages_pacman.txt"
-    install_aur_manifest "$INSTALL_DIR/packages_yay.txt"
-    install_npm_manifest "$INSTALL_DIR/packages_npm.txt"
+    install_pacman_manifest "$INSTALL_DIR/core/packages_pacman.txt"
+    install_aur_manifest "$INSTALL_DIR/core/packages_yay.txt"
+    install_npm_manifest "$INSTALL_DIR/core/packages_npm.txt"
 
     local config
     for config in zsh nvim zellij btop atuin; do

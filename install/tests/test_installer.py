@@ -129,6 +129,16 @@ source "$INSTALL_DIR/lib/common.sh"
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_core_setup_and_manifests_live_in_core_directory(self):
+        for name in ("install.sh", "packages_pacman.txt", "packages_yay.txt",
+                     "packages_npm.txt", "unnecessary_packages.txt"):
+            with self.subTest(name=name):
+                self.assertTrue((INSTALL / "core" / name).is_file())
+        for name in ("core.sh", "packages_pacman.txt", "packages_yay.txt",
+                     "packages_npm.txt", "unnecessary_packages.txt"):
+            with self.subTest(old_name=name):
+                self.assertFalse((INSTALL / name).exists())
+
     def test_desktop_is_independent_and_not_activated_by_default(self):
         result = self.run_installer("--desktop", "--dry-run")
         self.assert_success(result)

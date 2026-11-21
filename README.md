@@ -68,7 +68,8 @@ for WSL prerequisites, desktop integrations, and private OpenCode access over Ta
 - `config/` — application configurations, linked individually into `~/.config/`.
 - `config/systemd/` — user service units and their helper scripts.
 - `install/install` — CLI entry point; no arguments displays help only.
-- `install/core.sh`, `install/lib/` — core setup and shared installation helpers.
+- `install/core/` — core setup and package manifests.
+- `install/lib/` — shared installation helpers.
 - `install/desktop/` — desktop setup and package manifests.
 - `install/services/` — optional service modules with prepare and activation phases.
 - `wallpapers/` — copied to `~/wallpapers` only with `--desktop`.
