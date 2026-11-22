@@ -11,10 +11,16 @@ opencode_tailscale_prepare() {
         die "OpenCode is part of --core. Install it first, or combine --core --service opencode-tailscale."
     fi
     log "Configuring remote serving for the existing core OpenCode CLI."
+    # Tailscale's official installer uses the distribution package on Arch too.
     install_pacman tailscale curl jq
+    if ! "$DRY_RUN"; then
+        require_command tailscale
+        require_command tailscaled
+    fi
     link_user_unit opencode.service
     opencode_write_environment
-    log "Before activation, start tailscaled and authenticate with sudo tailscale up."
+    log "Activation starts tailscaled and offers sudo tailscale up if sign-in is needed."
+    log "For unattended activation, connect with sudo tailscale up beforehand."
     log "Activation offers a hidden password prompt; Enter keeps OpenCode's existing password."
     log "Activation enables lingering and restarts the shared OpenCode server."
 }
@@ -89,6 +95,7 @@ opencode_tailscale_activate() (
     set +x
     if "$DRY_RUN"; then
         run_cmd sudo systemctl enable --now tailscaled.service
+        log "If login/reconnection is needed, run sudo tailscale up in an interactive terminal."
         log "Require Tailscale login and a free (or matching) private HTTPS :443 proxy."
         log "Prompt for an optional new password, or read OPENCODE_PASSWORD; never print its value."
         run_cmd sudo loginctl enable-linger "$(id -un)"
@@ -106,12 +113,27 @@ opencode_tailscale_activate() (
         return
     fi
 
-    local version state dns serve_config code key value
+    local version state backend dns serve_config code key value
     version=$(opencode --version)
     [[ "$version" == 'opencode v2.'* ]] || die "OpenCode V2 is required; found: $version"
     run_cmd sudo systemctl enable --now tailscaled.service
-    state=$(tailscale status --json) || die "Cannot read Tailscale status. Run sudo tailscale up, then retry."
-    jq -e '.BackendState == "Running"' <<< "$state" >/dev/null || die "Authenticate first: sudo tailscale up. Then rerun with --service opencode-tailscale --activate."
+    # A disconnected client can return useful JSON with a nonzero exit status.
+    state=$(tailscale status --json) || true
+    backend=$(jq -er '.BackendState | strings | select(length > 0)' <<< "$state") || die "Cannot read Tailscale status. Check systemctl status tailscaled.service and tailscale status."
+    case "$backend" in
+        Running) ;;
+        NeedsLogin|Stopped)
+            [[ -t 0 ]] || die "Connect from an interactive terminal first: sudo tailscale up. Then rerun with --service opencode-tailscale --activate."
+            log "Complete Tailscale sign-in in your browser if prompted. Existing node settings will not be reset."
+            run_cmd sudo tailscale up || die "Tailscale sign-in/reconnection failed. OpenCode was not stopped."
+            state=$(tailscale status --json) || true
+            jq -e '.BackendState == "Running"' <<< "$state" >/dev/null || die "Tailscale is not connected after tailscale up. Check tailscale status and any pending device approval before retrying."
+            ;;
+        NeedsMachineAuth)
+            die "Approve this device in the Tailscale admin console, then retry. OpenCode was not stopped."
+            ;;
+        *) die "Tailscale is not ready ($backend). Check tailscale status and retry once connected. OpenCode was not stopped." ;;
+    esac
     dns=$(jq -er '.Self.DNSName | strings | select(length > 0) | rtrimstr(".")' <<< "$state") || die "No Tailscale DNS name; enable MagicDNS in the tailnet DNS settings."
     serve_config=$(sudo tailscale serve status --json)
     opencode_check_serve_config "$dns" "$serve_config"

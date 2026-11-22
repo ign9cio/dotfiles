@@ -57,6 +57,9 @@ The OpenCode CLI is installed by `--core`; its optional service only configures
 the server and Tailscale access, and requires the CLI to be installed already.
 Activation requires systemd and a running user manager. See [the installer guide](install/README.md)
 for WSL prerequisites, desktop integrations, and private OpenCode access over Tailscale.
+On Arch, Tailscale uses the distribution package, just like its official installer.
+Interactive activation starts `tailscaled` and runs `sudo tailscale up` when needed;
+complete sign-in in your browser. Unattended runs require an existing connection.
 
 ## Components
 

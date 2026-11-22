@@ -57,7 +57,13 @@ elif name == "opencode":
         sys.exit("Unexpected OpenCode command: " + repr(args))
 elif name == "tailscale":
     if args == ["status", "--json"]:
-        print(os.environ["MOCK_TAILSCALE_STATE"])
+        state_file = Path(os.environ["MOCK_TAILSCALE_STATE_FILE"])
+        print(state_file.read_text() if state_file.exists() else os.environ["MOCK_TAILSCALE_STATE"])
+        sys.exit(int(os.environ.get("MOCK_TAILSCALE_STATUS_CODE", "0")))
+    elif args == ["up"]:
+        if os.environ.get("MOCK_TAILSCALE_UP_FAIL") == "1":
+            sys.exit(1)
+        Path(os.environ["MOCK_TAILSCALE_STATE_FILE"]).write_text(os.environ["MOCK_TAILSCALE_POST_UP_STATE"])
     elif args == ["serve", "status", "--json"]:
         print(os.environ["MOCK_SERVE_CONFIG"])
     elif args != ["serve", "--bg", "--https=443", "http://127.0.0.1:49374"]:
@@ -89,7 +95,7 @@ class InstallerTests(unittest.TestCase):
         mock = self.bin / "mock.py"
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
-        for command in ("sudo", "pacman", "npm", "opencode", "tailscale", "systemctl", "loginctl", "curl", "chsh", "usermod"):
+        for command in ("sudo", "pacman", "npm", "opencode", "tailscale", "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
             (self.bin / command).symlink_to(mock)
         self.env = {
             **os.environ,
@@ -100,6 +106,8 @@ class InstallerTests(unittest.TestCase):
             "MOCK_LOG": str(self.log),
             "MOCK_PASSWORD_FILE": str(self.directory / "server-password"),
             "MOCK_TAILSCALE_STATE": json.dumps({"BackendState": "Running", "Self": {"DNSName": HOST + "."}}),
+            "MOCK_TAILSCALE_STATE_FILE": str(self.directory / "tailscale-state.json"),
+            "MOCK_TAILSCALE_POST_UP_STATE": json.dumps({"BackendState": "Running", "Self": {"DNSName": HOST + "."}}),
             "MOCK_SERVE_CONFIG": "{}",
         }
         # Never pass a real developer credential to mocked commands or test logs.
@@ -111,10 +119,10 @@ class InstallerTests(unittest.TestCase):
     def run_installer(self, *args):
         return subprocess.run(
             ["bash", str(INSTALL / "install"), *args], cwd=self.directory,
-            env=self.env, capture_output=True, text=True, timeout=20,
+            env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
         )
 
-    def run_bash(self, code):
+    def run_bash(self, code, stdin=subprocess.DEVNULL):
         prelude = '''set -euo pipefail
 DRY_RUN=false
 INSTALL_DIR=$1
@@ -124,7 +132,7 @@ source "$INSTALL_DIR/lib/common.sh"
 '''
         return subprocess.run(
             ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT)],
-            cwd=self.directory, env=self.env, capture_output=True, text=True, timeout=20,
+            cwd=self.directory, env=self.env, stdin=stdin, capture_output=True, text=True, timeout=20,
         )
 
     def assert_success(self, result):
@@ -256,6 +264,27 @@ opencode_tailscale_prepare
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_tailscale_preparation_uses_arch_package_without_starting_or_signing_in(self):
+        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_prepare\n')
+        self.assert_success(result)
+        self.assertIn(["pacman", "-Syu", "--needed", "--noconfirm", "tailscale", "curl", "jq"], self.commands())
+        self.assertFalse(any(command[0] in ("curl", "systemctl", "tailscale") for command in self.commands()))
+
+    def test_tailscale_preparation_checks_daemon_was_installed(self):
+        result = self.run_bash('''
+source "$INSTALL_DIR/services/opencode-tailscale.sh"
+command() {
+    if [[ "$*" == "-v tailscaled" ]]; then
+        return 1
+    fi
+    builtin command "$@"
+}
+opencode_tailscale_prepare
+''')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Required command not found: tailscaled", result.stderr)
+        self.assertFalse((self.home / ".config/systemd/user/opencode.service").exists())
+
     def test_conflicting_config_is_backed_up_and_reruns_are_noops(self):
         source = self.directory / "source"
         source.mkdir()
@@ -349,8 +378,17 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
                 self.assertNotEqual(self.check_serve_config(config).returncode, 0)
         self.assertEqual(self.commands(), [])
 
-    def activate_opencode(self):
-        return self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_activate\n')
+    def activate_opencode(self, stdin=subprocess.DEVNULL):
+        return self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_activate\n', stdin=stdin)
+
+    def activate_opencode_interactively(self):
+        self.env.setdefault("OPENCODE_PASSWORD", "test-server-password")
+        master, slave = pty.openpty()
+        try:
+            return self.activate_opencode(stdin=slave)
+        finally:
+            os.close(slave)
+            os.close(master)
 
     def test_password_is_set_verified_and_not_logged_even_with_tracing(self):
         password = 'SECRET_MARKER correct horse \\ battery "staple"'
@@ -476,9 +514,62 @@ password=$(opencode_read_password)
 
     def test_opencode_activation_requires_login_before_stopping_server(self):
         self.env["MOCK_TAILSCALE_STATE"] = '{"BackendState":"NeedsLogin"}'
+        self.env["MOCK_TAILSCALE_STATUS_CODE"] = "1"
         result = self.activate_opencode()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("sudo tailscale up", result.stderr)
+        self.assertNotIn(["tailscale", "up"], self.commands())
+        self.assertNotIn(["opencode", "service", "stop"], self.commands())
+
+    def test_interactive_tailscale_login_completes_before_stopping_opencode(self):
+        self.env["MOCK_TAILSCALE_STATE"] = '{"BackendState":"NeedsLogin"}'
+        self.env["MOCK_TAILSCALE_STATUS_CODE"] = "1"
+        self.assert_success(self.activate_opencode_interactively())
+        commands = self.commands()
+        daemon = commands.index(["systemctl", "enable", "--now", "tailscaled.service"])
+        login = commands.index(["tailscale", "up"])
+        stop = commands.index(["opencode", "service", "stop"])
+        statuses = [i for i, command in enumerate(commands) if command == ["tailscale", "status", "--json"]]
+        self.assertLess(daemon, statuses[0])
+        self.assertLess(statuses[0], login)
+        self.assertLess(login, statuses[1])
+        self.assertLess(statuses[1], stop)
+
+    def test_interactive_tailscale_reconnection_uses_up_without_reset_flags(self):
+        self.env["MOCK_TAILSCALE_STATE"] = '{"BackendState":"Stopped"}'
+        self.assert_success(self.activate_opencode_interactively())
+        self.assertIn(["tailscale", "up"], self.commands())
+        self.assertFalse(any("--reset" in command or "--force-reauth" in command for command in self.commands()))
+
+    def test_tailscale_login_failure_does_not_stop_opencode(self):
+        self.env.update(MOCK_TAILSCALE_STATE='{"BackendState":"NeedsLogin"}', MOCK_TAILSCALE_UP_FAIL="1")
+        result = self.activate_opencode_interactively()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sign-in/reconnection failed", result.stderr)
+        self.assertNotIn(["opencode", "service", "stop"], self.commands())
+
+    def test_tailscale_requires_running_state_after_login_before_stopping_opencode(self):
+        self.env.update(MOCK_TAILSCALE_STATE='{"BackendState":"NeedsLogin"}',
+                        MOCK_TAILSCALE_POST_UP_STATE='{"BackendState":"NeedsMachineAuth"}')
+        result = self.activate_opencode_interactively()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("pending device approval", result.stderr)
+        self.assertNotIn(["opencode", "service", "stop"], self.commands())
+
+    def test_pending_tailscale_device_approval_is_reported_without_reauth(self):
+        self.env["MOCK_TAILSCALE_STATE"] = '{"BackendState":"NeedsMachineAuth"}'
+        result = self.activate_opencode()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Approve this device", result.stderr)
+        self.assertNotIn(["tailscale", "up"], self.commands())
+        self.assertNotIn(["opencode", "service", "stop"], self.commands())
+
+    def test_invalid_tailscale_status_does_not_start_login_or_stop_opencode(self):
+        self.env.update(MOCK_TAILSCALE_STATE="not valid JSON", MOCK_TAILSCALE_STATUS_CODE="1")
+        result = self.activate_opencode_interactively()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cannot read Tailscale status", result.stderr)
+        self.assertNotIn(["tailscale", "up"], self.commands())
         self.assertNotIn(["opencode", "service", "stop"], self.commands())
 
     def test_opencode_activation_rejects_conflicts_before_stopping_server(self):
@@ -496,6 +587,7 @@ password=$(opencode_read_password)
         proxy = commands.index(["tailscale", "serve", "--bg", "--https=443", TARGET])
         self.assertLess(enable, curl)
         self.assertLess(curl, proxy)
+        self.assertNotIn(["tailscale", "up"], commands)
         self.assertIn(["opencode", "service", "set", "hostname", "127.0.0.1"], commands)
         self.assertFalse(any("funnel" in command or "reset" in command for command in commands))
 

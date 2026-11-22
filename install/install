@@ -49,7 +49,8 @@ Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
 Secrets are stored by OpenCode outside this repository, never printed by setup.
 Activation requires systemd and a user manager (including on WSL).
 The opencode-tailscale service requires --core or an existing OpenCode V2 install.
-OpenCode activation restarts its server; Tailscale login/HTTPS consent is manual.
+OpenCode activation restarts its server; first-time Tailscale sign-in/HTTPS consent
+requires your browser. Interactive activation runs sudo tailscale up when needed.
 See README.md and install/README.md for prerequisites and service lifecycle notes.
 EOF
 }

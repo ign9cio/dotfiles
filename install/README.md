@@ -45,6 +45,11 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - Arch Linux, Bash, Pacman, and a normal user with `sudo` access.
 - The first Pacman operation upgrades the system and installs selected dependencies
   with `--needed`. Later operations in the same run do not repeat the upgrade.
+- Tailscale uses Arch's `tailscale` package, which provides the CLI, daemon, and
+  systemd unit. This is the same package selected by Tailscale's official
+  `https://tailscale.com/install.sh` on Arch; it is not a separate upstream binary.
+  Unlike the upstream script, our preparation phase deliberately defers starting
+  `tailscaled` until `--activate`. No downloaded installer script is executed.
 - AUR packages use yay, built as the invoking user only when a selected manifest is
   nonempty and yay is missing. Build directories remain under the user's cache.
 - Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
@@ -113,12 +118,12 @@ your OpenCode pairing links as carefully as shell access.
 
    ```bash
    bash install/install --core --service opencode-tailscale
-   sudo systemctl enable --now tailscaled.service
-   sudo tailscale up
    ```
 
-   Complete Tailscale sign-in yourself. Install Tailscale on your client devices
-   and join the same tailnet. No auth keys or credentials belong in this repo.
+   This installs the Arch package and checks that both `tailscale` and `tailscaled`
+   are available. It does not start services or authenticate the node.
+   Install Tailscale on your client devices and join the same tailnet. No auth keys
+   or credentials belong in this repo.
 
 2. Enable **MagicDNS** and **HTTPS Certificates** in the tailnet's
    [DNS settings](https://console.tailscale.com/admin/dns). Serve can also print a
@@ -130,6 +135,26 @@ your OpenCode pairing links as carefully as shell access.
    ```bash
    bash install/install --service opencode-tailscale --activate
    ```
+
+   Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
+   client needs login or is disconnected, an interactive run then invokes
+   `sudo tailscale up` without reset flags. Follow its browser sign-in link.
+   An already-connected client is left signed in; device approval requirements
+   are reported separately. OpenCode is not stopped until Tailscale is connected
+   and its Serve configuration has passed the preflight.
+
+   For unattended activation, authenticate beforehand from your terminal:
+
+   ```bash
+   sudo systemctl enable --now tailscaled.service
+   sudo tailscale up
+   tailscale status
+   ```
+
+   Setup will not start a blocking login flow without a terminal. The package
+   installation, daemon startup, browser sign-in, and connectivity verification
+   follow [Tailscale's Linux installation flow](https://tailscale.com/docs/install/linux),
+   with service startup kept behind our explicit activation flag.
 
    After the Tailscale preflight, setup prompts for a new server password with hidden
    input and confirmation. Use at least 8 characters. Press Enter to keep OpenCode's
