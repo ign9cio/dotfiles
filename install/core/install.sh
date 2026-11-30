@@ -12,12 +12,14 @@ prepare_core() {
     done
     create_symlink "$DOTFILES_REPO/config/zsh/.zshrc" "$HOME/.zshrc"
     create_symlink "$DOTFILES_REPO/config/starship/starship.toml" "$CONFIG_DIR/starship.toml"
-    # Optional local agent instructions are linked individually, never over auth/config.
-    for config in AGENTS.md skills; do
-        if [[ -e "$DOTFILES_REPO/config/opencode/$config" ]]; then
-            create_symlink "$DOTFILES_REPO/config/opencode/$config" "$CONFIG_DIR/opencode/$config"
-        fi
-    done
+    # Link only bundled instructions, never the whole private OpenCode config.
+    if [[ -e "$DOTFILES_REPO/config/opencode/AGENTS.md" ]]; then
+        create_symlink "$DOTFILES_REPO/config/opencode/AGENTS.md" "$CONFIG_DIR/opencode/AGENTS.md"
+    fi
+    if [[ -d "$DOTFILES_REPO/config/opencode/skills" ]]; then
+        log "Linking bundled OpenCode skills."
+        create_symlink "$DOTFILES_REPO/config/opencode/skills" "$CONFIG_DIR/opencode/skills"
+    fi
 
     local zsh_path
     zsh_path=$(command -v zsh || printf '/usr/bin/zsh')

@@ -219,6 +219,59 @@ Lingering is account-wide; disable it only if no other user service needs it.
 Stopping this unit does not prevent a later OpenCode CLI invocation from starting
 its normal shared service again, but removing the Serve endpoint removes tailnet access.
 
+## Project preview skill
+
+`config/opencode/skills/tailscale-preview/` is an instruction-only OpenCode skill,
+not another application launcher. During `bash install/install --core`, the
+**Linking bundled OpenCode skills** step creates this directory symlink:
+
+```text
+~/.config/opencode/skills -> <checkout>/config/opencode/skills
+```
+
+No separate manual linking or service activation is required after core setup,
+and installation does not start a preview.
+As with other installer links, an existing conflicting skills directory is
+preserved in a timestamped backup, not merged or deleted.
+
+To install only this skill, without rerunning core setup or replacing an existing
+skills directory, run from the repository root:
+
+```bash
+skills_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills"
+mkdir -p -- "$skills_dir"
+ln -sT -- "$PWD/config/opencode/skills/tailscale-preview" "$skills_dir/tailscale-preview"
+```
+
+If the destination already exists, inspect it instead of forcing replacement.
+Then ask OpenCode, for example:
+
+```text
+@tailscale-preview Check whether this project's app is ready for a remote preview. Do not start anything.
+@tailscale-preview Give me a private Tailscale preview of the app I am working on.
+@tailscale-preview Show the status of this project's preview.
+@tailscale-preview Stop only this project's preview.
+```
+
+The skill discovers the current project and device rather than hardcoding either.
+It preserves existing dev commands, checks browser API URLs and server-side API
+addressing, and proposes preparation with the Baas/LazyFinance reference PRs if an
+Angular app is not ready. It does not create a special preview entrypoint, patch
+Angular, disable SSR, or silently change project configuration.
+
+Serving requires an already-connected Tailscale client, HTTPS/MagicDNS support,
+permission to configure Serve, and the project's normal runtime/dependencies.
+The skill uses an unused HTTPS port starting at 8443 and a loopback frontend;
+OpenCode's 443/49374 endpoints and unrelated services are left alone. Access
+still follows tailnet policy. Firebase domains, OAuth/cookies, generated links,
+or application-level Origin checks may need separate setup.
+
+Temporary foreground serving belongs to a managed job with a reported lifetime.
+Persistent `--bg` serving requires explicit approval and remains configured until
+stopped, even across reboots. The agent records ownership outside the checkout
+and supplies a matching stop procedure; it never resets all Serve configuration.
+Building/installing the skill does not publish apps or alter any live server.
+
 ## Additional desktop integrations
 
 The desktop profile also links the Docker-notification unit and script without

@@ -61,6 +61,14 @@ On Arch, Tailscale uses the distribution package, just like its official install
 Interactive activation starts `tailscaled` and runs `sudo tailscale up` when needed;
 complete sign-in in your browser. Unattended runs require an existing connection.
 
+### Project previews
+
+The bundled OpenCode skill `tailscale-preview` shares the current project's app
+through private Tailscale HTTPS using its existing development command. It checks
+API routing and SSR readiness, proposes missing preparation before editing, and
+leaves OpenCode's port 443 untouched. Core installation automatically symlinks the
+skills directory. See [skill setup and usage](install/README.md#project-preview-skill).
+
 ## Components
 
 - **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, OpenCode, and Node/NPM tools.

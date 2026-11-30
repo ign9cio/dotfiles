@@ -160,8 +160,15 @@ source "$INSTALL_DIR/lib/common.sh"
         self.assert_success(result)
         self.assertIn("neovim", result.stdout)
         self.assertIn("@opencode/cli@2.2.7", result.stdout)
-        for unwanted in ("hyprland", "waybar", "dbeaver", "wl-clipboard", "docker", "tailscale", "systemctl"):
+        self.assertIn("Linking bundled OpenCode skills.", result.stdout)
+        self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
+        self.assertIn(".config/opencode/skills", result.stdout)
+        for unwanted in ("hyprland", "waybar", "dbeaver", "wl-clipboard", "docker", "systemctl"):
             self.assertNotIn(unwanted, result.stdout)
+        # The core skill's name includes tailscale; installing its Markdown is
+        # not the same as preparing or activating the optional network service.
+        self.assertNotIn("tailscale curl jq", result.stdout)
+        self.assertNotIn("tailscale serve", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
@@ -175,6 +182,42 @@ source "$INSTALL_DIR/lib/common.sh"
                      "packages_npm.txt", "unnecessary_packages.txt"):
             with self.subTest(old_name=name):
                 self.assertFalse((INSTALL / name).exists())
+
+    def test_core_links_preview_skill_without_changing_private_opencode_settings(self):
+        config = self.home / ".config/opencode"
+        config.mkdir(parents=True)
+        settings = {
+            "opencode.json": '{"model":"keep-this-model"}',
+            "cli.json": '{"theme":"keep-this-theme"}',
+            "service.json": '{"password":"fake-test-password"}',
+        }
+        for filename, content in settings.items():
+            (config / filename).write_text(content)
+        auth = self.home / ".local/share/opencode/auth.json"
+        auth.parent.mkdir(parents=True)
+        auth.write_text('{"provider":"fake-test-credential"}')
+        code = '''
+source "$INSTALL_DIR/core/install.sh"
+install_pacman_manifest() { :; }
+install_aur_manifest() { :; }
+install_npm_manifest() { :; }
+prepare_core
+'''
+        self.assert_success(self.run_bash(code))
+        self.assert_success(self.run_bash(code))
+        self.assertTrue((config / "skills").is_symlink())
+        self.assertEqual((config / "skills").resolve(), ROOT / "config/opencode/skills")
+        skill = config / "skills/tailscale-preview"
+        source = ROOT / "config/opencode/skills/tailscale-preview"
+        self.assertEqual(skill.resolve(), source)
+        self.assertTrue((skill / "SKILL.md").is_file())
+        self.assertTrue((skill / "references/ssr.md").is_file())
+        for filename, content in settings.items():
+            self.assertEqual((config / filename).read_text(), content)
+        self.assertEqual(auth.read_text(), '{"provider":"fake-test-credential"}')
+        self.assertEqual(list(config.glob("skills.bak.*")), [])
+        self.assertFalse(any(command[0] in ("opencode", "tailscale", "systemctl", "loginctl")
+                             for command in self.commands()))
 
     def test_desktop_is_independent_and_not_activated_by_default(self):
         result = self.run_installer("--desktop", "--dry-run")
