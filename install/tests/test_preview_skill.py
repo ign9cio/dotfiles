@@ -58,9 +58,30 @@ class PreviewSkillTests(unittest.TestCase):
         self.assertIn("@tailscale-preview", guide)
         self.assertIn("config/opencode/skills/tailscale-preview", guide)
 
+    def test_operator_preflight_documents_read_only_checks_and_both_manual_choices(self):
+        skill = (SKILL / "SKILL.md").read_text()
+        guide = (SKILL / "references/serving.md").read_text()
+        self.assertIn("references/serving.md#operator-permission-preflight", skill)
+        for command in (
+            "id -un",
+            "tailscale get --json operator",
+            "tailscale debug prefs | jq '{OperatorUser}'",
+            'sudo tailscale set --operator="$(id -un)"',
+            'sudo tailscale serve --https="$https_port" "$target"',
+            'sudo tailscale serve --bg --https="$https_port" "$target"',
+            'sudo tailscale serve --bg --https="$https_port" "$target" off',
+        ):
+            with self.subTest(command=command):
+                self.assertIn(command, guide)
+        self.assertIn("Never execute these sudo commands from the skill", guide)
+        self.assertIn("not unresolved placeholders", guide)
+
     def test_documented_bash_examples_parse_without_executing_them(self):
         for path in [*SKILL.rglob("*.md"), ROOT / "install/README.md"]:
-            examples = re.findall(r"^```bash\n(.*?)^```", path.read_text(), re.M | re.S)
+            examples = re.findall(
+                r"^[ \t]*```bash\n(.*?)^[ \t]*```[ \t]*$",
+                path.read_text(), re.M | re.S,
+            )
             for index, example in enumerate(examples):
                 with self.subTest(path=path, example=index):
                     result = subprocess.run(

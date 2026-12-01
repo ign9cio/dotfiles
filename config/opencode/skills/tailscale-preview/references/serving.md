@@ -21,6 +21,84 @@ commands to execute while merely installing or inspecting this skill.
   explain it to the user. Never reset the node, change operator permissions,
   edit ACLs/grants, force consent, or use Funnel.
 
+## Operator permission preflight
+
+For Linux automation, check whether the account actually running the agent is
+Tailscale's configured operator. Do this read-only, before starting the app or
+attempting any Serve mutation:
+
+```bash
+id -un
+tailscale get --json operator
+```
+
+Compare the JSON `operator` value with `id -un`, not `$USER` or `$SUDO_USER`.
+On versions without `tailscale get`, use the filtered read-only fallback:
+
+```bash
+tailscale debug prefs | jq '{OperatorUser}'
+```
+
+Do not display the rest of the preferences. A matching operator passes this
+prerequisite; it does not guarantee every Serve operation is permitted. A
+successful read-only status command alone does not prove mutation permission.
+Never create a test mapping or change preferences to probe access.
+
+If the operator is empty, names another account, or cannot be read/verified,
+stop automated startup/publication and explain the result. Do not replace an
+existing different operator silently. If running as root, recommend running
+the agent as an ordinary account; do not suggest `--operator=root`.
+
+Give the user both choices:
+
+1. **Enable future automation once**, from a terminal as the same ordinary
+   account that runs OpenCode:
+
+   ```bash
+   sudo tailscale set --operator="$(id -un)"
+   ```
+
+   Explain that this delegates local Tailscale administration, not just preview
+   ports. It is broader than Serve access and does not bypass tailnet policy.
+   Recommend it, but do not run it or claim access was enabled.
+
+2. **Run this preview manually without granting operator access.** Finish only
+   the safe read-only planning needed to identify the app command, loopback
+   target, free HTTPS port, and URL. Return copy-paste commands with those actual
+   values and shell quoting, not unresolved placeholders. Include:
+   - The project directory and existing frontend command, with any already-
+     supported host/port/API overrides; no sudo for the application.
+   - The exact privileged foreground Serve command, following this template:
+
+     ```bash
+     sudo tailscale serve --https="$https_port" "$target"
+     ```
+
+     Tell the user to keep that terminal open and use Ctrl+C there to remove
+     the foreground share, then stop their frontend in its own terminal.
+   - Only if a persistent lifetime was requested/approved, provide the matching
+     start and stop commands instead:
+
+     ```bash
+     sudo tailscale serve --bg --https="$https_port" "$target"
+     sudo tailscale serve --bg --https="$https_port" "$target" off
+     ```
+
+     Explain that the background share persists until removed, including across
+     reboots. For an existing preview needing privileged cleanup, provide only
+     the appropriate verified removal command, not a new startup command.
+
+Never execute these sudo commands from the skill, change sudoers, collect a
+password, or grant operator access automatically. If Serve configuration cannot
+be inspected safely, do not guess a free port or output an unsafe publication
+command: give the read-only `sudo tailscale serve status --json` command for the
+user to run first, then finish the concrete plan from that result.
+
+For a startup request, state that the agent did not start a preview. If the user
+runs the commands and asks for verification, recheck actual state; do not claim
+ownership of their manually started processes. Keep the port-conflict and cleanup
+safeguards below.
+
 ## Allocate without disrupting other services
 
 Reserve external HTTPS 443 and local 49374 for OpenCode even if they appear free.

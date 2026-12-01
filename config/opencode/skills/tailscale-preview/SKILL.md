@@ -69,6 +69,12 @@ Read [Serving and cleanup](references/serving.md) before starting processes or
 changing Serve. Require an already-connected Tailscale client. Inspect existing
 Serve/Funnel configuration and OS listeners before allocating ports.
 
+Perform its [operator permission preflight](references/serving.md#operator-permission-preflight)
+before starting the app or publishing. If this account is not the operator, or
+permission cannot be verified, do not run sudo or grant access. Recommend the
+one-time operator setup and also provide concrete commands for the user to
+start the ordinary app and manage this preview manually without granting it.
+
 Discover the self DNS name, select a free external HTTPS port starting at
 **8443**, and select/reuse a verified frontend loopback listener. Keep backend
 ports consistent with the project's existing proxy override, if supported.
@@ -107,6 +113,8 @@ create only the planned private HTTPS mapping. Follow the foreground/background
 and rollback instructions in [Serving and cleanup](references/serving.md).
 If prerequisites or permissions are missing, report them; do not sign in,
 change operator permissions, force a conflicting mapping, or fall back to Funnel.
+If Serve still denies access after preflight, stop and provide the same manual
+instructions rather than retrying with sudo automatically.
 
 Verify the actual HTTPS URL with normal certificate validation. Check a deep
 link and a safe API route: API errors must not become HTTP 200 HTML fallbacks.
