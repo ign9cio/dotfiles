@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "mountain",
+    "mode": "dark"
+  },
+  "diffs": {
+    "wrap": "word",
+    "single": false
+  },
+  "session": {
+    "sidebar": "hide",
+    "scrollbar": false,
+    "thinking": "show"
+  },
+  "animations": true,
+  "tabs": {
+    "mode": "off",
+    "scope": "cwd"
+  },
+  "terminal": {
+    "title": true
+  }
+}

@@ -1,7 +1,7 @@
 configuration {
     modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Arc";
+    icon-theme: "Mountain";
     font: "FiraCode Nerd Font 10";
     drun-display-format: "{name}";
     disable-history: false;

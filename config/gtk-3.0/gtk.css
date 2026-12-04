@@ -1,0 +1,31 @@
+/* Mountain (Fuji). The underlying GTK 3 theme is Mountain's official port. */
+@define-color accent_color #8f8aac;
+@define-color accent_fg_color #0f0f0f;
+@define-color accent_bg_color #8f8aac;
+@define-color window_bg_color #0f0f0f;
+@define-color window_fg_color #f0f0f0;
+@define-color headerbar_bg_color #191919;
+@define-color headerbar_fg_color #f0f0f0;
+@define-color popover_bg_color #191919;
+@define-color popover_fg_color #f0f0f0;
+@define-color view_bg_color #0f0f0f;
+@define-color view_fg_color #f0f0f0;
+@define-color card_bg_color #191919;
+@define-color card_fg_color #f0f0f0;
+@define-color sidebar_bg_color #191919;
+@define-color sidebar_fg_color #f0f0f0;
+@define-color sidebar_border_color #262626;
+@define-color sidebar_backdrop_color #191919;
+@define-color theme_bg_color #0f0f0f;
+@define-color theme_fg_color #f0f0f0;
+@define-color theme_base_color #0f0f0f;
+@define-color theme_text_color #f0f0f0;
+@define-color theme_selected_bg_color #8f8aac;
+@define-color theme_selected_fg_color #0f0f0f;
+@define-color insensitive_fg_color #767676;
+@define-color borders #262626;
+@define-color warning_color #aca98a;
+@define-color error_color #ac8a8c;
+@define-color success_color #8aac8b;
+
+@import "thunar.css";

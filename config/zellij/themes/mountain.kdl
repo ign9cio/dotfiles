@@ -1,0 +1,15 @@
+themes {
+    mountain {
+        bg "#0f0f0f"
+        fg "#f0f0f0"
+        red "#ac8a8c"
+        green "#8aac8b"
+        blue "#8f8aac"
+        orange "#c6a679"
+        magenta "#ac8aac"
+        yellow "#aca98a"
+        cyan "#8aabac"
+        black "#262626"
+        white "#f0f0f0"
+    }
+}

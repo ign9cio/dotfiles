@@ -34,8 +34,10 @@ bash install/install --core --desktop --service all --dry-run
 bash install/install --service docker --activate
 ```
 
-Rerunning setup preserves existing data. Correct symlinks are left alone; conflicting
-files, directories, and links are moved to timestamped `.bak.*` paths, never deleted.
+The repository is the source of truth for managed configuration. Correct symlinks
+are left alone; conflicting files, links, and directories are replaced directly,
+without backups or config merging. Replacing a directory removes its existing contents.
+Private and generated application data stays outside the managed file links.
 No Git identity is set, no SSH keys are generated, and no unselected services are
 stopped or removed. OpenCode activation explicitly restarts its selected server.
 Use `systemctl` directly when you only need to start/stop an already configured service.
@@ -273,6 +275,10 @@ and supplies a matching stop procedure; it never resets all Serve configuration.
 Building/installing the skill does not publish apps or alter any live server.
 
 ## Additional desktop integrations
+
+Mountain configuration is static and symlinked by the selected profile. The desktop
+profile downloads only the pinned official GTK/icon assets when they are not cached.
+Firefox profile discovery and GTK preference activation are handled in Bash.
 
 The desktop profile also links the Docker-notification unit and script without
 enabling it. Notifications need a graphical session and Docker access.

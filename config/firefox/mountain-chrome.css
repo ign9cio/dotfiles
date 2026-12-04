@@ -1,0 +1,78 @@
+/* Mountain (Fuji): browser chrome only, without restyling websites. */
+:root {
+    color-scheme: dark !important;
+    --lwt-accent-color: #0f0f0f !important;
+    --lwt-text-color: #f0f0f0 !important;
+    --lwt-toolbar-field-background-color: #191919 !important;
+    --lwt-toolbar-field-color: #f0f0f0 !important;
+    --lwt-toolbar-field-border-color: #262626 !important;
+    --lwt-toolbar-field-focus: #262626 !important;
+    --lwt-toolbar-field-focus-color: #f0f0f0 !important;
+    --toolbar-bgcolor: #0f0f0f !important;
+    --toolbar-color: #f0f0f0 !important;
+    --toolbar-field-background-color: #191919 !important;
+    --toolbar-field-color: #f0f0f0 !important;
+    --toolbar-field-border-color: #262626 !important;
+    --toolbar-field-focus-background-color: #191919 !important;
+    --toolbar-field-focus-color: #f0f0f0 !important;
+    --toolbar-field-focus-border-color: #8f8aac !important;
+    --toolbarbutton-icon-fill: #a0a0a0 !important;
+    --toolbarbutton-hover-background: #262626 !important;
+    --toolbarbutton-active-background: #393939 !important;
+    --tab-selected-bgcolor: #262626 !important;
+    --tab-selected-textcolor: #f0f0f0 !important;
+    --tab-line-color: #8f8aac !important;
+    --tab-loading-fill: #8f8aac !important;
+    --lwt-tab-text: #a0a0a0 !important;
+    --lwt-selected-tab-background-color: #262626 !important;
+    --lwt-selected-tab-text-color: #f0f0f0 !important;
+    --lwt-tabs-border-color: #262626 !important;
+    --chrome-content-separator-color: #262626 !important;
+    --arrowpanel-background: #191919 !important;
+    --arrowpanel-color: #f0f0f0 !important;
+    --arrowpanel-border-color: #4c4c4c !important;
+    --panel-background: #191919 !important;
+    --panel-color: #f0f0f0 !important;
+    --panel-border-color: #4c4c4c !important;
+    --sidebar-background-color: #191919 !important;
+    --sidebar-text-color: #f0f0f0 !important;
+    --sidebar-border-color: #262626 !important;
+    --urlbarView-highlight-background: #393939 !important;
+    --urlbarView-highlight-color: #f0f0f0 !important;
+    --urlbarView-separator-color: #262626 !important;
+    --urlbarView-url-color: #8aabac !important;
+    --link-color: #8aabac !important;
+    --link-color-hover: #9ec3c4 !important;
+    --color-accent-primary: #8f8aac !important;
+    --color-accent-primary-hover: #a39ec4 !important;
+    --color-accent-primary-active: #8f8aac !important;
+    --background-color-canvas: #0f0f0f !important;
+    --background-color-box: #191919 !important;
+    --background-color-control: #262626 !important;
+    --text-color: #f0f0f0 !important;
+    --text-color-deemphasized: #a0a0a0 !important;
+    --border-color: #262626 !important;
+}
+
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+    background-color: #0f0f0f !important;
+    color: #f0f0f0 !important;
+}
+
+.tab-background[selected] {
+    background-color: #262626 !important;
+}
+
+#urlbar-background,
+#searchbar {
+    background-color: #191919 !important;
+    border-color: #262626 !important;
+}
+
+::selection {
+    color: #0f0f0f !important;
+    background: #8f8aac !important;
+}

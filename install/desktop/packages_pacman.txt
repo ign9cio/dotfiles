@@ -17,3 +17,5 @@ discord
 dbeaver
 wl-clipboard
 brightnessctl
+curl
+tar

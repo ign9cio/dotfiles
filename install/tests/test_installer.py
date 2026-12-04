@@ -7,6 +7,7 @@ import shlex
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -15,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 INSTALL = ROOT / "install"
 HOST = "dev.example.ts.net"
 TARGET = "http://127.0.0.1:49374"
+REVISION = "4bd729ea9fc7521f0d3c10725bb12efc67f3334f"
 
 MOCK = r'''
 import json
@@ -89,6 +91,9 @@ class InstallerTests(unittest.TestCase):
         self.directory = Path(self.temp.name)
         self.home = self.directory / "different user's home"
         self.home.mkdir()
+        self.config = self.home / ".config"
+        self.data = self.home / ".local/share"
+        self.cache = self.data / "dotfiles/mountain" / REVISION
         self.bin = self.directory / "bin"
         self.bin.mkdir()
         self.log = self.directory / "commands.jsonl"
@@ -100,6 +105,9 @@ class InstallerTests(unittest.TestCase):
         self.env = {
             **os.environ,
             "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.home / ".config"),
+            "XDG_DATA_HOME": str(self.home / ".local/share"),
+            "XDG_CACHE_HOME": str(self.home / ".cache"),
             "PATH": f"{self.bin}:{os.environ['PATH']}",
             "USER": "not-the-real-user",
             "SUDO_USER": "also-not-the-real-user",
@@ -122,21 +130,29 @@ class InstallerTests(unittest.TestCase):
             env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
         )
 
-    def run_bash(self, code, stdin=subprocess.DEVNULL):
+    def run_bash(self, code, stdin=subprocess.DEVNULL, *, dry_run=False):
         prelude = '''set -euo pipefail
-DRY_RUN=false
+DRY_RUN=$3
 INSTALL_DIR=$1
 DOTFILES_REPO=$2
-CONFIG_DIR="$HOME/.config"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 source "$INSTALL_DIR/lib/common.sh"
+source "$INSTALL_DIR/core/install.sh"
+source "$INSTALL_DIR/desktop/install.sh"
 '''
         return subprocess.run(
-            ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT)],
+            ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT), str(dry_run).lower()],
             cwd=self.directory, env=self.env, stdin=stdin, capture_output=True, text=True, timeout=20,
         )
 
     def assert_success(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def cached_ports(self):
+        for name in ("gtk/gtk-3.0/gtk.gresource", "icons/index.theme", "REVISION"):
+            path = self.cache / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("cached test asset")
 
     def test_no_arguments_is_full_help_and_has_no_side_effects(self):
         result = self.run_installer()
@@ -188,11 +204,11 @@ source "$INSTALL_DIR/lib/common.sh"
         config.mkdir(parents=True)
         settings = {
             "opencode.json": '{"model":"keep-this-model"}',
-            "cli.json": '{"theme":"keep-this-theme"}',
             "service.json": '{"password":"fake-test-password"}',
         }
         for filename, content in settings.items():
             (config / filename).write_text(content)
+        (config / "cli.json").write_text('{"theme":"old-unmanaged-theme"}')
         auth = self.home / ".local/share/opencode/auth.json"
         auth.parent.mkdir(parents=True)
         auth.write_text('{"provider":"fake-test-credential"}')
@@ -214,6 +230,7 @@ prepare_core
         self.assertTrue((skill / "references/ssr.md").is_file())
         for filename, content in settings.items():
             self.assertEqual((config / filename).read_text(), content)
+        self.assertEqual((config / "cli.json").resolve(), ROOT / "config/opencode/cli.json")
         self.assertEqual(auth.read_text(), '{"provider":"fake-test-credential"}')
         self.assertEqual(list(config.glob("skills.bak.*")), [])
         self.assertFalse(any(command[0] in ("opencode", "tailscale", "systemctl", "loginctl")
@@ -228,6 +245,178 @@ prepare_core
         self.assertNotIn("systemctl", result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_core_symlinks_static_configs_without_touching_opencode_private_data(self):
+        directory = self.config / "opencode"
+        directory.mkdir(parents=True)
+        server = directory / "opencode.json"
+        server.write_text('{"providers": {"private": {}}}')
+        auth = directory / "auth.json"
+        auth.write_text("keep local data")
+        (directory / "cli.json").write_text('{"theme": {"name": "old"}}')
+        self.assert_success(self.run_bash("link_core_configs\nlink_core_configs\n"))
+        self.assertFalse(directory.is_symlink())
+        self.assertEqual((directory / "cli.json").resolve(), ROOT / "config/opencode/cli.json")
+        self.assertEqual(
+            (directory / "themes/mountain.json").resolve(), ROOT / "config/opencode/themes/mountain.json",
+        )
+        self.assertEqual(server.read_text(), '{"providers": {"private": {}}}')
+        self.assertEqual(auth.read_text(), "keep local data")
+        for name in ("glow.yml", "mountain.json"):
+            self.assertEqual((self.config / "glow" / name).resolve(), ROOT / "config/glow" / name)
+        self.assertEqual(list(self.home.rglob("*.bak.*")), [])
+
+    def test_desktop_symlinks_configs_and_firefox_files_without_merging(self):
+        self.cached_ports()
+        qt = self.config / "qtengine"
+        qt.mkdir(parents=True)
+        (qt / "config.json").write_text('{"local": "replaced by managed configuration"}')
+        (qt / "generated-data").write_text("keep")
+        profiles = (
+            self.config / "mozilla/firefox/example.default",
+            self.home / ".mozilla/firefox/legacy.default",
+        )
+        for profile in profiles:
+            (profile / "chrome").mkdir(parents=True)
+            (profile / "prefs.js").write_text("browser-owned preferences")
+            (profile / "extensions.json").write_text("browser-owned extension state")
+            (profile / "user.js").write_text("old managed preferences")
+            (profile / "chrome/userChrome.css").write_text("old managed stylesheet")
+        self.assert_success(self.run_bash('''
+curl() { printf 'Unexpected download\\n' >&2; return 1; }
+link_desktop_configs
+link_desktop_configs
+'''))
+        for version in ("3.0", "4.0"):
+            for name in ("gtk.css", "settings.ini"):
+                self.assertEqual(
+                    (self.config / f"gtk-{version}" / name).resolve(), ROOT / f"config/gtk-{version}" / name,
+                )
+        self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
+        self.assertEqual((qt / "generated-data").read_text(), "keep")
+        for profile in profiles:
+            self.assertEqual((profile / "user.js").resolve(), ROOT / "config/firefox/user.js")
+            for name in ("userChrome.css", "userContent.css", "mountain-chrome.css", "mountain-content.css"):
+                self.assertEqual((profile / "chrome" / name).resolve(), ROOT / "config/firefox" / name)
+            self.assertEqual((profile / "prefs.js").read_text(), "browser-owned preferences")
+            self.assertEqual((profile / "extensions.json").read_text(), "browser-owned extension state")
+        self.assertEqual((self.data / "themes/Mountain").resolve(), self.cache / "gtk")
+        self.assertEqual((self.data / "icons/Mountain").resolve(), self.cache / "icons")
+        self.assertEqual(list(self.home.rglob("*.bak.*")), [])
+
+    def test_dry_run_does_not_write_download_or_activate(self):
+        self.assert_success(self.run_bash(
+            "link_core_configs\nlink_desktop_configs\nactivate_desktop\n", dry_run=True,
+        ))
+        self.assertEqual(list(self.home.iterdir()), [])
+        self.assertEqual(self.commands(), [])
+
+    def test_desktop_leaves_excluded_apps_untouched(self):
+        self.cached_ports()
+        names = (
+            "Code - OSS/User/settings.json", "Code/User/settings.json", "VSCodium/User/settings.json",
+            "zed/settings.json", "cava/config", "fuzzel/fuzzel.ini",
+            "BetterDiscord/themes/custom.theme.css", "Vencord/settings/settings.json",
+            "Equicord/settings/settings.json", "vesktop/themes/custom.theme.css",
+            "equibop/themes/custom.theme.css", "legcord/themes/custom.theme.css",
+            "spicetify/config-xpui.ini", "spicetify/Themes/custom/color.ini",
+        )
+        for name in names:
+            path = self.config / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("leave this alone")
+        snapshots = {}
+        for name in {Path(name).parts[0] for name in names}:
+            directory = self.config / name
+            snapshots[directory] = {
+                path.relative_to(directory): path.read_bytes()
+                for path in directory.rglob("*") if path.is_file()
+            }
+        self.assert_success(self.run_bash("link_desktop_configs\n"))
+        for directory, expected in snapshots.items():
+            actual = {
+                path.relative_to(directory): path.read_bytes()
+                for path in directory.rglob("*") if path.is_file()
+            }
+            self.assertEqual(actual, expected, directory)
+            self.assertFalse(any(path.is_symlink() for path in directory.rglob("*")))
+
+    def test_ports_download_extract_only_selected_assets_and_reuse_cache(self):
+        source = self.directory / f"Mountain-{REVISION}"
+        for name in ("gtk/gtk-3.0/gtk.gresource", "icons/index.theme", "other/not-installed"):
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("test asset")
+        archive = self.directory / "upstream.tar.gz"
+        with tarfile.open(archive, "w:gz") as tar:
+            tar.add(source, arcname=source.name)
+        self.env["TEST_ARCHIVE"] = str(archive)
+        self.assert_success(self.run_bash('''
+curl() {
+    while (( $# )); do
+        if [[ "$1" == --output ]]; then
+            cp -- "$TEST_ARCHIVE" "$2"
+            return
+        fi
+        shift
+    done
+    return 1
+}
+install_mountain_ports
+curl() { printf 'Cache was not reused\\n' >&2; return 1; }
+install_mountain_ports
+'''))
+        self.assertTrue((self.cache / "gtk/gtk-3.0/gtk.gresource").is_file())
+        self.assertTrue((self.cache / "icons/index.theme").is_file())
+        self.assertTrue((self.cache / "LICENSE").is_file())
+        self.assertTrue((self.cache / "REVISION").is_file())
+        self.assertFalse((self.cache / "other").exists())
+
+    def test_failed_download_does_not_mark_ports_installed(self):
+        result = self.run_bash("curl() { return 1; }\ninstall_mountain_ports\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.cache / "REVISION").exists())
+        self.assertFalse((self.data / "themes/Mountain").exists())
+
+    def test_activation_calls_native_desktop_commands_without_config_edits(self):
+        log = self.directory / "commands"
+        self.env["TEST_LOG"] = str(log)
+        self.assert_success(self.run_bash('''
+gsettings() { printf 'gsettings %s\\n' "$*" >> "$TEST_LOG"; }
+sudo() { printf 'sudo %s\\n' "$*" >> "$TEST_LOG"; }
+systemctl() { printf 'systemctl %s\\n' "$*" >> "$TEST_LOG"; }
+activate_desktop
+'''))
+        commands = log.read_text().splitlines()
+        for key, value in (("gtk-theme", "Mountain"), ("icon-theme", "Mountain"), ("color-scheme", "prefer-dark")):
+            self.assertIn(f"gsettings set org.gnome.desktop.interface {key} {value}", commands)
+        self.assertFalse(self.config.exists())
+
+    def test_profiles_have_no_python_runtime_dependency(self):
+        for profile in ("core", "desktop"):
+            packages = (INSTALL / profile / "packages_pacman.txt").read_text().splitlines()
+            self.assertNotIn("python", packages)
+            self.assertNotIn("mountain.py", (INSTALL / profile / "install.sh").read_text())
+
+    def test_opencode_theme_has_complete_v2_tokens_and_hue_scales(self):
+        theme = json.loads((ROOT / "config/opencode/themes/mountain.json").read_text())
+        base = theme["base"]
+        self.assertNotIn("defs", theme)
+        self.assertNotIn("theme", theme)
+        for key in ("text", "background", "border", "scrollbar", "diff", "syntax", "markdown"):
+            self.assertIn(key, base)
+        for key in ("text", "background"):
+            for variant in ("primary", "secondary", "destructive"):
+                self.assertIn("base", base[key]["action"][variant])
+        self.assertEqual(len(base["syntax"]), 9)
+        self.assertEqual(len(base["markdown"]), 14)
+        hues = theme["dark"]["hue"]
+        for name in ("gray", "red", "orange", "yellow", "green", "cyan", "blue", "purple"):
+            self.assertEqual(set(hues[name]), {str(step) for step in range(100, 1000, 100)})
+        for name in ("accent", "interactive", "neutral"):
+            self.assertIn(hues[name].removeprefix("$hue."), hues)
+        self.assertEqual(base["background"]["base"], "#0f0f0f")
+        self.assertEqual(base["text"]["base"], "#f0f0f0")
 
     def test_all_services_are_deduplicated_and_do_not_select_profiles(self):
         result = self.run_installer("--service", "all", "--service=docker", "--service", "all", "--dry-run")
@@ -328,20 +517,67 @@ opencode_tailscale_prepare
         self.assertIn("Required command not found: tailscaled", result.stderr)
         self.assertFalse((self.home / ".config/systemd/user/opencode.service").exists())
 
-    def test_conflicting_config_is_backed_up_and_reruns_are_noops(self):
+    def test_conflicting_file_is_replaced_without_backups_and_reruns_are_noops(self):
         source = self.directory / "source"
-        source.mkdir()
+        source.write_text("managed settings")
         dest = self.home / ".config/example"
-        dest.mkdir(parents=True)
-        (dest / "important.txt").write_text("keep this")
+        dest.parent.mkdir(parents=True)
+        dest.write_text("old settings")
         self.env.update(TEST_SRC=str(source), TEST_DEST=str(dest))
         code = 'create_symlink "$TEST_SRC" "$TEST_DEST"\n'
         self.assert_success(self.run_bash(code))
         self.assert_success(self.run_bash(code))
         self.assertEqual(dest.resolve(), source)
-        backups = list(dest.parent.glob("example.bak.*"))
-        self.assertEqual(len(backups), 1)
-        self.assertEqual((backups[0] / "important.txt").read_text(), "keep this")
+        self.assertTrue(dest.is_symlink())
+        self.assertEqual(dest.read_text(), "managed settings")
+        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
+
+    def test_conflicting_symlink_is_replaced_without_changing_its_old_target(self):
+        source = self.directory / "source"
+        source.write_text("managed settings")
+        original = self.directory / "original"
+        original.write_text("leave this alone")
+        dest = self.home / "example"
+        dest.symlink_to(original)
+        self.env.update(TEST_SRC=str(source), TEST_DEST=str(dest))
+        self.assert_success(self.run_bash('create_symlink "$TEST_SRC" "$TEST_DEST"\n'))
+        self.assertEqual(dest.resolve(), source)
+        self.assertEqual(original.read_text(), "leave this alone")
+        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
+
+    def test_conflicting_directory_is_replaced_without_backups(self):
+        source = self.directory / "source"
+        source.mkdir()
+        (source / "managed.txt").write_text("managed settings")
+        dest = self.home / "example"
+        dest.mkdir()
+        (dest / "old.txt").write_text("old settings")
+        outside = self.directory / "outside"
+        outside.mkdir()
+        (outside / "keep.txt").write_text("keep this")
+        (dest / "external-link").symlink_to(outside)
+        self.env.update(TEST_SRC=str(source), TEST_DEST=str(dest))
+        self.assert_success(self.run_bash('create_symlink "$TEST_SRC" "$TEST_DEST"\n'))
+        self.assertTrue(dest.is_symlink())
+        self.assertEqual(dest.resolve(), source)
+        self.assertEqual((dest / "managed.txt").read_text(), "managed settings")
+        self.assertFalse((dest / "old.txt").exists())
+        self.assertEqual((outside / "keep.txt").read_text(), "keep this")
+        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
+
+    def test_directory_replacement_dry_run_preserves_existing_contents(self):
+        source = self.directory / "source"
+        source.mkdir()
+        dest = self.home / "example"
+        dest.mkdir()
+        (dest / "keep.txt").write_text("keep this")
+        self.env.update(TEST_SRC=str(source), TEST_DEST=str(dest))
+        result = self.run_bash('create_symlink "$TEST_SRC" "$TEST_DEST"\n', dry_run=True)
+        self.assert_success(result)
+        self.assertIn("rm -rf", result.stdout)
+        self.assertFalse(dest.is_symlink())
+        self.assertEqual((dest / "keep.txt").read_text(), "keep this")
+        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
 
     def test_manifest_reader_ignores_comments_blank_lines_and_whitespace(self):
         manifest = self.directory / "packages.txt"

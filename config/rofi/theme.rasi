@@ -1,15 +1,15 @@
+/* Mountain (Fuji), adapted from the official Rofi port; layout is unchanged. */
 * {
-    background:     #191724;
-    background-alt: #1f1d2e;
-    overlay:        #26233a;
-    foreground:     #e0def4;
-    muted:          #6e6a86;
-    subtle:         #908caa;
-    selected:       #403d52;
-    highlight:      #524f67;
-    iris:           #c4a7e7;
-    foam:           #9ccfd8;
-    love:           #eb6f92;
+    background:     #0f0f0f;
+    background-alt: #191919;
+    overlay:        #262626;
+    foreground:     #f0f0f0;
+    muted:          #767676;
+    subtle:         #a0a0a0;
+    selected:       #262626;
+    accent:         #8f8aac;
+    cyan:           #8aabac;
+    red:            #ac8a8c;
     text-color:     @foreground;
     border-color:   @background-alt;
     spacing:        4px;
@@ -43,7 +43,7 @@ inputbar {
 
 prompt {
     background-color: transparent;
-    text-color: @iris;
+    text-color: @accent;
     padding: 0;
 }
 
@@ -57,7 +57,7 @@ entry {
 
 case-indicator {
     background-color: transparent;
-    text-color: @iris;
+    text-color: @accent;
 }
 
 listview {
@@ -70,7 +70,7 @@ listview {
 
 scrollbar {
     background-color: @overlay;
-    handle-color: @iris;
+    handle-color: @accent;
     handle-width: 6px;
     border: 0;
     margin: 0 0 0 8px;
@@ -102,11 +102,11 @@ element normal normal, element selected normal, element alternate normal {
 }
 
 element normal urgent, element selected urgent, element alternate urgent {
-    text-color: @love;
+    text-color: @red;
 }
 
 element normal active, element selected active, element alternate active {
-    text-color: @foam;
+    text-color: @cyan;
 }
 
 element-text {
@@ -114,13 +114,13 @@ element-text {
     text-color: inherit;
     vertical-align: 0.5;
     horizontal-align: 0.0;
-    highlight: bold #9ccfd8;
+    highlight: bold #8aabac;
 }
 
 element.normal.active element-text,
 element.selected.active element-text,
 element.alternate.active element-text {
-    text-color: #9ccfd8;
+    text-color: @cyan;
 }
 
 element-icon {
@@ -144,7 +144,7 @@ button {
 
 button selected {
     background-color: @selected;
-    text-color: @foam;
+    text-color: @cyan;
 }
 
 message {
@@ -165,5 +165,5 @@ error-message {
 }
 
 error-message textbox {
-    text-color: @love;
+    text-color: @red;
 }

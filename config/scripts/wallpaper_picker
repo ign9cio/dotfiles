@@ -53,7 +53,7 @@ set_wallpaper() {
 		mkdir -p "$cache_dir" 2>/dev/null
 		[[ -f "\$cache" && "\$cache" -nt "\$file" ]] || ffmpeg -loglevel error -y -i "\$file" -vf scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080 -frames:v 1 "\$cache" 2>/dev/null
 		[[ -f "\$cache" ]] && kitty +kitten icat --transfer-mode=memory --silent --clear --stdin no --scale-up --place \${FZF_PREVIEW_COLUMNS:-60}x\$(( \${FZF_PREVIEW_LINES:-20} - 3 ))@\${FZF_PREVIEW_LEFT:-0}x\${FZF_PREVIEW_TOP:-0} "\$cache"
-		printf '\n\e[38;5;117m  %s\e[0m  \e[38;5;240m%s\e[0m\n' "\$(file -b {} | grep -oE '[0-9]+ ?x ?[0-9]+' | head -1 | tr -d ' ')" "\$(numfmt --to=iec --suffix=B "\$(stat -c %s {})")"
+		printf '\n\e[36m  %s\e[0m  \e[38;2;118;118;118m%s\e[0m\n' "\$(file -b {} | grep -oE '[0-9]+ ?x ?[0-9]+' | head -1 | tr -d ' ')" "\$(numfmt --to=iec --suffix=B "\$(stat -c %s {})")"
 	EOF
 	)
 
@@ -77,7 +77,7 @@ set_wallpaper() {
 	local opts=(
 		--border="sharp"
 		--border-label=" Wallpaper Picker "
-		--color="label:#c4a7e7,preview-label:#c4a7e7"
+		--color="label:#8f8aac,preview-label:#8f8aac"
 		--cycle
 		--delimiter="/"
 		--ghost="Search"

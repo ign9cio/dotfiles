@@ -16,15 +16,15 @@
 }
 
 #power-profiles-daemon.power-saver {
-	color: @foam;
+	color: @green;
 }
 
 #power-profiles-daemon.balanced {
-	color: @gold;
+	color: @yellow;
 }
 
 #power-profiles-daemon.performance {
-	color: @love;
+	color: @red;
 }
 
 #custom-power:hover {

@@ -1,0 +1,5 @@
+# The Zsh glow alias supplies the portable Mountain stylesheet path.
+mouse: false
+pager: false
+width: 80
+all: false

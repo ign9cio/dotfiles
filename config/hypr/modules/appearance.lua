@@ -9,10 +9,10 @@ hl.config({
 
         col = {
             active_border = {
-                colors = { "rgba(c4a7e7ee)" },
+                colors = { "rgba(8f8aacee)" },
                 angle = 45,
             },
-            inactive_border = "rgba(6e6a86aa)",
+            inactive_border = "rgba(4c4c4caa)",
         },
 
         resize_on_border = true,
@@ -30,7 +30,7 @@ hl.config({
             enabled = false,
             range = 4,
             render_power = 3,
-            color = "rgba(1a1a1aee)",
+            color = "rgba(0f0f0fee)",
         },
 
         blur = {

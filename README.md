@@ -22,8 +22,9 @@ bash install/install --core --dry-run
 bash install/install --core
 ```
 
-The checkout can live anywhere. Existing conflicting configurations are backed up
-beside the original files. Git identity and private keys are left alone. OpenCode
+The checkout can live anywhere. Conflicting managed files, symlinks, and directories
+are replaced directly, without backups.
+Git identity and private keys are left alone. OpenCode
 activation can set a server password; secrets stay outside this repository.
 The first package installation performs a full Arch upgrade to avoid partial upgrades.
 
@@ -74,6 +75,12 @@ skills directory. See [skill setup and usage](install/README.md#project-preview-
 - **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, OpenCode, and Node/NPM tools.
 - **Desktop:** Hyprland, Waybar, Kitty, Rofi, Dunst, and shared desktop scripts.
 - **Services:** Docker, SSH agent, and an authenticated OpenCode V2 server behind Tailscale Serve.
+
+## Color scheme
+
+The managed configurations use [Mountain's Fuji palette](https://github.com/mountain-theme/Mountain).
+Official ports are used where compatible; other integrations use the same palette.
+Configuration uses the normal installer profiles and symlinks.
 
 ## Repository structure
 

@@ -126,7 +126,7 @@ install_npm_manifest() {
 
 create_symlink() {
     local src="$1" dest="$2"
-    if [[ ! -e "$src" ]]; then
+    if [[ ! -e "$src" ]] && ! "$DRY_RUN"; then
         warn "Source not found; skipping: $src"
         return
     fi
@@ -135,12 +135,10 @@ create_symlink() {
         return
     fi
     run_cmd mkdir -p "$(dirname -- "$dest")"
-    if [[ -e "$dest" || -L "$dest" ]]; then
-        local backup="${dest}.bak.$(date +%Y%m%d%H%M%S).$$"
-        warn "Preserving existing $dest as $backup"
-        run_cmd mv -- "$dest" "$backup"
+    if [[ -d "$dest" && ! -L "$dest" ]]; then
+        run_cmd rm -rf -- "$dest"
     fi
-    run_cmd ln -s -- "$src" "$dest"
+    run_cmd ln -sfnT -- "$src" "$dest"
 }
 
 link_user_unit() {

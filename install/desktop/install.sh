@@ -5,10 +5,7 @@ prepare_desktop() {
     install_pacman_manifest "$INSTALL_DIR/desktop/packages_pacman.txt"
     install_aur_manifest "$INSTALL_DIR/desktop/packages_yay.txt"
 
-    local config
-    for config in kitty rofi hypr waybar dunst scripts menu; do
-        create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
-    done
+    link_desktop_configs
     link_user_unit waybar.service
     link_user_unit hyprland-session.target
     # Desktop notifications remain available, but are never auto-enabled.
@@ -21,7 +18,60 @@ prepare_desktop() {
     fi
 }
 
+install_mountain_ports() {
+    local revision="4bd729ea9fc7521f0d3c10725bb12efc67f3334f"
+    local data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+    local cache="$data_dir/dotfiles/mountain/$revision"
+    local archive="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/mountain-$revision.tar.gz"
+    if [[ ! -f "$cache/REVISION" || ! -f "$cache/gtk/gtk-3.0/gtk.gresource" || ! -f "$cache/icons/index.theme" ]]; then
+        run_cmd mkdir -p "$cache" "$(dirname -- "$archive")"
+        run_cmd curl --fail --silent --show-error --location --output "$archive" \
+            "https://codeload.github.com/mountain-theme/Mountain/tar.gz/$revision"
+        run_cmd tar --extract --gzip --file "$archive" --directory "$cache" --strip-components=1 \
+            "Mountain-$revision/gtk" "Mountain-$revision/icons"
+        if ! "$DRY_RUN"; then
+            [[ -f "$cache/gtk/gtk-3.0/gtk.gresource" && -f "$cache/icons/index.theme" ]] \
+                || die "Downloaded Mountain GTK/icon ports are incomplete."
+        fi
+        run_cmd cp -- "$DOTFILES_REPO/config/mountain/LICENSE" "$cache/LICENSE"
+        run_cmd touch "$cache/REVISION"
+    fi
+    create_symlink "$cache/gtk" "$data_dir/themes/Mountain"
+    create_symlink "$cache/icons" "$data_dir/icons/Mountain"
+}
+
+link_desktop_configs() {
+    local config version profile
+    for config in kitty rofi hypr waybar dunst scripts menu; do
+        create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
+    done
+    install_mountain_ports
+    for version in 3.0 4.0; do
+        for config in gtk.css settings.ini; do
+            create_symlink "$DOTFILES_REPO/config/gtk-$version/$config" "$CONFIG_DIR/gtk-$version/$config"
+        done
+    done
+    create_symlink "$DOTFILES_REPO/config/gtk-3.0/thunar.css" "$CONFIG_DIR/gtk-3.0/thunar.css"
+    if [[ -d "$CONFIG_DIR/qtengine" ]]; then
+        for config in config.json mountain.colors; do
+            create_symlink "$DOTFILES_REPO/config/qtengine/$config" "$CONFIG_DIR/qtengine/$config"
+        done
+    fi
+    for profile in "$CONFIG_DIR/mozilla/firefox"/* "$HOME/.mozilla/firefox"/*; do
+        [[ -f "$profile/prefs.js" ]] || continue
+        create_symlink "$DOTFILES_REPO/config/firefox/user.js" "$profile/user.js"
+        for config in userChrome.css userContent.css mountain-chrome.css mountain-content.css; do
+            create_symlink "$DOTFILES_REPO/config/firefox/$config" "$profile/chrome/$config"
+        done
+    done
+}
+
 activate_desktop() {
+    if command -v gsettings >/dev/null 2>&1; then
+        run_cmd gsettings set org.gnome.desktop.interface gtk-theme Mountain
+        run_cmd gsettings set org.gnome.desktop.interface icon-theme Mountain
+        run_cmd gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    fi
     run_cmd sudo systemctl enable --now bluetooth.service
     # Waybar starts with the next graphical session, not in this installer terminal.
     run_cmd systemctl --user enable waybar.service

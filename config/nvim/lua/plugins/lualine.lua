@@ -1,7 +1,7 @@
 local config = function()
     require("lualine").setup({
         options = {
-            theme = "rose-pine",
+            theme = "mountain",
             globalstatus = true,
         },
         sections = {

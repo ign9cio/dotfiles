@@ -4,7 +4,7 @@ set -euo pipefail
 
 INSTALL_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 DOTFILES_REPO=$(cd -- "$INSTALL_DIR/.." && pwd)
-CONFIG_DIR="$HOME/.config"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 DRY_RUN=false
 
 source "$INSTALL_DIR/lib/common.sh"
@@ -43,7 +43,8 @@ Examples:
   bash install/install --core --service all
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
-Existing conflicting configs are backed up. Git identity is left unchanged.
+Conflicting managed config files, links, and directories are replaced without backups.
+Git identity is left unchanged.
 OpenCode activation offers a hidden password prompt; Enter keeps its current one.
 Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
 Secrets are stored by OpenCode outside this repository, never printed by setup.

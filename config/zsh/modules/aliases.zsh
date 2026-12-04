@@ -8,5 +8,5 @@ alias docker-compose="docker compose"
 alias django="python3 manage.py"
 alias github='xdg-open "$(git remote get-url origin | sed "s/git@github.com:/https:\/\/github.com\//; s/\.git$//")"'
 
-# theme builder
-alias build-theme="$HOME/.theme/build.sh"
+# Glow does not expand ~ or environment variables in its YAML style path.
+alias glow='glow --style "${XDG_CONFIG_HOME:-$HOME/.config}/glow/mountain.json"'

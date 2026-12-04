@@ -1,8 +1,8 @@
-# fzf config
+# fzf — Mountain (Fuji)
 export FZF_DEFAULT_COMMAND='rg --files --no-ignore-vcs --hidden'
 export FZF_DEFAULT_OPTS="
-	--color=fg:#908caa,hl:#ebbcba
-	--color=fg+:#e0def4,bg+:#26233a,hl+:#ebbcba
-	--color=border:#403d52,header:#c4a7e7,gutter:#191724
-	--color=spinner:#f6c177,info:#9ccfd8
-	--color=pointer:#c4a7e7,marker:#eb6f92,prompt:#6e6a86"
+	--color=fg:#a0a0a0,bg:#0f0f0f,hl:#c6a679
+	--color=fg+:#f0f0f0,bg+:#262626,hl+:#c6a679
+	--color=border:#4c4c4c,header:#8f8aac,gutter:#0f0f0f
+	--color=spinner:#aca98a,info:#8aabac
+	--color=pointer:#8f8aac,marker:#ac8a8c,prompt:#8f8aac"

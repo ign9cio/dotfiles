@@ -21,7 +21,7 @@
 				"months": "<span alpha='100%'><b>{}</b></span>",
 				"days": "<span alpha='85%'>{}</span>",
 				"weekdays": "<span alpha='60%'><i>{}</i></span>",
-				"today": "<span color='#c4a7e7' alpha='100%'><b><u>{}</u></b></span>"
+				"today": "<span color='#8f8aac' alpha='100%'><b><u>{}</u></b></span>"
 			}
 		},
 

@@ -75,7 +75,7 @@ function sessionizer() {
             --border=sharp \
             --layout=reverse \
             --border-label="Sessionizer" \
-            --color="label:#c4a7e7" \
+            --color="label:#8f8aac" \
             --ghost="Select a repository to attach to or manage its session." \
             --footer="enter: attach   ctrl-x: stop   ctrl-d: delete" \
             --footer-border=sharp \
