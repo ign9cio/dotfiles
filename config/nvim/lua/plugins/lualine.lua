@@ -6,11 +6,9 @@ local config = function()
         },
         sections = {
             lualine_c = {
-                'filename',
             },
             lualine_x = {
-                "hostname",
-                "filetype",
+                'filename',
             },
         },
     })
