@@ -452,6 +452,48 @@ vim.cmd("qa!")
         )
         self.assert_success(result)
 
+    def test_neovim_diagnostics_render_nerd_font_signs(self):
+        nvim = shutil.which("nvim")
+        if nvim is None:
+            self.skipTest("Neovim is not installed")
+        script = self.directory / "diagnostic-icons-test.lua"
+        script.write_text(f'''
+vim.diagnostic.config({{ underline = false, virtual_text = false }})
+local before = vim.deepcopy(vim.diagnostic.config())
+dofile({json.dumps(str(ROOT / "config/nvim/lua/set.lua"))})
+local icons = {{ '󰅚', '󰀪', '󰋽', '󰌶' }}
+local after = vim.deepcopy(vim.diagnostic.config())
+for severity, icon in ipairs(icons) do
+    assert(after.signs.text[severity] == icon, "Wrong configured icon for severity " .. severity)
+end
+before.signs = nil
+after.signs = nil
+assert(vim.deep_equal(before, after), "Unrelated diagnostic options changed")
+local buffer = vim.api.nvim_get_current_buf()
+vim.api.nvim_buf_set_lines(buffer, 0, -1, false, {{ "error", "warning", "info", "hint" }})
+local namespace = vim.api.nvim_create_namespace("nerd-font-signs-test")
+local diagnostics = {{}}
+for severity = 1, 4 do
+    diagnostics[#diagnostics + 1] = {{
+        lnum = severity - 1, col = 0, message = "test diagnostic", severity = severity,
+    }}
+end
+vim.diagnostic.set(namespace, buffer, diagnostics)
+local signs = vim.api.nvim_buf_get_extmarks(buffer, -1, 0, -1, {{ details = true, type = "sign" }})
+assert(#signs == 4, "Expected one diagnostic sign for each severity")
+for _, sign in ipairs(signs) do
+    local text = sign[4].sign_text:gsub("%s", "")
+    assert(text == icons[sign[2] + 1], "Rendered diagnostic sign is not the Nerd Font icon")
+end
+vim.cmd("qa!")
+''')
+        result = subprocess.run(
+            [nvim, "--headless", "-u", "NONE", "-i", "NONE", "-n", "-l", str(script)],
+            cwd=self.directory, env=self.env, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assert_success(result)
+
     def test_zellij_theme_matches_waybar_and_lualine_surfaces_and_accent(self):
         theme = (ROOT / "config/zellij/themes/mountain.kdl").read_text()
         components = {
