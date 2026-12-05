@@ -18,7 +18,8 @@ local w5         = settings.w5
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
-hl.bind(mainMod .. " + Q", hl.dsp.window.kill())
+-- Close the focused window without killing the application's process.
+hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 hl.bind(control .. " + space", hl.dsp.exec_cmd("rofi -show menu -modes \"menu:$HOME/.config/menu/main\""))
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())

@@ -252,6 +252,11 @@ prepare_core
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
+    def test_hyprland_close_keybind_is_graceful(self):
+        keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
+        self.assertIn('hl.bind(mainMod .. " + Q", hl.dsp.window.close())', keybinds)
+        self.assertNotIn('hl.bind(mainMod .. " + Q", hl.dsp.window.kill())', keybinds)
+
     def test_core_symlinks_static_configs_without_touching_opencode_private_data(self):
         directory = self.config / "opencode"
         directory.mkdir(parents=True)
