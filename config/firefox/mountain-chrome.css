@@ -1,6 +1,16 @@
 /* Mountain (Fuji): browser chrome only, without restyling websites. */
-:root {
+:root,
+panel,
+menupopup,
+panel-list,
+panel-item,
+moz-button,
+moz-checkbox,
+moz-radio,
+moz-toggle,
+moz-select {
     color-scheme: dark !important;
+    accent-color: #8f8aac !important;
     --lwt-accent-color: #0f0f0f !important;
     --lwt-text-color: #f0f0f0 !important;
     --lwt-toolbar-field-background-color: #191919 !important;
@@ -37,8 +47,8 @@
     --sidebar-background-color: #191919 !important;
     --sidebar-text-color: #f0f0f0 !important;
     --sidebar-border-color: #262626 !important;
-    --urlbarView-highlight-background: #393939 !important;
-    --urlbarView-highlight-color: #f0f0f0 !important;
+    --urlbarView-highlight-background: #8f8aac !important;
+    --urlbarView-highlight-color: #0f0f0f !important;
     --urlbarView-separator-color: #262626 !important;
     --urlbarView-url-color: #8aabac !important;
     --link-color: #8aabac !important;
@@ -46,12 +56,67 @@
     --color-accent-primary: #8f8aac !important;
     --color-accent-primary-hover: #a39ec4 !important;
     --color-accent-primary-active: #8f8aac !important;
+    --color-accent-primary-selected: #8f8aac !important;
+    --text-color-accent-primary-selected: #0f0f0f !important;
+    --focus-outline-color: #8f8aac !important;
     --background-color-canvas: #0f0f0f !important;
     --background-color-box: #191919 !important;
     --background-color-control: #262626 !important;
+    --background-color-list-item-hover: #262626 !important;
     --text-color: #f0f0f0 !important;
     --text-color-deemphasized: #a0a0a0 !important;
+    --text-color-list-item-hover: #f0f0f0 !important;
     --border-color: #262626 !important;
+    --border-color-deemphasized: #262626 !important;
+    --border-color-interactive: #4c4c4c !important;
+    --border-color-selected: #8f8aac !important;
+
+    /* Current Firefox design tokens; the aliases above support older versions. */
+    --toolbox-background-color: #0f0f0f !important;
+    --toolbox-background-color-inactive: #0f0f0f !important;
+    --toolbox-text-color: #f0f0f0 !important;
+    --toolbox-text-color-inactive: #a0a0a0 !important;
+    --toolbar-background-color: #0f0f0f !important;
+    --toolbar-text-color: #f0f0f0 !important;
+    --toolbar-field-background-color-focus: #191919 !important;
+    --toolbar-field-border-color-focus: #8f8aac !important;
+    --toolbar-field-text-color: #f0f0f0 !important;
+    --toolbar-field-text-color-focus: #f0f0f0 !important;
+    --toolbarbutton-background-color-hover: #262626 !important;
+    --toolbarbutton-background-color-active: #393939 !important;
+    --tab-background-color-selected: #262626 !important;
+    --tab-text-color-selected: #f0f0f0 !important;
+    --urlbarview-background-color-hover: #262626 !important;
+    --urlbarview-background-color-selected: #8f8aac !important;
+    --urlbarview-text-color-hover: #f0f0f0 !important;
+    --urlbarview-text-color-selected: #0f0f0f !important;
+    --urlbarview-text-color-action: #8aabac !important;
+    --urlbarview-text-color-secondary: #a0a0a0 !important;
+    --urlbarview-separator-color: #262626 !important;
+    --panel-background-color: #191919 !important;
+    --panel-text-color: #f0f0f0 !important;
+    --panel-footer-background-color: #262626 !important;
+    --popup-background-color: #191919 !important;
+    --popup-border-color: #4c4c4c !important;
+    --button-background-color: #262626 !important;
+    --button-background-color-hover: #393939 !important;
+    --button-background-color-active: #4c4c4c !important;
+    --button-text-color: #f0f0f0 !important;
+    --button-text-color-primary: #0f0f0f !important;
+    --input-background-color: #191919 !important;
+    --input-text-color: #f0f0f0 !important;
+    --input-border-color: #4c4c4c !important;
+    --table-background-color: #0f0f0f !important;
+    --table-border-color: #262626 !important;
+    --table-header-background-color: #262626 !important;
+    --table-header-text-color: #f0f0f0 !important;
+    --table-row-background-color: #0f0f0f !important;
+    --table-row-background-color-alternate: #191919 !important;
+}
+
+:root {
+    background-color: #0f0f0f !important;
+    color: #f0f0f0 !important;
 }
 
 #navigator-toolbox,
@@ -70,6 +135,82 @@
 #searchbar {
     background-color: #191919 !important;
     border-color: #262626 !important;
+}
+
+/* Address-bar search, history and bookmark suggestions. */
+.urlbarView-row[selected] {
+    --urlbarView-url-color: #0f0f0f !important;
+    --urlbarview-text-color-action: #0f0f0f !important;
+    --urlbarview-text-color-secondary: #0f0f0f !important;
+    background-color: #8f8aac !important;
+    color: #0f0f0f !important;
+}
+
+.urlbarView-row[selected] :is(.urlbarView-title, .urlbarView-url, .urlbarView-action, .urlbarView-title-separator) {
+    color: #0f0f0f !important;
+}
+
+/* Downloads, saved-logins prompts and other chrome rich lists. */
+tree,
+richlistbox {
+    background-color: #0f0f0f !important;
+    color: #f0f0f0 !important;
+    border-color: #262626 !important;
+}
+
+richlistbox > richlistitem[selected] {
+    --focus-outline-color: #0f0f0f !important;
+    --text-color: #0f0f0f !important;
+    --text-color-deemphasized: #0f0f0f !important;
+    background-color: #8f8aac !important;
+    color: #0f0f0f !important;
+}
+
+richlistitem[selected] :is(.downloadTarget, .downloadDetails) {
+    color: #0f0f0f !important;
+    opacity: 1 !important;
+}
+
+/* The Library and History/Bookmarks trees still use native system colors. */
+treechildren::-moz-tree-row(selected),
+treechildren::-moz-tree-row(selected, focus) {
+    background-color: #8f8aac !important;
+}
+
+treechildren::-moz-tree-cell-text(selected),
+treechildren::-moz-tree-cell-text(selected, focus),
+treechildren::-moz-tree-image(selected),
+treechildren::-moz-tree-image(selected, focus),
+treechildren::-moz-tree-twisty(selected),
+treechildren::-moz-tree-twisty(selected, focus) {
+    color: #0f0f0f !important;
+}
+
+treechildren::-moz-tree-row(current, focus) {
+    outline-color: #8f8aac !important;
+}
+
+treechildren::-moz-tree-row(selected, current, focus) {
+    outline-color: #0f0f0f !important;
+}
+
+/* Context menus, bookmarks menus and menulist dropdowns. */
+menupopup > menu[_moz-menuactive="true"]:not([disabled]),
+menupopup > menuitem[_moz-menuactive="true"]:not([disabled]),
+menupopup > menuitem[selected]:not([disabled]) {
+    appearance: none !important;
+    background-color: #8f8aac !important;
+    color: #0f0f0f !important;
+}
+
+menubar > menu[open] {
+    border-bottom-color: #8f8aac !important;
+}
+
+tooltip {
+    background-color: #191919 !important;
+    color: #f0f0f0 !important;
+    border-color: #4c4c4c !important;
 }
 
 ::selection {

@@ -1,1 +1,98 @@
-@import "mountain-content.css";
+/* Load these rules directly: @import is skipped on some remote Firefox pages. */
+/* Only explicitly listed Firefox pages; never override website colors. */
+/* about:blank is excluded because websites can use it for their own iframes. */
+@-moz-document url("about:newtab"), url("about:home") {
+    :root {
+        color-scheme: dark !important;
+        --newtab-background-color: #0f0f0f !important;
+        --newtab-background-color-secondary: #191919 !important;
+        --newtab-text-primary-color: #f0f0f0 !important;
+        --newtab-text-secondary-color: #a0a0a0 !important;
+        --newtab-primary-action-background: #8f8aac !important;
+        --newtab-primary-element-text-color: #0f0f0f !important;
+        --newtab-border-color: #262626 !important;
+        --newtab-element-hover-color: #262626 !important;
+        background: #0f0f0f !important;
+        color: #f0f0f0 !important;
+    }
+}
+
+@-moz-document url-prefix("about:preferences"),
+               url-prefix("about:addons"),
+               url("about:downloads"),
+               url-prefix("about:logins"),
+               url("about:config"),
+               url("about:profiles"),
+               url("about:processes"),
+               url("about:performance") {
+    :root,
+    panel-list,
+    panel-item,
+    moz-button,
+    moz-checkbox,
+    moz-radio,
+    moz-toggle,
+    moz-select {
+        color-scheme: dark !important;
+        accent-color: #8f8aac !important;
+        --color-accent-primary: #8f8aac !important;
+        --color-accent-primary-hover: #a39ec4 !important;
+        --color-accent-primary-active: #8f8aac !important;
+        --color-accent-primary-selected: #8f8aac !important;
+        --text-color-accent-primary-selected: #0f0f0f !important;
+        --focus-outline-color: #8f8aac !important;
+        --background-color-canvas: #0f0f0f !important;
+        --background-color-box: #191919 !important;
+        --background-color-list-item-hover: #262626 !important;
+        --text-color: #f0f0f0 !important;
+        --text-color-deemphasized: #a0a0a0 !important;
+        --text-color-list-item-hover: #f0f0f0 !important;
+        --border-color: #262626 !important;
+        --border-color-deemphasized: #262626 !important;
+        --border-color-interactive: #4c4c4c !important;
+        --border-color-selected: #8f8aac !important;
+        --button-background-color: #262626 !important;
+        --button-background-color-hover: #393939 !important;
+        --button-background-color-active: #4c4c4c !important;
+        --button-text-color: #f0f0f0 !important;
+        --button-text-color-primary: #0f0f0f !important;
+        --input-background-color: #191919 !important;
+        --input-text-color: #f0f0f0 !important;
+        --input-border-color: #4c4c4c !important;
+        --panel-background-color: #191919 !important;
+        --panel-text-color: #f0f0f0 !important;
+        --popup-background-color: #191919 !important;
+        --popup-border-color: #4c4c4c !important;
+        --table-background-color: #0f0f0f !important;
+        --table-border-color: #262626 !important;
+        --table-header-background-color: #262626 !important;
+        --table-header-text-color: #f0f0f0 !important;
+        --table-row-background-color: #0f0f0f !important;
+        --table-row-background-color-alternate: #191919 !important;
+        --in-content-page-background: #0f0f0f !important;
+        --in-content-page-color: #f0f0f0 !important;
+        --in-content-box-background: #191919 !important;
+        --in-content-item-selected: #8f8aac !important;
+        --in-content-item-selected-text: #0f0f0f !important;
+    }
+
+    :root {
+        background: #0f0f0f !important;
+        color: #f0f0f0 !important;
+    }
+
+    richlistbox > richlistitem[selected] {
+        --text-color: #0f0f0f !important;
+        --text-color-deemphasized: #0f0f0f !important;
+    }
+
+    richlistitem[selected] :is(.downloadTarget, .downloadDetails) {
+        color: #0f0f0f !important;
+        opacity: 1 !important;
+    }
+
+    ::selection {
+        background: #8f8aac !important;
+        color: #0f0f0f !important;
+    }
+}
