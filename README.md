@@ -82,6 +82,11 @@ The managed configurations use [Mountain's Fuji palette](https://github.com/moun
 Official ports are used where compatible; other integrations use the same palette.
 Configuration uses the normal installer profiles and symlinks.
 
+Zellij uses the bundled [zjstatus v0.25.0](https://github.com/dj95/zjstatus/releases/tag/v0.25.0)
+plugin, with the session name, mode, and tabs on the left.
+On first use, Zellij asks for application-state and command-execution permissions.
+No command widgets are configured.
+
 ## Repository structure
 
 - `config/` — application configurations, linked individually into `~/.config/`.

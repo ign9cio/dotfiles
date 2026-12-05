@@ -1,7 +1,7 @@
 theme "mountain"
 simplified_ui false
 pane_frames false
-default_layout "compact"
+default_layout "mountain"
 
 show_startup_tips false
 show_release_notes false
@@ -10,6 +10,54 @@ default_shell "zsh"
 copy_on_select true
 advanced_mouse_actions false
 host_notification_protocol "off"
+
+plugins {
+    // zjstatus v0.25.0 (MIT), bundled so startup needs no network download.
+    zjstatus location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+        color_base "#0f0f0f"
+        color_surface "#191919"
+        color_overlay "#262626"
+        color_fg "#f0f0f0"
+        color_subtle "#a0a0a0"
+        color_blue "#8f8aac"
+        color_orange "#c6a679"
+        color_yellow "#aca98a"
+        color_magenta "#ac8aac"
+        color_cyan "#8aabac"
+
+        format_left "#[fg=$fg,bg=$overlay,bold] {session} #[fg=$overlay,bg=$surface]{mode}{tabs}"
+        format_center ""
+        format_right ""
+        format_space "#[bg=$surface]"
+        format_hide_on_overlength "true"
+        format_precedence "lrc"
+
+        border_enabled "false"
+        hide_frame_for_single_pane "false"
+
+        mode_normal "#[fg=$surface,bg=$blue]#[fg=$surface,bg=$blue,bold] NORMAL #[fg=$blue,bg=$surface]"
+        mode_locked "#[fg=$surface,bg=$magenta]#[fg=$surface,bg=$magenta,bold] LOCKED #[fg=$magenta,bg=$surface]"
+        mode_resize "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] RESIZE #[fg=$orange,bg=$surface]"
+        mode_pane "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] PANE #[fg=$orange,bg=$surface]"
+        mode_tab "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] TAB #[fg=$orange,bg=$surface]"
+        mode_scroll "#[fg=$surface,bg=$cyan]#[fg=$surface,bg=$cyan,bold] SCROLL #[fg=$cyan,bg=$surface]"
+        mode_enter_search "#[fg=$surface,bg=$yellow]#[fg=$surface,bg=$yellow,bold] SEARCH #[fg=$yellow,bg=$surface]"
+        mode_search "#[fg=$surface,bg=$yellow]#[fg=$surface,bg=$yellow,bold] SEARCH #[fg=$yellow,bg=$surface]"
+        mode_rename_tab "#[fg=$surface,bg=$magenta]#[fg=$surface,bg=$magenta,bold] RENAME TAB #[fg=$magenta,bg=$surface]"
+        mode_rename_pane "#[fg=$surface,bg=$magenta]#[fg=$surface,bg=$magenta,bold] RENAME PANE #[fg=$magenta,bg=$surface]"
+        mode_session "#[fg=$surface,bg=$magenta]#[fg=$surface,bg=$magenta,bold] SESSION #[fg=$magenta,bg=$surface]"
+        mode_move "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] MOVE #[fg=$orange,bg=$surface]"
+        mode_prompt "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] PROMPT #[fg=$orange,bg=$surface]"
+        mode_tmux "#[fg=$surface,bg=$orange]#[fg=$surface,bg=$orange,bold] TMUX #[fg=$orange,bg=$surface]"
+
+        tab_normal "#[fg=$subtle,bg=$surface] {name}{sync_indicator}{fullscreen_indicator} "
+        tab_active "#[fg=$surface,bg=$overlay]#[fg=$fg,bg=$overlay,bold] {name}{sync_indicator}{fullscreen_indicator} #[fg=$overlay,bg=$surface]"
+        tab_rename "#[fg=$magenta,bg=$surface,bold] {name} "
+        tab_separator "#[bg=$surface] "
+        tab_sync_indicator " [SYNC]"
+        tab_fullscreen_indicator " [FULL]"
+    }
+}
 
 keybinds {
     normal {

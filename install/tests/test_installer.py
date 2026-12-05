@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -440,6 +441,66 @@ activate_desktop
         self.assertEqual(components["ribbon_hover"]["background"], lualine["overlay"])
         self.assertEqual(components["exit_code_success"]["base"], lualine["green"])
         self.assertEqual(components["exit_code_error"]["base"], lualine["red"])
+
+    def test_zellij_statusbar_uses_bundled_plugin_and_lualine_session_badge(self):
+        config = (ROOT / "config/zellij/config.kdl").read_text()
+        self.assertIn('default_layout "mountain"', config)
+        self.assertIn('zjstatus location="file:~/.config/zellij/plugins/zjstatus.wasm"', config)
+        self.assertIn(
+            'format_left "#[fg=$fg,bg=$overlay,bold] {session} #[fg=$overlay,bg=$surface]{mode}{tabs}"',
+            config,
+        )
+        self.assertIn('format_right ""', config)
+        self.assertNotIn("command_", config)
+        self.assertIn('format_space "#[bg=$surface]"', config)
+        self.assertEqual(config.count("{session}"), 1)
+        self.assertRegex(
+            (ROOT / "config/zellij/layouts/mountain.kdl").read_text(),
+            r"\n    tab\n",
+        )
+        waybar = dict(re.findall(
+            r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
+            (ROOT / "config/waybar/styles/themes/mountain.css").read_text(),
+        ))
+        for name in ("surface", "overlay", "blue"):
+            self.assertIn(f'color_{name} "{waybar[name]}"', config)
+        self.assertIn(f'color_fg "{waybar["text"]}"', config)
+        for name in ("mountain.kdl", "mountain.swap.kdl"):
+            with self.subTest(layout=name):
+                layout = (ROOT / "config/zellij/layouts" / name).read_text()
+                self.assertIn('pane size=1 borderless=true', layout)
+                self.assertIn('plugin location="zjstatus"', layout)
+                self.assertNotIn("compact-bar", layout)
+        plugin = (ROOT / "config/zellij/plugins/zjstatus.wasm").read_bytes()
+        self.assertEqual(plugin[:8], b"\x00asm\x01\x00\x00\x00")
+        self.assertEqual(
+            hashlib.sha256(plugin).hexdigest(),
+            "282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe",
+        )
+        self.assertIn("MIT License", (ROOT / "config/zellij/plugins/zjstatus.LICENSE").read_text())
+
+    def test_zellij_modes_are_inverted_chevrons_and_active_tab_matches_session_badge(self):
+        config = (ROOT / "config/zellij/config.kdl").read_text()
+        formats = dict(re.findall(r'^\s+(\w+)\s+"([^"]*)"', config, re.M))
+        for mode, accent in {
+            "normal": "blue", "locked": "magenta", "resize": "orange",
+            "pane": "orange", "tab": "orange", "scroll": "cyan",
+            "enter_search": "yellow", "search": "yellow", "rename_tab": "magenta",
+            "rename_pane": "magenta", "session": "magenta", "move": "orange",
+            "prompt": "orange", "tmux": "orange",
+        }.items():
+            with self.subTest(mode=mode):
+                self.assertTrue(formats[f"mode_{mode}"].startswith(
+                    f"#[fg=$surface,bg=${accent}]#[fg=$surface,bg=${accent},bold] ",
+                ))
+                self.assertTrue(formats[f"mode_{mode}"].endswith(
+                    f" #[fg=${accent},bg=$surface]",
+                ))
+                self.assertEqual(formats[f"mode_{mode}"].count(""), 2)
+        badge_style = "#[fg=$fg,bg=$overlay,bold]"
+        self.assertIn(badge_style, formats["format_left"])
+        self.assertIn(badge_style, formats["tab_active"])
+        self.assertNotIn("$blue", formats["tab_active"])
 
     def test_opencode_theme_has_complete_v2_tokens_and_hue_scales(self):
         theme = json.loads((ROOT / "config/opencode/themes/mountain.json").read_text())
