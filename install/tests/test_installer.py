@@ -6,6 +6,7 @@ import pty
 import re
 import select
 import shlex
+import shutil
 import stat
 import subprocess
 import sys
@@ -410,6 +411,46 @@ activate_desktop
             packages = (INSTALL / profile / "packages_pacman.txt").read_text().splitlines()
             self.assertNotIn("python", packages)
             self.assertNotIn("mountain.py", (INSTALL / profile / "install.sh").read_text())
+
+    def test_neovim_sign_column_matches_editor_background_after_theme_reload(self):
+        nvim = shutil.which("nvim")
+        if nvim is None:
+            self.skipTest("Neovim is not installed")
+        plugin = self.directory / "mountain"
+        colors = plugin / "vim/colors"
+        colors.mkdir(parents=True)
+        (colors / "mountain.vim").write_text('''
+highlight clear
+let g:colors_name = "mountain"
+highlight Normal guifg=#f0f0f0 guibg=#0f0f0f
+highlight SignColumn guifg=#4c4c4c guibg=#191919
+highlight link CursorLineSign SignColumn
+''')
+        script = self.directory / "gutter-test.lua"
+        script.write_text(f'''
+vim.opt.rtp:prepend({json.dumps(str(ROOT / "config/nvim"))})
+local theme = dofile({json.dumps(str(ROOT / "config/nvim/lua/plugins/theme.lua"))})
+theme.init({{ dir = {json.dumps(str(plugin))} }})
+local diagnostics = vim.deepcopy(vim.diagnostic.config())
+theme.config()
+for _ = 1, 2 do
+    local background = vim.api.nvim_get_hl(0, {{ name = "Normal", link = false }}).bg
+    for _, group in ipairs({{ "SignColumn", "CursorLineSign" }}) do
+        local highlight = vim.api.nvim_get_hl(0, {{ name = group, link = false }})
+        assert(highlight.bg == background, group .. " background does not match Normal")
+        assert(highlight.fg == 0x4c4c4c, group .. " foreground changed")
+    end
+    assert(vim.deep_equal(diagnostics, vim.diagnostic.config()), "Diagnostic options changed")
+    vim.cmd("colorscheme mountain")
+end
+vim.cmd("qa!")
+''')
+        result = subprocess.run(
+            [nvim, "--headless", "-u", "NONE", "-i", "NONE", "-n", "-l", str(script)],
+            cwd=self.directory, env=self.env, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=20,
+        )
+        self.assert_success(result)
 
     def test_zellij_theme_matches_waybar_and_lualine_surfaces_and_accent(self):
         theme = (ROOT / "config/zellij/themes/mountain.kdl").read_text()

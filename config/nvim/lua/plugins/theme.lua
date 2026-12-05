@@ -27,6 +27,7 @@ return {
             for group, color in pairs(colors) do
                 vim.api.nvim_set_hl(0, group, { fg = color })
             end
+            vim.api.nvim_set_hl(0, "SignColumn", { fg = palette.border, bg = palette.bg })
         end
         vim.api.nvim_create_autocmd("ColorScheme", {
             group = vim.api.nvim_create_augroup("MountainHighlights", { clear = true }),
