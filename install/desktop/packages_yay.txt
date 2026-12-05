@@ -1,1 +1,1 @@
-brave-bin
+# No AUR desktop packages.

@@ -9,6 +9,7 @@ bluez
 bluez-utils
 bluetui
 pavucontrol
+firefox
 noto-fonts-cjk
 ttf-cascadia-code-nerd
 ttf-firacode-nerd

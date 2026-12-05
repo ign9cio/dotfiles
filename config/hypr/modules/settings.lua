@@ -3,7 +3,7 @@ local settings = {
     -- Programs
     terminal    = "kitty",
     fileManager = "dolphin",
-    browser     = "brave",
+    browser     = "firefox",
 
     -- Modifiers
     mainMod = "SUPER",

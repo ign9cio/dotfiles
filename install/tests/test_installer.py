@@ -240,7 +240,13 @@ prepare_core
         result = self.run_installer("--desktop", "--dry-run")
         self.assert_success(result)
         self.assertIn("hyprland", result.stdout)
-        self.assertIn("brave-bin", result.stdout)
+        self.assertIn("firefox", result.stdout)
+        self.assertNotIn("brave", result.stdout)
+        self.assertNotIn("firefox", (INSTALL / "core/unnecessary_packages.txt").read_text().splitlines())
+        self.assertRegex(
+            (ROOT / "config/hypr/modules/settings.lua").read_text(), r'\bbrowser\s*=\s*"firefox"',
+        )
+        self.assertIn("firefox-workspace", (ROOT / "config/hypr/modules/window-rules.lua").read_text())
         self.assertNotIn("neovim", result.stdout)
         self.assertNotIn("systemctl", result.stdout)
         self.assertEqual(self.commands(), [])

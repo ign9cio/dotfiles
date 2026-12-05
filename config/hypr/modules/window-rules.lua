@@ -24,8 +24,8 @@ hl.window_rule({
 
 -- Auto move
 hl.window_rule({
-    name = "brave-workspace",
-    match = { class = "^(brave-browser)$" },
+    name = "firefox-workspace",
+    match = { class = "^(firefox)$" },
     workspace = "1",
 })
 hl.window_rule({
