@@ -1,15 +1,138 @@
 themes {
     mountain {
-        bg "#0f0f0f"
-        fg "#f0f0f0"
-        red "#ac8a8c"
-        green "#8aac8b"
-        blue "#8f8aac"
-        orange "#c6a679"
-        magenta "#ac8aac"
-        yellow "#aca98a"
-        cyan "#8aabac"
-        black "#262626"
-        white "#f0f0f0"
+        // Mountain (Fuji): match Waybar and lualine's surface and focus accent.
+        text_unselected {
+            base "#f0f0f0"
+            background "#191919"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        text_selected {
+            base "#f0f0f0"
+            background "#262626"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        // Dark text on lavender, like lualine's normal mode and Waybar's clock.
+        ribbon_selected {
+            base "#0f0f0f"
+            background "#8f8aac"
+            emphasis_0 "#0f0f0f"
+            emphasis_1 "#0f0f0f"
+            emphasis_2 "#0f0f0f"
+            emphasis_3 "#0f0f0f"
+        }
+        ribbon_unselected {
+            base "#a0a0a0"
+            background "#191919"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8f8aac"
+            emphasis_2 "#8aabac"
+            emphasis_3 "#ac8a8c"
+        }
+        ribbon_hover {
+            base "#f0f0f0"
+            background "#262626"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8f8aac"
+            emphasis_2 "#8aabac"
+            emphasis_3 "#ac8a8c"
+        }
+        table_title {
+            base "#8f8aac"
+            background "#191919"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        table_cell_selected {
+            base "#f0f0f0"
+            background "#262626"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        table_cell_unselected {
+            base "#f0f0f0"
+            background "#191919"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        list_selected {
+            base "#f0f0f0"
+            background "#262626"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        list_unselected {
+            base "#f0f0f0"
+            background "#191919"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        frame_unselected {
+            base "#4c4c4c"
+            background "#0f0f0f"
+            emphasis_0 "#767676"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        frame_selected {
+            base "#8f8aac"
+            background "#0f0f0f"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        frame_highlight {
+            base "#c6a679"
+            background "#0f0f0f"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        exit_code_success {
+            base "#8aac8b"
+            background "#0f0f0f"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#8aabac"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        exit_code_error {
+            base "#ac8a8c"
+            background "#0f0f0f"
+            emphasis_0 "#c6a679"
+            emphasis_1 "#aca98a"
+            emphasis_2 "#8f8aac"
+            emphasis_3 "#ac8aac"
+        }
+        multiplayer_user_colors {
+            player_1 "#8f8aac"
+            player_2 "#ac8aac"
+            player_3 "#8aac8b"
+            player_4 "#aca98a"
+            player_5 "#8aabac"
+            player_6 "#c6a679"
+            player_7 "#ac8a8c"
+            player_8 "#a0a0a0"
+            player_9 "#767676"
+            player_10 "#f0f0f0"
+        }
     }
 }

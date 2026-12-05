@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import pty
+import re
 import select
 import shlex
 import stat
@@ -408,6 +409,37 @@ activate_desktop
             packages = (INSTALL / profile / "packages_pacman.txt").read_text().splitlines()
             self.assertNotIn("python", packages)
             self.assertNotIn("mountain.py", (INSTALL / profile / "install.sh").read_text())
+
+    def test_zellij_theme_matches_waybar_and_lualine_surfaces_and_accent(self):
+        theme = (ROOT / "config/zellij/themes/mountain.kdl").read_text()
+        components = {
+            name: dict(re.findall(r'(\w+)\s+"(#[0-9a-f]{6})"', body))
+            for name, body in re.findall(r'(\w+)\s*\{([^{}]*)\}', theme)
+        }
+        waybar = dict(re.findall(
+            r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
+            (ROOT / "config/waybar/styles/themes/mountain.css").read_text(),
+        ))
+        lualine = dict(re.findall(
+            r'(\w+)\s*=\s*"(#[0-9a-f]{6})"',
+            (ROOT / "config/nvim/lua/mountain_palette.lua").read_text(),
+        ))
+        for name in ("text_unselected", "ribbon_unselected"):
+            with self.subTest(component=name):
+                self.assertEqual(components[name]["background"], waybar["surface"])
+                self.assertEqual(components[name]["background"], lualine["surface"])
+        for name, attribute in (
+            ("ribbon_selected", "background"),
+            ("text_unselected", "emphasis_2"),
+            ("frame_selected", "base"),
+        ):
+            with self.subTest(component=name, attribute=attribute):
+                self.assertEqual(components[name][attribute], waybar["blue"])
+                self.assertEqual(components[name][attribute], lualine["blue"])
+        self.assertEqual(components["ribbon_selected"]["base"], lualine["bg"])
+        self.assertEqual(components["ribbon_hover"]["background"], lualine["overlay"])
+        self.assertEqual(components["exit_code_success"]["base"], lualine["green"])
+        self.assertEqual(components["exit_code_error"]["base"], lualine["red"])
 
     def test_opencode_theme_has_complete_v2_tokens_and_hue_scales(self):
         theme = json.loads((ROOT / "config/opencode/themes/mountain.json").read_text())
