@@ -1,7 +1,10 @@
 /* Mountain (Fuji). The underlying GTK 3 theme is Mountain's official port. */
 @define-color accent_color #8f8aac;
-@define-color accent_fg_color #0f0f0f;
-@define-color accent_bg_color #8f8aac;
+@define-color accent_fg_color #f0f0f0;
+@define-color accent_bg_color #262626;
+@define-color button_bg_color #262626;
+@define-color button_hover_bg_color #393939;
+@define-color button_active_bg_color #4c4c4c;
 @define-color window_bg_color #0f0f0f;
 @define-color window_fg_color #f0f0f0;
 @define-color headerbar_bg_color #191919;
@@ -20,12 +23,15 @@
 @define-color theme_fg_color #f0f0f0;
 @define-color theme_base_color #0f0f0f;
 @define-color theme_text_color #f0f0f0;
-@define-color theme_selected_bg_color #8f8aac;
-@define-color theme_selected_fg_color #0f0f0f;
+@define-color theme_selected_bg_color #262626;
+@define-color theme_selected_fg_color #f0f0f0;
+@define-color theme_unfocused_selected_bg_color #262626;
+@define-color theme_unfocused_selected_fg_color #f0f0f0;
 @define-color insensitive_fg_color #767676;
 @define-color borders #262626;
 @define-color warning_color #aca98a;
 @define-color error_color #ac8a8c;
 @define-color success_color #8aac8b;
 
+@import "mountain-widgets.css";
 @import "thunar.css";

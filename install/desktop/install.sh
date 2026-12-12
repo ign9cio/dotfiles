@@ -50,6 +50,7 @@ link_desktop_configs() {
         for config in gtk.css settings.ini; do
             create_symlink "$DOTFILES_REPO/config/gtk-$version/$config" "$CONFIG_DIR/gtk-$version/$config"
         done
+        create_symlink "$DOTFILES_REPO/config/gtk/mountain-widgets.css" "$CONFIG_DIR/gtk-$version/mountain-widgets.css"
     done
     create_symlink "$DOTFILES_REPO/config/gtk-3.0/thunar.css" "$CONFIG_DIR/gtk-3.0/thunar.css"
     if [[ -d "$CONFIG_DIR/qtengine" ]]; then

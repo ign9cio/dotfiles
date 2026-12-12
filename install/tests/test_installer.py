@@ -86,6 +86,114 @@ elif name == "curl":
 '''
 
 
+GTK_PROBE = r'''
+#include <gtk/gtk.h>
+#include <math.h>
+
+static int errors;
+
+static void parsing_error(GtkCssProvider *provider, GtkCssSection *section, GError *error, void *data) {
+    g_printerr("%s\n", error->message);
+    errors++;
+}
+
+static void check(GtkWidget *widget, GtkStateFlags state, const char *foreground, const char *background) {
+    GtkStyleContext *context = gtk_widget_get_style_context(widget);
+    GdkRGBA fg, bg, expected_fg, expected_bg;
+#if GTK_MAJOR_VERSION == 3
+    gtk_style_context_get_color(context, state, &fg);
+    gtk_style_context_get_background_color(context, state, &bg);
+#else
+    gtk_style_context_save(context);
+    gtk_style_context_set_state(context, state);
+    gtk_style_context_get_color(context, &fg);
+    GtkSnapshot *snapshot = gtk_snapshot_new();
+    gtk_snapshot_render_background(snapshot, context, 0, 0, 40, 40);
+    GskRenderNode *node = gtk_snapshot_free_to_node(snapshot);
+    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 40, 40);
+    cairo_t *cr = cairo_create(surface);
+    if (node) { gsk_render_node_draw(node, cr); gsk_render_node_unref(node); }
+    cairo_destroy(cr);
+    cairo_surface_flush(surface);
+    guint32 pixel = ((guint32 *)cairo_image_surface_get_data(surface))[20 * 40 + 20];
+    bg.red = ((pixel >> 16) & 255) / 255.0;
+    bg.green = ((pixel >> 8) & 255) / 255.0;
+    bg.blue = (pixel & 255) / 255.0;
+    bg.alpha = (pixel >> 24) / 255.0;
+    cairo_surface_destroy(surface);
+    gtk_style_context_restore(context);
+#endif
+    g_assert_true(gdk_rgba_parse(&expected_fg, foreground));
+    g_assert_true(gdk_rgba_parse(&expected_bg, background));
+    g_assert_cmpfloat_with_epsilon(fg.red, expected_fg.red, 0.001);
+    g_assert_cmpfloat_with_epsilon(fg.green, expected_fg.green, 0.001);
+    g_assert_cmpfloat_with_epsilon(fg.blue, expected_fg.blue, 0.001);
+    g_assert_cmpfloat_with_epsilon(fg.alpha, expected_fg.alpha, 0.001);
+    g_assert_cmpfloat_with_epsilon(bg.red, expected_bg.red, 0.001);
+    g_assert_cmpfloat_with_epsilon(bg.green, expected_bg.green, 0.001);
+    g_assert_cmpfloat_with_epsilon(bg.blue, expected_bg.blue, 0.001);
+    g_assert_cmpfloat_with_epsilon(bg.alpha, expected_bg.alpha, 0.001);
+}
+
+int main(int argc, char **argv) {
+#if GTK_MAJOR_VERSION == 3
+    if (!gtk_init_check(&argc, &argv)) return 77;
+#else
+    if (!gtk_init_check()) return 77;
+#endif
+    g_object_set(gtk_settings_get_default(), "gtk-enable-animations", FALSE, NULL);
+    GtkCssProvider *provider = gtk_css_provider_new();
+    g_signal_connect(provider, "parsing-error", G_CALLBACK(parsing_error), NULL);
+#if GTK_MAJOR_VERSION == 3
+    gtk_css_provider_load_from_path(provider, argv[1], NULL);
+#else
+    gtk_css_provider_load_from_path(provider, argv[1]);
+#endif
+    g_assert_cmpint(errors, ==, 0);
+#if GTK_MAJOR_VERSION == 3
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+        GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+    GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+#else
+    gtk_style_context_add_provider_for_display(gdk_display_get_default(),
+        GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
+    GtkWidget *window = gtk_window_new();
+#endif
+    check(window, 0, "#f0f0f0", "#0f0f0f");
+    GtkWidget *button = gtk_button_new_with_label("Cancel");
+    check(button, 0, "#f0f0f0", "#262626");
+    check(button, GTK_STATE_FLAG_PRELIGHT, "#f0f0f0", "#393939");
+    check(button, GTK_STATE_FLAG_CHECKED, "#f0f0f0", "#393939");
+    check(button, GTK_STATE_FLAG_ACTIVE, "#f0f0f0", "#4c4c4c");
+    check(button, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#191919");
+    GtkStyleContext *context = gtk_widget_get_style_context(button);
+    gtk_style_context_add_class(context, "suggested-action");
+    check(button, 0, "#f0f0f0", "#262626");
+    check(button, GTK_STATE_FLAG_PRELIGHT, "#f0f0f0", "#393939");
+    check(button, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#191919");
+    gtk_style_context_remove_class(context, "suggested-action");
+    gtk_style_context_add_class(context, "destructive-action");
+    check(button, 0, "#ac8a8c", "#262626");
+    GtkWidget *tree = gtk_tree_view_new(), *row = gtk_list_box_row_new();
+    GtkStateFlags states[] = {GTK_STATE_FLAG_SELECTED,
+        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_FOCUSED,
+        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_BACKDROP,
+        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_PRELIGHT};
+    for (unsigned i = 0; i < G_N_ELEMENTS(states); i++) {
+        check(tree, states[i], "#f0f0f0", "#262626");
+        check(row, states[i], "#f0f0f0", "#262626");
+    }
+    GtkWidget *toggle = gtk_switch_new();
+    check(toggle, GTK_STATE_FLAG_CHECKED, "#8f8aac", "#393939");
+    GtkWidget *entry = gtk_entry_new();
+    check(entry, 0, "#f0f0f0", "#0f0f0f");
+    check(entry, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#0f0f0f");
+    g_print("PASS: GTK %d widget colors, selections, and disabled controls\n", GTK_MAJOR_VERSION);
+    return 0;
+}
+'''
+
+
 class InstallerTests(unittest.TestCase):
     def setUp(self):
         base = "/tmp/opencode" if Path("/tmp/opencode").is_dir() else None
@@ -310,6 +418,10 @@ link_desktop_configs
                 self.assertEqual(
                     (self.config / f"gtk-{version}" / name).resolve(), ROOT / f"config/gtk-{version}" / name,
                 )
+            self.assertEqual(
+                (self.config / f"gtk-{version}/mountain-widgets.css").resolve(),
+                ROOT / "config/gtk/mountain-widgets.css",
+            )
         self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
         self.assertEqual((qt / "generated-data").read_text(), "keep")
         for profile in profiles:
@@ -323,6 +435,89 @@ link_desktop_configs
         self.assertEqual((self.data / "themes/Mountain").resolve(), self.cache / "gtk")
         self.assertEqual((self.data / "icons/Mountain").resolve(), self.cache / "icons")
         self.assertEqual(list(self.home.rglob("*.bak.*")), [])
+
+    def test_gtk_versions_share_widget_rules_and_readable_selection_colors(self):
+        for version in ("3.0", "4.0"):
+            css = (ROOT / f"config/gtk-{version}/gtk.css").read_text()
+            colors = dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-f]{6});", css))
+            self.assertEqual(colors["accent_color"], "#8f8aac")
+            for name in ("accent_bg_color", "theme_selected_bg_color", "theme_unfocused_selected_bg_color"):
+                self.assertEqual(colors[name], "#262626")
+            for name in ("accent_fg_color", "theme_selected_fg_color", "theme_unfocused_selected_fg_color"):
+                self.assertEqual(colors[name], "#f0f0f0")
+            self.assertIn('@import "mountain-widgets.css";', css)
+            if version == "4.0":
+                self.assertIn("--accent-bg-color: #262626;", css)
+                self.assertIn("--accent-fg-color: #f0f0f0;", css)
+        widgets = (ROOT / "config/gtk/mountain-widgets.css").read_text()
+        widgets = re.sub(r"/\*.*?\*/", "", widgets, flags=re.S)
+        for selector in (".view:selected", "row:selected", "selection", "menuitem:hover",
+                         "modelbutton:hover"):
+            with self.subTest(selector=selector):
+                rule = next(body for selectors, body in re.findall(r"([^{}]+)\{([^{}]+)\}", widgets)
+                            if selector in [item.strip() for item in selectors.split(",")])
+                self.assertIn("background-color: @theme_selected_bg_color;", rule)
+                self.assertIn("color: @theme_selected_fg_color;", rule)
+        colored_fills = {
+            selector.strip()
+            for selectors, rule in re.findall(r"([^{}]+)\{([^{}]+)\}", widgets)
+            if "background-color: @accent_color;" in rule
+            for selector in selectors.split(",")
+        }
+        self.assertEqual(colored_fills, {
+            "switch:checked slider", "progressbar progress", "scale highlight",
+            "scale slider:active", "scrollbar slider:active",
+        })
+        thunar = (ROOT / "config/gtk-3.0/thunar.css").read_text()
+        for selectors, rule in re.findall(r"([^{}]+)\{([^{}]+)\}", thunar):
+            if ":selected" in selectors.replace(":not(:selected)", ""):
+                self.assertIn("@theme_selected_bg_color", rule)
+                self.assertIn("@theme_selected_fg_color", rule)
+
+    def test_gtk_control_icons_follow_icon_theme_defaults(self):
+        widgets = (ROOT / "config/gtk/mountain-widgets.css").read_text()
+        widgets = re.sub(r"/\*.*?\*/", "", widgets, flags=re.S)
+        self.assertNotIn("-gtk-icon-style:", widgets)
+        for version in ("3.0", "4.0"):
+            settings = (ROOT / f"config/gtk-{version}/settings.ini").read_text()
+            self.assertIn("gtk-icon-theme-name=Mountain", settings)
+
+    def test_gtk_widget_colors_render_with_native_toolkits(self):
+        compiler, pkg_config = shutil.which("cc"), shutil.which("pkg-config")
+        if not compiler or not pkg_config:
+            self.skipTest("GTK development tools are not installed")
+        source = self.directory / "gtk-colors.c"
+        source.write_text(GTK_PROBE)
+        tested = []
+        for version, package in (("3.0", "gtk+-3.0"), ("4.0", "gtk4")):
+            if subprocess.run([pkg_config, "--exists", package]).returncode:
+                continue
+            with self.subTest(version=version):
+                config = self.config / f"gtk-{version}"
+                config.mkdir(parents=True)
+                (config / "gtk.css").symlink_to(ROOT / f"config/gtk-{version}/gtk.css")
+                (config / "mountain-widgets.css").symlink_to(ROOT / "config/gtk/mountain-widgets.css")
+                if version == "3.0":
+                    (config / "thunar.css").symlink_to(ROOT / "config/gtk-3.0/thunar.css")
+                flags = shlex.split(subprocess.check_output(
+                    [pkg_config, "--cflags", "--libs", package], text=True,
+                ))
+                executable = self.directory / f"gtk-{version}-colors"
+                self.assert_success(subprocess.run(
+                    [compiler, "-Wno-deprecated-declarations", str(source), "-o", str(executable), *flags],
+                    capture_output=True, text=True, timeout=30,
+                ))
+                result = subprocess.run(
+                    [str(executable), str(config / "gtk.css")],
+                    env={**self.env, "GTK_THEME": "Adwaita:dark"}, cwd=self.directory,
+                    capture_output=True, text=True, timeout=20,
+                )
+                if result.returncode == 77:
+                    continue
+                self.assert_success(result)
+                tested.append(version)
+        if not tested:
+            self.skipTest("No GTK development libraries or graphical display available")
 
     def test_firefox_selection_colors_cover_modern_and_legacy_chrome_widgets(self):
         chrome = (ROOT / "config/firefox/mountain-chrome.css").read_text()
