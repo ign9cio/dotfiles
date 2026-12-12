@@ -1,13 +1,17 @@
 {
-	"custom/power": {
-		"format": "󰐥",
-		"menu": "on-click",
-		"menu-file": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/power-menu.ui\"",
-		"menu-actions": {
-			"logout": "hyprctl dispatch 'hl.dsp.exit()'",
-			"reboot": "systemctl reboot",
-			"shutdown": "systemctl poweroff"
-		},
-		"tooltip-format": "Power Menu"
+	"custom/suspend": {
+		"format": "󰤄",
+		"tooltip-format": "Suspend",
+		"on-click": "systemctl suspend"
+	},
+	"custom/reboot": {
+		"format": "󰜉",
+		"tooltip-format": "Reboot",
+		"on-click": "systemctl reboot"
+	},
+	"custom/poweroff": {
+		"format": "󰤆",
+		"tooltip-format": "Power off",
+		"on-click": "systemctl poweroff"
 	}
 }

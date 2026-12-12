@@ -18,23 +18,22 @@ window#waybar > box {
 }
 
 /* Rounded groups with fixed padding instead of decorative separator modules. */
-#custom-user,
 #workspaces,
 #mpris,
 #audio,
 #connectivity,
 #battery,
 #clock,
-#custom-power {
+#power {
 	background-color: @surface;
 	border-radius: 8px;
 }
 
-#custom-user,
-#custom-power {
+#power label {
 	min-width: 40px;
 	min-height: 34px;
 	font-size: 18px;
+	border-radius: 8px;
 }
 
 #workspaces {
@@ -106,13 +105,12 @@ window#waybar > box {
 	border-radius: 0 8px 8px 0;
 }
 
-#custom-user:hover,
 #mpris:hover,
 #pulseaudio:hover,
 #bluetooth:hover,
 #network:hover,
 #clock:hover,
-#custom-power:hover {
+#power label:hover {
 	background-color: @overlay;
 }
 
@@ -138,21 +136,20 @@ window#waybar > box {
 	color: @charging;
 }
 
-menu#power-menu {
-	padding: 4px;
-	background-color: @surface;
-	border: 1px solid @overlay;
-	border-radius: 8px;
-	color: @text;
+#custom-user {
+	color: @cyan;
 }
 
-menu#power-menu menuitem {
-	padding: 8px 12px;
-	border-radius: 6px;
+#custom-suspend {
+	color: @yellow;
 }
 
-menu#power-menu menuitem:hover {
-	background-color: @overlay;
+#custom-reboot {
+	color: @accent;
+}
+
+#custom-poweroff {
+	color: @critical;
 }
 
 tooltip {

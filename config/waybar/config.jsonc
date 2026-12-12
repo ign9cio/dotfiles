@@ -13,7 +13,6 @@
 	],
 
 	"modules-left": [
-		"custom/user",
 		"hyprland/workspaces",
 		"mpris"
 	],
@@ -23,7 +22,7 @@
 		"group/connectivity",
 		"battery",
 		"clock",
-		"custom/power"
+		"group/power"
 	],
 
 	"group/audio": {
@@ -33,5 +32,13 @@
 	"group/connectivity": {
 		"orientation": "horizontal",
 		"modules": ["bluetooth", "network"]
+	},
+	"group/power": {
+		"orientation": "horizontal",
+		"modules": ["custom/user", "custom/suspend", "custom/reboot", "custom/poweroff"],
+		"drawer": {
+			"transition-duration": 250,
+			"transition-left-to-right": false
+		}
 	}
 }
