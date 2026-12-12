@@ -144,13 +144,13 @@ window#waybar > box {
 	color: @subtle;
 }
 
-#network.disconnected,
-#battery.warning:not(.charging):not(.plugged) {
+#network.disconnected {
 	color: @warning;
 }
 
+#battery.warning:not(.charging):not(.plugged),
 #battery.critical:not(.charging):not(.plugged) {
-	color: @critical;
+	color: @red;
 }
 
 #battery.charging {
