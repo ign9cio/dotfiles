@@ -1,1 +1,1 @@
-# No AUR desktop packages.
+wlctl-bin

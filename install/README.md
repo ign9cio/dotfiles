@@ -60,8 +60,9 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - OpenCode is pinned to the tested V2 version in `core/packages_npm.txt`. Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- Core setup and package manifests live in `core/`, parallel to `desktop/`.
-  The legacy `core/unnecessary_packages.txt` list is retained but is not used to remove packages.
+- The desktop profile installs wlctl, Bluetui, and Wiremix for Waybar's network,
+  Bluetooth, and audio controls. It then removes any installed packages listed
+  in `desktop/unnecessary_packages.txt`.
 - Service activation needs both systemd and a user manager. Preparation can run
   without them. Run from your user login session, not a root shell.
 

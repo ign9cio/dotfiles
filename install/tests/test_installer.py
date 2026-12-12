@@ -39,6 +39,9 @@ if name == "sudo":
     if not target.is_file():
         sys.exit("Refusing to execute an unmocked privileged command: " + args[0])
     os.execv(str(target), args)
+elif name == "pacman" and args[:2] == ["-Q", "--"]:
+    installed = json.loads(os.environ.get("MOCK_INSTALLED_PACKAGES", "[]"))
+    sys.exit(0 if args[2] in installed else 1)
 elif name == "opencode":
     if args == ["--version"]:
         print("opencode v2.2.7")
@@ -297,12 +300,12 @@ source "$INSTALL_DIR/desktop/install.sh"
         self.assertNotIn("tailscale curl jq", result.stdout)
         self.assertNotIn("tailscale serve", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
+        self.assertNotIn("pacman -R ", result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_core_setup_and_manifests_live_in_core_directory(self):
-        for name in ("install.sh", "packages_pacman.txt", "packages_yay.txt",
-                     "packages_npm.txt", "unnecessary_packages.txt"):
+        for name in ("install.sh", "packages_pacman.txt", "packages_yay.txt", "packages_npm.txt"):
             with self.subTest(name=name):
                 self.assertTrue((INSTALL / "core" / name).is_file())
         for name in ("core.sh", "packages_pacman.txt", "packages_yay.txt",
@@ -352,8 +355,9 @@ prepare_core
         self.assert_success(result)
         self.assertIn("hyprland", result.stdout)
         self.assertIn("firefox", result.stdout)
+        self.assertIn("pacman -R --noconfirm -- network-manager-applet nm-connection-editor pavucontrol", result.stdout)
         self.assertNotIn("brave", result.stdout)
-        self.assertNotIn("firefox", (INSTALL / "core/unnecessary_packages.txt").read_text().splitlines())
+        self.assertNotIn("firefox", (INSTALL / "desktop/unnecessary_packages.txt").read_text().splitlines())
         self.assertRegex(
             (ROOT / "config/hypr/modules/settings.lua").read_text(), r'\bbrowser\s*=\s*"firefox"',
         )
@@ -362,6 +366,21 @@ prepare_core
         self.assertNotIn("systemctl", result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_desktop_removes_only_installed_superseded_controls(self):
+        self.cached_ports()
+        (self.bin / "yay").symlink_to(self.bin / "mock.py")
+        self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(
+            ["networkmanager", "wireplumber", "nm-connection-editor", "pavucontrol"],
+        )
+        self.assert_success(self.run_installer("--desktop"))
+        self.env["MOCK_INSTALLED_PACKAGES"] = "[]"
+        self.assert_success(self.run_installer("--desktop"))
+
+        commands = self.commands()
+        removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol"]
+        self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
+        self.assertLess(commands.index(["yay", "-S", "--needed", "--noconfirm", "wlctl-bin"]), commands.index(removal))
 
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
@@ -392,6 +411,8 @@ prepare_core
         self.cached_ports()
         qt = self.config / "qtengine"
         qt.mkdir(parents=True)
+        legacy_menu = self.config / "menu"
+        legacy_menu.symlink_to(ROOT / "config/menu")
         (qt / "config.json").write_text('{"local": "replaced by managed configuration"}')
         (qt / "generated-data").write_text("keep")
         profiles = (
@@ -424,6 +445,8 @@ link_desktop_configs
             )
         self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
         self.assertEqual((qt / "generated-data").read_text(), "keep")
+        self.assertFalse(legacy_menu.exists())
+        self.assertFalse(legacy_menu.is_symlink())
         for profile in profiles:
             self.assertEqual((profile / "user.js").resolve(), ROOT / "config/firefox/user.js")
             for name in ("userChrome.css", "userContent.css", "mountain-chrome.css"):
@@ -580,6 +603,7 @@ link_desktop_configs
     def test_desktop_leaves_excluded_apps_untouched(self):
         self.cached_ports()
         names = (
+            "menu/local",
             "Code - OSS/User/settings.json", "Code/User/settings.json", "VSCodium/User/settings.json",
             "zed/settings.json", "cava/config", "fuzzel/fuzzel.ini",
             "BetterDiscord/themes/custom.theme.css", "Vencord/settings/settings.json",

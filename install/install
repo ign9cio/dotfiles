@@ -21,6 +21,7 @@ Selectors are independent and can be combined; --desktop does not imply --core.
 Install / prepare:
   --core                 CLI tools (including OpenCode), shell and editor configs
   --desktop              Hyprland, graphical apps, desktop configs and wallpapers
+                         Removes packages listed in install/desktop/unnecessary_packages.txt
   --service NAME         Prepare an optional service (repeatable)
   --service all          Prepare every service below; does not imply --desktop
 
@@ -31,7 +32,7 @@ Optional services:
 
 Execution:
   --activate             Enable/start selected services and desktop integrations
-                         Without this flag, only packages/configs are installed
+                         Without this flag, only packages/configs are prepared
   --dry-run              Print the plan without changing files, packages or services
   --help, -h             Show this full help
 

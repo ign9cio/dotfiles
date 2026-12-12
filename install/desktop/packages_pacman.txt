@@ -8,7 +8,9 @@ libnotify
 bluez
 bluez-utils
 bluetui
-pavucontrol
+pipewire-pulse
+wireplumber
+wiremix
 firefox
 noto-fonts-cjk
 ttf-cascadia-code-nerd

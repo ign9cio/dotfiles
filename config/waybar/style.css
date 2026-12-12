@@ -138,6 +138,23 @@ window#waybar > box {
 	color: @charging;
 }
 
+menu#power-menu {
+	padding: 4px;
+	background-color: @surface;
+	border: 1px solid @overlay;
+	border-radius: 8px;
+	color: @text;
+}
+
+menu#power-menu menuitem {
+	padding: 8px 12px;
+	border-radius: 6px;
+}
+
+menu#power-menu menuitem:hover {
+	background-color: @overlay;
+}
+
 tooltip {
 	background-color: @surface;
 	border: 1px solid @overlay;

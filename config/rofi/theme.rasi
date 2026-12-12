@@ -130,23 +130,6 @@ element-icon {
     padding: 0 12px 0 0;
 }
 
-mode-switcher {
-    background-color: transparent;
-    spacing: @spacing;
-}
-
-button {
-    background-color: transparent;
-    border-radius: 0;
-    padding: 8px 12px;
-    text-color: @muted;
-}
-
-button selected {
-    background-color: @selected;
-    text-color: @cyan;
-}
-
 message {
     background-color: @background-alt;
     border-radius: 0;

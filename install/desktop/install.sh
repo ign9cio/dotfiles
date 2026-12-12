@@ -16,6 +16,22 @@ prepare_desktop() {
         run_cmd mkdir -p "$HOME/wallpapers"
         run_cmd cp -rn -- "$DOTFILES_REPO/wallpapers/." "$HOME/wallpapers/"
     fi
+    remove_unnecessary_desktop_packages
+}
+
+remove_unnecessary_desktop_packages() {
+    local package
+    local -a targets=()
+    read_packages "$INSTALL_DIR/desktop/unnecessary_packages.txt"
+    for package in "${PACKAGES[@]}"; do
+        if "$DRY_RUN" || pacman -Q -- "$package" >/dev/null 2>&1; then
+            targets+=("$package")
+        fi
+    done
+    if (( ${#targets[@]} )); then
+        log "Remove listed desktop controls if installed."
+        run_cmd sudo pacman -R --noconfirm -- "${targets[@]}"
+    fi
 }
 
 install_mountain_ports() {
@@ -42,9 +58,13 @@ install_mountain_ports() {
 
 link_desktop_configs() {
     local config version profile legacy_content
-    for config in kitty rofi hypr waybar dunst scripts menu; do
+    local legacy_menu="$CONFIG_DIR/menu"
+    for config in kitty rofi hypr waybar dunst scripts; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
     done
+    if [[ -L "$legacy_menu" && "$(readlink -- "$legacy_menu")" == "$DOTFILES_REPO/config/menu" ]]; then
+        run_cmd rm -- "$legacy_menu"
+    fi
     install_mountain_ports
     for version in 3.0 4.0; do
         for config in gtk.css settings.ini; do

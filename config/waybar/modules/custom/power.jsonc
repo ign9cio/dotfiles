@@ -1,7 +1,13 @@
 {
 	"custom/power": {
 		"format": "󰐥",
-		"on-click": "rofi -show menu -modes \"menu:$HOME/.config/menu/main power\"",
+		"menu": "on-click",
+		"menu-file": "\"${XDG_CONFIG_HOME:-$HOME/.config}/waybar/power-menu.ui\"",
+		"menu-actions": {
+			"logout": "hyprctl dispatch 'hl.dsp.exit()'",
+			"reboot": "systemctl reboot",
+			"shutdown": "systemctl poweroff"
+		},
 		"tooltip-format": "Power Menu"
 	}
 }

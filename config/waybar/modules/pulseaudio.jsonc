@@ -11,7 +11,7 @@
 			"headset-muted": "󰋐"
 		},
 		"on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-		"on-click-right": "pavucontrol",
+		"on-click-right": "kitty --class wiremix --title 'Audio Output' wiremix --tab output",
 		"scroll-step": 5,
 		"max-volume": 100,
 		"smooth-scrolling-threshold": 1.0,
@@ -24,7 +24,7 @@
 		"format-source": "󰍬 {volume}%",
 		"format-source-muted": "󰍭 Muted",
 		"on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
-		"on-click-right": "pavucontrol",
+		"on-click-right": "kitty --class wiremix --title Microphone wiremix --tab input",
 		"scroll-step": 5,
 		"max-volume": 100,
 		"smooth-scrolling-threshold": 1.0,

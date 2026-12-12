@@ -92,18 +92,13 @@ hl.window_rule({
     no_focus = true,
 })
 
--- more floating
+-- Waybar's terminal controls
 hl.window_rule({
-    name = "nmgui-float",
-    match = { class = "^(com.network.manager)$" },
+    name = "desktop-controls-float",
+    match = { class = "^(wlctl|bluetui|wiremix)$" },
     float = true,
-    size = "480 720",
-})
-hl.window_rule({
-    name = "pavucontrol-float",
-    match = { class = "^(org.pulseaudio.pavucontrol)$" },
-    float = true,
-    size = "720 480",
+    center = true,
+    size = "820 520",
 })
 
 -- Scratchpad windows open from the top and close back up (drawer)
