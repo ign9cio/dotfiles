@@ -25,6 +25,5 @@
 /* States */
 @define-color warning       @yellow;
 @define-color critical      @red;
-@define-color charging      @green;
 @define-color hover-bg      @overlay;
 @define-color hover-fg      @subtle;

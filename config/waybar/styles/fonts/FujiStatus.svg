@@ -179,7 +179,7 @@
       <use xlink:href="#battery" x="600"/>
       <use xlink:href="#battery" x="800"/>
       <path d="M246 112H314V140H246Z M446 87H514V140H446Z M646 61H714V140H646Z M846 34H914V140H846Z"/>
-      <use xlink:href="#charging" x="954" fill="#8aac8b"/>
+      <use xlink:href="#charging" x="954"/>
       <use xlink:href="#plugged" x="1154"/>
       <use xlink:href="#power-saver" x="1400" fill="#8aac8b"/>
       <use xlink:href="#balanced" x="1600" fill="#aca98a"/>

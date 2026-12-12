@@ -224,8 +224,14 @@ window#waybar > box {
 	color: @red;
 }
 
-#battery.charging {
-	color: @charging;
+@keyframes battery-blink {
+	50% { opacity: 1; }
+	60% { opacity: 0.15; }
+	90% { opacity: 0.15; }
+}
+
+#battery.icon.critical:not(.charging):not(.plugged) {
+	animation: battery-blink 1s linear infinite;
 }
 
 tooltip {
