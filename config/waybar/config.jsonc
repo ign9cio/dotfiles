@@ -14,7 +14,8 @@
 	"modules-left": ["hyprland/workspaces"],
 	"modules-right": [
 		"tray",
-		"group/audio",
+		"group/audio#output",
+		"group/audio#input",
 		"group/connectivity",
 		"battery",
 		"clock#date",
@@ -22,9 +23,15 @@
 		"power-profiles-daemon"
 	],
 
-	"group/audio": {
+	"group/audio#output": {
 		"orientation": "horizontal",
-		"modules": ["pulseaudio#output", "pulseaudio#input"]
+		"modules": ["pulseaudio#output", "pulseaudio#output-level"],
+		"drawer": { "transition-duration": 150 }
+	},
+	"group/audio#input": {
+		"orientation": "horizontal",
+		"modules": ["pulseaudio#input", "pulseaudio#input-level"],
+		"drawer": { "transition-duration": 150 }
 	},
 	"group/connectivity": {
 		"orientation": "horizontal",
