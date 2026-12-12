@@ -28,11 +28,55 @@ window#waybar > box {
 	background-image: linear-gradient(106deg, transparent 7px, @base 8px);
 }
 
-#workspaces {
-	padding-left: 70px;
-	background: url("styles/fuji.svg") no-repeat left center;
-	background-size: auto 100%;
+/* Each print's sky sits behind the shared First light silhouette. */
+#custom-fuji,
+#custom-fuji label {
+	min-width: 70px;
+	min-height: 28px;
+	background-repeat: no-repeat;
 }
+
+#custom-fuji {
+	color: @red;
+	background-image: -gtk-recolor(url("styles/fuji/sun-symbolic.svg"));
+	background-size: 16px 16px;
+	background-position: 15px 3px;
+}
+
+#custom-fuji label {
+	color: @blue;
+	background-image: -gtk-recolor(url("styles/fuji/mountain-symbolic.svg"));
+	background-size: 70px 28px;
+	background-position: center;
+	-gtk-icon-palette: success @text, warning #4c4c4c, error @overlay;
+}
+
+#custom-fuji.view-2 { color: @cyan; background-position: 40px 4px; }
+#custom-fuji.view-2 label { color: #638486; }
+#custom-fuji.view-3 { color: @orange; background-position: 43px 3px; }
+#custom-fuji.view-3 label { color: #ad7669; }
+#custom-fuji.view-4 { background-image: none; }
+#custom-fuji.view-4 label { color: #7683a6; }
+#custom-fuji.view-5,
+#custom-fuji.view-winter {
+	background-image: -gtk-recolor(url("styles/fuji/moon-symbolic.svg"));
+	background-size: 14px 14px;
+}
+#custom-fuji.view-5 { color: @moonlight; background-position: 14px 0; }
+#custom-fuji.view-5 label { color: #8790ae; }
+#custom-fuji.view-spring { color: #d39fa9; background-position: 12px 3px; }
+#custom-fuji.view-spring label { color: @red; }
+#custom-fuji.view-summer { color: @green; background-position: 42px 2px; }
+#custom-fuji.view-summer label { color: #668b7e; }
+#custom-fuji.view-autumn { color: @orange; background-position: 40px 6px; }
+#custom-fuji.view-autumn label { color: #b07261; }
+#custom-fuji.view-winter { color: #c9d5e5; background-position: 12px 1px; }
+#custom-fuji.view-winter label { color: #8196b5; }
+
+/* GTK's three symbolic colors shade the snowcap, shadow and foothills. */
+#custom-fuji.mist label { -gtk-icon-palette: success #e5e7e8, warning #80828c, error #46474f; }
+#custom-fuji.rain label { -gtk-icon-palette: success #bfc6dd, warning #414764, error #222538; }
+#custom-fuji.snow label { -gtk-icon-palette: success #ffffff, warning #a7afc5, error #757e95; }
 
 /* Overlap the angled ends by 2px for a 34px pitch with 28px square faces. */
 #workspaces button,
@@ -83,17 +127,30 @@ window#waybar > box {
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#workspaces button.visible,
-#workspaces button.active,
 #clock.time {
 	background-image: linear-gradient(106deg, transparent 7px, @accent 8px,
 		@accent calc(100% - 8px), transparent calc(100% - 7px));
 	color: @base;
 }
 
+/* Waybar exposes workspace names as classes, even on split outputs. */
+#workspaces button.visible,
+#workspaces button.active,
 #workspaces button.urgent {
-	background-image: linear-gradient(106deg, transparent 7px, @critical 8px,
-		@critical calc(100% - 8px), transparent calc(100% - 7px));
+	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
+		currentColor calc(100% - 8px), transparent calc(100% - 7px));
+	color: @accent;
+}
+
+#workspaces button.visible.ws-1, #workspaces button.active.ws-1 { color: @red; }
+#workspaces button.visible.ws-2, #workspaces button.active.ws-2 { color: @cyan; }
+#workspaces button.visible.ws-3, #workspaces button.active.ws-3 { color: @orange; }
+#workspaces button.visible.ws-5, #workspaces button.active.ws-5 { color: @moonlight; }
+#workspaces button.urgent:not(.active) { color: @critical; }
+
+#workspaces button.visible label,
+#workspaces button.active label,
+#workspaces button.urgent label {
 	color: @base;
 }
 

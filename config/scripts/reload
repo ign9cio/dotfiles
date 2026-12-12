@@ -5,4 +5,4 @@
 hyprctl reload
 systemctl --user restart waybar.service
 dunstctl reload
-notify-send -a "System" "󰑓 Reloaded" "Hyprland, Waybar and Dunst reloaded" -u low
+notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland, Waybar and Dunst"

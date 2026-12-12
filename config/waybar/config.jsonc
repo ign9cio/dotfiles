@@ -11,7 +11,7 @@
 		"modules/*.jsonc"
 	],
 
-	"modules-left": ["hyprland/workspaces"],
+	"modules-left": ["custom/fuji", "hyprland/workspaces"],
 	"modules-right": [
 		"tray",
 		"custom/codex",
@@ -23,6 +23,20 @@
 		"clock#time",
 		"power-profiles-daemon"
 	],
+
+	"custom/fuji": {
+		"exec": "~/.config/scripts/fuji miniature",
+		"on-click": "~/.config/scripts/fuji menu",
+		"exec-on-event": false,
+		"cursor": true,
+		"return-type": "json",
+		"interval": 1800,
+		"signal": 9,
+		"tooltip": false,
+		"icon": true,
+		"icon-size": 0,
+		"icon-spacing": 0
+	},
 
 	"group/audio#output": {
 		"orientation": "horizontal",

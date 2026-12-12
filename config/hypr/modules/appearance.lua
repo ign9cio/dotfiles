@@ -87,9 +87,8 @@ hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "al
 hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slide" })
 
 -- Scratchpads (special workspaces): open from the top, close back up (drawer)
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slide top" })
-hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "slide top" })
-hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "slide bottom" })
+hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 2.6, bezier = "easeOutQuint", style = "slide top" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.8, bezier = "almostLinear", style = "slide bottom" })
 
 -- No border when only one window on a workspace
 hl.window_rule({

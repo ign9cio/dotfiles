@@ -13,11 +13,11 @@ toggle_wifi() {
 	case $status in
 		enabled)
 			nmcli radio wifi off
-			notify-send -a "System" "󰤮 Wi-Fi Off" -u low
+			notify-send -a System -i ~/.config/fuji/alerts/signal.svg -u low "Wi-Fi off"
 			;;
 		disabled)
 			nmcli radio wifi on
-			notify-send -a "System" "󰤨 Wi-Fi On" -u low
+			notify-send -a System -i ~/.config/fuji/alerts/signal.svg -u low "Wi-Fi on"
 			;;
 	esac
 }

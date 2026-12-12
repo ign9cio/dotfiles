@@ -82,6 +82,34 @@ WSL services are unavailable while Windows sleeps or the distro is stopped;
 systemd/lingering does not guarantee that Windows keeps a distro running or starts
 it after reboot. Prefer an always-on Linux host if you need continuous remote access.
 
+## Five Views of Fuji
+
+Press `Super+Shift+T` or click the mountain at the top left of Waybar.
+Click a card, or use the arrow keys and `Enter`. The check mark shows your
+current choice. `Esc` or a click outside closes the selector.
+
+- **A landscape or season** keeps the same theme on every workspace and display.
+- **Seasonal** follows the calendar in Japan: spring starts in March, summer
+  in June, autumn in September, and winter in December.
+- **Five Views** (default) follows each monitor's visible workspace.
+  `Super` + `Z`, `X`, `C`, `V`, or `B` selects First light, Cedar mist,
+  The crossing, Offshore, or Snowfall.
+
+The wallpaper, Waybar miniature and active tab, Rofi card and selection
+(`Super+S` or `Ctrl+Space`), and focused window borders follow the same
+theme. Your choice persists in `~/.local/state/fuji/selection`.
+
+Waybar uses the First light silhouette with each print's colors and sky.
+Snowfall and Winter have a crescent moon; Offshore has no sun or moon.
+Mist, rain, and snow at Mount Fuji change the mountain's
+shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
+30 minutes. Offline, it uses the clear palette.
+
+The brightness, volume, and microphone keys display a short-lived overlay.
+Run `~/.config/scripts/level volume show` to preview it without changing volume.
+The selector and level overlays build on first use in `~/.cache/fuji/`.
+Waybar watches a small stylesheet there so theme changes apply in place.
+
 ## Docker
 
 Activation enables the **system** Docker service and adds the actual invoking user

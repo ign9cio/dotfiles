@@ -101,7 +101,78 @@ hl.window_rule({
     size = "820 520",
 })
 
--- Scratchpad windows open from the top and close back up (drawer)
+-- Fixed themes override the workspace rules for every window on every output.
+local settings = require("modules/settings")
+local fixed_borders, scroll_borders = {}, {}
+for workspace = 1, 5 do
+    local view = tostring(workspace)
+    hl.window_rule({
+        name = "fuji-border-" .. view,
+        match = { workspace = view },
+        border_color = "rgb(" .. settings.accents[view] .. ") rgba(4c4c4caa)",
+    })
+end
+for view, accent in pairs(settings.accents) do
+    fixed_borders[view] = hl.window_rule({
+        name = "fuji-fixed-" .. view,
+        match = { class = ".*" },
+        enabled = false,
+        border_color = "rgb(" .. accent .. ") rgba(4c4c4caa)",
+    })
+end
+for view, accent in pairs(settings.accents) do
+    scroll_borders[view] = hl.window_rule({
+        name = "fuji-scroll-border-" .. view,
+        match = { class = "^fuji-scroll$" },
+        enabled = false,
+        border_color = ("rgb(%s) rgb(4c4c4c) rgb(%s) 90deg"):format(accent, accent),
+    })
+end
+
+-- Special workspaces inherit the print of the desktop below them.
+local current_border
+local function color_scroll(monitor)
+    local border = scroll_borders[settings.view(monitor)]
+    if border == current_border then return end
+    if current_border then current_border:set_enabled(false) end
+    border:set_enabled(true)
+    current_border = border
+end
+
+-- Called by `fuji` on selection, login, config reload and calendar rollover.
+function settings.pin(view)
+    local fixed = settings.accents[view] and view or nil
+    if fixed == settings.fixed then return end
+    if settings.fixed then fixed_borders[settings.fixed]:set_enabled(false) end
+    settings.fixed = fixed
+    if fixed then fixed_borders[fixed]:set_enabled(true) end
+    color_scroll(hl.get_active_monitor())
+end
+
+hl.on("workspace.special_active", function(workspace, monitor)
+    if workspace then color_scroll(monitor) end
+end)
+hl.on("monitor.focused", function(monitor)
+    if monitor.active_special_workspace then color_scroll(monitor) end
+end)
+
+-- A hanging scroll, distinct from regular terminals on workspace 02.
+hl.window_rule({
+    name = "fuji-scroll",
+    match = { class = "^fuji-scroll$" },
+    float = true,
+    center = true,
+    size = { "monitor_w * 0.84", "monitor_h * 0.82" },
+    rounding = 0,
+    border_size = 2,
+})
+
+hl.layer_rule({
+    name = "fuji-launcher",
+    match = { namespace = "^(rofi|fuji-themes)$" },
+    dim_around = true,
+})
+
 hl.window_rule({
     name = "scratchpad-anim",
     match = { workspace = "s[true]" },

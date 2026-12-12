@@ -1,0 +1,199 @@
+/* A keyboard- and pointer-driven sheet of Fuji prints. Only an explicit
+ * choice writes to stdout; the fuji script owns all desktop state. */
+#include <gtk/gtk.h>
+#include <gtk-layer-shell.h>
+
+/* Override the global Mountain widget rules only in this layer surface. */
+#define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
+
+static GtkWidget *window, *current;
+static const char *selection, *season;
+static char *art;
+
+static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
+    g_print("%s\n", gtk_widget_get_name(button));
+    gtk_widget_destroy(window);
+}
+
+static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
+    switch (event->keyval) {
+        case GDK_KEY_Escape:
+            gtk_widget_destroy(widget);
+            return TRUE;
+        case GDK_KEY_Return:
+        case GDK_KEY_KP_Enter:
+            return gtk_window_activate_focus(GTK_WINDOW(widget));
+        case GDK_KEY_h: return gtk_widget_child_focus(widget, GTK_DIR_LEFT);
+        case GDK_KEY_j: return gtk_widget_child_focus(widget, GTK_DIR_DOWN);
+        case GDK_KEY_k: return gtk_widget_child_focus(widget, GTK_DIR_UP);
+        case GDK_KEY_l: return gtk_widget_child_focus(widget, GTK_DIR_RIGHT);
+        default: return FALSE;
+    }
+}
+
+static gboolean outside(GtkWidget *widget, GdkEventButton *event, gpointer panel) {
+    int x, y;
+    gtk_widget_translate_coordinates(widget, panel, event->x, event->y, &x, &y);
+    if (x < 0 || y < 0 || x >= gtk_widget_get_allocated_width(panel) ||
+        y >= gtk_widget_get_allocated_height(panel))
+        gtk_widget_destroy(widget);
+    return FALSE;
+}
+
+static GtkWidget *label(const char *text, const char *style) {
+    GtkWidget *w = gtk_label_new(text);
+    if (style)
+        gtk_style_context_add_class(gtk_widget_get_style_context(w), style);
+    return w;
+}
+
+static GtkWidget *row(GtkWidget *panel) {
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_set_homogeneous(GTK_BOX(box), TRUE);
+    gtk_container_add(GTK_CONTAINER(panel), box);
+    return box;
+}
+
+/* The 3x3 contact sheet follows catalog order. Decode it once, rather than
+ * opening nine full-resolution images on every invocation. */
+static GtkWidget *preview(GdkPixbuf *sheet, int index, int width) {
+    int w = gdk_pixbuf_get_width(sheet) / 3, h = gdk_pixbuf_get_height(sheet) / 3;
+    g_autoptr(GdkPixbuf) tile = gdk_pixbuf_new_subpixbuf(sheet, index % 3 * w, index / 3 * h, w, h);
+    g_autoptr(GdkPixbuf) image = gdk_pixbuf_scale_simple(tile, 2 * width, (2 * width * h + w/2) / w,
+                                                        GDK_INTERP_BILINEAR);
+    cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(image, 2, NULL);
+    GtkWidget *picture = gtk_image_new_from_surface(surface);
+    cairo_surface_destroy(surface);
+    return picture;
+}
+
+static gboolean swatch(GtkWidget *area, cairo_t *c, gpointer button) {
+    GdkRGBA ink;
+    gtk_style_context_get_color(gtk_widget_get_style_context(button), gtk_widget_get_state_flags(button), &ink);
+    gdk_cairo_set_source_rgba(c, &ink);
+    cairo_translate(c, 0, gtk_widget_get_allocated_height(area) / 2.);
+    if (button == current) {
+        cairo_move_to(c, 1, 0);
+        cairo_line_to(c, 5, 4);
+        cairo_line_to(c, 12, -4);
+        cairo_set_line_width(c, 2);
+        cairo_stroke(c);
+    } else {
+        cairo_move_to(c, 2, -3);
+        cairo_line_to(c, 13, -3);
+        cairo_line_to(c, 11, 3);
+        cairo_line_to(c, 0, 3);
+        cairo_fill(c);
+    }
+    return TRUE;
+}
+
+static void pointer(GtkButton *button, gpointer data G_GNUC_UNUSED) {
+    GdkWindow *area = gtk_button_get_event_window(button);
+    g_autoptr(GdkCursor) cursor = gdk_cursor_new_from_name(gdk_window_get_display(area), "pointer");
+    gdk_window_set_cursor(area, cursor);
+}
+
+static void card(GtkWidget *row, const char *id, const char *color, const char *title,
+                 const char *detail, GtkWidget *picture) {
+    GtkWidget *button = gtk_button_new();
+    gtk_widget_set_name(button, id);
+    atk_object_set_name(gtk_widget_get_accessible(button), title);
+    GtkStyleContext *style = gtk_widget_get_style_context(button);
+    g_autoptr(GtkCssProvider) accent = gtk_css_provider_new();
+    g_autofree char *rule = g_strdup_printf("button { color: #%s; }", color);
+    gtk_css_provider_load_from_data(accent, rule, -1, NULL);
+    gtk_style_context_add_provider(style, GTK_STYLE_PROVIDER(accent), SHEET_PRIORITY);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(button), box);
+    if (picture)
+        gtk_container_add(GTK_CONTAINER(box), picture);
+    else
+        gtk_style_context_add_class(style, "mode");
+    GtkWidget *caption = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_style_context_add_class(gtk_widget_get_style_context(caption), "caption");
+    gtk_container_add(GTK_CONTAINER(box), caption);
+    GtkWidget *mark = gtk_drawing_area_new();
+    gtk_widget_set_size_request(mark, 13, 16);
+    g_signal_connect(mark, "draw", G_CALLBACK(swatch), button);
+    gtk_container_add(GTK_CONTAINER(caption), mark);
+    gtk_container_add(GTK_CONTAINER(caption), label(title, NULL));
+    if (detail)
+        gtk_container_add(GTK_CONTAINER(caption), label(detail, "hint"));
+    if (g_str_equal(selection, id)) current = button;
+    g_signal_connect(button, "realize", G_CALLBACK(pointer), NULL);
+    g_signal_connect(button, "clicked", G_CALLBACK(choose), NULL);
+    gtk_container_add(GTK_CONTAINER(row), button);
+}
+
+static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
+    if (window) {
+        gtk_widget_destroy(window);
+        return;
+    }
+    window = gtk_application_window_new(app);
+    GtkWindow *win = GTK_WINDOW(window);
+    gtk_layer_init_for_window(win);
+    gtk_layer_set_namespace(win, "fuji-themes");
+    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_OVERLAY);
+    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
+    for (int edge = 0; edge < GTK_LAYER_SHELL_EDGE_ENTRY_NUMBER; ++edge)
+        gtk_layer_set_anchor(win, edge, TRUE);
+    gtk_widget_set_visual(window, gdk_screen_get_rgba_visual(gtk_widget_get_screen(window)));
+    g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
+    g_autofree char *path = g_build_filename(art, "selector.css", NULL);
+    gtk_css_provider_load_from_path(css, path, NULL);
+    gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(window), GTK_STYLE_PROVIDER(css), SHEET_PRIORITY);
+
+    GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_widget_set_name(panel, "panel");
+    gtk_widget_set_halign(panel, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(panel, GTK_ALIGN_CENTER);
+    gtk_container_add(GTK_CONTAINER(window), panel);
+    GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    GtkWidget *title = label("Fuji themes", NULL);
+    gtk_widget_set_name(title, "title");
+    gtk_container_add(GTK_CONTAINER(header), title);
+    gtk_box_pack_end(GTK_BOX(header), label("Arrows to browse   ·   Enter to apply   ·   Esc to close", "hint"), FALSE, FALSE, 0);
+    gtk_container_add(GTK_CONTAINER(panel), header);
+    GtkWidget *modes = row(panel);
+    GtkWidget *views = row(panel);
+    GtkWidget *seasons = row(panel);
+    card(modes, "views", "8f8aac", "Five Views", "· By workspace", NULL);
+    g_autofree char *previews = g_build_filename(art, "previews.jpg", NULL);
+    g_autoptr(GdkPixbuf) sheet = gdk_pixbuf_new_from_file(previews, NULL);
+    if (!sheet) g_error("Missing theme previews: %s", previews);
+    g_autofree char *catalog = g_build_filename(art, "themes", NULL);
+    g_autofree char *contents = NULL;
+    if (!g_file_get_contents(catalog, &contents, NULL, NULL))
+        g_error("Missing theme catalog: %s", catalog);
+    g_auto(GStrv) lines = g_strsplit(contents, "\n", -1);
+    for (char **line = lines; *line; ++line) {
+        g_auto(GStrv) item = g_strsplit(*line, " ", 3);
+        if (g_strv_length(item) != 3) continue;
+        if (g_str_equal(item[0], season)) {
+            g_autofree char *detail = g_strdup_printf("· %s in Japan", item[2]);
+            card(modes, "seasonal", item[1], "Seasonal", detail, NULL);
+        }
+        gboolean landscape = g_ascii_isdigit(item[0][0]);
+        card(landscape ? views : seasons, item[0], item[1], item[2], NULL,
+             preview(sheet, line - lines, landscape ? 144 : 183));
+    }
+    gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(window, "button-press-event", G_CALLBACK(outside), panel);
+    g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
+    gtk_widget_show_all(window);
+    if (current) gtk_widget_grab_focus(current);
+}
+
+int main(int argc, char **argv) {
+    if (argc != 3) return 1;
+    selection = argv[1];
+    season = argv[2];
+    art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
+    g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Themes", G_APPLICATION_DEFAULT_FLAGS);
+    g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
+    int status = g_application_run(G_APPLICATION(app), 1, argv);
+    g_free(art);
+    return status;
+}

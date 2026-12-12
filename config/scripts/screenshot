@@ -28,10 +28,12 @@ case "$mode" in
 esac
 
 if [ ! -s "$file_path" ]; then
-    notify-send -a "Screenshot" "󰗟 Failed" "No image was captured" -u critical
+    notify-send -a Screenshot -i ~/.config/fuji/alerts/summit.svg -u critical "Screenshot failed" "No image was captured"
     exit 1
 fi
 
-wl-copy < "$file_path"
-notify-send -a "Screenshot" "󰻛 Saved" "$file_name" -u low \
-    --hint "string:image-path:$file_path"
+message="Saved in ~/screenshots"
+if wl-copy --type image/png < "$file_path"; then
+    message="Copied to clipboard"
+fi
+notify-send -a Screenshot -u low --hint "string:image-path:$file_path" "Screenshot saved" "$message"

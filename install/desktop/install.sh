@@ -59,7 +59,7 @@ install_mountain_ports() {
 link_desktop_configs() {
     local config version profile legacy_content
     local legacy_menu="$CONFIG_DIR/menu"
-    for config in kitty rofi hypr waybar dunst scripts; do
+    for config in kitty rofi hypr waybar dunst scripts fuji; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
     done
     create_symlink "$DOTFILES_REPO/config/waybar/styles/fonts/FujiStatus.ttf" \

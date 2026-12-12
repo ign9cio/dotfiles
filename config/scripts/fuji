@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Five Views follows each output. Every other choice has one desktop-wide print.
+set -euo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+art="$config/fuji"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/fuji"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/fuji"
+mkdir -p "$cache"
+
+declare -A colors titles
+while read -r id color title; do
+	colors[$id]=$color
+	titles[$id]=$title
+done < "$art/themes"
+
+season() {
+	case $(TZ=Asia/Tokyo date +%m) in
+		03|04|05) echo spring ;;
+		06|07|08) echo summer ;;
+		09|10|11) echo autumn ;;
+		*) echo winter ;;
+	esac
+}
+
+load_theme() {
+	selection=views
+	[[ ! -s $state/selection ]] || selection=$(<"$state/selection")
+	# The former gallery stored an absolute path for individual Fuji prints.
+	if [[ $selection == */fuji/views/[1-5].jpg ]]; then
+		selection=${selection: -5:1}
+	fi
+	case $selection in
+		views) fixed= ;;
+		seasonal) fixed=$(season) ;;
+		*)
+			if [[ -n $selection && -n ${colors[$selection]:-} ]]; then
+				fixed=$selection
+			else
+				selection=views
+				fixed=
+			fi
+			;;
+	esac
+}
+
+# Waybar watches this small runtime stylesheet. Keep the repo's CSS static
+# and the bar running (including its tray and drawers) during theme changes.
+bar_style() {
+	local css="@import \"$config/waybar/style.css\";"
+	if [[ -n $fixed ]]; then
+		css+="
+@define-color accent #${colors[$fixed]};
+#waybar #workspaces button.visible:not(.urgent),
+#waybar #workspaces button.active { color: @accent; }"
+	fi
+	if [[ ! -f $cache/waybar.css || $(<"$cache/waybar.css") != "$css" ]]; then
+		printf '%s\n' "$css" > "$cache/waybar.css.$$"
+		mv -f "$cache/waybar.css.$$" "$cache/waybar.css"
+	fi
+}
+
+update_bar() {
+	pkill -RTMIN+9 -u "$UID" -x waybar || :
+}
+
+# Open-Meteo WMO codes for the summit, independent of the user's location.
+# Never put a network request in the workspace-switch path.
+weather() {
+	local code sky=clear
+	exec 8>"$cache/weather.lock"
+	flock -n 8 || exit 0
+	if [[ -f $cache/weather && $((EPOCHSECONDS - $(stat -c %Y "$cache/weather"))) -lt 1700 ]]; then
+		exit 0
+	fi
+	code=$(curl -fsS --max-time 6 \
+		'https://api.open-meteo.com/v1/forecast?latitude=35.36&longitude=138.73&current=weather_code' \
+		| jq -er '.current.weather_code | numbers') || code=
+	case $code in
+		45|48) sky=mist ;;
+		7[1-7]|85|86) sky=snow ;;
+		5?|6?|8[0-2]|9?) sky=rain ;;
+	esac
+	printf '%s\n' "$sky" > "$cache/weather.tmp"
+	mv -f "$cache/weather.tmp" "$cache/weather"
+}
+
+miniature() {
+	local sky=clear view=$fixed
+	[[ ! -s $cache/weather ]] || read -r sky < "$cache/weather"
+	if [[ ! -s $cache/weather || $((EPOCHSECONDS - $(stat -c %Y "$cache/weather"))) -ge 1700 ]]; then
+		"$0" weather >/dev/null 2>&1 &
+	fi
+	if [[ -z $view ]]; then
+		view=$(hyprctl -j monitors | jq -r --arg output "${WAYBAR_OUTPUT_NAME:-}" \
+			'first(.[] | select(.name == $output) | .activeWorkspace.id) // 1')
+		[[ $view == [1-5] ]] || view=1
+	fi
+	printf '{"text":" ","class":["view-%s","%s"]}\n' "$view" "$sky"
+}
+
+sync_theme() {
+	local active monitors output view path
+	# Re-read the compositor after taking the lock: rapid switches always
+	# settle on the latest view, even if an earlier image was still loading.
+	exec 9>"$cache/wallpaper.lock"
+	flock 9
+	load_theme
+	if [[ $1 != sync ]]; then
+		bar_style
+		hyprctl dispatch "function() require('modules/settings').pin('$fixed') end" >/dev/null
+	fi
+	update_bar
+	monitors=$(hyprctl -j monitors | jq -r '.[] | [.name, .activeWorkspace.id] | @tsv')
+	active=$(hyprctl hyprpaper listactive)
+	while IFS=$'\t' read -r output view; do
+		[[ -n $output ]] || continue
+		[[ $view == [1-5] ]] || view=1
+		# Hyprpaper reports canonical paths, including for our config symlink.
+		path=$(realpath -- "$art/views/${fixed:-$view}.jpg")
+		if ! grep -Fxq -- "$output: $path" <<< "$active"; then
+			hyprctl hyprpaper wallpaper "$output,$path,cover" >/dev/null
+		fi
+	done <<< "$monitors"
+}
+
+select_theme() {
+	local choice=$1
+	[[ $choice == views || $choice == seasonal || -n ${colors[$choice]:-} ]] || return 1
+	mkdir -p "$state"
+	printf '%s\n' "$choice" > "$state/selection.$$"
+	mv -f "$state/selection.$$" "$state/selection"
+	sync_theme select
+}
+
+menu() {
+	local choice
+	load_theme
+	source "$art/client.sh"
+	choice=$(fuji_client selector "$selection" "$(season)")
+	[[ -n $choice ]] || return 0
+	select_theme "$choice"
+	local title message icon="$art/alerts/summit.svg"
+	case $selection in
+		views) title='Five Views'; message='Follow each workspace' ;;
+		seasonal) title="Seasonal · ${fixed^}"; message='Follow the seasons in Japan' ;;
+		*) title=${titles[$fixed]}; message='All workspaces' ;;
+	esac
+	[[ -z $fixed ]] || icon="$art/views/$fixed.jpg"
+	notify-send -a Themes -i "$icon" -u low -h string:x-dunst-stack-tag:fuji-theme "$title" "$message"
+}
+
+case ${1:-} in
+	menu) menu ;;
+	select) select_theme "${2:?expected a theme}" ;;
+	waybar)
+		load_theme
+		bar_style
+		exec waybar -s "$cache/waybar.css" "${@:2}"
+		;;
+	miniature) load_theme; miniature ;;
+	sync) sync_theme sync ;;
+	refresh)
+		# At login Hyprpaper starts alongside us; wait for its IPC socket.
+		for ((i=0; i<30; i++)); do
+			hyprctl hyprpaper listactive &>/dev/null && break
+			sleep 0.1
+		done
+		sync_theme refresh
+		;;
+	weather)
+		# Recheck the calendar even when the desktop stays on one workspace.
+		weather
+		if [[ -s $state/selection && $(<"$state/selection") == seasonal ]]; then
+			sync_theme seasonal
+		else
+			update_bar
+		fi
+		;;
+	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+esac

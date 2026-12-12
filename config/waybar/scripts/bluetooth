@@ -13,12 +13,12 @@ toggle_bluetooth() {
 	case $state in
 		on)
 			bluetoothctl power off
-			notify-send -a "System" "󰂲 Bluetooth Off" -u low
+			notify-send -a System -i ~/.config/fuji/alerts/signal.svg -u low "Bluetooth off"
 			;;
 		*)
 			[[ $state == off-blocked ]] && rfkill unblock bluetooth
 			bluetoothctl power on
-			notify-send -a "System" "󰂯 Bluetooth On" -u low
+			notify-send -a System -i ~/.config/fuji/alerts/signal.svg -u low "Bluetooth on"
 			;;
 	esac
 }

@@ -21,8 +21,13 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 -- Close the focused window without killing the application's process.
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
-hl.bind(control .. " + space", hl.dsp.exec_cmd("rofi -show drun"))
-hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("rofi -show drun"))
+local function launch_apps()
+    local view = settings.view()
+    local launch = [[FUJIACCENT='#%s' FUJIPRINT="url(\"${XDG_CONFIG_HOME:-$HOME/.config}/fuji/prints/%s.png\", both)" rofi -show drun]]
+    hl.exec_cmd(launch:format(settings.accents[view], view))
+end
+hl.bind(control .. " + space", launch_apps)
+hl.bind(mainMod .. " + S", launch_apps)
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/scripts/reload"))
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
@@ -32,14 +37,13 @@ hl.bind("Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot full"))
 hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot window"))
 
--- Wallpaper picker in a scratchpad
-hl.bind(mainMod .. " + " .. shift .. " + W", hl.dsp.exec_cmd("~/.config/scripts/scratch wall \"kitty -e ~/.config/scripts/wallpaper_picker\""))
+hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji menu"))
 
 -- opencode in a scratchpad
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/scripts/scratch oc \"kitty -e opencode\""))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("~/.config/scripts/scratch oc \"kitty --class fuji-scroll -e opencode\""))
 
 -- btop in a scratchpad
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/scratch btop \"kitty -e btop\""))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/scratch btop \"kitty --class fuji-scroll -e btop\""))
 
 -- ES-DE in a scratchpad
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))
@@ -79,12 +83,15 @@ hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 10%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 10%-"), { locked = true, repeating = true })
+local function level(key, action, repeats)
+    hl.bind(key, hl.dsp.exec_cmd("~/.config/scripts/level " .. action), { locked = true, repeating = repeats })
+end
+level("XF86AudioRaiseVolume", "volume up", true)
+level("XF86AudioLowerVolume", "volume down", true)
+level("XF86AudioMute", "volume mute", false)
+level("XF86AudioMicMute", "mic mute", false)
+level("XF86MonBrightnessUp", "brightness up", true)
+level("XF86MonBrightnessDown", "brightness down", true)
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })

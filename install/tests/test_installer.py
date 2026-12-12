@@ -434,6 +434,19 @@ curl() { printf 'Unexpected download\\n' >&2; return 1; }
 link_desktop_configs
 link_desktop_configs
 '''))
+        self.assertEqual((self.config / "fuji").resolve(), ROOT / "config/fuji")
+        wallpaper = (self.config / "hypr/hyprpaper.conf").read_text()
+        startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
+        self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
+        art = self.config / "fuji"
+        for asset in ("client.sh", "osd.c", "selector.c", "selector.css", "previews.jpg"):
+            self.assertTrue((art / asset).is_file(), asset)
+        for theme in (art / "themes").read_text().splitlines():
+            key = theme.split()[0]
+            for asset in (f"views/{key}.jpg", f"prints/{key}.png"):
+                self.assertTrue((art / asset).is_file(), asset)
+        for helper in ("scripts/fuji", "scripts/level"):
+            self.assertTrue(os.access(self.config / helper, os.X_OK), helper)
         for version in ("3.0", "4.0"):
             for name in ("gtk.css", "settings.ini"):
                 self.assertEqual(

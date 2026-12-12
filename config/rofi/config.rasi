@@ -2,7 +2,8 @@ configuration {
     modes: "drun";
     show-icons: true;
     icon-theme: "Mountain";
-    font: "FiraCode Nerd Font 10";
+    font: "FiraCode Nerd Font 14px";
+    display-drun: "";
     drun-display-format: "{name}";
 }
 

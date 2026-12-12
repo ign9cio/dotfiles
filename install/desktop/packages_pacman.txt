@@ -1,6 +1,11 @@
 hyprland
 hyprpaper
 waybar
+gtk3
+gtk-layer-shell
+librsvg
+gcc
+pkgconf
 openai-codex
 jq
 xdg-utils
@@ -22,6 +27,8 @@ otf-font-awesome
 discord
 dbeaver
 wl-clipboard
+grim
+slurp
 brightnessctl
 power-profiles-daemon
 curl

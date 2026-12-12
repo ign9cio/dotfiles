@@ -28,9 +28,9 @@
 		"tooltip-format-charging": "Battery: <b>{capacity}%</b> · {timeTo}\n<span foreground='#a0a0a0' size='small'>Charging at {power:.1f} W · Health: {health}% · {cycles} cycles</span>",
 		"format-time": "{H}h {M}m",
 		"events": {
-			"on-discharging-warning": "notify-send 'Battery Low (25%)' -u critical -i 'battery-020' -h string:x-canonical-private-synchronous:battery",
-			"on-discharging-critical": "notify-send 'Battery Critical (10%)' -u critical -i 'battery-010' -h string:x-canonical-private-synchronous:battery",
-			"on-charging-100": "notify-send 'Battery Full (100%)' -i 'battery-100-charged' -h string:x-canonical-private-synchronous:battery"
+			"on-discharging-warning": "notify-send -a Power -u critical -i ~/.config/fuji/alerts/low.svg -h string:x-dunst-stack-tag:battery 'Battery low' 'Connect your charger'",
+			"on-discharging-critical": "notify-send -a Power -u critical -i ~/.config/fuji/alerts/low.svg -h string:x-dunst-stack-tag:battery 'Battery critical' 'Plug in now to keep working'",
+			"on-charging-100": "notify-send -a Power -i ~/.config/fuji/alerts/summit.svg -h string:x-dunst-stack-tag:battery 'Battery full' 'Charging complete'"
 		}
 	},
 	"battery#level": {

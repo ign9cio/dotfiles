@@ -1,0 +1,36 @@
+* {
+	all: unset;
+	font: 500 13px "FiraCode Nerd Font Propo";
+	color: #f0f0f0;
+}
+
+window { background-color: transparent; }
+
+#panel {
+	background-color: #0f0f0f;
+	border: 1px solid #534f61;
+	padding: 17px 19px 19px;
+}
+
+#title {
+	font-size: 15px;
+	font-weight: bold;
+}
+
+.hint {
+	color: #a0a0a0;
+	font-size: 12px;
+}
+
+button {
+	background-color: #191919;
+	border: 1px solid #262626;
+}
+
+button:hover, button:focus {
+	background-color: #262626;
+	border-color: currentColor;
+}
+
+.caption { padding: 9px; }
+.mode .caption { padding: 12px; }

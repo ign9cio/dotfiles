@@ -12,6 +12,7 @@
 @define-color cyan          #8aabac;
 @define-color blue          #8f8aac;
 @define-color magenta       #ac8aac;
+@define-color moonlight     #c0bed4;
 
 /* Base colors */
 @define-color accent        @blue;

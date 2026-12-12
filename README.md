@@ -39,6 +39,11 @@ bash install/install --core --desktop
 Includes Hyprland, Waybar, Kitty, Rofi, Dunst, graphical apps, fonts, and wallpapers.
 `--desktop` is independent of `--core`; it does not install core tools implicitly.
 
+**Fuji themes:** click the mountain at the top left of Waybar or press
+`Super+Shift+T` to [choose a theme](install/README.md#five-views-of-fuji).
+Pick one landscape or season for the whole desktop, follow the seasons in
+Japan, or use **Five Views** to follow each workspace.
+
 ### Optional services
 
 ```bash
