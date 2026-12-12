@@ -63,6 +63,10 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - The desktop profile installs wlctl, Bluetui, and Wiremix for Waybar's network,
   Bluetooth, and audio controls. It then removes any installed packages listed
   in `desktop/unnecessary_packages.txt`.
+- For Waybar's Codex indicator, run `codex login` once and sign in with ChatGPT.
+  The top rail shows weekly quota left; the bottom rail shows time left until
+  reset. Hover for the exact percentage and reset time. Left click opens the
+  usage dashboard; right click refreshes the five-minute sample immediately.
 - Service activation needs both systemd and a user manager. Preparation can run
   without them. Run from your user login session, not a root shell.
 

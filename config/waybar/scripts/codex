@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+
+# Waybar's systemd session may not include user-installed commands.
+export PATH="$PATH:$HOME/.local/bin"
+week_minutes=10080
+
+weekly_usage() {
+	if ! command -v codex >/dev/null; then
+		echo missing
+		return
+	fi
+	if ! timeout -k 2 5 codex login status &>/dev/null; then
+		echo login
+		return
+	fi
+
+	# Keep stdin open until the reply arrives. Notifications can be interleaved.
+	coproc SERVER { exec timeout -k 2 12 codex app-server --stdio 2>/dev/null; }
+	local reader=${SERVER[0]} writer=${SERVER[1]} pid=$SERVER_PID
+	printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"waybar","version":"1"}}}' >&"$writer"
+	if jq -ne 'first(inputs | select(.id == 1)) | .result' <&"$reader" >/dev/null; then
+		printf '%s\n' '{"method":"initialized"}' '{"id":2,"method":"account/rateLimits/read"}' >&"$writer"
+		jq -nr --argjson minutes "$week_minutes" '
+			def weekly:
+				(.rateLimitsByLimitId.codex // .rateLimits)
+				| select((.limitId // "codex") == "codex")
+				| (.primary, .secondary)
+				| select(.windowDurationMins == $minutes and (.usedPercent | type == "number"))
+				| [(.usedPercent | round | [0, .] | max | [100, .] | min),
+				   (.resetsAt | numbers // 0 | floor)] | @tsv;
+			first(inputs | select(.id == 2))
+			| if .error.code == -32600 then "login"
+			  elif .result then first(.result | weekly) // "no-weekly"
+			  else "unavailable" end
+		' <&"$reader"
+	fi
+	exec {writer}>&-
+	wait "$pid"
+}
+
+reset_time() {
+	local reset=$1 seconds=$2 interval
+	if (( seconds >= 86400 )); then
+		interval="$((seconds / 86400))d $((seconds / 3600 % 24))h"
+	elif (( seconds >= 3600 )); then
+		interval="$((seconds / 3600))h $((seconds / 60 % 60))m"
+	else
+		interval="$(((seconds + 59) / 60))m"
+	fi
+	printf "<span foreground='#818181'>━</span> Resets %(%a %d %b, %H:%M)T <span foreground='#a0a0a0'>· in %s</span>" "$reset" "$interval"
+}
+
+# Update the time rail every minute. Ask Codex every five minutes, at reset,
+# or on right click.
+umask 077
+cache="${XDG_RUNTIME_DIR:-$HOME/.cache}/waybar-codex"
+exec 9>"$cache.lock" || exit 1
+flock 9 || exit 1
+if [[ ${1:-} == refresh ]]; then
+	rm -f -- "$cache"
+	pkill -RTMIN+8 -u "$UID" -x waybar
+	exit
+fi
+
+sampled=0
+reset=0
+if [[ -s $cache ]]; then
+	read -r sampled used reset < "$cache"
+fi
+if (( EPOCHSECONDS - sampled >= 300 || (sampled < reset && reset <= EPOCHSECONDS) )); then
+	sample=$(weekly_usage)
+	read -r used reset <<< "${sample:-unavailable}"
+	printf '%s %s %s\n' "$EPOCHSECONDS" "$used" "$reset" > "$cache"
+fi
+exec 9>&-
+
+class=unavailable
+color='#8f8aac'
+left=0
+seconds=0
+case $used in
+	[0-9]*)
+		left=$((100 - used))
+		class=normal
+		if (( left <= 25 )); then
+			class=warning
+			color='#ac8a8c'
+		fi
+		detail="<span foreground='$color'>━</span> <b>$left% left</b> <span foreground='#a0a0a0'>· $used% used</span>"
+		now=$EPOCHSECONDS
+		if (( reset > now )); then
+			seconds=$((reset - now))
+			detail+=$'\n'"$(reset_time "$reset" "$seconds")"
+		fi
+		;;
+	login) detail="Sign in with ChatGPT: <b>codex login</b>" ;;
+	missing) detail="Install <b>openai-codex</b> to see your quota" ;;
+	no-weekly) detail="No weekly limit reported" ;;
+	*) detail="Usage unavailable" ;;
+esac
+
+tooltip="<b>Codex</b> <span foreground='#a0a0a0'>· Weekly quota</span>
+$detail
+<span foreground='#a0a0a0' size='small'>Left click: usage page · Right click: refresh</span>"
+
+# Waybar inserts percentage and text into the QUOT and WEEK font axes.
+jq -cn --arg class "$class" --arg color "$color" --arg tooltip "$tooltip" \
+	--argjson left "$left" --argjson seconds "$seconds" --argjson minutes "$week_minutes" '
+	([100, 100 * $seconds / ($minutes * 60)] | min) as $week
+	| {percentage: $left, text: ($week | tostring), alt: $color, class: $class, tooltip: $tooltip}'

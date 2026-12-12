@@ -1,6 +1,9 @@
 hyprland
 hyprpaper
 waybar
+openai-codex
+jq
+xdg-utils
 rofi
 kitty
 dunst

@@ -24,6 +24,13 @@ def battery_fill(glyph):
     return TupleVariation({"BATT": (0, 1, 1)}, deltas)
 
 
+def rail_fill(glyph, axis):
+    # Slide the slanted right edge back to the left at 0%, keeping the advance.
+    deltas = [(0, 0)] * (len(glyph.coordinates) + 4)
+    deltas[1] = deltas[2] = (glyph.coordinates[0][0] - glyph.coordinates[1][0], 0)
+    return TupleVariation({axis: (-1, -1, 0)}, deltas)
+
+
 def build(source):
     svg = ElementTree.parse(source).find(".//{*}font")
     face = svg.find("{*}font-face")
@@ -45,7 +52,8 @@ def build(source):
         left, _, right, _ = bounds.bounds
         glyph.coordinates.translate((-round(left), 0))
         glyphs[name] = glyph
-        metrics[name] = (round(right - left), min(x for x, _ in glyph.coordinates))
+        width = int(entry.get("data-advance", round(right - left)))
+        metrics[name] = (width, min(x for x, _ in glyph.coordinates))
         for char in entry.get("unicode") + entry.get("data-aliases", ""):
             cmap[ord(char)] = name
 
@@ -62,8 +70,15 @@ def build(source):
         sTypoAscender=ascent, sTypoDescender=descent, usWinAscent=ascent, usWinDescent=-descent,
     )
     font.setupPost()
-    font.setupFvar([("BATT", 0, 0, 100, "Battery charge")], [])
-    font.setupGvar({name: [battery_fill(glyphs[name])] for name in ("battery", "charging", "plugged")})
+    font.setupFvar([
+        ("BATT", 0, 0, 100, "Battery charge"),
+        ("QUOT", 0, 100, 100, "Weekly quota remaining"),
+        ("WEEK", 0, 100, 100, "Time until weekly reset"),
+    ], [])
+    variations = {name: [battery_fill(glyphs[name])] for name in ("battery", "charging", "plugged")}
+    variations["quota-rail"] = [rail_fill(glyphs["quota-rail"], "QUOT")]
+    variations["week-rail"] = [rail_fill(glyphs["week-rail"], "WEEK")]
+    font.setupGvar(variations)
 
     # Replace the file atomically: Waybar can have the current font mapped.
     output = source.with_suffix(".ttf")

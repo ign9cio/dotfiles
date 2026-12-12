@@ -1,11 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     viewBox="0 0 2200 640" width="880" height="256">
+     viewBox="0 0 2200 840" width="880" height="336">
   <title>Fuji Status — Waybar icons</title>
   <desc>Each path uses a 160 × 160 grid and a Nerd Font code point for fallback.
     Rebuild here with fonttools installed: SOURCE_DATE_EPOCH=0 python build.py</desc>
   <defs>
     <font id="FujiStatus" horiz-adv-x="160">
       <font-face font-family="Fuji Status" units-per-em="160" ascent="120" descent="-40"/>
+
+      <!-- At 16px, leave 5px after the prompt and between the two 78 × 4px rails.
+           The tracks and top fill overprint; the bottom fill owns the advance. -->
+      <glyph unicode="&#xF07B7;" data-advance="210">
+        <path id="codex" d="M21 27L58 73Q63 80 58 87L21 133A12 12 0 0 1 3 119L34 80L3 41A12 12 0 0 1 21 27Z
+          M86 114H148A12 12 0 0 1 148 138H86A12 12 0 0 1 86 114Z"/>
+      </glyph>
+      <glyph unicode="&#xF01FC;" data-advance="0">
+        <path id="rail-tracks" d="M11 15H780L769 55H0Z M11 105H780L769 145H0Z"/>
+      </glyph>
+      <glyph unicode="&#xF0374;" data-advance="0">
+        <path id="quota-rail" d="M11 15H780L769 55H0Z"/>
+      </glyph>
+      <glyph unicode="&#xF05B0;">
+        <path id="week-rail" d="M11 105H780L769 145H0Z"/>
+      </glyph>
 
       <!-- Sound -->
       <glyph unicode="&#xF057F;">
@@ -168,6 +184,12 @@
       <use xlink:href="#power-saver" x="1400" fill="#8aac8b"/>
       <use xlink:href="#balanced" x="1600" fill="#aca98a"/>
       <use xlink:href="#performance" x="1800" fill="#ac8a8c"/>
+    </g>
+    <g transform="translate(605 640)">
+      <use xlink:href="#codex"/>
+      <use xlink:href="#rail-tracks" x="210" fill="#363636"/>
+      <path d="M221 15H667L656 55H210Z" fill="#8f8aac"/>
+      <path d="M221 105H913L902 145H210Z" fill="#818181"/>
     </g>
   </g>
 </svg>

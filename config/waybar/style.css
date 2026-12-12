@@ -16,14 +16,15 @@ window#waybar > box {
 	margin: 5px 5px 1px;
 }
 
-/* A 106° slant travels 8px over the 28px strip height. */
+/* Match the ~23px gap between icons at both panel ends. The 106° slant
+   takes 4px at mid-height; the last workspace supplies 9px and Codex 13px. */
 .modules-left {
-	padding-right: 12px;
+	padding: 0 18px 0 12px;
 	background-image: linear-gradient(106deg, @base calc(100% - 8px), transparent calc(100% - 7px));
 }
 
 .modules-right {
-	padding-left: 12px;
+	padding: 0 12px 0 14px;
 	background-image: linear-gradient(106deg, transparent 7px, @base 8px);
 }
 
@@ -33,14 +34,30 @@ window#waybar > box {
 	background-size: auto 100%;
 }
 
-/* 28px square faces plus the 8px offset of the angled sides. */
+/* Overlap the angled ends by 2px for a 34px pitch with 28px square faces. */
 #workspaces button,
+#tray image,
 #audio,
 #bluetooth,
 #network,
+#charge,
 #power-profiles-daemon {
 	min-width: 36px;
 	min-height: 28px;
+	margin: 0 -1px;
+}
+
+/* Wide angled tabs and open drawers share 14px end insets (10px at mid-slant). */
+#custom-codex,
+#clock.time {
+	margin: 0 -1px;
+	padding: 0 14px;
+}
+
+/* The unframed date uses the same gutters as a 14px icon in a 34px slot. */
+#clock.date {
+	padding: 0 10px;
+	color: @subtle;
 }
 
 #workspaces button {
@@ -56,6 +73,7 @@ window#waybar > box {
 }
 
 #workspaces button:hover,
+#custom-codex:hover,
 #audio.expanded,
 #charge.expanded,
 #bluetooth:hover,
@@ -88,27 +106,18 @@ window#waybar > box {
 	transition: min-width 150ms ease-out, padding 150ms ease-out;
 }
 
-/* Match the outer padding on both halves of an open drawer. */
+/* Match the 5px gap between the Codex prompt and its rails. */
 #audio.expanded #pulseaudio.output,
 #audio.expanded #pulseaudio.input,
 #charge.expanded #battery.icon {
 	min-width: 0;
-	padding: 0 6px 0 14px;
+	padding: 0 5px 0 14px;
 }
 
 #pulseaudio.output-level,
 #pulseaudio.input-level,
 #battery.level {
 	padding-right: 14px;
-}
-
-#clock.date {
-	padding: 0 11px;
-	color: @subtle;
-}
-
-#clock.time {
-	padding: 0 12px;
 }
 
 #pulseaudio.output,
@@ -148,6 +157,11 @@ window#waybar > box {
 	color: @warning;
 }
 
+#custom-codex.unavailable {
+	color: @muted;
+}
+
+#custom-codex.warning,
 #battery.warning:not(.charging):not(.plugged),
 #battery.critical:not(.charging):not(.plugged) {
 	color: @red;
@@ -163,7 +177,7 @@ tooltip {
 }
 
 tooltip label {
-	padding: 6px 10px;
+	padding: 5px 9px;
 	color: @text;
 	font-weight: normal;
 }
