@@ -1,7 +1,7 @@
 {
 	"pulseaudio#output": {
-		"format": "{icon} {volume}%",
-		"format-muted": "{icon} Muted",
+		"format": "<span size='large' foreground='#8aabac'>{icon}</span> {volume}%",
+		"format-muted": "<span size='large'>{icon}</span> Muted",
 		"format-icons": {
 			"default": [ "󰕿", "󰖀", "󰕾" ],
 			"default-muted": "󰝟",
@@ -21,8 +21,8 @@
 	"pulseaudio#input": {
 		"target": "source",
 		"format": "{format_source}",
-		"format-source": "󰍬 {volume}%",
-		"format-source-muted": "󰍭 Muted",
+		"format-source": "<span size='large' foreground='#8aabac'>󰍬</span> {volume}%",
+		"format-source-muted": "<span size='large'>󰍭</span> Muted",
 		"on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
 		"on-click-right": "kitty --class wiremix --title Microphone wiremix --tab input",
 		"scroll-step": 5,

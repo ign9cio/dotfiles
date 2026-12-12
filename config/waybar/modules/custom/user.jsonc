@@ -1,7 +1,0 @@
-{
-	"custom/user": {
-		"format": "󰌽",
-		"on-click": "rofi -show drun",
-		"tooltip-format": "Applications"
-	}
-}

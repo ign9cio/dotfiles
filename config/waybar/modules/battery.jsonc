@@ -1,11 +1,11 @@
 {
 	"battery": {
-		"format": "{icon} {capacity}%",
+		"format": "<span size='large'>{icon}</span> {capacity}%",
 		"format-icons": [
-			"󰂎", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"
+			"", "", "", "", ""
 		],
-		"format-charging": "󰉁 {capacity}%",
-		"format-plugged": " {capacity}%",
+		"format-charging": "<span size='large'>󰉁</span> {capacity}%",
+		"format-plugged": "<span size='large'></span> {capacity}%",
 		"states": {
 			"warning": 30,
 			"critical": 10

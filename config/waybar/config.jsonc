@@ -2,27 +2,24 @@
 	"mode": "dock",
 	"position": "top",
 	"layer": "top",
-	"height": 42,
-	"spacing": 8,
+	"height": 34,
+	"spacing": 0,
 	"reload_style_on_change": true,
 
 	"include": [
-		"modules/custom/*.jsonc",
 		"modules/hyprland/workspaces.jsonc",
 		"modules/*.jsonc"
 	],
 
-	"modules-left": [
-		"hyprland/workspaces",
-		"mpris"
-	],
+	"modules-left": ["hyprland/workspaces"],
 	"modules-right": [
 		"tray",
 		"group/audio",
 		"group/connectivity",
 		"battery",
-		"clock",
-		"group/power"
+		"clock#date",
+		"clock#time",
+		"power-profiles-daemon"
 	],
 
 	"group/audio": {
@@ -32,13 +29,5 @@
 	"group/connectivity": {
 		"orientation": "horizontal",
 		"modules": ["bluetooth", "network"]
-	},
-	"group/power": {
-		"orientation": "horizontal",
-		"modules": ["custom/user", "custom/suspend", "custom/reboot", "custom/poweroff"],
-		"drawer": {
-			"transition-duration": 250,
-			"transition-left-to-right": false
-		}
 	}
 }

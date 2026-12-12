@@ -2,128 +2,126 @@
 
 * {
 	all: unset;
-	font-family: "FiraCode Nerd Font Propo", sans-serif;
-	font-size: 15px;
-	font-weight: 600;
+	font-family: "FiraCode Nerd Font Propo", monospace;
+	font-size: 13px;
+	font-weight: 500;
 }
 
 window#waybar {
-	background-color: @base;
-	border-bottom: 1px solid @overlay;
+	background: transparent;
 	color: @text;
 }
 
 window#waybar > box {
-	margin: 3px 10px;
+	margin: 5px 5px 1px;
 }
 
-/* Rounded groups with fixed padding instead of decorative separator modules. */
-#workspaces,
-#mpris,
-#audio,
-#connectivity,
-#battery,
-#clock,
-#power {
-	background-color: @surface;
-	border-radius: 8px;
+/* A 106° slant travels 8px over the 28px strip height. */
+.modules-left {
+	padding-right: 12px;
+	background-image: linear-gradient(106deg, @base calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#power label {
-	min-width: 40px;
-	min-height: 34px;
-	font-size: 18px;
-	border-radius: 8px;
+.modules-right {
+	padding-left: 12px;
+	background-image: linear-gradient(106deg, transparent 7px, @base 8px);
 }
 
 #workspaces {
-	padding: 0 2px;
+	padding-left: 70px;
+	background: url("styles/fuji.svg") no-repeat left center;
+	background-size: auto 100%;
+}
+
+/* 28px square faces plus the 8px offset of the angled sides. */
+#workspaces button,
+#bluetooth,
+#network,
+#power-profiles-daemon {
+	min-width: 36px;
+	min-height: 28px;
 }
 
 #workspaces button {
-	min-width: 26px;
-	min-height: 34px;
-	padding: 0 6px;
-	border-radius: 6px;
 	color: @text;
 }
 
 #workspaces button.empty {
-	color: @subtle;
+	color: @muted;
+}
+
+#workspaces button:hover {
+	color: @cyan;
 }
 
 #workspaces button:hover,
-#workspaces button.visible,
-#workspaces button.active {
-	background-color: @overlay;
-	color: @text;
-}
-
-#workspaces button.active {
-	box-shadow: inset 0 -2px @accent;
-}
-
-#workspaces button.urgent {
-	color: @critical;
-	box-shadow: inset 0 -2px @critical;
-}
-
-#mpris,
-#pulseaudio,
-#bluetooth,
-#network,
-#battery,
-#clock {
-	min-height: 34px;
-	padding: 0 10px;
-}
-
-#pulseaudio {
-	/* Keep the controls in place when the percentage changes to "Muted". */
-	min-width: 68px;
-}
-
-#bluetooth {
-	min-width: 24px;
-}
-
-#network {
-	min-width: 72px;
-}
-
-#battery {
-	min-width: 58px;
-}
-
-#pulseaudio.output,
-#bluetooth {
-	border-radius: 8px 0 0 8px;
-}
-
-#pulseaudio.input,
-#network {
-	border-radius: 0 8px 8px 0;
-}
-
-#mpris:hover,
 #pulseaudio:hover,
 #bluetooth:hover,
 #network:hover,
-#clock:hover,
-#power label:hover {
-	background-color: @overlay;
+#power-profiles-daemon:hover {
+	background-image: linear-gradient(106deg, transparent 7px, @overlay 8px,
+		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#mpris.paused,
+#workspaces button.visible,
+#workspaces button.active,
+#clock.time {
+	background-image: linear-gradient(106deg, transparent 7px, @accent 8px,
+		@accent calc(100% - 8px), transparent calc(100% - 7px));
+	color: @base;
+}
+
+#workspaces button.urgent {
+	background-image: linear-gradient(106deg, transparent 7px, @critical 8px,
+		@critical calc(100% - 8px), transparent calc(100% - 7px));
+	color: @base;
+}
+
+#pulseaudio,
+#battery,
+#clock.date {
+	padding: 0 11px;
+}
+
+#clock.date {
+	color: @subtle;
+}
+
+#clock.time {
+	padding: 0 12px;
+}
+
+#bluetooth,
+#network,
+#power-profiles-daemon {
+	font-size: 16px;
+}
+
+#power-profiles-daemon.power-saver {
+	color: @green;
+}
+
+#power-profiles-daemon.balanced {
+	color: @yellow;
+}
+
+#power-profiles-daemon.performance {
+	color: @red;
+}
+
+#bluetooth.connected {
+	color: @cyan;
+}
+
 #pulseaudio.output.sink-muted,
 #pulseaudio.input.source-muted,
 #bluetooth.off,
 #bluetooth.disabled,
-#network.disabled,
-#network.disconnected {
+#network.disabled {
 	color: @subtle;
 }
 
+#network.disconnected,
 #battery.warning:not(.charging):not(.plugged) {
 	color: @warning;
 }
@@ -136,26 +134,9 @@ window#waybar > box {
 	color: @charging;
 }
 
-#custom-user {
-	color: @cyan;
-}
-
-#custom-suspend {
-	color: @yellow;
-}
-
-#custom-reboot {
-	color: @accent;
-}
-
-#custom-poweroff {
-	color: @critical;
-}
-
 tooltip {
 	background-color: @surface;
 	border: 1px solid @overlay;
-	border-radius: 8px;
 }
 
 tooltip label {

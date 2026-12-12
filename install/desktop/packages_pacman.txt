@@ -20,5 +20,6 @@ discord
 dbeaver
 wl-clipboard
 brightnessctl
+power-profiles-daemon
 curl
 tar

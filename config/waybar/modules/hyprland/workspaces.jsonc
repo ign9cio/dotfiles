@@ -8,7 +8,7 @@
 			"4": [],
 			"5": []
 		},
-		"format": "{name}",
+		"format": "{name:0>2}",
 		"tooltips": { "default": "Workspace {name}" },
 		"on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
 		"on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
