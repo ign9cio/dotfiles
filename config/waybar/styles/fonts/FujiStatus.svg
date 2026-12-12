@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 2200 640" width="880" height="256">
+  <title>Fuji Status — Waybar icons</title>
+  <desc>Each path uses a 160 × 160 grid and a Nerd Font code point for fallback.
+    Rebuild here with fonttools installed: SOURCE_DATE_EPOCH=0 python build.py</desc>
+  <defs>
+    <font id="FujiStatus" horiz-adv-x="160">
+      <font-face font-family="Fuji Status" units-per-em="160" ascent="120" descent="-40"/>
+
+      <!-- Sound -->
+      <glyph unicode="&#xF057F;">
+        <path id="speaker-low" d="M43 55H71L110 20H118V140H110L71 105H43Z"/>
+      </glyph>
+      <glyph unicode="&#xF0580;">
+        <path id="speaker-medium" d="M24 55H52L90 20H98V140H90L52 105H24Z
+          M123 41Q158 80 123 119L110 106Q133 80 110 54Z"/>
+      </glyph>
+      <glyph unicode="&#xF057E;">
+        <path id="speaker-high" d="M8 55H36L74 20H82V140H74L36 105H8Z
+          M105 45Q136 80 105 115L93 103Q112 80 93 57Z
+          M127 21Q179 80 127 139L115 127Q155 80 115 33Z"/>
+      </glyph>
+      <glyph unicode="&#xF075F;">
+        <path id="speaker-muted" d="M6 55H32L70 20H78V140H70L32 105H6Z
+          M102 46L124 68L146 46L158 58L136 80L158 102L146 114L124 92L102 114L90 102L112 80L90 58Z"/>
+      </glyph>
+      <glyph unicode="&#xF02CB;">
+        <path id="headphones" d="M12 77A68 68 0 0 1 148 77V129L136 141H104V77H130
+          A50 50 0 0 0 30 77H56V141H24L12 129Z"/>
+      </glyph>
+      <glyph unicode="&#xF07CE;">
+        <path id="headphones-muted" d="M20 8L152 140L140 152L8 20Z
+          M47 18A68 68 0 0 1 148 77V118L107 77H130A50 50 0 0 0 60 31Z
+          M12 77Q12 65 16 52L36 72V77H56V141H24L12 129Z"/>
+      </glyph>
+      <glyph unicode="&#xF02CE;">
+        <path id="headset" d="M12 75A68 68 0 0 1 148 75V132L132 148H74V131H130V117H104V69H130
+          A50 50 0 0 0 30 69H56V117H24L12 105Z"/>
+      </glyph>
+      <glyph unicode="&#xF02D0;">
+        <path id="headset-muted" d="M20 8L152 140L140 152L8 20Z
+          M47 16A68 68 0 0 1 148 75V116L104 72V69H130A50 50 0 0 0 60 29Z
+          M12 75Q12 62 16 52L33 69H56V117H24L12 105Z M74 131H99L116 148H74Z"/>
+      </glyph>
+      <glyph unicode="&#xF036C;">
+        <path id="mic" d="M52 39A28 28 0 0 1 108 39V75A28 28 0 0 1 52 75Z
+          M23 63H40V76A40 40 0 0 0 120 76V63H137V76Q137 124 89 132V150H71V132Q23 124 23 76Z"/>
+      </glyph>
+      <glyph unicode="&#xF036D;">
+        <path id="mic-muted" d="M20 8L152 140L140 152L8 20Z
+          M55 26A28 28 0 0 1 108 39V79Z M120 63H137V76Q137 92 131 102L118 89Q120 83 120 76Z
+          M23 63H40V76Q40 116 80 116H86L100 130L89 132V150H71V132Q23 124 23 76Z"/>
+      </glyph>
+
+      <!-- Connectivity -->
+      <glyph unicode="&#xF00AF;">
+        <path id="bluetooth" d="M70 7H78L136 53L100 80L136 107L78 153H70V99L35 129L23 115L64 80L23 45L35 31L70 61Z
+          M88 37V66L107 52Z M88 94V123L107 108Z"/>
+      </glyph>
+      <glyph unicode="&#xF00B1;">
+        <path id="bluetooth-connected" d="M70 7H78L136 53L100 80L136 107L78 153H70V99L35 129L23 115L64 80L23 45L35 31L70 61Z
+          M88 37V66L107 52Z M88 94V123L107 108Z M21 68L33 80L21 92L9 80Z M139 68L151 80L139 92L127 80Z"/>
+      </glyph>
+      <glyph unicode="&#xF00B2;">
+        <path id="bluetooth-off" d="M20 8L152 140L140 152L8 20Z
+          M70 7H78L136 53L111 72L98 59L107 52L88 37V49L70 31Z
+          M23 115L53 89L67 102L35 129Z M70 105L101 135L78 153H70Z"/>
+      </glyph>
+      <glyph unicode="&#xF091F;">
+        <path id="wifi-weak" d="M24 71Q80 21 136 71L123 86Q80 48 37 86Z
+          M64 107A16 16 0 1 1 96 107A16 16 0 1 1 64 107Z"/>
+      </glyph>
+      <glyph unicode="&#xF0922;">
+        <path id="wifi-fair" d="M13 63Q80 5 147 63L135 77Q80 29 25 77Z
+          M38 91Q80 53 122 91L110 105Q80 77 50 105Z
+          M66 122A14 14 0 1 1 94 122A14 14 0 1 1 66 122Z"/>
+      </glyph>
+      <glyph unicode="&#xF0925;">
+        <path id="wifi-good" d="M3 56Q80 -11 157 56L145 70Q80 14 15 70Z
+          M25 81Q80 33 135 81L123 95Q80 57 37 95Z M47 106Q80 76 113 106L101 120Q80 100 59 120Z
+          M67 133A13 13 0 1 1 93 133A13 13 0 1 1 67 133Z"/>
+      </glyph>
+      <glyph unicode="&#xF0928;">
+        <path id="wifi-full" d="M2 47Q80 -25 158 47L147 59Q80 -1 13 59Z
+          M21 67Q80 15 139 67L128 79Q80 39 32 79Z M40 89Q80 53 120 89L109 101Q80 75 51 101Z
+          M58 110Q80 90 102 110L91 122Q80 112 69 122Z M68 139A12 12 0 1 1 92 139A12 12 0 1 1 68 139Z"/>
+      </glyph>
+      <glyph unicode="&#xF092F;">
+        <path id="wifi-disconnected" d="M3 56Q80 -11 157 56L145 70Q80 14 15 70Z
+          M53 75L80 102L107 75L120 88L93 115L120 142L107 155L80 128L53 155L40 142L67 115L40 88Z"/>
+      </glyph>
+      <glyph unicode="&#xF092E;">
+        <path id="wifi-off" d="M20 8L152 140L140 152L8 20Z M58 25Q112 14 157 56L145 70Q112 42 76 43Z
+          M95 59Q116 63 135 81L123 95L117 89Z M3 56L18 45L31 58L15 70Z M25 81L42 69L55 82L37 95Z
+          M47 106L65 94L79 108L59 120Z M67 133A13 13 0 1 1 93 133A13 13 0 1 1 67 133Z"/>
+      </glyph>
+      <glyph unicode="&#xF0200;">
+        <path id="ethernet" d="M10 32L21 21H139L150 32V128L139 139H21L10 128Z
+          M28 39V100H54V121H106V100H132V39H114V68H98V39H88V68H72V39H62V68H46V39Z"/>
+      </glyph>
+
+      <!-- BATT raises the bottom edge of the second contour. All Nerd Font
+           battery levels map to this same variable cell. -->
+      <glyph unicode="&#xF008E;" data-aliases="&#xF0079;&#xF007A;&#xF007B;&#xF007C;&#xF007D;&#xF007E;&#xF007F;&#xF0080;&#xF0081;&#xF0082;">
+        <path id="battery" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z"/>
+      </glyph>
+      <glyph unicode="&#xF0084;" horiz-adv-x="252">
+        <path id="charging" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z
+          M204 16L146 91H177L166 148L222 70H191Z"/>
+      </glyph>
+      <glyph unicode="&#xF1E6;" horiz-adv-x="252">
+        <path id="plugged" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z
+          M156 25H174V58H194V25H212V58H220V82Q220 108 194 114V140H174V114Q148 108 148 82V58H156Z"/>
+      </glyph>
+
+      <!-- Power profiles -->
+      <glyph unicode="&#xF0F86;">
+        <path id="power-saver" d="M28 141A71 71 0 1 1 132 141L119 128A52 52 0 1 0 41 128Z
+          M47 66L89 88Q102 97 91 110Q80 120 68 109Z"/>
+      </glyph>
+      <glyph unicode="&#xF0F85;">
+        <path id="balanced" d="M28 141A71 71 0 1 1 132 141L119 128A52 52 0 1 0 41 128Z
+          M77 53H83L94 96Q96 114 80 114Q64 114 66 96Z"/>
+      </glyph>
+      <glyph unicode="&#xF04C5;">
+        <path id="performance" d="M28 141A71 71 0 1 1 132 141L119 128A52 52 0 1 0 41 128Z
+          M113 66L92 109Q80 120 69 110Q58 97 71 88Z"/>
+      </glyph>
+    </font>
+  </defs>
+
+  <!-- Preview the same outlines in an SVG viewer. -->
+  <rect width="2200" height="840" fill="#0f0f0f"/>
+  <g fill="#f0f0f0">
+    <g transform="translate(120 40)">
+      <use xlink:href="#speaker-low"/>
+      <use xlink:href="#speaker-medium" x="200"/>
+      <use xlink:href="#speaker-high" x="400"/>
+      <use xlink:href="#speaker-muted" x="600"/>
+      <use xlink:href="#headphones" x="800"/>
+      <use xlink:href="#headphones-muted" x="1000"/>
+      <use xlink:href="#headset" x="1200"/>
+      <use xlink:href="#headset-muted" x="1400"/>
+      <use xlink:href="#mic" x="1600"/>
+      <use xlink:href="#mic-muted" x="1800"/>
+    </g>
+    <g transform="translate(120 240)">
+      <use xlink:href="#bluetooth"/>
+      <use xlink:href="#bluetooth-connected" x="200" fill="#8aabac"/>
+      <use xlink:href="#bluetooth-off" x="400"/>
+      <use xlink:href="#wifi-weak" x="600"/>
+      <use xlink:href="#wifi-fair" x="800"/>
+      <use xlink:href="#wifi-good" x="1000"/>
+      <use xlink:href="#wifi-full" x="1200"/>
+      <use xlink:href="#wifi-disconnected" x="1400"/>
+      <use xlink:href="#wifi-off" x="1600"/>
+      <use xlink:href="#ethernet" x="1800"/>
+    </g>
+    <g transform="translate(120 440)">
+      <use xlink:href="#battery"/>
+      <use xlink:href="#battery" x="200"/>
+      <use xlink:href="#battery" x="400"/>
+      <use xlink:href="#battery" x="600"/>
+      <use xlink:href="#battery" x="800"/>
+      <path d="M246 112H314V140H246Z M446 87H514V140H446Z M646 61H714V140H646Z M846 34H914V140H846Z"/>
+      <use xlink:href="#charging" x="954" fill="#8aac8b"/>
+      <use xlink:href="#plugged" x="1154"/>
+      <use xlink:href="#power-saver" x="1400" fill="#8aac8b"/>
+      <use xlink:href="#balanced" x="1600" fill="#aca98a"/>
+      <use xlink:href="#performance" x="1800" fill="#ac8a8c"/>
+    </g>
+  </g>
+</svg>

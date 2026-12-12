@@ -1,7 +1,6 @@
 {
 	"bluetooth": {
 		"format": "󰂯",
-		"format-on": "󰂰",
 		"format-connected": "󰂱",
 		"format-off": "󰂲",
 		"format-disabled": "󰂲",

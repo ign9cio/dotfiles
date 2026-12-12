@@ -1,11 +1,24 @@
 {
-	"battery": {
-		"format": "<span size='large'>{icon}</span> {capacity}%",
-		"format-icons": [
-			"", "", "", "", ""
-		],
-		"format-charging": "<span size='large'>󰉁</span> {capacity}%",
-		"format-plugged": "<span size='large'></span> {capacity}%",
+	"battery#icon": {
+		"interval": 5,
+		"format": "<span font='Fuji Status, FiraCode Nerd Font Propo 13px @BATT={capacity}'>{icon}</span>",
+		"format-icons": {
+			"default": [
+				{ "max": 4, "icon": "󰂎" },
+				{ "max": 14, "icon": "󰁺" },
+				{ "max": 24, "icon": "󰁻" },
+				{ "max": 34, "icon": "󰁼" },
+				{ "max": 44, "icon": "󰁽" },
+				{ "max": 54, "icon": "󰁾" },
+				{ "max": 64, "icon": "󰁿" },
+				{ "max": 74, "icon": "󰂀" },
+				{ "max": 84, "icon": "󰂁" },
+				{ "max": 99, "icon": "󰂂" },
+				{ "max": 100, "icon": "󰁹" }
+			],
+			"charging": "󰂄",
+			"plugged": ""
+		},
 		"states": {
 			"warning": 30,
 			"critical": 10
@@ -19,5 +32,17 @@
 			"on-discharging-critical": "notify-send 'Battery Critical (10%)' -u critical -i 'battery-010' -h string:x-canonical-private-synchronous:battery",
 			"on-charging-100": "notify-send 'Battery Full (100%)' -i 'battery-100-charged' -h string:x-canonical-private-synchronous:battery"
 		}
+	},
+	"battery#level": {
+		"interval": 5,
+		"format": "{capacity}%",
+		"states": {
+			"warning": 30,
+			"critical": 10
+		},
+		"tooltip-format": "Battery: <b>{capacity}%</b> · {timeTo}\n<span foreground='#a0a0a0' size='small'>Health: {health}% · {cycles} cycles</span>",
+		"tooltip-format-discharging": "Battery: <b>{capacity}%</b> · {timeTo}\n<span foreground='#a0a0a0' size='small'>{power:.1f} W draw · Health: {health}% · {cycles} cycles</span>",
+		"tooltip-format-charging": "Battery: <b>{capacity}%</b> · {timeTo}\n<span foreground='#a0a0a0' size='small'>Charging at {power:.1f} W · Health: {health}% · {cycles} cycles</span>",
+		"format-time": "{H}h {M}m"
 	}
 }

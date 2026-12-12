@@ -57,6 +57,7 @@ window#waybar > box {
 
 #workspaces button:hover,
 #audio.expanded,
+#charge.expanded,
 #bluetooth:hover,
 #network:hover,
 #power-profiles-daemon:hover {
@@ -78,32 +79,31 @@ window#waybar > box {
 	color: @base;
 }
 
-/* Give the level room to slide in beside the icon. */
+/* Center each icon in a 36px face until its drawer opens. */
 #pulseaudio.output,
-#pulseaudio.input {
+#pulseaudio.input,
+#battery.icon {
 	min-width: 20px;
 	padding: 0 8px;
-	transition: padding-right 150ms ease-out;
+	transition: min-width 150ms ease-out, padding 150ms ease-out;
 }
 
+/* Match the outer padding on both halves of an open drawer. */
 #audio.expanded #pulseaudio.output,
-#audio.expanded #pulseaudio.input {
-	padding-right: 0;
+#audio.expanded #pulseaudio.input,
+#charge.expanded #battery.icon {
+	min-width: 0;
+	padding: 0 6px 0 14px;
 }
 
-/* Reserve enough room for 100% so scrolling doesn't resize an open drawer. */
 #pulseaudio.output-level,
-#pulseaudio.input-level {
-	min-width: 32px;
-	padding-right: 10px;
+#pulseaudio.input-level,
+#battery.level {
+	padding-right: 14px;
 }
 
-#battery,
 #clock.date {
 	padding: 0 11px;
-}
-
-#clock.date {
 	color: @subtle;
 }
 
@@ -116,7 +116,8 @@ window#waybar > box {
 #bluetooth,
 #network,
 #power-profiles-daemon {
-	font-size: 16px;
+	font-family: "Fuji Status", "FiraCode Nerd Font Propo", monospace;
+	font-size: 14px;
 }
 
 #power-profiles-daemon.power-saver {
@@ -131,8 +132,6 @@ window#waybar > box {
 	color: @red;
 }
 
-#pulseaudio.output,
-#pulseaudio.input,
 #bluetooth.connected {
 	color: @cyan;
 }

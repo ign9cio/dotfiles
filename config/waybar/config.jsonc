@@ -17,7 +17,7 @@
 		"group/audio#output",
 		"group/audio#input",
 		"group/connectivity",
-		"battery",
+		"group/charge",
 		"clock#date",
 		"clock#time",
 		"power-profiles-daemon"
@@ -36,5 +36,10 @@
 	"group/connectivity": {
 		"orientation": "horizontal",
 		"modules": ["bluetooth", "network"]
+	},
+	"group/charge": {
+		"orientation": "horizontal",
+		"modules": ["battery#icon", "battery#level"],
+		"drawer": { "transition-duration": 150 }
 	}
 }
