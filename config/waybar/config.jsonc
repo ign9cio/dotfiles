@@ -2,50 +2,36 @@
 	"mode": "dock",
 	"position": "top",
 	"layer": "top",
-	"width": 0,
-	"height": 0,
-	"margin": 0,
-	"spacing": 0,
+	"height": 42,
+	"spacing": 8,
 	"reload_style_on_change": true,
 
 	"include": [
-		"~/.config/waybar/modules/custom/*.jsonc",
-		"~/.config/waybar/modules/hyprland/*.jsonc",
-		"~/.config/waybar/modules/*.jsonc"
+		"modules/custom/*.jsonc",
+		"modules/hyprland/workspaces.jsonc",
+		"modules/*.jsonc"
 	],
 
 	"modules-left": [
 		"custom/user",
-
-		"custom/right#inverse",
 		"hyprland/workspaces",
-		"custom/right",
-
-        "custom/right#inverse",
-        "power-profiles-daemon",
-        "custom/right",
-
-        "mpris"
+		"mpris"
+	],
+	"modules-right": [
+		"tray",
+		"group/audio",
+		"group/connectivity",
+		"battery",
+		"clock",
+		"custom/power"
 	],
 
-	"modules-right": [
-        "tray",
-
-		"custom/left",
-		"group/pulseaudio",
-		"bluetooth",
-		"network",
-		"battery",
-        "custom/left#inverse",
-
-        "custom/left",
-        "clock#date",
-        "custom/left#inverse",
-
-        "custom/left#accent",
-		"clock#time",
-		"custom/left#inverse-accent",
-
-		"custom/power"
-	]
+	"group/audio": {
+		"orientation": "horizontal",
+		"modules": ["pulseaudio#output", "pulseaudio#input"]
+	},
+	"group/connectivity": {
+		"orientation": "horizontal",
+		"modules": ["bluetooth", "network"]
+	}
 }

@@ -2,13 +2,13 @@
 	"network": {
 		"interval": 10,
 		"format": "󰤨",
-		"format-wifi": "{icon}",
+		"format-wifi": "{icon} {signalStrength}%",
 		"format-icons": [
 			"󰤟", "󰤢", "󰤥", "󰤨"
 		],
-		"format-disconnected": "󰤯",
-		"format-disabled": "󰤮",
-		"format-ethernet": "󰈀",
+		"format-disconnected": "󰤯 Offline",
+		"format-disabled": "󰤮 Off",
+		"format-ethernet": "󰈀 Wired",
 		"on-click": "rofi -show menu -modes \"menu:$HOME/.config/menu/main wifi\"",
 		"on-click-right": "~/.config/waybar/scripts/network toggle",
 		"tooltip-format": "<b>Gateway</b>: {gwaddr}",

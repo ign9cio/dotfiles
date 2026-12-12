@@ -1,17 +1,7 @@
 {
-	"group/pulseaudio": {
-		"modules": [
-			"pulseaudio#output",
-			"pulseaudio#input"
-		],
-		"orientation": "horizontal",
-		"drawer": {
-			"transition-left-to-right": false
-		}
-	},
-
 	"pulseaudio#output": {
-		"format": "{icon}",
+		"format": "{icon} {volume}%",
+		"format-muted": "{icon} Muted",
 		"format-icons": {
 			"default": [ "󰕿", "󰖀", "󰕾" ],
 			"default-muted": "󰝟",
@@ -20,21 +10,24 @@
 			"headset": "󰋎",
 			"headset-muted": "󰋐"
 		},
-		"on-click": "~/.config/waybar/scripts/volume output mute",
-		"on-scroll-up": "~/.config/waybar/scripts/volume output up",
-		"on-scroll-down": "~/.config/waybar/scripts/volume output down",
-		"tooltip-format": "<b>Output Device</b>: {desc}"
+		"on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+		"on-click-right": "pavucontrol",
+		"scroll-step": 5,
+		"max-volume": 100,
+		"smooth-scrolling-threshold": 1.0,
+		"tooltip-format": "<b>Output:</b> {desc}"
 	},
 
 	"pulseaudio#input": {
+		"target": "source",
 		"format": "{format_source}",
 		"format-source": "󰍬 {volume}%",
-		"format-source-muted": "󰍭 {volume}%",
-		"min-length": 7,
-		"max-length": 7,
-		"on-click": "~/.config/waybar/scripts/volume input mute",
-		"on-scroll-up": "~/.config/waybar/scripts/volume input up",
-		"on-scroll-down": "~/.config/waybar/scripts/volume input down",
-		"tooltip-format": "<b>Input Device</b>: {desc}"
+		"format-source-muted": "󰍭 Muted",
+		"on-click": "pactl set-source-mute @DEFAULT_SOURCE@ toggle",
+		"on-click-right": "pavucontrol",
+		"scroll-step": 5,
+		"max-volume": 100,
+		"smooth-scrolling-threshold": 1.0,
+		"tooltip-format": "<b>Microphone:</b> {source_desc}"
 	}
 }

@@ -1,15 +1,6 @@
 {
-	"clock#time": {
-		"format": "{:%H:%M}",
-		"min-length": 5,
-		"max-length": 5,
-		"tooltip-format": "<b>Standard Time</b>: <span text_transform='lowercase'>{:%I:%M %p}</span>"
-	},
-
-	"clock#date": {
-		"format": "{:%a %d/%m}",
-		"min-length": 12,
-		"max-length": 12,
+	"clock": {
+		"format": "{:%a %d/%m  %H:%M}",
 		"actions": {
 			"on-click": "mode"
 		},
@@ -25,6 +16,6 @@
 			}
 		},
 
-		"tooltip-format": "{calendar}"
+		"tooltip-format": "<b>{:%A, %d %B · %I:%M %p}</b>\n\n{calendar}"
 	}
 }

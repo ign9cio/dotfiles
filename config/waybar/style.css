@@ -1,50 +1,151 @@
-/* Ignore GTK theme
- * https://github.com/Alexays/Waybar/issues/1351
- */
-* { all: initial; }
-
-@import "styles/fonts/firacode-nerd-propo.css";
 @import "styles/themes/mountain.css";
 
 * {
-	font-weight: bold;
-	color: @fg;
+	all: unset;
+	font-family: "FiraCode Nerd Font Propo", sans-serif;
+	font-size: 15px;
+	font-weight: 600;
 }
 
-#waybar {
-	background-color: @bg;
-}
-#waybar > box {
-	margin: 3px;
-	background-color: @bg;
+window#waybar {
+	background-color: @base;
+	border-bottom: 1px solid @overlay;
+	color: @text;
 }
 
-/* Vertically align modules */
-.module {
-	margin-bottom: -1px;
+window#waybar > box {
+	margin: 3px 10px;
 }
 
-button {
-	border-radius: 16px;
+/* Rounded groups with fixed padding instead of decorative separator modules. */
+#custom-user,
+#workspaces,
+#mpris,
+#audio,
+#connectivity,
+#battery,
+#clock,
+#custom-power {
+	background-color: @surface;
+	border-radius: 8px;
+}
+
+#custom-user,
+#custom-power {
+	min-width: 40px;
+	min-height: 34px;
+	font-size: 18px;
+}
+
+#workspaces {
+	padding: 0 2px;
+}
+
+#workspaces button {
+	min-width: 26px;
+	min-height: 34px;
+	padding: 0 6px;
+	border-radius: 6px;
+	color: @text;
+}
+
+#workspaces button.empty {
+	color: @subtle;
+}
+
+#workspaces button:hover,
+#workspaces button.visible,
+#workspaces button.active {
+	background-color: @overlay;
+	color: @text;
+}
+
+#workspaces button.active {
+	box-shadow: inset 0 -2px @accent;
+}
+
+#workspaces button.urgent {
+	color: @critical;
+	box-shadow: inset 0 -2px @critical;
+}
+
+#mpris,
+#pulseaudio,
+#bluetooth,
+#network,
+#battery,
+#clock {
+	min-height: 34px;
 	padding: 0 10px;
-	min-width: 16px;
 }
-button:hover {
-	background-color: @hover-bg;
-	color: @hover-fg;
+
+#pulseaudio {
+	/* Keep the controls in place when the percentage changes to "Muted". */
+	min-width: 68px;
+}
+
+#bluetooth {
+	min-width: 24px;
+}
+
+#network {
+	min-width: 72px;
+}
+
+#battery {
+	min-width: 58px;
+}
+
+#pulseaudio.output,
+#bluetooth {
+	border-radius: 8px 0 0 8px;
+}
+
+#pulseaudio.input,
+#network {
+	border-radius: 0 8px 8px 0;
+}
+
+#custom-user:hover,
+#mpris:hover,
+#pulseaudio:hover,
+#bluetooth:hover,
+#network:hover,
+#clock:hover,
+#custom-power:hover {
+	background-color: @overlay;
+}
+
+#mpris.paused,
+#pulseaudio.output.sink-muted,
+#pulseaudio.input.source-muted,
+#bluetooth.off,
+#bluetooth.disabled,
+#network.disabled,
+#network.disconnected {
+	color: @subtle;
+}
+
+#battery.warning:not(.charging):not(.plugged) {
+	color: @warning;
+}
+
+#battery.critical:not(.charging):not(.plugged) {
+	color: @critical;
+}
+
+#battery.charging {
+	color: @charging;
 }
 
 tooltip {
-	border: 2px solid @br;
-	background-color: @bg;
-}
-tooltip > box {
-	padding: 0 6px;
-}
-tooltip label {
-	font-weight: normal;
+	background-color: @surface;
+	border: 1px solid @overlay;
+	border-radius: 8px;
 }
 
-@import "styles/dividers.css";
-@import "styles/modules.css";
-@import "styles/states.css";
+tooltip label {
+	padding: 6px 10px;
+	color: @text;
+	font-weight: normal;
+}

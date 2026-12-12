@@ -1,16 +1,16 @@
 {
 	"battery": {
-		"format": "{icon}",
+		"format": "{icon} {capacity}%",
 		"format-icons": [
 			"󰂎", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"
 		],
 		"format-charging": "󰉁 {capacity}%",
+		"format-plugged": " {capacity}%",
 		"states": {
 			"warning": 30,
 			"critical": 10
 		},
-		"tooltip-format": "<b>Battery Discharging</b>: {time}",
-		"tooltip-format-charging": "<b>Battery Charging</b>: {time}",
+		"tooltip-format": "<b>Battery: {capacity}%</b>\n{timeTo}",
 		"format-time": "{H}h {M}m",
 		"events": {
 			"on-discharging-warning": "notify-send 'Battery Low (30%)' -u critical -i 'battery-020' -h string:x-canonical-private-synchronous:battery",
