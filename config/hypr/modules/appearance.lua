@@ -16,6 +16,7 @@ hl.config({
         },
 
         resize_on_border = true,
+        extend_border_grab_area = 3, -- Keep the 2px border plus resize area within the 5px gap below Waybar.
         allow_tearing = false,
         layout = "dwindle",
     },

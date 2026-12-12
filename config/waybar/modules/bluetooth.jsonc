@@ -7,13 +7,12 @@
 		"format-disabled": "󰂲",
 		"on-click": "kitty --class bluetui --title Bluetooth bluetui",
 		"on-click-right": "~/.config/waybar/scripts/bluetooth toggle",
-		"tooltip-format": "Device Addr: {device_address}",
-		"tooltip-format-on": "Bluetooth Disconnected",
-		"tooltip-format-connected": "Device: {device_alias}",
-		"tooltip-format-off": "Bluetooth Off",
-		"tooltip-format-disabled": "Bluetooth Disabled",
-		"tooltip-format-connected-battery": "Device: {device_alias}\nBattery: {device_battery_percentage}%",
-		"tooltip-format-enumerate-connected": "Device: {device_alias}",
-		"tooltip-format-enumerate-connected-battery": "Device: {device_alias}\nBattery: {device_battery_percentage}%"
+		"tooltip-format-no-controller": "Bluetooth: <b>No adapter found</b>",
+		"tooltip-format-off": "Bluetooth: <b>Off</b>\n<span foreground='#a0a0a0' size='small'>Left click: devices · Right click: turn on</span>",
+		"tooltip-format-disabled": "Bluetooth: <b>Disabled</b>\n<span foreground='#a0a0a0' size='small'>Left click: devices · Right click: turn on</span>",
+		"tooltip-format-on": "Bluetooth: <b>On</b> · No devices connected\n<span foreground='#a0a0a0' size='small'>Left click: devices · Right click: turn off</span>",
+		"tooltip-format-connected": "Bluetooth: <b>{num_connections} connected</b>\n{device_enumerate}\n<span foreground='#a0a0a0' size='small'>Left click: devices · Right click: turn off</span>",
+		"tooltip-format-enumerate-connected": "{device_alias}",
+		"tooltip-format-enumerate-connected-battery": "{device_alias} · {device_battery_percentage}% battery"
 	}
 }

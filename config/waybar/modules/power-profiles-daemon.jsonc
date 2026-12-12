@@ -1,7 +1,8 @@
 {
 	"power-profiles-daemon": {
 		"format": "{icon}",
-		"tooltip-format": "Power profile: {profile}",
+		"tooltip": true,
+		"tooltip-format": "Power profile: <b><span text_transform='capitalize'>{profile}</span></b>\n<span foreground='#a0a0a0' size='small'>Left click: next · Right click: previous</span>",
 		"format-icons": {
 			"default": "󰾆",
 			"performance": "󰓅",

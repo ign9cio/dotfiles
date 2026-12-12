@@ -15,7 +15,7 @@
 		"scroll-step": 5,
 		"max-volume": 100,
 		"smooth-scrolling-threshold": 1.0,
-		"tooltip-format": "<b>Output:</b> {desc}"
+		"tooltip-format": "Output volume: <b>{volume}%</b>\n{desc}\n<span foreground='#a0a0a0' size='small'>Left click: toggle mute · Right click: mixer · Scroll: ±5%</span>"
 	},
 
 	"pulseaudio#input": {
@@ -28,6 +28,6 @@
 		"scroll-step": 5,
 		"max-volume": 100,
 		"smooth-scrolling-threshold": 1.0,
-		"tooltip-format": "<b>Microphone:</b> {source_desc}"
+		"tooltip-format": "Microphone level: <b>{source_volume}%</b>\n{source_desc}\n<span foreground='#a0a0a0' size='small'>Left click: toggle mute · Right click: mixer · Scroll: ±5%</span>"
 	}
 }

@@ -1,7 +1,7 @@
 {
 	"clock#date": {
 		"format": "{:%a %d %b}",
-		"tooltip": false
+		"tooltip-format": "<b>{0:%A, %d %B %Y}</b>\n<span foreground='#a0a0a0' size='small'>Week {0:%V} · Day {0:%j} of the year</span>"
 	},
 	"clock#time": {
 		"format": "<b>{:%H:%M}</b>",
@@ -13,13 +13,12 @@
 			"mode": "month",
 			"mode-mon-col": 3,
 			"format": {
-				"months": "<span alpha='100%'><b>{}</b></span>",
-				"days": "<span alpha='85%'>{}</span>",
-				"weekdays": "<span alpha='60%'><i>{}</i></span>",
-				"today": "<span color='#8f8aac' alpha='100%'><b><u>{}</u></b></span>"
+				"months": "<span foreground='#8aabac'><b>{}</b></span>",
+				"weekdays": "<span foreground='#a0a0a0'>{}</span>",
+				"today": "<span background='#8f8aac' foreground='#0f0f0f'><b>{}</b></span>"
 			}
 		},
 
-		"tooltip-format": "<b>{:%A, %d %B · %I:%M %p}</b>\n\n{calendar}"
+		"tooltip-format": "{0:%A} · <b>{0:%I:%M %p}</b>\n\n<span font_family='FiraCode Nerd Font Mono'>{calendar}</span>\n\n<span foreground='#a0a0a0' size='small'>Left click: month / year</span>"
 	}
 }

@@ -11,10 +11,10 @@
 		"format-ethernet": "󰈀",
 		"on-click": "kitty --class wlctl --title 'Wi-Fi' wlctl",
 		"on-click-right": "~/.config/waybar/scripts/network toggle",
-		"tooltip-format": "<b>Gateway</b>: {gwaddr}",
-		"tooltip-format-wifi": "<b>Network</b>: {essid}\n<b>IP Addr</b>: {ipaddr}/{cidr}\n<b>Strength</b>: {signalStrength}%\n<b>Frequency</b>: {frequency} GHz",
-		"tooltip-format-disconnected": "Wi-Fi Disconnected",
-		"tooltip-format-disabled": "Wi-Fi Off",
-		"tooltip-format-ethernet": "<b>Wired</b> · {ifname}"
+		"tooltip-format-wifi": "Wi-Fi: <b>{essid}</b>\n{ipaddr}/{cidr} · {signalStrength}% signal · {frequency} GHz\n<span foreground='#a0a0a0' size='small'>Left click: networks · Right click: turn Wi-Fi off</span>",
+		"tooltip-format-ethernet": "Ethernet: <b>{ifname}</b>\n{ipaddr}/{cidr} · Gateway: {gwaddr}\n<span foreground='#a0a0a0' size='small'>Left click: networks · Right click: toggle Wi-Fi</span>",
+		"tooltip-format-linked": "Network: <b>Waiting for an IP address</b>\n<span foreground='#a0a0a0' size='small'>Left click: networks · Right click: toggle Wi-Fi</span>",
+		"tooltip-format-disconnected": "Network: <b>Disconnected</b>\n<span foreground='#a0a0a0' size='small'>Left click: networks · Right click: toggle Wi-Fi</span>",
+		"tooltip-format-disabled": "Wi-Fi: <b>Off</b>\n<span foreground='#a0a0a0' size='small'>Left click: networks · Right click: turn Wi-Fi on</span>"
 	}
 }
