@@ -32,7 +32,7 @@ window#waybar > box {
 #custom-fuji,
 #custom-fuji label {
 	min-width: 70px;
-	min-height: 28px;
+	min-height: 24px;
 	background-repeat: no-repeat;
 }
 
@@ -90,7 +90,7 @@ window#waybar > box {
 #custom-fuji.rain label { -gtk-icon-palette: success #bfc6dd, warning #414764, error #222538; }
 #custom-fuji.snow label { -gtk-icon-palette: success #ffffff, warning #a7afc5, error #757e95; }
 
-/* Overlap the angled ends by 2px for a 34px pitch with 28px square faces. */
+/* Overlap the angled ends by 2px to keep the 34px horizontal pitch. */
 #workspaces button,
 #tray image,
 #audio,
@@ -99,7 +99,7 @@ window#waybar > box {
 #charge,
 #power-profiles-daemon {
 	min-width: 36px;
-	min-height: 28px;
+	min-height: 24px;
 	margin: 0 -1px;
 }
 
