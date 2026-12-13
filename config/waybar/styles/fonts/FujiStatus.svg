@@ -7,20 +7,20 @@
     <font id="FujiStatus" horiz-adv-x="160">
       <font-face font-family="Fuji Status" units-per-em="160" ascent="120" descent="-40"/>
 
-      <!-- At 16px, leave 5px after the prompt and between the two 78 × 4px rails.
+      <!-- At 16px, leave 5px after the prompt and 2px between the two 78 × 4px rails.
            The tracks and top fill overprint; the bottom fill owns the advance. -->
       <glyph unicode="&#xF07B7;" data-advance="210">
         <path id="codex" d="M21 27L58 73Q63 80 58 87L21 133A12 12 0 0 1 3 119L34 80L3 41A12 12 0 0 1 21 27Z
           M86 114H148A12 12 0 0 1 148 138H86A12 12 0 0 1 86 114Z"/>
       </glyph>
       <glyph unicode="&#xF01FC;" data-advance="0">
-        <path id="rail-tracks" d="M11 15H780L769 55H0Z M11 105H780L769 145H0Z"/>
+        <path id="rail-tracks" d="M11 30H780L769 70H0Z M11 90H780L769 130H0Z"/>
       </glyph>
       <glyph unicode="&#xF0374;" data-advance="0">
-        <path id="quota-rail" d="M11 15H780L769 55H0Z"/>
+        <path id="quota-rail" d="M11 30H780L769 70H0Z"/>
       </glyph>
       <glyph unicode="&#xF05B0;">
-        <path id="week-rail" d="M11 105H780L769 145H0Z"/>
+        <path id="week-rail" d="M11 90H780L769 130H0Z"/>
       </glyph>
 
       <!-- Sound -->
@@ -188,8 +188,8 @@
     <g transform="translate(605 640)">
       <use xlink:href="#codex"/>
       <use xlink:href="#rail-tracks" x="210" fill="#363636"/>
-      <path d="M221 15H667L656 55H210Z" fill="#8f8aac"/>
-      <path d="M221 105H913L902 145H210Z" fill="#818181"/>
+      <path d="M221 30H667L656 70H210Z" fill="#8f8aac"/>
+      <path d="M221 90H913L902 130H210Z" fill="#818181"/>
     </g>
   </g>
 </svg>
