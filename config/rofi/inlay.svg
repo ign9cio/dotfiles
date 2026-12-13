@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="41" viewBox="0 0 393 41">
+  <!-- The sliver and return arrow reveal the theme color underneath. -->
+  <path fill="#0f0f0f" d="M0 0H12L0 41ZM393 0V41H381Z"/>
+  <mask id="inlay">
+    <path fill="white" d="M16 0H393L381 41H4Z"/>
+    <path fill="none" stroke="black" stroke-width="1.6" d="M374 16v6h-12m4-4-4 4 4 4"/>
+  </mask>
+  <rect width="393" height="41" fill="#262626" mask="url(#inlay)"/>
+</svg>

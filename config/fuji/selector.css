@@ -34,3 +34,32 @@ button:hover, button:focus {
 
 .caption { padding: 7px 9px; }
 .mode .caption { padding: 10px 12px; }
+
+#highlights {
+	color: #8f8aac;
+	background-color: #191919;
+}
+
+#highlights button {
+	min-width: 73px;
+	min-height: 28px;
+	background: transparent;
+	border: none;
+	color: #a0a0a0;
+}
+
+#highlights button label { color: inherit; }
+#highlights button:hover { color: #f0f0f0; }
+#highlights button:checked { color: inherit; }
+
+#solid:checked {
+	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
+		currentColor calc(100% - 8px), transparent calc(100% - 7px));
+}
+
+#inlay:checked {
+	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
+		currentColor 10px, #262626 11px, #262626 calc(100% - 8px), transparent calc(100% - 7px));
+}
+
+#highlights #solid:checked label { color: #0f0f0f; }

@@ -25,6 +25,13 @@ season() {
 	esac
 }
 
+load_highlight() {
+	highlight=solid
+	if [[ -s $state/highlight && $(<"$state/highlight") == inlay ]]; then
+		highlight=inlay
+	fi
+}
+
 load_theme() {
 	selection=views
 	[[ ! -s $state/selection ]] || selection=$(<"$state/selection")
@@ -152,6 +159,11 @@ select_theme() {
 	local choice=$1
 	[[ $choice == views || $choice == seasonal || -n ${colors[$choice]:-} ]] || return 1
 	mkdir -p "$state"
+	if [[ -n ${2:-} ]]; then
+		[[ $2 == solid || $2 == inlay ]] || return 1
+		printf '%s\n' "$2" > "$state/highlight.$$"
+		mv -f "$state/highlight.$$" "$state/highlight"
+	fi
 	printf '%s\n' "$choice" > "$state/selection.$$"
 	mv -f "$state/selection.$$" "$state/selection"
 	sync_theme select
@@ -164,16 +176,23 @@ launch_apps() {
 	export FUJIWALL="url(\"$art/views/$view.jpg\", height)"
 	export FUJISHIFT="0 0 0 -${left}px" FUJIINSET="0 0 0 ${left}px"
 	export FUJITITLE="\"${titles[$view]}\"" FUJIACCENT="#${colors[$view]}"
+	load_highlight
+	if [[ $highlight == inlay ]]; then
+		export FUJISELECT="url(\"$config/rofi/inlay.svg\", both)"
+		export FUJISELECTTEXT="$FUJIACCENT" FUJIMATCH="bold #f0f0f0" FUJIBORDER="#393939"
+	fi
 	exec rofi -show drun
 }
 
 menu() {
-	local choice
+	local result choice style
 	load_theme
+	load_highlight
 	source "$art/client.sh"
-	choice=$(fuji_client selector "$selection" "$(season)")
-	[[ -n $choice ]] || return 0
-	select_theme "$choice"
+	result=$(fuji_client selector "$selection" "$(season)" "$highlight")
+	[[ -n $result ]] || return 0
+	read -r choice style <<< "$result"
+	select_theme "$choice" "$style"
 	local title message icon="$art/alerts/summit.svg"
 	case $selection in
 		views) title='Five Views'; message='Follow each workspace' ;;
@@ -186,7 +205,7 @@ menu() {
 
 case ${1:-} in
 	menu) menu ;;
-	select) select_theme "${2:?expected a theme}" ;;
+	select) select_theme "${2:?expected a theme}" "${3:-}" ;;
 	current)
 		load_theme
 		view=$(output_view "${2:-}")
@@ -217,5 +236,5 @@ case ${1:-} in
 			update_bar
 		fi
 		;;
-	*) echo "usage: fuji menu | select views|seasonal|THEME | current [OUTPUT] | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji menu | select views|seasonal|THEME [solid|inlay] | current [OUTPUT] | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

@@ -7,12 +7,13 @@
 /* Override the global Mountain widget rules only in this layer surface. */
 #define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
 
-static GtkWidget *window, *current;
-static const char *selection, *season;
+static GtkWidget *window, *current, *solid, *inlay;
+static const char *selection, *season, *highlight;
 static char *art;
 
 static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
-    g_print("%s\n", gtk_widget_get_name(button));
+    g_print("%s %s\n", gtk_widget_get_name(button),
+            gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(inlay)) ? "inlay" : "solid");
     gtk_widget_destroy(window);
 }
 
@@ -24,6 +25,13 @@ static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_
         case GDK_KEY_Return:
         case GDK_KEY_KP_Enter:
             return gtk_window_activate_focus(GTK_WINDOW(widget));
+        case GDK_KEY_Tab:
+        case GDK_KEY_ISO_Left_Tab:
+            if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(solid)))
+                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(inlay), TRUE);
+            else
+                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(solid), TRUE);
+            return TRUE;
         case GDK_KEY_Left:
         case GDK_KEY_h: return gtk_widget_child_focus(widget, GTK_DIR_LEFT);
         case GDK_KEY_Down:
@@ -118,6 +126,37 @@ static void pointer(GtkButton *button, gpointer data G_GNUC_UNUSED) {
     gdk_window_set_cursor(area, cursor);
 }
 
+/* Leave keyboard focus on the wallpaper while previewing the highlight. */
+static void focus_color(GtkWindow *win G_GNUC_UNUSED, GtkWidget *button, GtkCssProvider *css) {
+    if (!GTK_IS_BUTTON(button)) return;
+    GdkRGBA ink;
+    gtk_style_context_get_color(gtk_widget_get_style_context(button), GTK_STATE_FLAG_NORMAL, &ink);
+    g_autofree char *color = gdk_rgba_to_string(&ink);
+    g_autofree char *rule = g_strdup_printf("#highlights { color: %s; }", color);
+    gtk_css_provider_load_from_data(css, rule, -1, NULL);
+}
+
+static GtkWidget *highlights(void) {
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_name(box, "highlights");
+    g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
+    gtk_style_context_add_provider(gtk_widget_get_style_context(box), GTK_STYLE_PROVIDER(css), SHEET_PRIORITY);
+    g_signal_connect_object(window, "set-focus", G_CALLBACK(focus_color), css, 0);
+    solid = gtk_radio_button_new_with_label(NULL, "Solid");
+    inlay = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(solid), "Inlay");
+    gtk_widget_set_name(solid, "solid");
+    gtk_widget_set_name(inlay, "inlay");
+    GtkWidget *buttons[] = { solid, inlay };
+    for (unsigned i = 0; i < G_N_ELEMENTS(buttons); i++) {
+        gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(buttons[i]), FALSE);
+        gtk_widget_set_can_focus(buttons[i], FALSE);
+        g_signal_connect(buttons[i], "realize", G_CALLBACK(pointer), NULL);
+        gtk_container_add(GTK_CONTAINER(box), buttons[i]);
+    }
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(inlay), g_str_equal(highlight, "inlay"));
+    return box;
+}
+
 static void card(GtkWidget *row, const char *id, const char *color, const char *title,
                  const char *detail, GtkWidget *picture) {
     GtkWidget *button = gtk_button_new();
@@ -178,7 +217,8 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     GtkWidget *title = label("Fuji themes", NULL);
     gtk_widget_set_name(title, "title");
     gtk_container_add(GTK_CONTAINER(header), title);
-    gtk_box_pack_end(GTK_BOX(header), label("Arrows to browse   ·   Enter to apply   ·   Esc to close", "hint"), FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(header), highlights(), FALSE, FALSE, 0);
+    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply   ·   Esc to close   ·   Tab for Rofi style", "hint"), FALSE, FALSE, 14);
     gtk_container_add(GTK_CONTAINER(panel), header);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -228,9 +268,10 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) return 1;
+    if (argc != 4) return 1;
     selection = argv[1];
     season = argv[2];
+    highlight = argv[3];
     art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Themes", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);

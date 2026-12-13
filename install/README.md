@@ -102,6 +102,11 @@ card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
 follow the same theme. The quota rail turns red at 25% remaining or less.
 Your choice persists in `~/.local/state/fuji/selection`.
 
+Press `Tab` in the selector to switch Rofi's selected row between **Solid**
+(default) and **Inlay** (a narrow accent on charcoal). Apply a card to save
+the style. Waybar always uses solid, angled highlights for the clock and
+active workspace.
+
 The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
 wallpaper and both cards update the next time you open them. The selector
 caches thumbnails in `~/.cache/fuji/`. Each row in `~/.config/fuji/themes`

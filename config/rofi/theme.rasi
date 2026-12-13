@@ -12,7 +12,7 @@
 window {
     background-color: @base;
     border: 1px;
-    border-color: #534f61;
+    border-color: env(FUJIBORDER, #534f61);
     width: 622px;
     location: center;
 }
@@ -101,8 +101,8 @@ element {
 
 element selected {
     background-color: env(FUJIACCENT, #ac8a8c);
-    background-image: url("selection.svg", both);
-    text-color: @base;
+    background-image: env(FUJISELECT, url("selection.svg", both));
+    text-color: env(FUJISELECTTEXT, #0f0f0f);
 }
 
 element-text {
@@ -113,7 +113,7 @@ element-text {
 
 element-text selected {
     font: "FiraCode Nerd Font Medium 14px";
-    highlight: bold #0f0f0f;
+    highlight: env(FUJIMATCH, bold #0f0f0f);
 }
 
 element-icon {
