@@ -1,9 +1,17 @@
-1 ac8a8c First light
-2 8aabac Cedar mist
-3 c6a679 The crossing
-4 8f8aac Offshore
-5 c0bed4 Snowfall
-spring ac8a8c Spring
-summer 8aac8b Summer
-autumn c6a679 Autumn
-winter c0bed4 Winter
+1 ac8a8c view 198 First light
+2 8aabac view 175 Cedar mist
+3 c6a679 view 208 The crossing
+4 8f8aac view 370 Offshore
+5 c0bed4 view 314 Snowfall
+spring ac8a8c season 195 Spring
+summer 8aac8b season 311 Summer
+autumn c6a679 season 264 Autumn
+winter c0bed4 season 24 Winter
+sumi-fuji ac8a8c study 187 Sumi Fuji
+undertow 8f8aac study 104 Undertow
+last-train c6a679 study 224 Last train
+still-garden 8aac8b study 209 Still garden
+contour 8aabac study 269 Contour
+after-hours ac8aac study 234 After hours
+snow-line 8a98ac study 330 Snow line
+ginkgo aca98a study 332 Ginkgo

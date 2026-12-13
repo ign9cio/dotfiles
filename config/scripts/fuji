@@ -8,9 +8,11 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/fuji"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/fuji"
 mkdir -p "$cache"
 
-declare -A colors titles
-while read -r id color title; do
+declare -A colors collections crops titles
+while read -r id color collection crop title; do
 	colors[$id]=$color
+	collections[$id]=$collection
+	crops[$id]=$crop
 	titles[$id]=$title
 done < "$art/themes"
 
@@ -113,12 +115,13 @@ weather() {
 }
 
 miniature() {
-	local sky=clear
+	local sky=clear view
 	[[ ! -s $cache/weather ]] || read -r sky < "$cache/weather"
 	if [[ ! -s $cache/weather || $((EPOCHSECONDS - $(stat -c %Y "$cache/weather"))) -ge 1700 ]]; then
 		"$0" weather >/dev/null 2>&1 &
 	fi
-	printf '{"text":" ","class":["view-%s","%s"]}\n' "$(output_view "${WAYBAR_OUTPUT_NAME:-}")" "$sky"
+	view=$(output_view "${WAYBAR_OUTPUT_NAME:-}")
+	printf '{"text":" ","class":["view-%s","%s","%s"]}\n' "$view" "${collections[$view]}" "$sky"
 }
 
 sync_theme() {
@@ -157,11 +160,7 @@ select_theme() {
 launch_apps() {
 	local view=$1
 	# Left edge of the 201px portrait after Rofi scales the wallpaper to 332px tall.
-	local -A crop=(
-		[1]=198 [2]=175 [3]=208 [4]=370 [5]=314
-		[spring]=195 [summer]=311 [autumn]=264 [winter]=24
-	)
-	local left=${crop[$view]:-195}
+	local left=${crops[$view]}
 	export FUJIWALL="url(\"$art/views/$view.jpg\", height)"
 	export FUJISHIFT="0 0 0 -${left}px" FUJIINSET="0 0 0 ${left}px"
 	export FUJITITLE="\"${titles[$view]}\"" FUJIACCENT="#${colors[$view]}"
@@ -218,5 +217,5 @@ case ${1:-} in
 			update_bar
 		fi
 		;;
-	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | current [OUTPUT] | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji menu | select views|seasonal|THEME | current [OUTPUT] | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

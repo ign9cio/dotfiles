@@ -41,8 +41,9 @@ Includes Hyprland, Waybar, Kitty, Rofi, Dunst, graphical apps, fonts, and wallpa
 
 **Fuji themes:** click the mountain at the top left of Waybar or press
 `Super+Shift+T` to [choose a theme](install/README.md#five-views-of-fuji).
-Pick one landscape or season for the whole desktop, follow the seasons in
-Japan, or use **Five Views** to follow each workspace.
+Pick a landscape, season, or one of eight darker **Mountain studies** for the
+whole desktop. **Seasonal** follows the seasons in Japan, and **Five Views**
+follows each workspace.
 
 ### Optional services
 

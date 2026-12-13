@@ -88,7 +88,9 @@ Press `Super+Shift+T` or click the mountain at the top left of Waybar.
 Click a card, or use the arrow keys and `Enter`. The check mark shows your
 current choice. `Esc` or a click outside closes the selector.
 
-- **A landscape or season** keeps the same theme on every workspace and display.
+- **A landscape, season, or Mountain study** stays on every workspace and display.
+  The eight studies are Sumi Fuji, Undertow, Last train, Still garden,
+  Contour, After hours, Snow line, and Ginkgo.
 - **Seasonal** follows the calendar in Japan: spring starts in March, summer
   in June, autumn in September, and winter in December.
 - **Five Views** (default) follows each monitor's visible workspace.
@@ -102,12 +104,14 @@ Your choice persists in `~/.local/state/fuji/selection`.
 
 The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
 wallpaper and both cards update the next time you open them. The selector
-caches thumbnails in `~/.cache/fuji/`. For Rofi, the `crop` values in
-`~/.config/scripts/fuji` set the left edge of each portrait in pixels after
-scaling the wallpaper to the launcher's height.
+caches thumbnails in `~/.cache/fuji/`. Each row in `~/.config/fuji/themes`
+lists the ID, accent, collection, Rofi crop, and title. The crop is the left
+edge of the portrait in pixels after scaling the wallpaper to the launcher's
+height.
 
 Waybar uses the First light silhouette with each print's colors and sky.
-Snowfall and Winter have a crescent moon; Offshore has no sun or moon.
+Snowfall, Winter, After hours, and Snow line have a crescent moon;
+Offshore and Undertow have no sun or moon.
 Mist, rain, and snow at Mount Fuji change the mountain's
 shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
 30 minutes. Offline, it uses the clear palette.
@@ -119,6 +123,10 @@ a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).
 The selector and level overlays build on first use in `~/.cache/fuji/`.
 Waybar watches a small stylesheet there so theme changes apply in place.
+
+Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
+Contour traces Mount Fuji at 40 m intervals using
+[Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 
 ## Docker
 

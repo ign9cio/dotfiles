@@ -55,9 +55,12 @@ window#waybar > box {
 #custom-fuji.view-2 label { color: #638486; }
 #custom-fuji.view-3 { color: @orange; background-position: 43px 3px; }
 #custom-fuji.view-3 label { color: #ad7669; }
-#custom-fuji.view-4 { background-image: none; }
+#custom-fuji.view-4,
+#custom-fuji.view-undertow { background-image: none; }
 #custom-fuji.view-4 label { color: #7683a6; }
 #custom-fuji.view-5,
+#custom-fuji.view-snow-line,
+#custom-fuji.view-after-hours,
 #custom-fuji.view-winter {
 	background-image: -gtk-recolor(url("styles/fuji/moon-symbolic.svg"));
 	background-size: 14px 14px;
@@ -72,6 +75,15 @@ window#waybar > box {
 #custom-fuji.view-autumn label { color: #b07261; }
 #custom-fuji.view-winter { color: #c9d5e5; background-position: 12px 1px; }
 #custom-fuji.view-winter label { color: #8196b5; }
+
+#custom-fuji.study { color: @accent; }
+#custom-fuji.study label { color: mix(@accent, @overlay, 0.32); }
+#custom-fuji.view-last-train { background-position: 43px 3px; }
+#custom-fuji.view-still-garden { background-position: 42px 2px; }
+#custom-fuji.view-contour { background-position: 40px 4px; }
+#custom-fuji.view-ginkgo { background-position: 40px 6px; }
+#custom-fuji.view-snow-line,
+#custom-fuji.view-after-hours { background-position: 14px 0; }
 
 /* GTK's three symbolic colors shade the snowcap, shadow and foothills. */
 #custom-fuji.mist label { -gtk-icon-palette: success #e5e7e8, warning #80828c, error #46474f; }

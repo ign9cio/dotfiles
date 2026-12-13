@@ -9,7 +9,7 @@ window { background-color: transparent; }
 #panel {
 	background-color: #0f0f0f;
 	border: 1px solid #534f61;
-	padding: 17px 19px 19px;
+	padding: 14px 19px 17px;
 }
 
 #title {
@@ -32,5 +32,5 @@ button:hover, button:focus {
 	border-color: currentColor;
 }
 
-.caption { padding: 9px; }
-.mode .caption { padding: 12px; }
+.caption { padding: 7px 9px; }
+.mode .caption { padding: 10px 12px; }

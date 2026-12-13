@@ -24,9 +24,13 @@ static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_
         case GDK_KEY_Return:
         case GDK_KEY_KP_Enter:
             return gtk_window_activate_focus(GTK_WINDOW(widget));
+        case GDK_KEY_Left:
         case GDK_KEY_h: return gtk_widget_child_focus(widget, GTK_DIR_LEFT);
+        case GDK_KEY_Down:
         case GDK_KEY_j: return gtk_widget_child_focus(widget, GTK_DIR_DOWN);
+        case GDK_KEY_Up:
         case GDK_KEY_k: return gtk_widget_child_focus(widget, GTK_DIR_UP);
+        case GDK_KEY_Right:
         case GDK_KEY_l: return gtk_widget_child_focus(widget, GTK_DIR_RIGHT);
         default: return FALSE;
     }
@@ -165,7 +169,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_css_provider_load_from_path(css, path, NULL);
     gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(window), GTK_STYLE_PROVIDER(css), SHEET_PRIORITY);
 
-    GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_widget_set_name(panel, "panel");
     gtk_widget_set_halign(panel, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(panel, GTK_ALIGN_CENTER);
@@ -176,9 +180,18 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_container_add(GTK_CONTAINER(header), title);
     gtk_box_pack_end(GTK_BOX(header), label("Arrows to browse   ·   Enter to apply   ·   Esc to close", "hint"), FALSE, FALSE, 0);
     gtk_container_add(GTK_CONTAINER(panel), header);
-    GtkWidget *modes = row(panel);
-    GtkWidget *views = row(panel);
-    GtkWidget *seasons = row(panel);
+    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scroll), TRUE);
+    gtk_widget_set_can_focus(scroll, FALSE);
+    gtk_container_add(GTK_CONTAINER(panel), scroll);
+    GtkWidget *cards = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_add(GTK_CONTAINER(scroll), cards);
+    GtkWidget *modes = row(cards);
+    GtkWidget *views = row(cards);
+    GtkWidget *seasons = row(cards);
+    GtkWidget *studies = NULL;
+    unsigned study_count = 0;
     card(modes, "views", "8f8aac", "Five Views", "· By workspace", NULL);
     g_autofree char *catalog = g_build_filename(art, "themes", NULL);
     g_autofree char *contents = NULL;
@@ -186,15 +199,26 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         g_error("Missing theme catalog: %s", catalog);
     g_auto(GStrv) lines = g_strsplit(contents, "\n", -1);
     for (char **line = lines; *line; ++line) {
-        g_auto(GStrv) item = g_strsplit(*line, " ", 3);
-        if (g_strv_length(item) != 3) continue;
+        /* ID, accent, collection, Rofi crop, display title. */
+        g_auto(GStrv) item = g_strsplit(*line, " ", 5);
+        if (g_strv_length(item) != 5) continue;
         if (g_str_equal(item[0], season)) {
-            g_autofree char *detail = g_strdup_printf("· %s in Japan", item[2]);
+            g_autofree char *detail = g_strdup_printf("· %s in Japan", item[4]);
             card(modes, "seasonal", item[1], "Seasonal", detail, NULL);
         }
-        gboolean landscape = g_ascii_isdigit(item[0][0]);
-        card(landscape ? views : seasons, item[0], item[1], item[2], NULL,
-             preview(item[0], landscape ? 144 : 183));
+        GtkWidget *strip = views;
+        if (g_str_equal(item[2], "season")) {
+            strip = seasons;
+        } else if (g_str_equal(item[2], "study")) {
+            if (!studies) {
+                GtkWidget *heading = label("Mountain studies", "hint");
+                gtk_widget_set_halign(heading, GTK_ALIGN_START);
+                gtk_container_add(GTK_CONTAINER(cards), heading);
+            }
+            if (study_count++ % 4 == 0) studies = row(cards);
+            strip = studies;
+        }
+        card(strip, item[0], item[1], item[4], NULL, preview(item[0], strip == views ? 144 : 183));
     }
     gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
     g_signal_connect(window, "button-press-event", G_CALLBACK(outside), panel);
