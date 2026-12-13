@@ -146,8 +146,8 @@ window#waybar > box {
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-/* Only the quota rail inherits the accent from this module. */
-#custom-codex.normal {
+/* The prompt and quota fill share the accent; the reset rail stays gray. */
+#custom-codex {
 	color: @accent;
 }
 
@@ -238,7 +238,6 @@ window#waybar > box {
 	color: @muted;
 }
 
-#custom-codex.warning,
 #battery.warning:not(.charging):not(.plugged),
 #battery.critical:not(.charging):not(.plugged) {
 	color: @red;

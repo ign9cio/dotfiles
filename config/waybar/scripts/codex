@@ -74,10 +74,8 @@ if (( EPOCHSECONDS - sampled >= 300 || (sampled < reset && reset <= EPOCHSECONDS
 fi
 exec 9>&-
 
-# Only the prompt and tooltip key have explicit colors. The quota fill
-# inherits its output's CSS accent, independent of the sampling interval.
+# The warning color belongs to the tooltip. Waybar colors the icon and quota rail.
 class=unavailable
-color='#767676'
 left=0
 seconds=0
 case $used in
@@ -107,7 +105,7 @@ $detail
 <span foreground='#a0a0a0' size='small'>Left click: usage page · Right click: refresh</span>"
 
 # Waybar inserts percentage and text into the QUOT and WEEK font axes.
-jq -cn --arg class "$class" --arg color "$color" --arg tooltip "$tooltip" \
+jq -cn --arg class "$class" --arg tooltip "$tooltip" \
 	--argjson left "$left" --argjson seconds "$seconds" --argjson minutes "$week_minutes" '
 	([100, 100 * $seconds / ($minutes * 60)] | min) as $week
-	| {percentage: $left, text: ($week | tostring), alt: $color, class: $class, tooltip: $tooltip}'
+	| {percentage: $left, text: ($week | tostring), class: $class, tooltip: $tooltip}'

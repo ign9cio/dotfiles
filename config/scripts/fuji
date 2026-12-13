@@ -93,7 +93,7 @@ bar_style() {
 			[[ -n $output ]] || continue
 			css+="
 window#waybar.$output #clock-tab,
-window#waybar.$output #custom-codex.normal { color: #${colors[$view]}; }"
+window#waybar.$output #custom-codex:not(.unavailable) { color: #${colors[$view]}; }"
 		done <<< "$1"
 	fi
 	if [[ ! -f $cache/waybar.css || $(<"$cache/waybar.css") != "$css" ]]; then

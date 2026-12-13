@@ -97,9 +97,10 @@ current choice. `Esc` or a click outside closes the selector.
   `Super` + `Z`, `X`, `C`, `V`, or `B` selects First light, Cedar mist,
   The crossing, Offshore, or Snowfall.
 
-The wallpaper, Waybar miniature, active tab, clock, Codex quota rail, Rofi
+The wallpaper, Waybar miniature, active tab, clock, Codex icon and quota rail, Rofi
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
-follow the same theme. The quota rail turns red at 25% remaining or less.
+follow the same theme. The Codex tooltip marker turns red at 25% weekly
+quota remaining or less.
 Your choice persists in `~/.local/state/fuji/selection`.
 
 Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent

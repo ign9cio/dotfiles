@@ -2,7 +2,7 @@
 	"custom/codex": {
 		"exec": "~/.config/waybar/scripts/codex",
 		"return-type": "json",
-		"format": "<span font='Fuji Status, FiraCode Nerd Font Propo 16px @QUOT={percentage},WEEK={text}'><span foreground='{alt}'>󰞷</span><span foreground='#363636'>󰇼</span>󰍴<span foreground='#818181'>󰖰</span></span>",
+		"format": "<span font='Fuji Status, FiraCode Nerd Font Propo 16px @QUOT={percentage},WEEK={text}'>󰞷<span foreground='#363636'>󰇼</span>󰍴<span foreground='#818181'>󰖰</span></span>",
 		"interval": 60,
 		"signal": 8,
 		"exec-on-event": false,
