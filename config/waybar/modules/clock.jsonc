@@ -4,7 +4,7 @@
 		"tooltip-format": "<b>{0:%A, %d %B %Y}</b>\n<span foreground='#a0a0a0' size='small'>Week {0:%V} · Day {0:%j} of the year</span>"
 	},
 	"clock#time": {
-		"format": "<b>{:%H:%M}</b>",
+		"format": "<span foreground='#0f0f0f'><b>{:%H:%M}</b></span>",
 		"actions": {
 			"on-click": "mode"
 		},
@@ -13,9 +13,9 @@
 			"mode": "month",
 			"mode-mon-col": 3,
 			"format": {
-				"months": "<span foreground='#8aabac'><b>{}</b></span>",
+				"months": "<span class='months'><b>{}</b></span>",
 				"weekdays": "<span foreground='#a0a0a0'>{}</span>",
-				"today": "<span background='#8f8aac' foreground='#0f0f0f'><b>{}</b></span>"
+				"today": "<span class='today'><b><u>{}</u></b></span>"
 			}
 		},
 

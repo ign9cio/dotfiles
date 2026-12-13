@@ -95,9 +95,10 @@ current choice. `Esc` or a click outside closes the selector.
   `Super` + `Z`, `X`, `C`, `V`, or `B` selects First light, Cedar mist,
   The crossing, Offshore, or Snowfall.
 
-The wallpaper, Waybar miniature and active tab, Rofi card and selection
-(`Super+S` or `Ctrl+Space`), and focused window borders follow the same
-theme. Your choice persists in `~/.local/state/fuji/selection`.
+The wallpaper, Waybar miniature, active tab, clock, Codex quota rail, Rofi
+card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
+follow the same theme. The quota rail turns red at 25% remaining or less.
+Your choice persists in `~/.local/state/fuji/selection`.
 
 The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
 wallpaper and both cards update the next time you open them. The selector

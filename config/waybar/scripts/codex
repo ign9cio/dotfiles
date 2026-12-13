@@ -74,14 +74,17 @@ if (( EPOCHSECONDS - sampled >= 300 || (sampled < reset && reset <= EPOCHSECONDS
 fi
 exec 9>&-
 
+# Only the prompt and tooltip key have explicit colors. The quota fill
+# inherits its output's CSS accent, independent of the sampling interval.
 class=unavailable
-color='#8f8aac'
+color='#767676'
 left=0
 seconds=0
 case $used in
 	[0-9]*)
 		left=$((100 - used))
 		class=normal
+		color='#f0f0f0'
 		if (( left <= 25 )); then
 			class=warning
 			color='#ac8a8c'

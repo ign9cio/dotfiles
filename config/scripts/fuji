@@ -57,15 +57,29 @@ output_view() {
 	printf '%s\n' "$view"
 }
 
-# Waybar watches this small runtime stylesheet. Keep the repo's CSS static
-# and the bar running (including its tray and drawers) during theme changes.
+# Both the wallpaper and the bar use the same snapshot of visible workspaces.
+monitor_views() {
+	hyprctl -j monitors | jq -r '
+		.[] | .activeWorkspace.id as $id
+		| [.name, (if $id >= 1 and $id <= 5 then $id else 1 end)] | @tsv'
+}
+
+# Waybar watches this small runtime stylesheet. Its window carries the
+# output name as a class, so each screen can have its own accent.
 bar_style() {
-	local css="@import \"$config/waybar/style.css\";"
+	local output view css="@import \"$config/waybar/style.css\";"
 	if [[ -n $fixed ]]; then
 		css+="
 @define-color accent #${colors[$fixed]};
 #waybar #workspaces button.visible:not(.urgent),
 #waybar #workspaces button.active { color: @accent; }"
+	else
+		while IFS=$'\t' read -r output view; do
+			[[ -n $output ]] || continue
+			css+="
+window#waybar.$output #clock.time,
+window#waybar.$output #custom-codex.normal { color: #${colors[$view]}; }"
+		done <<< "$1"
 	fi
 	if [[ ! -f $cache/waybar.css || $(<"$cache/waybar.css") != "$css" ]]; then
 		printf '%s\n' "$css" > "$cache/waybar.css.$$"
@@ -114,16 +128,15 @@ sync_theme() {
 	exec 9>"$cache/wallpaper.lock"
 	flock 9
 	load_theme
+	monitors=$(monitor_views)
+	bar_style "$monitors"
 	if [[ $1 != sync ]]; then
-		bar_style
 		hyprctl dispatch "function() require('modules/settings').pin('$fixed') end" >/dev/null
 	fi
 	update_bar
-	monitors=$(hyprctl -j monitors | jq -r '.[] | [.name, .activeWorkspace.id] | @tsv')
 	active=$(hyprctl hyprpaper listactive)
 	while IFS=$'\t' read -r output view; do
 		[[ -n $output ]] || continue
-		[[ $view == [1-5] ]] || view=1
 		# Hyprpaper reports canonical paths, including for our config symlink.
 		path=$(realpath -- "$art/views/${fixed:-$view}.jpg")
 		if ! grep -Fxq -- "$output: $path" <<< "$active"; then
@@ -183,7 +196,7 @@ case ${1:-} in
 	drun) launch_apps "${2:?expected a theme}" ;;
 	waybar)
 		load_theme
-		bar_style
+		bar_style "$(monitor_views)"
 		exec waybar -s "$cache/waybar.css" "${@:2}"
 		;;
 	miniature) load_theme; miniature ;;

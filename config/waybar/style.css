@@ -127,13 +127,12 @@ window#waybar > box {
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#clock.time {
-	background-image: linear-gradient(106deg, transparent 7px, @accent 8px,
-		@accent calc(100% - 8px), transparent calc(100% - 7px));
-	color: @base;
+/* The time digits and Codex prompt have their own Pango foregrounds. */
+#custom-codex.normal {
+	color: @accent;
 }
 
-/* Waybar exposes workspace names as classes, even on split outputs. */
+#clock.time,
 #workspaces button.visible,
 #workspaces button.active,
 #workspaces button.urgent {
