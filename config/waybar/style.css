@@ -1,5 +1,9 @@
 @import "styles/themes/mountain.css";
 
+/* Inlay swaps the face and digits while the leading edge keeps the accent. */
+@define-color tab-fill currentColor;
+@define-color tab-text @base;
+
 * {
 	all: unset;
 	font-family: "FiraCode Nerd Font Propo", monospace;
@@ -105,8 +109,12 @@ window#waybar > box {
 
 /* Wide angled tabs and open drawers share 14px end insets (10px at mid-slant). */
 #custom-codex,
-#clock.time {
+#clock-tab {
 	margin: 0 -1px;
+}
+
+#custom-codex,
+#clock.time {
 	padding: 0 14px;
 }
 
@@ -139,17 +147,18 @@ window#waybar > box {
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-/* The time digits and Codex prompt have their own Pango foregrounds. */
+/* Only the quota rail inherits the accent from this module. */
 #custom-codex.normal {
 	color: @accent;
 }
 
-#clock.time,
+/* The clock group and workspace buttons carry each output's accent. */
+#clock-tab,
 #workspaces button.visible,
 #workspaces button.active,
 #workspaces button.urgent {
 	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
-		currentColor calc(100% - 8px), transparent calc(100% - 7px));
+		currentColor 10px, @tab-fill 11px, @tab-fill calc(100% - 8px), transparent calc(100% - 7px));
 	color: @accent;
 }
 
@@ -159,10 +168,11 @@ window#waybar > box {
 #workspaces button.visible.ws-5, #workspaces button.active.ws-5 { color: @moonlight; }
 #workspaces button.urgent:not(.active) { color: @critical; }
 
+#clock.time,
 #workspaces button.visible label,
 #workspaces button.active label,
 #workspaces button.urgent label {
-	color: @base;
+	color: @tab-text;
 }
 
 /* Center each icon in a 36px face until its drawer opens. */

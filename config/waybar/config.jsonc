@@ -20,7 +20,7 @@
 		"group/connectivity",
 		"group/charge",
 		"clock#date",
-		"clock#time",
+		"group/clock-tab",
 		"power-profiles-daemon"
 	],
 
@@ -56,5 +56,9 @@
 		"orientation": "horizontal",
 		"modules": ["battery#icon", "battery#level"],
 		"drawer": { "transition-duration": 150 }
+	},
+	"group/clock-tab": {
+		"orientation": "horizontal",
+		"modules": ["clock#time"]
 	}
 }

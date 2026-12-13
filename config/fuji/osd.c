@@ -37,6 +37,7 @@ static const struct scene {
 
 static enum landscape view;
 static unsigned accent;
+static gboolean inlay;
 static enum control mode;
 static int level;
 static GtkWidget *window;
@@ -431,13 +432,19 @@ static void meter(cairo_t *c) {
     shape(c, 0x363636, 42,93, 225,93, 224,97, 41,97);
     if (p > 0)
         shape(c, accent, 42,93, 42+183*p,93, 41+183*p,97, 41,97);
-    color(c, muted ? 0xd09a9f : 0xf0f0f0);
+    /* The slanted icon tab shares Waybar's face and 3px leading edge. */
+    unsigned ink = muted ? 0xd09a9f : accent;
+    shape(c, ink, 11,83, 38,83, 31,107, 4,107);
+    if (inlay)
+        shape(c, 0x262626, 14,83, 38,83, 31,107, 7,107);
+    color(c, inlay ? ink : 0x0f0f0f);
     const char *icon = "󰖨";
     if (mode == VOLUME)
         icon = muted ? "󰝟" : level < 34 ? "󰕿" : level < 67 ? "󰖀" : "󰕾";
     else if (mode == MIC)
         icon = muted ? "󰍭" : "󰍬";
-    label(c, 21, mode == BRIGHTNESS ? "FiraCode Nerd Font Propo 17px" : "Fuji Status 16px", icon, FALSE);
+    label(c, inlay ? 23 : 21, mode == BRIGHTNESS ? "FiraCode Nerd Font Propo 17px" : "Fuji Status 16px", icon, FALSE);
+    color(c, muted ? ink : 0xf0f0f0);
     char text[16];
     g_snprintf(text, sizeof text, "%d%%", level);
     label(c, 275, "FiraCode Nerd Font Medium 13px", muted ? "Muted" : text, TRUE);
@@ -446,7 +453,7 @@ static void meter(cairo_t *c) {
 static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {
     gboolean muted = level < 0;
     double light = mode == BRIGHTNESS ? position : muted ? .25 : 1;
-    color(c, mix(0x0f0f0f, accent, .61));
+    color(c, inlay ? 0x393939 : mix(0x0f0f0f, accent, .61));
     cairo_paint(c);
     color(c, 0x0f0f0f);
     cairo_rectangle(c, 1, 1, 286, 116);
@@ -495,13 +502,14 @@ static gboolean dismiss(gpointer app) {
 
 static int show(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
     g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
-    if (g_strv_length(args) != 6)
+    if (g_strv_length(args) != 7)
         return 1;
     /* A repeat can arrive from a different workspace in the same process. */
     view = DAWN;
     for (unsigned i = 0; i < G_N_ELEMENTS(scenes); i++)
         if (g_str_equal(args[3], scenes[i].id)) view = i;
     accent = g_ascii_strtoull(args[4], NULL, 16);
+    inlay = g_str_equal(args[6], "inlay");
     enum control previous = mode;
     mode = g_str_equal(args[1], "brightness") ? BRIGHTNESS : g_str_equal(args[1], "mic") ? MIC : VOLUME;
     level = atoi(args[2]);

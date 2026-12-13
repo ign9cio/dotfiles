@@ -12,6 +12,8 @@ window { background-color: transparent; }
 	padding: 14px 19px 17px;
 }
 
+window.inlay #panel { border-color: #393939; }
+
 #title {
 	font-size: 15px;
 	font-weight: bold;
@@ -32,7 +34,8 @@ button:hover, button:focus {
 	border-color: currentColor;
 }
 
-.caption { padding: 7px 9px; }
+button box, .caption > :first-child { color: inherit; }
+.caption { padding: 7px 12px; }
 .mode .caption { padding: 10px 12px; }
 
 #highlights {
@@ -52,14 +55,18 @@ button:hover, button:focus {
 #highlights button:hover { color: #f0f0f0; }
 #highlights button:checked { color: inherit; }
 
-#solid:checked {
+#solid:checked,
+window.solid button:focus .caption {
 	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
 		currentColor calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#inlay:checked {
+#inlay:checked,
+window.inlay button:focus .caption {
 	background-image: linear-gradient(106deg, transparent 7px, currentColor 8px,
 		currentColor 10px, #262626 11px, #262626 calc(100% - 8px), transparent calc(100% - 7px));
 }
 
-#highlights #solid:checked label { color: #0f0f0f; }
+#highlights #solid:checked label,
+window.solid button:focus .caption > * { color: #0f0f0f; }
+window.inlay button:focus .caption > * { color: inherit; }

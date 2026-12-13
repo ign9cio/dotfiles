@@ -4,7 +4,7 @@
 		"tooltip-format": "<b>{0:%A, %d %B %Y}</b>\n<span foreground='#a0a0a0' size='small'>Week {0:%V} · Day {0:%j} of the year</span>"
 	},
 	"clock#time": {
-		"format": "<span foreground='#0f0f0f'><b>{:%H:%M}</b></span>",
+		"format": "<b>{:%H:%M}</b>",
 		"actions": {
 			"on-click": "mode"
 		},

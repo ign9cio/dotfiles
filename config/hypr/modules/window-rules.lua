@@ -103,25 +103,39 @@ hl.window_rule({
 
 -- Fixed themes override the workspace rules for every window on every output.
 local settings = require("modules/settings")
-local fixed_borders, scroll_borders = {}, {}
+local workspace_inlays, fixed_borders, scroll_borders = {}, {}, {}
+local style = "solid"
+
+-- A narrow accent on the left fades into the same charcoal as the picker frame.
+local function borders(accent, rule)
+    local color = "rgb(" .. accent .. ")"
+    rule.border_color = rule.border_color or color .. " rgba(4c4c4caa)"
+    local solid = hl.window_rule(rule)
+    local inlay = hl.window_rule({
+        name = rule.name .. "-inlay",
+        match = rule.match,
+        enabled = false,
+        border_color = color .. " rgb(393939) rgb(393939) rgb(393939) 0deg rgba(4c4c4caa)",
+    })
+    return { solid = solid, inlay = inlay }
+end
+
 for workspace = 1, 5 do
     local view = tostring(workspace)
-    hl.window_rule({
+    workspace_inlays[workspace] = borders(settings.accents[view], {
         name = "fuji-border-" .. view,
         match = { workspace = view },
-        border_color = "rgb(" .. settings.accents[view] .. ") rgba(4c4c4caa)",
-    })
+    }).inlay
 end
 for view, accent in pairs(settings.accents) do
-    fixed_borders[view] = hl.window_rule({
+    fixed_borders[view] = borders(accent, {
         name = "fuji-fixed-" .. view,
         match = { class = ".*" },
         enabled = false,
-        border_color = "rgb(" .. accent .. ") rgba(4c4c4caa)",
     })
 end
 for view, accent in pairs(settings.accents) do
-    scroll_borders[view] = hl.window_rule({
+    scroll_borders[view] = borders(accent, {
         name = "fuji-scroll-border-" .. view,
         match = { class = "^fuji-scroll$" },
         enabled = false,
@@ -132,20 +146,27 @@ end
 -- Special workspaces inherit the print of the desktop below them.
 local current_border
 local function color_scroll(monitor)
-    local border = scroll_borders[settings.view(monitor)]
+    local border = scroll_borders[settings.view(monitor)][style]
     if border == current_border then return end
     if current_border then current_border:set_enabled(false) end
     border:set_enabled(true)
     current_border = border
 end
 
--- Called by `fuji` on selection, login, config reload and calendar rollover.
-function settings.pin(view)
+-- Called by `fuji` on theme or style changes, login, reload and calendar rollover.
+function settings.pin(view, highlight)
     local fixed = settings.accents[view] and view or nil
-    if fixed == settings.fixed then return end
-    if settings.fixed then fixed_borders[settings.fixed]:set_enabled(false) end
+    local next_style = highlight == "inlay" and "inlay" or "solid"
+    if fixed == settings.fixed and style == next_style then return end
+    if settings.fixed then fixed_borders[settings.fixed][style]:set_enabled(false) end
+    if style ~= next_style then
+        style = next_style
+        for _, rule in ipairs(workspace_inlays) do
+            rule:set_enabled(style == "inlay")
+        end
+    end
     settings.fixed = fixed
-    if fixed then fixed_borders[fixed]:set_enabled(true) end
+    if fixed then fixed_borders[fixed][style]:set_enabled(true) end
     color_scroll(hl.get_active_monitor())
 end
 

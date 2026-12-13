@@ -1,7 +1,7 @@
-/* A keyboard- and pointer-driven sheet of Fuji wallpapers. Only an explicit
- * choice writes to stdout; the fuji script owns all desktop state. */
+/* The fuji script handles style changes and wallpaper choices independently. */
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
+#include <stdio.h>
 #include <sys/stat.h>
 
 /* Override the global Mountain widget rules only in this layer surface. */
@@ -12,9 +12,18 @@ static const char *selection, *season, *highlight;
 static char *art;
 
 static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
-    g_print("%s %s\n", gtk_widget_get_name(button),
-            gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(inlay)) ? "inlay" : "solid");
+    g_print("theme %s\n", gtk_widget_get_name(button));
     gtk_widget_destroy(window);
+}
+
+static void change_highlight(GtkToggleButton *button, gpointer data G_GNUC_UNUSED) {
+    if (!gtk_toggle_button_get_active(button)) return;
+    GtkStyleContext *style = gtk_widget_get_style_context(window);
+    gtk_style_context_remove_class(style, highlight);
+    highlight = gtk_widget_get_name(GTK_WIDGET(button));
+    gtk_style_context_add_class(style, highlight);
+    g_print("highlight %s\n", highlight);
+    fflush(stdout);
 }
 
 static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
@@ -101,7 +110,7 @@ static GtkWidget *preview(const char *id, int width) {
 
 static gboolean swatch(GtkWidget *area, cairo_t *c, gpointer button) {
     GdkRGBA ink;
-    gtk_style_context_get_color(gtk_widget_get_style_context(button), gtk_widget_get_state_flags(button), &ink);
+    gtk_style_context_get_color(gtk_widget_get_style_context(area), gtk_widget_get_state_flags(area), &ink);
     gdk_cairo_set_source_rgba(c, &ink);
     cairo_translate(c, 0, gtk_widget_get_allocated_height(area) / 2.);
     if (button == current) {
@@ -146,14 +155,15 @@ static GtkWidget *highlights(void) {
     inlay = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(solid), "Inlay");
     gtk_widget_set_name(solid, "solid");
     gtk_widget_set_name(inlay, "inlay");
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(inlay), g_str_equal(highlight, "inlay"));
     GtkWidget *buttons[] = { solid, inlay };
     for (unsigned i = 0; i < G_N_ELEMENTS(buttons); i++) {
         gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(buttons[i]), FALSE);
         gtk_widget_set_can_focus(buttons[i], FALSE);
+        g_signal_connect(buttons[i], "toggled", G_CALLBACK(change_highlight), NULL);
         g_signal_connect(buttons[i], "realize", G_CALLBACK(pointer), NULL);
         gtk_container_add(GTK_CONTAINER(box), buttons[i]);
     }
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(inlay), g_str_equal(highlight, "inlay"));
     return box;
 }
 
@@ -195,6 +205,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         return;
     }
     window = gtk_application_window_new(app);
+    gtk_style_context_add_class(gtk_widget_get_style_context(window), highlight);
     GtkWindow *win = GTK_WINDOW(window);
     gtk_layer_init_for_window(win);
     gtk_layer_set_namespace(win, "fuji-themes");
@@ -218,7 +229,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_widget_set_name(title, "title");
     gtk_container_add(GTK_CONTAINER(header), title);
     gtk_box_pack_end(GTK_BOX(header), highlights(), FALSE, FALSE, 0);
-    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply   ·   Esc to close   ·   Tab for Rofi style", "hint"), FALSE, FALSE, 14);
+    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply theme   ·   Esc to close   ·   Tab to switch style", "hint"), FALSE, FALSE, 14);
     gtk_container_add(GTK_CONTAINER(panel), header);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
