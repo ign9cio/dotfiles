@@ -6,7 +6,7 @@
 		"interval": 60,
 		"signal": 8,
 		"exec-on-event": false,
-		"on-click": "xdg-open https://chatgpt.com/codex/settings/usage",
+		"on-click": "xdg-open https://chatgpt.com/settings/usage",
 		"on-click-right": "~/.config/waybar/scripts/codex refresh"
 	}
 }
