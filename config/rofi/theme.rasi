@@ -1,4 +1,4 @@
-/* Five Views of Fuji — a full-height print beside six application rows. */
+/* Five Views of Fuji — a portrait of the wallpaper beside six application rows. */
 * {
     base:             #0f0f0f;
     foreground:       #f0f0f0;
@@ -19,14 +19,44 @@ window {
 
 mainbox {
     orientation: horizontal;
-    children: [textbox-print, applications];
+    children: [print, applications];
 }
 
-textbox-print {
+/* Clip the landscape at its focal point, then undo the shift for the caption. */
+print {
     expand: false;
     width: 201px;
-    content: "";
-    background-image: env(FUJIPRINT, url("~/.config/fuji/prints/1.png", both));
+    padding: env(FUJISHIFT, 0 0 0 -198px);
+    children: [wallpaper];
+}
+
+wallpaper {
+    background-image: env(FUJIWALL, url("~/.config/fuji/views/1.jpg", height));
+    padding: env(FUJIINSET, 0 0 0 198px);
+    children: [caption];
+}
+
+caption {
+    background-image: linear-gradient(to bottom, transparent, transparent, transparent,
+                                      transparent, #06060f12, #06060f70, #06060feb);
+    orientation: horizontal;
+    children: [textbox-stripe, textbox-title];
+    padding: 0 0 23px 15px;
+}
+
+textbox-stripe {
+    expand: false;
+    width: 21px;
+    content: "▋";
+    font: "FiraCode Nerd Font Italic 14px";
+    vertical-align: 1.0;
+    text-color: env(FUJIACCENT, #ac8a8c);
+}
+
+textbox-title {
+    font: "FiraCode Nerd Font Medium 14px";
+    vertical-align: 1.0;
+    content: env(FUJITITLE, "First light");
 }
 
 applications {

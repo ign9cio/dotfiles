@@ -1,7 +1,8 @@
-/* A keyboard- and pointer-driven sheet of Fuji prints. Only an explicit
+/* A keyboard- and pointer-driven sheet of Fuji wallpapers. Only an explicit
  * choice writes to stdout; the fuji script owns all desktop state. */
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
+#include <sys/stat.h>
 
 /* Override the global Mountain widget rules only in this layer surface. */
 #define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
@@ -54,16 +55,35 @@ static GtkWidget *row(GtkWidget *panel) {
     return box;
 }
 
-/* The 3x3 contact sheet follows catalog order. Decode it once, rather than
- * opening nine full-resolution images on every invocation. */
-static GtkWidget *preview(GdkPixbuf *sheet, int index, int width) {
-    int w = gdk_pixbuf_get_width(sheet) / 3, h = gdk_pixbuf_get_height(sheet) / 3;
-    g_autoptr(GdkPixbuf) tile = gdk_pixbuf_new_subpixbuf(sheet, index % 3 * w, index / 3 * h, w, h);
-    g_autoptr(GdkPixbuf) image = gdk_pixbuf_scale_simple(tile, 2 * width, (2 * width * h + w/2) / w,
-                                                        GDK_INTERP_BILINEAR);
-    cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(image, 2, NULL);
-    GtkWidget *picture = gtk_image_new_from_surface(surface);
-    cairo_surface_destroy(surface);
+/* Only decode wallpapers that changed. The inode and change time also catch
+ * replacements that preserve the original modification time. */
+static GdkPixbuf *thumbnail(const char *id, int width, int height) {
+    g_autofree char *path = g_strdup_printf("%s/views/%s.jpg", art, id);
+    struct stat source;
+    if (stat(path, &source) != 0) return NULL;
+    g_autofree char *cache = g_strdup_printf("%s/fuji/preview-%s.png", g_get_user_cache_dir(), id);
+    g_autofree char *stamp = g_strdup_printf("%lu:%ld:%ld:%dx%d", (unsigned long)source.st_ino,
+        (long)source.st_ctime, source.st_ctim.tv_nsec, width, height);
+    g_autoptr(GdkPixbuf) saved = gdk_pixbuf_new_from_file(cache, NULL);
+    if (saved && g_strcmp0(gdk_pixbuf_get_option(saved, "tEXt::Source"), stamp) == 0)
+        return g_steal_pointer(&saved);
+
+    GdkPixbuf *image = gdk_pixbuf_new_from_file_at_size(path, width, height, NULL);
+    if (image)
+        gdk_pixbuf_save(image, cache, "png", NULL, "tEXt::Source", stamp, NULL);
+    return image;
+}
+
+static GtkWidget *preview(const char *id, int width) {
+    int height = (width * 9 + 8) / 16;
+    g_autoptr(GdkPixbuf) image = thumbnail(id, 2 * width, 2 * height);
+    GtkWidget *picture = gtk_image_new();
+    gtk_widget_set_size_request(picture, width, height);
+    if (image) {
+        cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(image, 2, NULL);
+        gtk_image_set_from_surface(GTK_IMAGE(picture), surface);
+        cairo_surface_destroy(surface);
+    }
     return picture;
 }
 
@@ -160,9 +180,6 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     GtkWidget *views = row(panel);
     GtkWidget *seasons = row(panel);
     card(modes, "views", "8f8aac", "Five Views", "· By workspace", NULL);
-    g_autofree char *previews = g_build_filename(art, "previews.jpg", NULL);
-    g_autoptr(GdkPixbuf) sheet = gdk_pixbuf_new_from_file(previews, NULL);
-    if (!sheet) g_error("Missing theme previews: %s", previews);
     g_autofree char *catalog = g_build_filename(art, "themes", NULL);
     g_autofree char *contents = NULL;
     if (!g_file_get_contents(catalog, &contents, NULL, NULL))
@@ -177,7 +194,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         }
         gboolean landscape = g_ascii_isdigit(item[0][0]);
         card(landscape ? views : seasons, item[0], item[1], item[2], NULL,
-             preview(sheet, line - lines, landscape ? 144 : 183));
+             preview(item[0], landscape ? 144 : 183));
     }
     gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
     g_signal_connect(window, "button-press-event", G_CALLBACK(outside), panel);

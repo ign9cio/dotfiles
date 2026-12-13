@@ -22,9 +22,7 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(settings.fileManager))
 local function launch_apps()
-    local view = settings.view()
-    local launch = [[FUJIACCENT='#%s' FUJIPRINT="url(\"${XDG_CONFIG_HOME:-$HOME/.config}/fuji/prints/%s.png\", both)" rofi -show drun]]
-    hl.exec_cmd(launch:format(settings.accents[view], view))
+    hl.exec_cmd("~/.config/scripts/fuji drun " .. settings.view())
 end
 hl.bind(control .. " + space", launch_apps)
 hl.bind(mainMod .. " + S", launch_apps)

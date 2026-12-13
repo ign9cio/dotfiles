@@ -133,6 +133,20 @@ select_theme() {
 	sync_theme select
 }
 
+launch_apps() {
+	local view=$1
+	# Left edge of the 201px portrait after Rofi scales the wallpaper to 332px tall.
+	local -A crop=(
+		[1]=198 [2]=175 [3]=208 [4]=370 [5]=314
+		[spring]=195 [summer]=311 [autumn]=264 [winter]=24
+	)
+	local left=${crop[$view]:-195}
+	export FUJIWALL="url(\"$art/views/$view.jpg\", height)"
+	export FUJISHIFT="0 0 0 -${left}px" FUJIINSET="0 0 0 ${left}px"
+	export FUJITITLE="\"${titles[$view]}\"" FUJIACCENT="#${colors[$view]}"
+	exec rofi -show drun
+}
+
 menu() {
 	local choice
 	load_theme
@@ -153,6 +167,7 @@ menu() {
 case ${1:-} in
 	menu) menu ;;
 	select) select_theme "${2:?expected a theme}" ;;
+	drun) launch_apps "${2:?expected a theme}" ;;
 	waybar)
 		load_theme
 		bar_style
@@ -177,5 +192,5 @@ case ${1:-} in
 			update_bar
 		fi
 		;;
-	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

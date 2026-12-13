@@ -99,6 +99,12 @@ The wallpaper, Waybar miniature and active tab, Rofi card and selection
 (`Super+S` or `Ctrl+Space`), and focused window borders follow the same
 theme. Your choice persists in `~/.local/state/fuji/selection`.
 
+The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
+wallpaper and both cards update the next time you open them. The selector
+caches thumbnails in `~/.cache/fuji/`. For Rofi, the `crop` values in
+`~/.config/scripts/fuji` set the left edge of each portrait in pixels after
+scaling the wallpaper to the launcher's height.
+
 Waybar uses the First light silhouette with each print's colors and sky.
 Snowfall and Winter have a crescent moon; Offshore has no sun or moon.
 Mist, rain, and snow at Mount Fuji change the mountain's
