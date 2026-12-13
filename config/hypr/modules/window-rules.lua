@@ -177,7 +177,7 @@ hl.on("monitor.focused", function(monitor)
     if monitor.active_special_workspace then color_scroll(monitor) end
 end)
 
--- A hanging scroll, distinct from regular terminals on workspace 02.
+-- A hanging scroll, distinct from regular terminals on workspace 2.
 hl.window_rule({
     name = "fuji-scroll",
     match = { class = "^fuji-scroll$" },
