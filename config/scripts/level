@@ -37,8 +37,11 @@ case $kind in
 	*) exit 1 ;;
 esac
 
-source "${XDG_CONFIG_HOME:-$HOME/.config}/fuji/client.sh"
-fuji_client osd "$kind" "$percent" || :
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+source "$config/fuji/client.sh"
+if read -r view accent < <("$config/scripts/fuji" current); then
+	fuji_client osd "$kind" "$percent" "$view" "$accent" "$action" || :
+fi
 text="$percent%"
 [[ $percent != -1 ]] || text=Muted
 notify-send -u low -h string:x-dunst-stack-tag:level "${kind^}" "$text"

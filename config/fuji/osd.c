@@ -5,13 +5,43 @@
 #include <math.h>
 
 enum control { BRIGHTNESS, VOLUME, MIC };
+enum landscape { DAWN, CEDAR, CROSSING, OFFSHORE, SNOW, SPRING, SUMMER, AUTUMN, WINTER };
+
+/* Painting colors, from the darkest silhouette to the brightest light.
+ * The meter and the lit face of Fuji use the accent from the theme catalog. */
+static const struct scene {
+    const char *id;
+    unsigned ink, sky, horizon, light;
+} scenes[] = {
+    [DAWN]     = { "1",      0x211a30, 0x564364, 0xea9498, 0xffd5ad },
+    [CEDAR]    = { "2",      0x10232a, 0x2b515c, 0xa2c9b8, 0xf9efc8 },
+    [CROSSING] = { "3",      0x291d28, 0x73404a, 0xf2ac5b, 0xffe4a0 },
+    [OFFSHORE] = { "4",      0x101625, 0x1f2943, 0x8895b5, 0xc7d5eb },
+    [SNOW]     = { "5",      0x191a2a, 0x31324e, 0x8584a7, 0xfff3d7 },
+    [SPRING]   = { "spring", 0x2c1f37, 0x856589, 0xf6bbc0, 0xffebce },
+    [SUMMER]   = { "summer", 0x102728, 0x367589, 0xc7d89d, 0xfff3bc },
+    [AUTUMN]   = { "autumn", 0x301d24, 0x9a4b39, 0xefad6e, 0xffe1a8 },
+    [WINTER]   = { "winter", 0x0f1b30, 0x213961, 0x85b4d0, 0xfff5d5 },
+};
+
+static enum landscape view;
+static unsigned accent;
 static enum control mode;
 static int level;
 static GtkWidget *window;
 static guint expiry;
-static double tide, initial_tide;
-static gint64 tide_start;
-static guint tide_tick;
+static double position, start_position;
+static gint64 start_time;
+static guint tick;
+
+static unsigned mix(unsigned a, unsigned b, double t) {
+    unsigned result = 0;
+    for (int shift = 0; shift <= 16; shift += 8) {
+        int x = (a >> shift) & 255, y = (b >> shift) & 255;
+        result |= (unsigned)(x + (y - x) * t + .5) << shift;
+    }
+    return result;
+}
 
 static void color(cairo_t *c, unsigned rgb) {
     cairo_set_source_rgb(c, (rgb >> 16) / 255., ((rgb >> 8) & 255) / 255., (rgb & 255) / 255.);
@@ -33,16 +63,8 @@ static void disk(cairo_t *c, unsigned rgb, double x, double y, double radius) {
     cairo_fill(c);
 }
 
-static void mountain(cairo_t *c) {
-    shape(c, 0x49455c, 0,51, 40,44, 77,48, 108,36, 131,18, 142,18, 161,33,
-          194,50, 217,44, 231,45, 262,36, 262,65, 0,65);
-    shape(c, 0x8f8aac, 77,48, 108,36, 131,18, 139,18, 137,38, 121,47, 125,41, 94,54);
-    shape(c, 0xf0f0f0, 108,36, 131,18, 142,18, 161,33, 145,27, 149,33, 139,25,
-          132,32, 133,26, 122,34, 124,30);
-    shape(c, 0x272532, 0,39, 33,48, 79,49, 111,57, 141,54, 173,46, 202,51,
-          233,45, 262,37, 262,65, 0,65);
-    shape(c, 0x131318, 0,43, 24,52, 54,51, 109,60, 143,61, 169,55, 204,56,
-          241,49, 262,42, 262,65, 0,65);
+static void band(cairo_t *c, unsigned rgb, double x, double y, double width) {
+    shape(c, rgb, x,y, x+width,y, x+width-2,y+1, x-2,y+1);
 }
 
 static void glow(cairo_t *c, unsigned rgb, double x, double y, double radius, double opacity) {
@@ -54,20 +76,178 @@ static void glow(cairo_t *c, unsigned rgb, double x, double y, double radius, do
     cairo_pattern_destroy(falloff);
 }
 
-static void moon(cairo_t *c, gboolean muted) {
-    double y = muted ? 35 : 19;
-    glow(c, 0xc0bed4, 177, y, 33, .22);
-    disk(c, muted ? 0xac8a8c : 0xd5d3e6, 177, y, 10);
-    disk(c, 0xa4a6bd, 88, 12, .8);
-    disk(c, 0x898da6, 100, 18, .6);
-    disk(c, 0x898da6, 25, 10, .6);
-    disk(c, 0xa4a6bd, 238, 15, .8);
-    disk(c, 0x898da6, 209, 9, .65);
+static void stop(cairo_pattern_t *gradient, double at, unsigned rgb) {
+    cairo_pattern_add_color_stop_rgb(gradient, at, (rgb >> 16) / 255.,
+                                     ((rgb >> 8) & 255) / 255., (rgb & 255) / 255.);
+}
+
+/* Mirror the scenery for audio so the wave doesn't hide it. */
+static void opposite_bank(cairo_t *c) {
+    if (mode != BRIGHTNESS) {
+        cairo_translate(c, 262, 0);
+        cairo_scale(c, -1, 1);
+    }
+}
+
+static void sky(cairo_t *c, double light) {
+    const struct scene *s = &scenes[view];
+    unsigned horizon = mix(s->ink, s->horizon, .25 + .75 * light);
+    cairo_pattern_t *gradient = cairo_pattern_create_linear(0, -5, 0, 46);
+    stop(gradient, 0, mix(s->ink, s->sky, light));
+    stop(gradient, .8, horizon);
+    stop(gradient, 1, mix(horizon, s->light, .20 * light));
+    cairo_set_source(c, gradient);
+    cairo_paint(c);
+    cairo_pattern_destroy(gradient);
+
+    /* Keep the light on the opposite side of the peak from the breaker. */
+    double x = mode == BRIGHTNESS ? 81 : 182;
+    double y = 45 - 30 * light;
+    if (view != OFFSHORE) {
+        glow(c, s->light, x, y, 47, .38 * light);
+        if (view == SNOW || view == WINTER) {
+            /* A cutout crescent so the gradient shows through the dark side. */
+            cairo_arc(c, x, y, 10, G_PI/6, 1.5*G_PI);
+            cairo_curve_to(c, x-7,y-3, x-2,y+6, x+8.66,y+5);
+            color(c, s->light);
+            cairo_fill(c);
+        } else {
+            disk(c, mix(s->horizon, s->light, .55 + .45 * light), x, y, 13);
+        }
+    }
+
+    /* Flat ribbons of mist, with a heavier cloud bank over open water. */
+    unsigned cloud = mix(s->sky, horizon, .63);
+    band(c, cloud, 7,17,35);
+    band(c, cloud, 25,20,33);
+    band(c, cloud, 207,23,34);
+    band(c, cloud, 226,20,42);
+    if (view == OFFSHORE || view == SUMMER) {
+        cairo_save(c);
+        opposite_bank(c);
+        cairo_translate(c, 0, 4 - 6*light);
+        color(c, view == OFFSHORE ? mix(s->ink, horizon, .27) : mix(horizon, s->light, .48));
+        cairo_move_to(c, 0,4);
+        cairo_curve_to(c, 12,-1, 23,4, 24,11);
+        cairo_curve_to(c, 33,7, 44,10, 46,17);
+        cairo_line_to(c, 64,19);
+        cairo_line_to(c, 0,19);
+        cairo_fill(c);
+        cairo_restore(c);
+    }
+    if (view == OFFSHORE) {
+        glow(c, s->light, 104, 38, 76, .45 * light);
+        cairo_set_source_rgba(c, .78, .84, .95, .36);
+        for (int i = 0; i < 55; i++) {
+            cairo_move_to(c, (i*83)%263 - 3*position, (i*i*13)%47 - 9 + 7*position);
+            cairo_rel_line_to(c, -2, 5);
+        }
+        cairo_set_line_width(c, .6);
+        cairo_stroke(c);
+    }
+}
+
+static void mountain(cairo_t *c) {
+    const struct scene *s = &scenes[view];
+    unsigned slope = mix(s->ink, s->sky, .59);
+    unsigned ridge = mix(s->ink, accent, .30);
+    unsigned snow = mix(s->light, 0xffffff, .61);
+    shape(c, mix(s->sky, s->horizon, .47), 0,27, 38,38, 48,34, 62,38, 70,36, 100,45,
+          156,46, 187,34, 198,39, 230,29, 243,33, 262,27, 262,65, 0,65);
+    /* Snowfields follow the folds down both faces of Fuji. */
+    shape(c, slope, 45,53, 86,43, 109,32, 131,14, 142,14, 161,29, 181,39, 221,52, 131,60);
+    shape(c, accent, 57,51, 86,43, 109,32, 131,14, 139,14, 137,33, 119,44, 125,36, 99,48);
+    shape(c, ridge, 130,42, 142,23, 143,35, 151,32, 172,45, 147,37);
+    shape(c, snow, 103,35, 118,25, 131,14, 142,14, 158,27, 167,32, 151,26,
+          155,31, 141,20, 139,27, 136,21, 122,33, 126,26, 116,33, 119,29);
+    shape(c, mix(accent, snow, .53), 141,20, 151,26, 155,31);
+    shape(c, ridge, 0,29, 27,38, 41,36, 55,41, 78,42, 105,48, 130,50, 166,44,
+          184,42, 198,46, 221,38, 237,39, 262,30, 262,65, 0,65);
+    shape(c, s->ink, 0,40, 26,44, 52,49, 74,48, 102,52, 145,54, 182,48, 199,49,
+          233,43, 262,38, 262,65, 0,65);
+}
+
+/* Landmarks sit on the far bank, behind the moving water. */
+static void shore(cairo_t *c) {
+    unsigned ink = scenes[view].ink;
+    if (view == CEDAR || view == SUMMER || view == SNOW || view == WINTER) {
+        for (int i = 0; i < 22; i++) {
+            double x = i < 11 ? 5*i : 262 - 5*(i-11);
+            double edge = MIN(x, 262-x);
+            double h = (22 + i*17%12) * (1 - edge/64);
+            if ((view == SNOW || view == WINTER) && x > 222 && x < 255) h *= .31;
+            double y = 43 + edge*.15;
+            double w = h*.22;
+            shape(c, i%3 ? ink : mix(ink, accent, .17), x-w,y, x-.40*w,y-.42*h,
+                  x-.77*w,y-.42*h, x,y-h, x+.77*w,y-.42*h, x+.40*w,y-.42*h, x+w,y);
+        }
+    }
+    if (view == DAWN || view == WINTER) {
+        shape(c, ink, 219,18, 233,20, 245,20, 259,18, 256,22, 245,23, 233,23, 222,22);
+        shape(c, ink, 224,26, 254,26, 254,28, 224,28);
+        shape(c, ink, 229,21, 232,21, 231,46, 227,46);
+        shape(c, ink, 246,21, 249,21, 251,44, 247,44);
+        for (int x = 234; x <= 244; x += 10) {
+            glow(c, 0xffab53, x, 30, 6, .58);
+            disk(c, 0xffd08c, x, 30, 1.3);
+        }
+    } else if (view == CROSSING) {
+        cairo_save(c);
+        opposite_bank(c);
+        double track = mode == BRIGHTNESS ? 41 : 32;
+        shape(c, ink, 0,track, 96,track, 105,track+2, 0,track+2);
+        for (int x = 10; x < 96; x += 19)
+            shape(c, ink, x,track, x+3,track, x+3,50, x,50);
+        cairo_translate(c, 10*position - 10, track-41);
+        for (int x = 2; x < 62; x += 21) {
+            shape(c, ink, x,40, x,33, x+17,33, x+20,37, x+20,40);
+            for (int i = 2; i < 17; i += 4)
+                shape(c, 0xffd897, x+i,35, x+i+2,35, x+i+2,37, x+i,37);
+        }
+        cairo_restore(c);
+    } else if (view == SNOW) {
+        shape(c, ink, 231,26, 249,26, 249,45, 231,45);
+        shape(c, 0xe3e3ed, 224,26, 235,19, 243,19, 256,26);
+        shape(c, ink, 224,26, 256,26, 251,29, 229,29);
+        glow(c, 0xffad56, 240, 33, 12, .9);
+        shape(c, 0xffdb99, 235,30, 245,30, 245,35, 235,35);
+        shape(c, ink, 239,30, 240,30, 240,35, 239,35);
+        band(c, 0xc3c9db, 229,36,24);
+    }
+}
+
+static void drift(cairo_t *c) {
+    if (view == SPRING || view == AUTUMN) {
+        unsigned leaf = view == SPRING ? 0xffb7cc : 0xee8039;
+        cairo_save(c);
+        opposite_bank(c);
+        shape(c, scenes[view].ink, 0,3, 17,8, 38,3, 63,1, 41,6, 30,11,
+              47,16, 25,13, 13,15, 0,12);
+        for (int i = 0; i < 46; i++) {
+            int x = i*17%61, y = (i*i*13%19) - x/5;
+            unsigned hue = mix(leaf, scenes[view].ink, .14 * (i%5));
+            disk(c, hue, x, y, 2 + i%3);
+            disk(c, hue, x+3, y+2, 1.7);
+        }
+        cairo_restore(c);
+        for (int i = 0; i < 16; i++) {
+            double x = (i*73)%248 + 8*position, y = (i*23)%51 + 5*position;
+            if (view == SPRING)
+                shape(c, leaf, x,y, x+4,y-2, x+2,y+1, x-1,y+1);
+            else
+                shape(c, leaf, x,y, x-2,y-2, x,y-1, x+1,y-4, x+2,y-1, x+4,y-1, x+1,y+1);
+        }
+    } else if (view == SNOW || view == WINTER) {
+        for (int i = 0; i < 65; i++) {
+            double y = (i*i*7)%67 - 6 + (3 + i%4)*position;
+            disk(c, 0xf5f5fa, (i*73)%262 - 2*position, y, .38 + .24*(i%3));
+        }
+    }
 }
 
 static void boat(cairo_t *c, gboolean muted) {
     cairo_save(c);
-    cairo_translate(c, 217, 3.5);
+    cairo_translate(c, 202, 3.5);
     shape(c, 0x131521, -16,-2, -11,-7, -3,-7, 1,-2, 7,-2, 7,-9, 8,-9, 8,-2);
     shape(c, 0x11131e, -23,-5, -12,-3, 10,-3, 23,-6, 16,0, 8,1, -12,1);
     shape(c, 0x797c9a, -24,-6, -11,-3, 10,-3, 21,-6, 11,-2, -12,-2);
@@ -88,6 +268,8 @@ static void crest(cairo_t *c) {
 }
 
 static void breaker(cairo_t *c, double p) {
+    unsigned deep = scenes[view].ink;
+    unsigned foam = mix(accent, 0xffffff, .79);
     /* Stretch the curl, but keep the spray round at every volume. */
     cairo_save(c);
     cairo_translate(c, 0, 4 + 3*p);
@@ -97,23 +279,23 @@ static void breaker(cairo_t *c, double p) {
     cairo_curve_to(c, 85,3, 104,4, 135,-1);
     cairo_curve_to(c, 99,11, 79,4, 52,6);
     cairo_curve_to(c, 26,8, 18,19, -2,24);
-    color(c, 0x495677);
+    color(c, mix(deep, accent, .56));
     cairo_fill(c);
 
     cairo_move_to(c, -2,11);
     cairo_curve_to(c, 24,3, 34,-29, 46,-24);
     cairo_curve_to(c, 37,-26, 30,8, -2,16);
-    color(c, 0x273250);
+    color(c, mix(deep, accent, .22));
     cairo_fill(c);
     cairo_move_to(c, -2,3);
     cairo_curve_to(c, 18,-1, 31,-26, 43,-27);
     cairo_curve_to(c, 26,-17, 24,2, -2,8);
-    color(c, 0x97a6c9);
+    color(c, mix(accent, foam, .27));
     cairo_fill(c);
     cairo_move_to(c, 44,-19);
     cairo_curve_to(c, 50,-7, 65,3, 86,4);
     cairo_curve_to(c, 64,4, 44,-4, 44,-19);
-    color(c, 0x8b9abe);
+    color(c, accent);
     cairo_fill(c);
 
     crest(c);
@@ -124,7 +306,7 @@ static void breaker(cairo_t *c, double p) {
     cairo_line_to(c, 35,-23);
     cairo_line_to(c, 38,-29);
     cairo_curve_to(c, 20,-11, 14,-8, -2,-6);
-    cairo_set_source_rgba(c, .84, .87, .96, MIN(1, .4 + p*1.45));
+    color(c, mix(accent, foam, MIN(1, .4 + p*1.45)));
     cairo_fill(c);
     cairo_restore(c);
 
@@ -138,9 +320,9 @@ static void breaker(cairo_t *c, double p) {
 
 static void sea(cairo_t *c, double p, gboolean muted) {
     /* The boat, reflection and breaking wave share a moving waterline. */
+    const struct scene *s = &scenes[view];
     cairo_translate(c, 0, 52 - 11*p);
-    static const unsigned ink[] = {0x424863, 0x333b57, 0x262e47, 0x191e30, 0x16192b};
-    for (unsigned i = 0; i < G_N_ELEMENTS(ink); ++i) {
+    for (int i = 0; i < 5; ++i) {
         double y = 6*i, shift = 6*i;
         double amp = .15 + (.65 + .18*i)*p;
         cairo_move_to(c, -2,y);
@@ -150,20 +332,37 @@ static void sea(cairo_t *c, double p, gboolean muted) {
         cairo_curve_to(c, 245-shift,y-3*amp, 253-shift,y-4*amp, 264,y-3*amp);
         cairo_line_to(c, 264,35);
         cairo_line_to(c, -2,35);
-        color(c, ink[i]);
+        color(c, mix(s->ink, accent, .42 - .10*i));
         cairo_fill_preserve(c);
-        color(c, i == 0 ? 0x8286a4 : 0x505d80);
+        color(c, i == 0 ? accent : mix(s->ink, accent, .54));
         cairo_set_line_width(c, .75);
         cairo_stroke(c);
     }
-    unsigned shine = muted ? 0x9b808e : 0xadafcc;
-    shape(c, shine, 167,1, 189,1, 185,2, 165,2);
-    shape(c, shine, 175,4, 185,4, 182,5, 173,5);
-    shape(c, 0x777fa0, 168,8, 189,8, 187,9, 166,9);
-    shape(c, 0x777fa0, 175,12, 183,12, 181,13, 174,13);
+    if (view != OFFSHORE && !muted) {
+        unsigned shine = mix(accent, s->light, .62);
+        band(c, shine, 172,1,21);
+        band(c, shine, 179,4,10);
+        band(c, accent, 169,8,20);
+        band(c, accent, 177,12,9);
+    }
     boat(c, muted);
     if (p > 0)
         breaker(c, p);
+}
+
+static void lake(cairo_t *c) {
+    const struct scene *s = &scenes[view];
+    shape(c, mix(s->ink, s->horizon, .36), 0,53, 262,53, 262,65, 0,65);
+    shape(c, mix(s->ink, accent, .26), 90,53, 183,53, 146,62, 129,62);
+    shape(c, s->ink, 0,50, 71,55, 25,59, 0,59);
+    shape(c, s->ink, 262,48, 182,54, 226,58, 262,59);
+    unsigned shine = mix(accent, s->light, position);
+    band(c, shine, 72,54,22);
+    band(c, shine, 79,57,11);
+    band(c, shine, 66,60,25);
+    band(c, accent, 78,63,10);
+    band(c, accent, 149,56,21);
+    band(c, accent, 187,61,31);
 }
 
 static void label(cairo_t *c, int x, const char *font, const char *text, gboolean right) {
@@ -183,37 +382,12 @@ static double fraction(void) {
     return CLAMP(level, 0, 100) / 100.;
 }
 
-static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {
+static void meter(cairo_t *c) {
     double p = fraction();
     gboolean muted = level < 0;
-    color(c, muted ? 0x684950 : 0x534f61);
-    cairo_paint(c);
-    color(c, 0x0f0f0f);
-    cairo_rectangle(c, 1, 1, 286, 116);
-    cairo_fill(c);
-
-    cairo_save(c);
-    cairo_translate(c, 13, 11);
-    cairo_rectangle(c, 0, 0, 262, 65);
-    cairo_clip(c);
-    cairo_pattern_t *sky = cairo_pattern_create_linear(0, 0, 0, 65);
-    cairo_pattern_add_color_stop_rgb(sky, 0, .085, .085, .115);
-    cairo_pattern_add_color_stop_rgb(sky, 1, .39, .37, .45);
-    cairo_set_source(c, sky);
-    cairo_paint(c);
-    cairo_pattern_destroy(sky);
-    if (mode == BRIGHTNESS)
-        disk(c, 0xe2b092, 97, 53 - 35 * p, 14);
-    else
-        moon(c, muted);
-    mountain(c);
-    if (mode != BRIGHTNESS)
-        sea(c, tide, muted);
-    cairo_restore(c);
-
     shape(c, 0x363636, 42,93, 225,93, 224,97, 41,97);
     if (p > 0)
-        shape(c, mode == MIC ? 0x8aabac : 0x8f8aac, 42,93, 42+183*p,93, 41+183*p,97, 41,97);
+        shape(c, accent, 42,93, 42+183*p,93, 41+183*p,97, 41,97);
     color(c, muted ? 0xd09a9f : 0xf0f0f0);
     const char *icon = "󰖨";
     if (mode == VOLUME)
@@ -224,18 +398,50 @@ static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_
     char text[16];
     g_snprintf(text, sizeof text, "%d%%", level);
     label(c, 275, "FiraCode Nerd Font Medium 13px", muted ? "Muted" : text, TRUE);
+}
+
+static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {
+    gboolean muted = level < 0;
+    double light = mode == BRIGHTNESS ? position : muted ? .25 : 1;
+    color(c, mix(0x0f0f0f, accent, .61));
+    cairo_paint(c);
+    color(c, 0x0f0f0f);
+    cairo_rectangle(c, 1, 1, 286, 116);
+    cairo_fill(c);
+
+    /* Extend the print to the frame, keeping the sun and moon round. */
+    cairo_save(c);
+    cairo_rectangle(c, 1, 1, 286, 76);
+    cairo_clip(c);
+    cairo_translate(c, 1, 77 - 65 * 286./262);
+    cairo_scale(c, 286./262, 286./262);
+    sky(c, light);
+    mountain(c);
+    shore(c);
+    if (mode == BRIGHTNESS) {
+        lake(c);
+    } else {
+        cairo_save(c);
+        sea(c, position, muted);
+        cairo_restore(c);
+    }
+    drift(c);
+    cairo_set_source_rgba(c, .03, .04, .08, (1 - light) * .42);
+    cairo_paint(c);
+    cairo_restore(c);
+    meter(c);
     return TRUE;
 }
 
-/* Ease only the water. The rail and number always show the actual level. */
-static gboolean move_tide(GtkWidget *area, GdkFrameClock *clock, gpointer data G_GNUC_UNUSED) {
-    double elapsed = (gdk_frame_clock_get_frame_time(clock) - tide_start) / 150000.;
+/* Ease the sunrise and the tide. The readout always shows the actual level. */
+static gboolean animate(GtkWidget *area, GdkFrameClock *clock, gpointer data G_GNUC_UNUSED) {
+    double elapsed = (gdk_frame_clock_get_frame_time(clock) - start_time) / 180000.;
     double remaining = CLAMP(1 - elapsed, 0, 1);
-    tide = fraction() + (initial_tide - fraction()) * remaining * remaining * remaining;
+    position = fraction() + (start_position - fraction()) * remaining * remaining * remaining;
     gtk_widget_queue_draw(area);
     if (remaining > 0)
         return G_SOURCE_CONTINUE;
-    tide_tick = 0;
+    tick = 0;
     return G_SOURCE_REMOVE;
 }
 
@@ -246,21 +452,21 @@ static gboolean dismiss(gpointer app) {
 
 static int show(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
     g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
-    if (g_strv_length(args) != 3)
+    if (g_strv_length(args) != 6)
         return 1;
+    /* A repeat can arrive from a different workspace in the same process. */
+    view = DAWN;
+    for (unsigned i = 0; i < G_N_ELEMENTS(scenes); i++)
+        if (g_str_equal(args[3], scenes[i].id)) view = i;
+    accent = g_ascii_strtoull(args[4], NULL, 16);
     enum control previous = mode;
     mode = g_str_equal(args[1], "brightness") ? BRIGHTNESS : g_str_equal(args[1], "mic") ? MIC : VOLUME;
     level = atoi(args[2]);
-    if (window && previous == mode && mode != BRIGHTNESS && tide != fraction()) {
-        initial_tide = tide;
-        tide_start = g_get_monotonic_time();
-        if (!tide_tick)
-            tide_tick = gtk_widget_add_tick_callback(window, move_tide, NULL, NULL);
-    } else {
-        tide = fraction();
-        if (tide_tick)
-            gtk_widget_remove_tick_callback(window, tide_tick);
-        tide_tick = 0;
+    /* Start a fresh animation in the direction of the key. Repeats continue
+     * from the position already on screen, even if the direction reverses. */
+    if (!window || previous != mode) {
+        double offset = g_str_equal(args[5], "down") ? .18 : -.18;
+        position = CLAMP(fraction() + offset, 0., 1.);
     }
     if (!window) {
         window = gtk_application_window_new(GTK_APPLICATION(app));
@@ -277,6 +483,10 @@ static int show(GApplication *app, GApplicationCommandLine *command, gpointer da
         cairo_region_destroy(empty);
         gtk_widget_show(window);
     }
+    start_position = position;
+    start_time = g_get_monotonic_time();
+    if (!tick && position != fraction())
+        tick = gtk_widget_add_tick_callback(window, animate, NULL, NULL);
     gtk_widget_queue_draw(window);
     if (expiry)
         g_source_remove(expiry);

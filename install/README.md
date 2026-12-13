@@ -111,8 +111,11 @@ Mist, rain, and snow at Mount Fuji change the mountain's
 shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
 30 minutes. Offline, it uses the clear palette.
 
-The brightness, volume, and microphone keys display a short-lived overlay.
-Run `~/.config/scripts/level volume show` to preview it without changing volume.
+The brightness, volume, and microphone overlays follow the focused monitor's
+theme. Brightness changes the light over Fuji. Audio levels raise the wave,
+and muting puts out the boat's lantern. Preview an overlay without changing
+a setting with `~/.config/scripts/level volume show`
+(or substitute `brightness` or `mic`).
 The selector and level overlays build on first use in `~/.cache/fuji/`.
 Waybar watches a small stylesheet there so theme changes apply in place.
 

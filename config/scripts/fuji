@@ -44,6 +44,19 @@ load_theme() {
 	esac
 }
 
+# Waybar names its output; the level keys follow the focused monitor. Use the
+# regular workspace underneath a scratchpad, just like the wallpaper.
+output_view() {
+	local view=$fixed
+	if [[ -z $view ]]; then
+		view=$(hyprctl -j monitors | jq -r --arg output "${1:-}" '
+			first(.[] | select(if $output == "" then .focused else .name == $output end)
+				| .activeWorkspace.id) // 1') || view=1
+		[[ $view == [1-5] ]] || view=1
+	fi
+	printf '%s\n' "$view"
+}
+
 # Waybar watches this small runtime stylesheet. Keep the repo's CSS static
 # and the bar running (including its tray and drawers) during theme changes.
 bar_style() {
@@ -86,17 +99,12 @@ weather() {
 }
 
 miniature() {
-	local sky=clear view=$fixed
+	local sky=clear
 	[[ ! -s $cache/weather ]] || read -r sky < "$cache/weather"
 	if [[ ! -s $cache/weather || $((EPOCHSECONDS - $(stat -c %Y "$cache/weather"))) -ge 1700 ]]; then
 		"$0" weather >/dev/null 2>&1 &
 	fi
-	if [[ -z $view ]]; then
-		view=$(hyprctl -j monitors | jq -r --arg output "${WAYBAR_OUTPUT_NAME:-}" \
-			'first(.[] | select(.name == $output) | .activeWorkspace.id) // 1')
-		[[ $view == [1-5] ]] || view=1
-	fi
-	printf '{"text":" ","class":["view-%s","%s"]}\n' "$view" "$sky"
+	printf '{"text":" ","class":["view-%s","%s"]}\n' "$(output_view "${WAYBAR_OUTPUT_NAME:-}")" "$sky"
 }
 
 sync_theme() {
@@ -167,6 +175,11 @@ menu() {
 case ${1:-} in
 	menu) menu ;;
 	select) select_theme "${2:?expected a theme}" ;;
+	current)
+		load_theme
+		view=$(output_view "${2:-}")
+		printf '%s %s\n' "$view" "${colors[$view]}"
+		;;
 	drun) launch_apps "${2:?expected a theme}" ;;
 	waybar)
 		load_theme
@@ -192,5 +205,5 @@ case ${1:-} in
 			update_bar
 		fi
 		;;
-	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji menu | select views|seasonal|1-5|spring|summer|autumn|winter | current [OUTPUT] | drun THEME | sync | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac
