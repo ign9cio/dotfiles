@@ -67,8 +67,12 @@ window.popup menuitem:hover { background: #373737; }
 #network .net-footer { padding-top: 13px; border-top: 1px solid #303030; }
 #bluetooth { padding: 22px 25px 16px; }
 #bluetooth .bt-card { background: #191919; padding: 15px 17px; }
-#bluetooth .bt-icon { font-size: 26px; color: @accent; padding-right: 6px; }
-#bluetooth .bt-title { font-size: 16px; font-weight: bold; }
+#bluetooth switch { background: #363636; padding: 3px; color: transparent; }
+#bluetooth switch slider { min-width: 20px; min-height: 18px; background: #aaa; }
+#bluetooth switch:checked { background: @accent; }
+#bluetooth switch:checked slider { background: #101010; }
+#bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
+#bluetooth switch:disabled { opacity: .55; }
 #bluetooth .bt-name { font-size: 14px; font-weight: bold; }
 #bluetooth .bt-section { font-weight: bold; padding: 12px 0 8px; border-bottom: 1px solid #303030; }
 #bluetooth .bt-section, #bluetooth .bt-on, #bluetooth image { color: mix(@accent, white, .3); }

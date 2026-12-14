@@ -6,9 +6,10 @@
 
 static GDBusObjectManager *manager;
 static GDBusProxy *adapter;
-static GtkWidget *list, *scroll, *toggle, *scan, *label, *summary, *prompt, *question;
+static GtkWidget *list, *scroll, *toggle, *scan, *prompt, *question;
 static GDBusMethodInvocation *request;
-static gboolean discovering;
+static gboolean discovering, scanning_pending, power_pending, powered, syncing;
+static guint session;
 
 static void style(GtkWidget *widget, const char *name) {
     gtk_style_context_add_class(gtk_widget_get_style_context(widget), name);
@@ -21,27 +22,58 @@ static gboolean flag(GDBusProxy *proxy, const char *key) {
     return value && g_variant_get_boolean(value);
 }
 
-static void power(void) {
-    gboolean on = !flag(adapter, "Powered");
+static void power_done(GObject *object, GAsyncResult *result, gpointer data) {
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish(G_DBUS_PROXY(object), result, &error);
+    if (!window) return;
+    power_pending = FALSE;
+    render();
+    if (object != G_OBJECT(adapter)) return;
+    if (error) status(error->message);
+    else fuji_notify(GPOINTER_TO_INT(data));
+}
+
+static void power(GtkSwitch *widget) {
+    if (syncing || !adapter || power_pending) return;
+    gboolean on = gtk_switch_get_active(widget);
+    if (on == powered) return;
+    status("");
+    power_pending = TRUE;
+    gtk_widget_set_sensitive(toggle, FALSE);
+    gtk_widget_set_sensitive(scroll, FALSE);
+    gtk_widget_set_sensitive(scan, FALSE);
     g_dbus_proxy_call(adapter, "org.freedesktop.DBus.Properties.Set",
         g_variant_new("(ssv)", ADAPTER, "Powered", g_variant_new_boolean(on)),
-        G_DBUS_CALL_FLAGS_NONE, -1, NULL, completed, GINT_TO_POINTER(on ? BLUETOOTH_ON : BLUETOOTH_OFF));
+        G_DBUS_CALL_FLAGS_NONE, -1, NULL, power_done, GINT_TO_POINTER(on ? BLUETOOTH_ON : BLUETOOTH_OFF));
 }
 
 static void discovery_done(GObject *object, GAsyncResult *result, gpointer data) {
     g_autoptr(GError) error = NULL;
     g_autoptr(GVariant) reply = g_dbus_proxy_call_finish(G_DBUS_PROXY(object), result, &error);
-    if (!window || object != G_OBJECT(adapter)) return;
-    if (error) status(error->message);
-    else discovering = GPOINTER_TO_INT(data);
+    if (!window || object != G_OBJECT(adapter) || GPOINTER_TO_UINT(data) != session) return;
+    scanning_pending = FALSE;
+    if (!error) discovering = !discovering;
+    else if (!power_pending) status(error->message);
     render();
 }
 
 static void discover(void) {
     status("");
+    scanning_pending = TRUE;
     gtk_widget_set_sensitive(scan, FALSE);
     g_dbus_proxy_call(adapter, discovering ? "StopDiscovery" : "StartDiscovery", NULL,
-        G_DBUS_CALL_FLAGS_NONE, -1, NULL, discovery_done, GINT_TO_POINTER(!discovering));
+        G_DBUS_CALL_FLAGS_NONE, -1, NULL, discovery_done, GUINT_TO_POINTER(session));
+}
+
+static void operation_done(GObject *object, GAsyncResult *result, gpointer data) {
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish(G_DBUS_PROXY(object), result, &error);
+    /* BlueZ can report a locally aborted connection after a full off/on cycle. */
+    if (!window || !powered || power_pending || GPOINTER_TO_UINT(data) != session) return;
+    if (error) {
+        g_dbus_error_strip_remote_error(error);
+        status(error->message);
+    }
 }
 
 static void operate(GtkButton *button, gpointer method) {
@@ -49,9 +81,9 @@ static void operate(GtkButton *button, gpointer method) {
     status("");
     if (g_str_equal(method, "RemoveDevice")) {
         g_dbus_proxy_call(adapter, method, g_variant_new("(o)", g_dbus_proxy_get_object_path(device)),
-                          G_DBUS_CALL_FLAGS_NONE, -1, NULL, completed, NULL);
+                          G_DBUS_CALL_FLAGS_NONE, -1, NULL, operation_done, GUINT_TO_POINTER(session));
     } else {
-        g_dbus_proxy_call(device, method, NULL, G_DBUS_CALL_FLAGS_NONE, 90000, NULL, completed, NULL);
+        g_dbus_proxy_call(device, method, NULL, G_DBUS_CALL_FLAGS_NONE, 90000, NULL, operation_done, GUINT_TO_POINTER(session));
     }
 }
 
@@ -97,21 +129,28 @@ static void section(const char *title, guint count) {
 
 static void display(GList *objects) {
     gboolean on = adapter && flag(adapter, "Powered");
-    if (!on) discovering = FALSE;
-    gtk_button_set_label(GTK_BUTTON(scan), discovering ? "Stop scan" : "  Scan");
-    gtk_widget_set_sensitive(scan, on);
-    gtk_widget_set_sensitive(toggle, adapter != NULL);
-    gtk_button_set_label(GTK_BUTTON(toggle), on ? "Turn off" : "Turn on");
-    gtk_label_set_text(GTK_LABEL(label), !adapter ? "No adapter" : on ? "Bluetooth on" : "Bluetooth off");
+    if (powered != on) {
+        powered = on;
+        session++;
+        discovering = scanning_pending = FALSE;
+        status("");
+    }
+    if (!power_pending) {
+        syncing = TRUE;
+        gtk_switch_set_active(GTK_SWITCH(toggle), on);
+        syncing = FALSE;
+    }
+    gtk_widget_set_sensitive(toggle, adapter && !power_pending);
+    gtk_widget_set_sensitive(scroll, !power_pending);
+    gtk_button_set_label(GTK_BUTTON(scan), !adapter ? "No adapter" :
+                         discovering ? "■  Stop scan" : "  Scan");
+    gtk_widget_set_sensitive(scan, on && !scanning_pending && !power_pending);
     GtkStyleContext *css = gtk_widget_get_style_context(scan);
     if (discovering) gtk_style_context_add_class(css, "active");
     else gtk_style_context_remove_class(css, "active");
     empty_box(list);
     gtk_widget_set_visible(scroll, on);
-    if (!on) {
-        gtk_label_set_text(GTK_LABEL(summary), adapter ? "Turn on to use your devices." : "Bluetooth unavailable");
-        return;
-    }
+    if (!on) return;
     g_autoptr(GPtrArray) devices = g_ptr_array_new_with_free_func(g_object_unref);
     guint connected = 0, known = 0;
     for (GList *it = objects; it; it = it->next) {
@@ -128,8 +167,6 @@ static void display(GList *objects) {
         if (active) connected++;
         if (saved) known++;
     }
-    g_autofree char *text = g_strdup_printf("%u connected  ·  %s", connected, discovering ? "Scanning…" : "Ready");
-    gtk_label_set_text(GTK_LABEL(summary), text);
     if (known) section("My devices", known);
     for (guint i = 0; i < devices->len; i++) {
         if (i == known) section("Nearby", devices->len - known);
@@ -217,19 +254,22 @@ static void build(GtkWidget *panel) {
     init_manager();
     if (!manager) { status("Bluetooth service unavailable"); return; }
     gtk_window_set_default_size(GTK_WINDOW(window), 660, -1);
+    gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
     gtk_widget_set_name(panel, "bluetooth");
+    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
+    GtkWidget *title = g_object_ref(children->data);
+    gtk_container_remove(GTK_CONTAINER(panel), title);
     GtkWidget *header = row(panel);
-    style(header, "bt-card");
-    fuji_label(header, "", "bt-icon");
-    GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-    gtk_box_pack_start(GTK_BOX(header), info, TRUE, TRUE, 0);
-    label = fuji_label(info, "", "bt-title");
-    summary = fuji_label(info, "", "muted");
+    gtk_box_pack_start(GTK_BOX(header), title, TRUE, TRUE, 0);
+    g_object_unref(title);
     scan = button(header, "Scan", G_CALLBACK(discover), NULL);
-    toggle = button(header, "", G_CALLBACK(power), NULL);
+    toggle = gtk_switch_new();
+    gtk_container_add(GTK_CONTAINER(header), toggle);
+    gtk_widget_set_tooltip_text(toggle, "Toggle Bluetooth");
+    g_signal_connect(toggle, "notify::active", G_CALLBACK(power), NULL);
     gtk_widget_set_valign(scan, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
-    gtk_widget_set_size_request(scan, 100, -1);
+    gtk_widget_set_size_request(scan, 114, -1);
     prompt = row(panel);
     style(prompt, "bt-card");
     question = caption(prompt, "");
