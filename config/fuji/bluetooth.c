@@ -282,6 +282,7 @@ static void build(GtkWidget *panel) {
     list = device_list(panel);
     gtk_box_set_spacing(GTK_BOX(list), 0);
     scroll = gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW);
+    gtk_widget_set_size_request(scroll, -1, 410);
     gtk_widget_show_all(scroll);
     gtk_widget_set_no_show_all(scroll, TRUE);
     GtkWidget *footer = row(panel);
