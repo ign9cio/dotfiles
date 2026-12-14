@@ -135,6 +135,22 @@ Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using
 [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 
+## Performance monitor
+
+Press `Super+P` to open or close the floating Fuji monitor. `Esc` or
+`Super+Q` also closes it. The monitor samples once per second while open.
+CPU and GPU temperatures appear beside their utilization percentages.
+
+The graphs show the last minute of CPU and GPU activity. The GPU card
+appears when the driver exposes `gpu_busy_percent`. Hover over the graphs
+for load averages and VRAM usage, or the bars for swap and available disk
+space. The bottom row shows network and disk rates across physical devices.
+The capacity bars show memory and root filesystem (`/`) usage. As with
+`df`, the disk percentage excludes reserved space.
+
+The monitor builds on first use using GTK 3.
+Run `~/.config/scripts/fuji monitor` to start it from a terminal.
+
 ## Docker
 
 Activation enables the **system** Docker service and adds the actual invoking user

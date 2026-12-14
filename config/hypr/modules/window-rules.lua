@@ -89,20 +89,9 @@ hl.window_rule({
     size = "820 520",
 })
 
--- A hanging scroll, distinct from regular terminals on workspace 2.
 hl.window_rule({
-    name = "fuji-scroll",
-    match = { class = "^fuji-scroll$" },
-    float = true,
-    center = true,
-    size = { "monitor_w * 0.84", "monitor_h * 0.82" },
-    rounding = 0,
-    border_size = 2,
-})
-
-hl.window_rule({
-    name = "fuji-themes",
-    match = { class = "^fuji-themes$" },
+    name = "fuji-windows",
+    match = { class = "^fuji-(themes|monitor)$" },
     float = true,
     center = true,
     dim_around = true,
@@ -120,27 +109,13 @@ hl.window_rule({
     animation = "slide top",
 })
 
--- Only the solid btop scroll needs a custom border. Reuse its rule by accent.
-local scroll_borders, active_scroll = {}, nil
 local function apply_theme(accent, highlight)
     local color = "rgb(" .. accent .. ")"
     local border = color
-    local scroll
     if highlight == "inlay" then
         border = { colors = { color, "rgb(393939)", "rgb(393939)", "rgb(393939)" }, angle = 0 }
-    else
-        scroll = scroll_borders[accent] or hl.window_rule({
-            name = "fuji-scroll-border-" .. accent,
-            match = { class = "^fuji-scroll$" },
-            border_color = color .. " rgb(4c4c4c) " .. color .. " 90deg",
-        })
-        scroll_borders[accent] = scroll
     end
     hl.config({ general = { col = { active_border = border } } })
-    if scroll == active_scroll then return end
-    if active_scroll then active_scroll:set_enabled(false) end
-    if scroll then scroll:set_enabled(true) end
-    active_scroll = scroll
 end
 
 return { apply_theme = apply_theme }

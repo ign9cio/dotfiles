@@ -36,8 +36,7 @@ hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot windo
 
 hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji menu"))
 
--- btop in a scratchpad
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/scratch btop \"kitty --class fuji-scroll -e btop\""))
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/fuji monitor"))
 
 -- ES-DE in a scratchpad
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))

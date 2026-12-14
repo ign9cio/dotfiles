@@ -146,6 +146,11 @@ menu() {
 
 case ${1:-} in
 	menu) menu ;;
+	monitor)
+		load_theme
+		source "$art/client.sh"
+		fuji_client monitor "$accent"
+		;;
 	select) apply_theme select "${2:?expected a theme}" "${3:-}" ;;
 	current) load_theme; printf '%s %s\n' "$theme" "$accent" ;;
 	drun) load_theme; launch_apps ;;
@@ -169,5 +174,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji menu | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac
