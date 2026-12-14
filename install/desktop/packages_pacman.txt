@@ -17,6 +17,7 @@ bluez-utils
 networkmanager
 libnm
 libpulse
+libwireplumber
 upower
 playerctl
 pipewire-pulse

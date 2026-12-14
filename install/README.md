@@ -158,10 +158,16 @@ adjust levels or move through the calendar.
 | `Super+Shift+M` | `media` | Previous, play/pause and next for each MPRIS player |
 | `Super+Shift+Q` | `session menu` | Confirm suspend, logout, restart or shutdown |
 
-In Audio, **Use** selects a default device. **Play on** and **Record from**
-move an active stream independently. Select an output monitor under **Record
-from** to capture desktop audio. Sliders support amplification up to 153%.
-**Configuration** changes the hardware profile for each card.
+In Audio, the **Output** and **Input** cards select the system defaults.
+Use `1`–`4` to switch between **Playback**, **Recording**, **Devices** and
+**Profiles**. An app set to **System default** follows device changes. Choose
+a specific device to keep that stream there, even if it is currently the default.
+**Reset all routing** returns all active playback and recording streams to the
+system defaults. In Recording, select an output monitor to capture desktop audio.
+
+**Devices** changes ports (such as speakers or headphones) for every stream
+using that device. **Profiles** selects a hardware configuration per card.
+Volume sliders support amplification up to 153%.
 
 Right-click audio or microphone in Waybar, or click Wi-Fi, Bluetooth, the
 battery, date or time. Right-clicking a radio still toggles it directly.

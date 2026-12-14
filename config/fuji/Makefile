@@ -15,7 +15,7 @@ $(OUT)/lib:
 
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
-$(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib
+$(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
 $(OUT)/wifi.o $(OUT)/wifi: private PACKAGES += libnm
 $(OUT)/power.o $(OUT)/power: private PACKAGES += upower-glib
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
