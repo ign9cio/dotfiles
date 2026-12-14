@@ -50,6 +50,12 @@ window.popup menuitem:hover { background: #373737; }
 #network .net-heading { font-size: 14px; font-weight: bold; }
 #network .net-name { font-size: 17px; font-weight: bold; }
 #network .net-row { padding: 7px 2px; border-bottom: 1px solid #292929; }
+#network .iface-header { background: #191919; padding: 6px 12px; }
+#network .iface-header label { color: #aaa; font-size: 12px; font-weight: bold; }
+#network .iface-row { padding: 0 12px; min-height: 44px; border-bottom: 1px solid #252525; }
+#network .iface-row .net-status { font-size: 12px; }
+#network .iface-row .net-copy { margin: 6px 0; }
+#network .net-link:checked { box-shadow: none; }
 #network .muted, #network button label, #network .mixer-tabs .net-scan label { font-size: 12px; }
 #network button { padding: 7px 12px; }
 #network .net-scan { background: #252525; color: white; margin-bottom: 5px; }

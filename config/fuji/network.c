@@ -11,6 +11,7 @@ typedef struct {
 static NMClient *client;
 static Card cards[2];
 static GtkWidget *summary, *toggle, *scan, *tabs[PAGES], *stack, *browser, *list, *hidden, *editor;
+static GtkWidget *columns, *extras;
 static GtkWidget *password, *network, *security, *automatic, *priority;
 static NMAccessPoint *pending;
 static NMRemoteConnection *editing;
@@ -353,8 +354,10 @@ static void set_address(GtkWidget *b, const char *value) {
 }
 
 static GtkWidget *address_button(GtkWidget *line, const char *name) {
-    GtkWidget *key = fuji_label(line, name, "muted");
-    gtk_widget_set_size_request(key, 62, -1);
+    if (name) {
+        GtkWidget *key = fuji_label(line, name, "muted");
+        gtk_widget_set_size_request(key, 62, -1);
+    }
     GtkWidget *b = button(line, "—", G_CALLBACK(copy_address), NULL);
     style(b, "net-copy");
     GtkLabel *text = GTK_LABEL(gtk_bin_get_child(GTK_BIN(b)));
@@ -547,22 +550,81 @@ static void profiles(void) {
     if (page == SAVED && !saved) fuji_label(list, "No saved connections.", "muted");
 }
 
+static const char *interface_type(NMDevice *device) {
+    switch (nm_device_get_device_type(device)) {
+    case NM_DEVICE_TYPE_ETHERNET: return "Ethernet";
+    case NM_DEVICE_TYPE_WIFI: return "Wi-Fi";
+    case NM_DEVICE_TYPE_WIFI_P2P: return "Wi-Fi Direct";
+    case NM_DEVICE_TYPE_TUN:
+    case NM_DEVICE_TYPE_IP_TUNNEL: return "Tunnel";
+    case NM_DEVICE_TYPE_WIREGUARD: return "WireGuard";
+    case NM_DEVICE_TYPE_BRIDGE: return "Bridge";
+    case NM_DEVICE_TYPE_LOOPBACK: return "Loopback";
+    case NM_DEVICE_TYPE_VETH: return "Virtual Ethernet";
+    default: return nm_device_get_type_description(device);
+    }
+}
+
+static gboolean auxiliary(NMDevice *device) {
+    switch (nm_device_get_device_type(device)) {
+    case NM_DEVICE_TYPE_BRIDGE:
+    case NM_DEVICE_TYPE_LOOPBACK:
+    case NM_DEVICE_TYPE_WIFI_P2P:
+    case NM_DEVICE_TYPE_VETH:
+    case NM_DEVICE_TYPE_DUMMY: return TRUE;
+    default: return FALSE;
+    }
+}
+
+static GtkWidget *interface_row(GtkWidget *parent, NMDevice *device) {
+    GtkWidget *line = row(parent);
+    style(line, device ? "iface-row" : "iface-header");
+    const char *fields[] = {
+        device ? nm_device_get_iface(device) : "Interface",
+        device ? interface_type(device) : "Type",
+        device ? device_state(device) : "Status"
+    };
+    const int widths[] = {192, 146, 154};
+    for (guint i = 0; i < G_N_ELEMENTS(fields); i++) {
+        GtkWidget *cell = fuji_label(line, fields[i], NULL);
+        gtk_label_set_ellipsize(GTK_LABEL(cell), PANGO_ELLIPSIZE_END);
+        gtk_label_set_max_width_chars(GTK_LABEL(cell), 1);
+        gtk_widget_set_size_request(cell, widths[i], -1);
+        if (!device) continue;
+        gtk_widget_set_tooltip_text(cell, i ? fields[i] : nm_device_get_description(device));
+        if (!i) style(cell, "net-heading");
+        else if (i == 2 && nm_device_get_state(device) == NM_DEVICE_STATE_ACTIVATED)
+            style(cell, "net-status");
+        else style(cell, "muted");
+    }
+    if (device) {
+        GtkWidget *ip = address_button(line, NULL);
+        set_address(ip, address(ip_config(device)));
+        g_object_set_data_full(G_OBJECT(ip), "subject", g_object_ref(device), g_object_unref);
+    } else fuji_label(line, "IP address", NULL);
+    return line;
+}
+
 static void interfaces(void) {
     const GPtrArray *devices = nm_client_get_devices(client);
+    gboolean expanded = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(extras));
+    guint count = 0;
     for (int pass = 0; pass < 2; pass++) {
         for (guint i = 0; i < devices->len; i++) {
             NMDevice *device = devices->pdata[i];
-            gboolean primary = device == cards[ETHERNET].device || device == cards[WIFI].device;
-            if (primary != (pass == 0)) continue;
-            GtkWidget *line = item();
-            GtkWidget *name = caption(line, nm_device_get_iface(device));
-            gtk_widget_set_tooltip_text(name, nm_device_get_description(device));
-            gtk_widget_set_size_request(fuji_label(line, nm_device_get_type_description(device), "muted"), 116, -1);
-            gtk_widget_set_size_request(fuji_label(line, device_state(device), "muted"), 140, -1);
-            GtkWidget *ip = address_button(line, "IP");
-            set_address(ip, address(ip_config(device)));
+            if (auxiliary(device) != pass) continue;
+            if (pass) {
+                count++;
+                if (!expanded) continue;
+            }
+            interface_row(list, device);
         }
     }
+    g_autofree char *title = g_strdup_printf("%s  Other interfaces  (%u)", expanded ? "" : "", count);
+    gtk_button_set_label(GTK_BUTTON(extras), title);
+    gtk_widget_set_visible(extras, count > 0);
+    if (!devices->len || (!expanded && count == devices->len))
+        fuji_label(list, "No network adapters found.", "muted");
 }
 
 /* Hold references only while the corresponding devices and IP configs are
@@ -639,7 +701,10 @@ static gboolean render(gpointer unused G_GNUC_UNUSED) {
     update_summary();
     update_card(ETHERNET);
     update_card(WIFI);
+    gtk_widget_set_visible(scan, page == NEARBY);
     gtk_widget_set_sensitive(scan, wifi() && radio_on());
+    gtk_widget_set_visible(columns, page == INTERFACES);
+    if (page != INTERFACES) gtk_widget_hide(extras);
     gtk_widget_set_visible(hidden, page == NEARBY && wifi() && radio_on());
     GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(window));
     g_autoptr(GObject) subject = focus ? g_object_get_data(G_OBJECT(focus), "subject") : NULL;
@@ -660,7 +725,7 @@ static gboolean render(gpointer unused G_GNUC_UNUSED) {
             g_autoptr(GList) controls = gtk_container_get_children(it->data);
             for (GList *b = controls; b; b = b->next) {
                 if (g_object_get_data(b->data, "subject") == subject &&
-                    !g_strcmp0(title, gtk_button_get_label(GTK_BUTTON(b->data))))
+                    (NM_IS_DEVICE(subject) || !g_strcmp0(title, gtk_button_get_label(GTK_BUTTON(b->data)))))
                     gtk_widget_grab_focus(b->data);
             }
         }
@@ -699,9 +764,11 @@ static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpoint
     }
     if (key == GDK_KEY_Up || key == GDK_KEY_Down) {
         GtkDirectionType direction = key == GDK_KEY_Down ? GTK_DIR_DOWN : GTK_DIR_UP;
-        if (!gtk_widget_child_focus(list, direction) && page == NEARBY && gtk_widget_get_visible(hidden)) {
-            if (direction == GTK_DIR_DOWN) gtk_widget_grab_focus(hidden);
-            else gtk_widget_grab_focus(tabs[page]);
+        GtkWidget *last = page == INTERFACES ? extras : hidden;
+        if (gtk_widget_has_focus(last) && direction == GTK_DIR_DOWN) return TRUE;
+        if (!gtk_widget_child_focus(list, direction)) {
+            if (direction == GTK_DIR_DOWN && gtk_widget_get_visible(last)) gtk_widget_grab_focus(last);
+            else if (direction == GTK_DIR_UP) gtk_widget_grab_focus(tabs[page]);
         }
         return TRUE;
     }
@@ -742,15 +809,22 @@ static void build(GtkWidget *panel) {
     gtk_box_pack_start(GTK_BOX(panel), stack, TRUE, TRUE, 0);
     browser = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_stack_add_named(GTK_STACK(stack), browser, "browser");
+    columns = interface_row(browser, NULL);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_widget_set_size_request(scroll, -1, 192);
+    gtk_widget_set_size_request(scroll, -1, 156);
+    gtk_widget_set_size_request(browser, -1, 226);
     gtk_box_pack_start(GTK_BOX(browser), scroll, TRUE, TRUE, 0);
     list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(scroll), list);
     hidden = button(browser, "+  Join hidden network", G_CALLBACK(join_hidden), NULL);
     gtk_widget_set_halign(hidden, GTK_ALIGN_START);
     style(hidden, "net-link");
+    extras = gtk_toggle_button_new_with_label("Other interfaces");
+    gtk_container_add(GTK_CONTAINER(browser), extras);
+    gtk_widget_set_halign(extras, GTK_ALIGN_START);
+    style(extras, "net-link");
+    g_signal_connect(extras, "toggled", G_CALLBACK(schedule), NULL);
     GtkWidget *footer = row(panel);
     style(footer, "net-footer");
     gtk_widget_set_hexpand(fuji_label(footer, "1–3  Sections     ↑ ↓  Navigate     Enter  Select", "muted"), TRUE);
