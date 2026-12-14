@@ -1,10 +1,9 @@
 /* The fuji script handles highlight changes and theme choices independently. */
 #include <gtk/gtk.h>
-#include <gtk-layer-shell.h>
 #include <stdio.h>
 #include <sys/stat.h>
 
-/* Override the global Mountain widget rules only in this layer surface. */
+/* Override the global Mountain widget rules only in the selector. */
 #define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
 
 static GtkWidget *window, *current, *solid, *inlay;
@@ -51,15 +50,6 @@ static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_
         case GDK_KEY_l: return gtk_widget_child_focus(widget, GTK_DIR_RIGHT);
         default: return FALSE;
     }
-}
-
-static gboolean outside(GtkWidget *widget, GdkEventButton *event, gpointer panel) {
-    int x, y;
-    gtk_widget_translate_coordinates(widget, panel, event->x, event->y, &x, &y);
-    if (x < 0 || y < 0 || x >= gtk_widget_get_allocated_width(panel) ||
-        y >= gtk_widget_get_allocated_height(panel))
-        gtk_widget_destroy(widget);
-    return FALSE;
 }
 
 static GtkWidget *label(const char *text, const char *style) {
@@ -202,13 +192,8 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     window = gtk_application_window_new(app);
     gtk_style_context_add_class(gtk_widget_get_style_context(window), highlight);
     GtkWindow *win = GTK_WINDOW(window);
-    gtk_layer_init_for_window(win);
-    gtk_layer_set_namespace(win, "fuji-themes");
-    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_OVERLAY);
-    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
-    for (int edge = 0; edge < GTK_LAYER_SHELL_EDGE_ENTRY_NUMBER; ++edge)
-        gtk_layer_set_anchor(win, edge, TRUE);
-    gtk_widget_set_visual(window, gdk_screen_get_rgba_visual(gtk_widget_get_screen(window)));
+    gtk_window_set_title(win, "Fuji themes");
+    gtk_window_set_decorated(win, FALSE);
     g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
     g_autofree char *path = g_build_filename(art, "selector.css", NULL);
     gtk_css_provider_load_from_path(css, path, NULL);
@@ -216,8 +201,6 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
 
     GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_widget_set_name(panel, "panel");
-    gtk_widget_set_halign(panel, GTK_ALIGN_CENTER);
-    gtk_widget_set_valign(panel, GTK_ALIGN_CENTER);
     gtk_container_add(GTK_CONTAINER(window), panel);
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     GtkWidget *title = label("Fuji themes", NULL);
@@ -230,7 +213,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scroll), TRUE);
     gtk_widget_set_can_focus(scroll, FALSE);
-    gtk_container_add(GTK_CONTAINER(panel), scroll);
+    gtk_box_pack_start(GTK_BOX(panel), scroll, TRUE, TRUE, 0);
     GtkWidget *cards = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_add(GTK_CONTAINER(scroll), cards);
     GtkWidget *strip = NULL;
@@ -247,8 +230,6 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         if (count++ % 6 == 0) strip = row(cards);
         card(strip, item[0], item[1], item[8]);
     }
-    gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
-    g_signal_connect(window, "button-press-event", G_CALLBACK(outside), panel);
     g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
     gtk_widget_show_all(window);
     if (current) gtk_widget_grab_focus(current);
@@ -256,6 +237,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
 
 int main(int argc, char **argv) {
     if (argc != 3) return 1;
+    g_set_prgname("fuji-themes");
     selection = argv[1];
     highlight = argv[2];
     art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);

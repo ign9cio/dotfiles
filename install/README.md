@@ -86,7 +86,7 @@ it after reboot. Prefer an always-on Linux host if you need continuous remote ac
 
 Press `Super+Shift+T` or click the mountain at the top left of Waybar.
 Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
-mark shows your current theme. `Esc` or a click outside closes the selector.
+mark shows your current theme. Close the floating window with `Esc` or `Super+Q`.
 
 The selector shows all themes in one alphabetical grid. **First light** is
 the default. Your choice stays on every workspace and display until you

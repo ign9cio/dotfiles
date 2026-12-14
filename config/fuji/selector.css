@@ -4,15 +4,11 @@
 	color: #f0f0f0;
 }
 
-window { background-color: transparent; }
+window { background-color: #0f0f0f; }
 
 #panel {
-	background-color: #0f0f0f;
-	border: 1px solid #534f61;
 	padding: 14px 19px 17px;
 }
-
-window.inlay #panel { border-color: #393939; }
 
 #title {
 	font-size: 15px;

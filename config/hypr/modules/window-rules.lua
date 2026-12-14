@@ -100,9 +100,17 @@ hl.window_rule({
     border_size = 2,
 })
 
+hl.window_rule({
+    name = "fuji-themes",
+    match = { class = "^fuji-themes$" },
+    float = true,
+    center = true,
+    dim_around = true,
+})
+
 hl.layer_rule({
     name = "fuji-launcher",
-    match = { namespace = "^(rofi|fuji-themes)$" },
+    match = { namespace = "^rofi$" },
     dim_around = true,
 })
 
