@@ -137,11 +137,19 @@ static void release(gpointer data) {
     g_free(d);
 }
 
+static gboolean scroll_past_volume(GtkWidget *scale, GdkEventScroll *event G_GNUC_UNUSED,
+                                   gpointer data G_GNUC_UNUSED) {
+    /* Skip GtkRange's volume adjustment but let the surrounding list scroll. */
+    g_signal_stop_emission_by_name(scale, "scroll-event");
+    return GDK_EVENT_PROPAGATE;
+}
+
 static GtkWidget *slider(GtkWidget *line, Device *d) {
     GtkWidget *scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 0, 153, 1);
     gtk_scale_set_draw_value(GTK_SCALE(scale), FALSE);
     gtk_scale_add_mark(GTK_SCALE(scale), 100, GTK_POS_BOTTOM, NULL);
     gtk_box_pack_start(GTK_BOX(line), scale, TRUE, TRUE, 0);
+    g_signal_connect(scale, "scroll-event", G_CALLBACK(scroll_past_volume), NULL);
     g_signal_connect(scale, "value-changed", G_CALLBACK(volume), d);
     return scale;
 }
