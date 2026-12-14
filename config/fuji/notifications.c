@@ -2,6 +2,7 @@
  * but no longer expose actions or send a second NotificationClosed signal. */
 #include "ui.h"
 #include <gtk-layer-shell.h>
+#include <gio/gdesktopappinfo.h>
 
 #define BUS "org.freedesktop.Notifications"
 #define PATH "/org/freedesktop/Notifications"
@@ -243,13 +244,42 @@ static GdkPixbuf *image_for(const char *icon, GVariant *hints) {
         }
     }
     const char *path = NULL;
-    if (!g_variant_lookup(hints, "image-path", "&s", &path) &&
-        !g_variant_lookup(hints, "image_path", "&s", &path)) path = icon;
-    g_autofree char *file = g_filename_from_uri(path, NULL, NULL);
-    if (file) path = file;
-    if (g_path_is_absolute(path) && !strstr(path, "/fuji/alerts/"))
-        return gdk_pixbuf_new_from_file_at_scale(path, 80, 64, TRUE, NULL);
+    if (!g_variant_lookup(hints, "image-path", "&s", &path))
+        g_variant_lookup(hints, "image_path", "&s", &path);
+    const char *sources[] = {path, icon};
+    for (guint i = 0; i < G_N_ELEMENTS(sources); i++) {
+        const char *name = sources[i];
+        if (!name || !*name || strstr(name, "/fuji/alerts/") ||
+            g_str_has_prefix(name, "dialog-") || g_str_has_prefix(name, "notification-")) continue;
+        g_autofree char *file = g_filename_from_uri(name, NULL, NULL);
+        GdkPixbuf *image;
+        if (file || g_path_is_absolute(name)) {
+            image = gdk_pixbuf_new_from_file_at_scale(file ? file : name, 80, 64, TRUE, NULL);
+        } else {
+            g_autoptr(GIcon) themed = g_themed_icon_new(name);
+            image = fuji_icon(themed, 32);
+        }
+        if (image) return image;
+    }
+    const char *desktop;
+    if (g_variant_lookup(hints, "desktop-entry", "&s", &desktop) && !strchr(desktop, '/')) {
+        g_autofree char *id = g_strconcat(desktop, g_str_has_suffix(desktop, ".desktop") ? "" : ".desktop", NULL);
+        g_autoptr(GDesktopAppInfo) app = g_desktop_app_info_new(id);
+        if (app) return fuji_icon(g_app_info_get_icon(G_APP_INFO(app)), 32);
+    }
     return NULL;
+}
+
+static const char *fallback(const Note *n) {
+    if (g_str_equal(n->app, "Power")) return "󱊡";
+    if (g_str_equal(n->app, "Screenshot")) return "󰹑";
+    if (g_str_equal(n->app, "Themes")) return "󰸉";
+    if (g_str_equal(n->app, "System")) {
+        if (g_str_has_prefix(n->title, "Wi-Fi")) return "󰖩";
+        if (g_str_has_prefix(n->title, "Bluetooth")) return "󰂯";
+        return "󰒓";
+    }
+    return n->urgency == 2 ? "󰀪" : "󰂜";
 }
 
 static guint notify(GVariant *parameters) {
@@ -269,9 +299,7 @@ static guint notify(GVariant *parameters) {
     n->urgency = 1;
     n->progress = -1;
     g_variant_lookup(hints, "urgency", "y", &n->urgency);
-    const char *source = n->app;
-    if (g_str_equal(source, "System")) source = n->title;
-    n->glyph = fuji_glyph(source, n->urgency == 2 ? "󰀪" : "󰂜");
+    n->glyph = fallback(n);
     g_variant_lookup(hints, "value", "i", &n->progress);
     g_variant_lookup(hints, "transient", "b", &n->transient);
     g_variant_lookup(hints, "resident", "b", &n->resident);

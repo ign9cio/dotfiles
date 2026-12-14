@@ -6,6 +6,8 @@
 
 typedef struct {
     GAppInfo *info;
+    GdkPixbuf *icon;
+    gboolean loaded;
     char *name, *terms;
     int rank;
 } App;
@@ -22,6 +24,7 @@ static GAppInfoMonitor *catalog;
 static void free_app(gpointer data) {
     App *app = data;
     g_object_unref(app->info);
+    g_clear_object(&app->icon);
     g_free(app->name);
     g_free(app->terms);
     g_free(app);
@@ -82,8 +85,14 @@ static void display(void) {
         if (g_object_get_data(G_OBJECT(buttons[i]), "app") == app) continue;
         g_object_set_data(G_OBJECT(buttons[i]), "app", app);
         gtk_label_set_text(GTK_LABEL(labels[i]), g_app_info_get_display_name(app->info));
-        const char *id = g_app_info_get_id(app->info);
-        gtk_label_set_text(GTK_LABEL(icons[i]), fuji_glyph(id ? id : app->name, "󰀻"));
+        if (!app->loaded) {
+            app->icon = fuji_icon(g_app_info_get_icon(app->info), 21);
+            app->loaded = TRUE;
+        }
+        GtkStack *slot = GTK_STACK(icons[i]);
+        if (app->icon)
+            gtk_image_set_from_pixbuf(GTK_IMAGE(gtk_stack_get_child_by_name(slot, "image")), app->icon);
+        gtk_stack_set_visible_child_name(slot, app->icon ? "image" : "fallback");
     }
 }
 
@@ -224,8 +233,10 @@ static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         gtk_container_add(GTK_CONTAINER(list), buttons[i]);
         GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
         gtk_container_add(GTK_CONTAINER(buttons[i]), row);
-        icons[i] = fuji_label(row, "", "glyph");
-        gtk_label_set_xalign(GTK_LABEL(icons[i]), .5);
+        icons[i] = gtk_stack_new();
+        gtk_stack_add_named(GTK_STACK(icons[i]), gtk_image_new(), "image");
+        gtk_stack_add_named(GTK_STACK(icons[i]), fuji_label(NULL, "󰀻", "glyph"), "fallback");
+        gtk_container_add(GTK_CONTAINER(row), icons[i]);
         labels[i] = fuji_label(row, "", NULL);
         gtk_label_set_ellipsize(GTK_LABEL(labels[i]), PANGO_ELLIPSIZE_END);
         g_signal_connect(buttons[i], "clicked", G_CALLBACK(clicked), GINT_TO_POINTER(i));

@@ -14,7 +14,7 @@ $(OUT)/lib:
 	mkdir -p "$@"
 
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
-$(OUT)/launcher.o: private PACKAGES += gio-unix-2.0
+$(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 

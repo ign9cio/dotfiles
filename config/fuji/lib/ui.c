@@ -13,23 +13,12 @@ static char *resource_text(const char *name) {
     return text;
 }
 
-/* First matching alias wins. Keep an editable palette of monochrome icons. */
-const char *fuji_glyph(const char *name, const char *fallback) {
-    static GPtrArray *icons;
-    if (!icons) {
-        icons = g_ptr_array_new_with_free_func((GDestroyNotify)g_strfreev);
-        g_autofree char *data = resource_text("lib/icons");
-        g_auto(GStrv) lines = g_strsplit(data, "\n", -1);
-        for (char **line = lines; *line; line++)
-            if (**line) g_ptr_array_add(icons, g_strsplit(*line, " ", -1));
-    }
-    g_autofree char *key = g_ascii_strdown(name, -1);
-    for (guint i = 0; i < icons->len; i++) {
-        char **fields = icons->pdata[i];
-        for (int j = 1; fields[j]; j++)
-            if (*fields[j] && strstr(key, fields[j])) return fields[0];
-    }
-    return fallback;
+/* A desktop entry can refer to a missing icon, or to a deleted image file. */
+GdkPixbuf *fuji_icon(GIcon *icon, int size) {
+    if (!icon) return NULL;
+    g_autoptr(GtkIconInfo) info = gtk_icon_theme_lookup_by_gicon(
+        gtk_icon_theme_get_default(), icon, size, GTK_ICON_LOOKUP_FORCE_SIZE);
+    return info ? gtk_icon_info_load_icon(info, NULL) : NULL;
 }
 
 GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *stylesheet) {
