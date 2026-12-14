@@ -6,7 +6,7 @@
 
 static GDBusObjectManager *manager;
 static GDBusProxy *adapter;
-static GtkWidget *list, *scroll, *toggle, *scan, *prompt, *question;
+static GtkWidget *list, *pages, *offline, *toggle, *scan, *prompt, *question;
 static GDBusMethodInvocation *request;
 static gboolean discovering, scanning_pending, power_pending, powered, syncing;
 static guint session;
@@ -40,7 +40,7 @@ static void power(GtkSwitch *widget) {
     status("");
     power_pending = TRUE;
     gtk_widget_set_sensitive(toggle, FALSE);
-    gtk_widget_set_sensitive(scroll, FALSE);
+    gtk_widget_set_sensitive(pages, FALSE);
     gtk_widget_set_sensitive(scan, FALSE);
     g_dbus_proxy_call(adapter, "org.freedesktop.DBus.Properties.Set",
         g_variant_new("(ssv)", ADAPTER, "Powered", g_variant_new_boolean(on)),
@@ -141,16 +141,18 @@ static void display(GList *objects) {
         syncing = FALSE;
     }
     gtk_widget_set_sensitive(toggle, adapter && !power_pending);
-    gtk_widget_set_sensitive(scroll, !power_pending);
-    gtk_button_set_label(GTK_BUTTON(scan), !adapter ? "No adapter" :
-                         discovering ? "■  Stop scan" : "  Scan");
+    gtk_widget_set_sensitive(pages, !power_pending);
+    gtk_button_set_label(GTK_BUTTON(scan), discovering ? "■  Stop scan" : "  Scan");
     gtk_widget_set_sensitive(scan, on && !scanning_pending && !power_pending);
     GtkStyleContext *css = gtk_widget_get_style_context(scan);
     if (discovering) gtk_style_context_add_class(css, "active");
     else gtk_style_context_remove_class(css, "active");
     empty_box(list);
-    gtk_widget_set_visible(scroll, on);
-    if (!on) return;
+    gtk_stack_set_visible_child_name(GTK_STACK(pages), on ? "devices" : "offline");
+    if (!on) {
+        gtk_label_set_text(GTK_LABEL(offline), adapter ? "Bluetooth is off" : "No Bluetooth adapter found");
+        return;
+    }
     g_autoptr(GPtrArray) devices = g_ptr_array_new_with_free_func(g_object_unref);
     guint connected = 0, known = 0;
     for (GList *it = objects; it; it = it->next) {
@@ -279,12 +281,25 @@ static void build(GtkWidget *panel) {
     gtk_widget_show_all(prompt);
     gtk_widget_hide(prompt);
     gtk_widget_set_no_show_all(prompt, TRUE);
-    list = device_list(panel);
+    pages = gtk_stack_new();
+    gtk_container_add(GTK_CONTAINER(panel), pages);
+    GtkWidget *devices = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_stack_add_named(GTK_STACK(pages), devices, "devices");
+    list = device_list(devices);
     gtk_box_set_spacing(GTK_BOX(list), 0);
-    scroll = gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW);
+    GtkWidget *scroll = gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW);
     gtk_widget_set_size_request(scroll, -1, 410);
-    gtk_widget_show_all(scroll);
-    gtk_widget_set_no_show_all(scroll, TRUE);
+    GtkWidget *empty = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
+    gtk_widget_set_valign(empty, GTK_ALIGN_CENTER);
+    gtk_widget_set_halign(empty, GTK_ALIGN_CENTER);
+    style(empty, "bt-offline");
+    gtk_stack_add_named(GTK_STACK(pages), empty, "offline");
+    GtkWidget *icon = gtk_image_new_from_icon_name("bluetooth-disabled-symbolic", GTK_ICON_SIZE_DIALOG);
+    gtk_image_set_pixel_size(GTK_IMAGE(icon), 56);
+    gtk_container_add(GTK_CONTAINER(empty), icon);
+    offline = fuji_label(empty, "", NULL);
+    gtk_label_set_xalign(GTK_LABEL(offline), .5);
+    gtk_widget_show_all(pages);
     GtkWidget *footer = row(panel);
     style(footer, "bt-footer");
     gtk_widget_set_hexpand(fuji_label(footer, "Tab  Navigate     Enter  Select", "muted"), TRUE);

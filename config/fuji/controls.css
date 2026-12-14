@@ -76,6 +76,8 @@ window.popup menuitem:hover { background: #373737; }
 #bluetooth .bt-name { font-size: 14px; font-weight: bold; }
 #bluetooth .bt-section { font-weight: bold; padding: 12px 0 8px; border-bottom: 1px solid #303030; }
 #bluetooth .bt-section, #bluetooth .bt-on, #bluetooth image { color: mix(@accent, white, .3); }
+#bluetooth .bt-offline image { color: mix(@accent, white, .35); }
+#bluetooth .bt-offline label { font-size: 14px; color: #a59fa0; }
 #bluetooth .bt-row { padding: 10px 0; border-bottom: 1px solid #252525; }
 #bluetooth .muted, #bluetooth .bt-on, #bluetooth button label { font-size: 12px; }
 #bluetooth .bt-forget { background: transparent; color: #aaa; }
