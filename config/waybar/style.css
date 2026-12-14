@@ -40,53 +40,52 @@ window#waybar > box {
 }
 
 #custom-fuji {
-	color: @red;
+	color: @accent;
 	background-image: -gtk-recolor(url("styles/fuji/sun-symbolic.svg"));
 	background-size: 16px 16px;
 	background-position: 15px 3px;
 }
 
 #custom-fuji label {
-	color: @blue;
+	color: mix(@accent, @overlay, 0.32);
 	background-image: -gtk-recolor(url("styles/fuji/mountain-symbolic.svg"));
 	background-size: 70px 28px;
 	background-position: center;
 	-gtk-icon-palette: success @text, warning #4c4c4c, error @overlay;
 }
 
-#custom-fuji.view-2 { color: @cyan; background-position: 40px 4px; }
-#custom-fuji.view-2 label { color: #638486; }
-#custom-fuji.view-3 { color: @orange; background-position: 43px 3px; }
-#custom-fuji.view-3 label { color: #ad7669; }
-#custom-fuji.view-4,
-#custom-fuji.view-undertow { background-image: none; }
-#custom-fuji.view-4 label { color: #7683a6; }
-#custom-fuji.view-5,
-#custom-fuji.view-snow-line,
-#custom-fuji.view-after-hours,
-#custom-fuji.view-winter {
+#custom-fuji.theme-first-light label { color: @blue; }
+#custom-fuji.theme-cedar-mist { background-position: 40px 4px; }
+#custom-fuji.theme-cedar-mist label { color: #638486; }
+#custom-fuji.theme-the-crossing { background-position: 43px 3px; }
+#custom-fuji.theme-the-crossing label { color: #ad7669; }
+#custom-fuji.theme-offshore,
+#custom-fuji.theme-undertow { background-image: none; }
+#custom-fuji.theme-offshore label { color: #7683a6; }
+#custom-fuji.theme-snowfall,
+#custom-fuji.theme-snow-line,
+#custom-fuji.theme-after-hours,
+#custom-fuji.theme-winter {
 	background-image: -gtk-recolor(url("styles/fuji/moon-symbolic.svg"));
 	background-size: 14px 14px;
 }
-#custom-fuji.view-5 { color: @moonlight; background-position: 14px 0; }
-#custom-fuji.view-5 label { color: #8790ae; }
-#custom-fuji.view-spring { color: #d39fa9; background-position: 12px 3px; }
-#custom-fuji.view-spring label { color: @red; }
-#custom-fuji.view-summer { color: @green; background-position: 42px 2px; }
-#custom-fuji.view-summer label { color: #668b7e; }
-#custom-fuji.view-autumn { color: @orange; background-position: 40px 6px; }
-#custom-fuji.view-autumn label { color: #b07261; }
-#custom-fuji.view-winter { color: #c9d5e5; background-position: 12px 1px; }
-#custom-fuji.view-winter label { color: #8196b5; }
+#custom-fuji.theme-snowfall { background-position: 14px 0; }
+#custom-fuji.theme-snowfall label { color: #8790ae; }
+#custom-fuji.theme-spring { color: #d39fa9; background-position: 12px 3px; }
+#custom-fuji.theme-spring label { color: @red; }
+#custom-fuji.theme-summer { background-position: 42px 2px; }
+#custom-fuji.theme-summer label { color: #668b7e; }
+#custom-fuji.theme-autumn { background-position: 40px 6px; }
+#custom-fuji.theme-autumn label { color: #b07261; }
+#custom-fuji.theme-winter { color: #c9d5e5; background-position: 12px 1px; }
+#custom-fuji.theme-winter label { color: #8196b5; }
 
-#custom-fuji.study { color: @accent; }
-#custom-fuji.study label { color: mix(@accent, @overlay, 0.32); }
-#custom-fuji.view-last-train { background-position: 43px 3px; }
-#custom-fuji.view-still-garden { background-position: 42px 2px; }
-#custom-fuji.view-contour { background-position: 40px 4px; }
-#custom-fuji.view-ginkgo { background-position: 40px 6px; }
-#custom-fuji.view-snow-line,
-#custom-fuji.view-after-hours { background-position: 14px 0; }
+#custom-fuji.theme-last-train { background-position: 43px 3px; }
+#custom-fuji.theme-still-garden { background-position: 42px 2px; }
+#custom-fuji.theme-contour { background-position: 40px 4px; }
+#custom-fuji.theme-ginkgo { background-position: 40px 6px; }
+#custom-fuji.theme-snow-line,
+#custom-fuji.theme-after-hours { background-position: 14px 0; }
 
 /* GTK's three symbolic colors shade the snowcap, shadow and foothills. */
 #custom-fuji.mist label { -gtk-icon-palette: success #e5e7e8, warning #80828c, error #46474f; }
@@ -123,11 +122,6 @@ window#waybar > box {
 	color: @subtle;
 }
 
-/* Hovered numbers inherit this output's accent without overriding active or urgent tabs. */
-#workspaces {
-	color: @accent;
-}
-
 #workspaces button {
 	color: @text;
 }
@@ -137,7 +131,7 @@ window#waybar > box {
 }
 
 #workspaces button:hover {
-	color: inherit;
+	color: @accent;
 }
 
 #workspaces button:hover,
@@ -156,7 +150,7 @@ window#waybar > box {
 	color: @accent;
 }
 
-/* The clock group and workspace buttons carry each output's accent. */
+/* The clock and visible workspace tabs share the theme accent. */
 #clock-tab,
 #workspaces button.visible,
 #workspaces button.active,
@@ -166,10 +160,6 @@ window#waybar > box {
 	color: @accent;
 }
 
-#workspaces button.visible.ws-1, #workspaces button.active.ws-1 { color: @red; }
-#workspaces button.visible.ws-2, #workspaces button.active.ws-2 { color: @cyan; }
-#workspaces button.visible.ws-3, #workspaces button.active.ws-3 { color: @orange; }
-#workspaces button.visible.ws-5, #workspaces button.active.ws-5 { color: @moonlight; }
 #workspaces button.urgent:not(.active) { color: @critical; }
 
 #clock.time,

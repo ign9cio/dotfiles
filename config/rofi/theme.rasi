@@ -1,4 +1,4 @@
-/* Five Views of Fuji — a portrait of the wallpaper beside six application rows. */
+/* Fuji — a portrait of the wallpaper beside six application rows. */
 * {
     base:             #0f0f0f;
     foreground:       #f0f0f0;
@@ -31,7 +31,7 @@ print {
 }
 
 wallpaper {
-    background-image: env(FUJIWALL, url("~/.config/fuji/views/1.jpg", height));
+    background-image: env(FUJIWALL, url("~/.config/fuji/views/first-light.jpg", height));
     padding: env(FUJIINSET, 0 0 0 198px);
     children: [caption];
 }

@@ -82,40 +82,39 @@ WSL services are unavailable while Windows sleeps or the distro is stopped;
 systemd/lingering does not guarantee that Windows keeps a distro running or starts
 it after reboot. Prefer an always-on Linux host if you need continuous remote access.
 
-## Five Views of Fuji
+## Fuji themes
 
 Press `Super+Shift+T` or click the mountain at the top left of Waybar.
-Click a card, or use the arrow keys and `Enter`. The check mark shows your
-current choice. `Esc` or a click outside closes the selector.
+Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
+mark shows your current theme. `Esc` or a click outside closes the selector.
 
-- **A landscape, season, or Mountain study** stays on every workspace and display.
-  The eight studies are Sumi Fuji, Undertow, Last train, Still garden,
-  Contour, After hours, Snow line, and Ginkgo.
-- **Seasonal** follows the calendar in Japan: spring starts in March, summer
-  in June, autumn in September, and winter in December.
-- **Five Views** (default) follows each monitor's visible workspace.
-  `Super` + `Z`, `X`, `C`, `V`, or `B` selects First light, Cedar mist,
-  The crossing, Offshore, or Snowfall.
+The selector shows all themes in one alphabetical grid. **First light** is
+the default. Your choice stays on every workspace and display until you
+choose another theme.
 
 The wallpaper, Waybar miniature, active tab, clock, Codex icon and quota rail, Rofi
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
 follow the same theme. The Codex tooltip marker turns red at 25% weekly
 quota remaining or less.
-Your choice persists in `~/.local/state/fuji/selection`.
+Your choice persists in `~/.local/state/fuji/selection`. You can also select
+a theme by ID or print the current ID and accent from a terminal:
+
+```bash
+~/.config/scripts/fuji select cedar-mist
+~/.config/scripts/fuji current
+```
 
 Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent
 on charcoal), or press `Tab` in the selector. This changes the focused card,
 Waybar's workspace and clock, Rofi's selected row, focused window borders,
-and the icons on the brightness and audio overlays. The style applies right
+and the frames of the brightness and audio overlays. The style applies right
 away and persists in `~/.local/state/fuji/highlight` across themes, even if
-you close the selector with `Esc` without choosing a wallpaper.
+you close the selector with `Esc` without changing the theme.
 
 The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
 wallpaper and both cards update the next time you open them. The selector
-caches thumbnails in `~/.cache/fuji/`. Each row in `~/.config/fuji/themes`
-lists the ID, accent, collection, Rofi crop, and title. The crop is the left
-edge of the portrait in pixels after scaling the wallpaper to the launcher's
-height.
+caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../config/fuji/README.md)
+for the catalog format and Rofi crop settings.
 
 Waybar uses the First light silhouette with each print's colors and sky.
 Snowfall, Winter, After hours, and Snow line have a crescent moon;
@@ -124,8 +123,8 @@ Mist, rain, and snow at Mount Fuji change the mountain's
 shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
 30 minutes. Offline, it uses the clear palette.
 
-The brightness, volume, and microphone overlays follow the focused monitor's
-theme. Brightness changes the light over Fuji. Audio levels raise the wave,
+The brightness, volume, and microphone overlays use the desktop theme.
+Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
 a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).

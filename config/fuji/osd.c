@@ -5,37 +5,11 @@
 #include <math.h>
 
 enum control { BRIGHTNESS, VOLUME, MIC };
-enum landscape {
-    DAWN, CEDAR, CROSSING, OFFSHORE, SNOW, SPRING, SUMMER, AUTUMN, WINTER,
-    SUMI, UNDERTOW, LAST_TRAIN, GARDEN, CONTOUR, AFTER_HOURS, SNOW_LINE, GINKGO
-};
-
-/* Painting colors, from the darkest silhouette to the brightest light.
- * The meter and the lit face of Fuji use the accent from the theme catalog. */
-static const struct scene {
-    const char *id;
+static struct scene {
     unsigned ink, sky, horizon, light;
-} scenes[] = {
-    [DAWN]     = { "1",      0x211a30, 0x564364, 0xea9498, 0xffd5ad },
-    [CEDAR]    = { "2",      0x10232a, 0x2b515c, 0xa2c9b8, 0xf9efc8 },
-    [CROSSING] = { "3",      0x291d28, 0x73404a, 0xf2ac5b, 0xffe4a0 },
-    [OFFSHORE] = { "4",      0x101625, 0x1f2943, 0x8895b5, 0xc7d5eb },
-    [SNOW]     = { "5",      0x191a2a, 0x31324e, 0x8584a7, 0xfff3d7 },
-    [SPRING]   = { "spring", 0x2c1f37, 0x856589, 0xf6bbc0, 0xffebce },
-    [SUMMER]   = { "summer", 0x102728, 0x367589, 0xc7d89d, 0xfff3bc },
-    [AUTUMN]   = { "autumn", 0x301d24, 0x9a4b39, 0xefad6e, 0xffe1a8 },
-    [WINTER]   = { "winter", 0x0f1b30, 0x213961, 0x85b4d0, 0xfff5d5 },
-    [SUMI]        = { "sumi-fuji",    0x101010, 0x191919, 0x494646, 0xc09a9c },
-    [UNDERTOW]    = { "undertow",     0x0f0f12, 0x19191d, 0x62616f, 0xc5c3d1 },
-    [LAST_TRAIN]  = { "last-train",   0x101010, 0x222223, 0x827563, 0xf5d9a8 },
-    [GARDEN]      = { "still-garden", 0x101311, 0x202421, 0x748375, 0xd8e2d8 },
-    [CONTOUR]     = { "contour",      0x0f1010, 0x171919, 0x374040, 0xa8caca },
-    [AFTER_HOURS] = { "after-hours",  0x100f11, 0x201d21, 0x655966, 0xe8d5e8 },
-    [SNOW_LINE]   = { "snow-line",    0x0f1012, 0x1a1b1d, 0x555c66, 0xe2e5e9 },
-    [GINKGO]      = { "ginkgo",       0x10100e, 0x1d1d1a, 0x646251, 0xe5e1ba },
-};
+} palette;
 
-static enum landscape view;
+static GStrv details;
 static unsigned accent;
 static gboolean inlay;
 static enum control mode;
@@ -46,12 +20,8 @@ static double position, start_position;
 static gint64 start_time;
 static guint tick;
 
-static gboolean snowing(void) {
-    return view == SNOW || view == WINTER || view == SNOW_LINE;
-}
-
-static gboolean open_water(void) {
-    return view == OFFSHORE || view == UNDERTOW;
+static gboolean has(const char *detail) {
+    return g_strv_contains((const char *const *)details, detail);
 }
 
 static unsigned mix(unsigned a, unsigned b, double t) {
@@ -110,7 +80,7 @@ static void opposite_bank(cairo_t *c) {
 }
 
 static void sky(cairo_t *c, double light) {
-    const struct scene *s = &scenes[view];
+    const struct scene *s = &palette;
     unsigned horizon = mix(s->ink, s->horizon, .25 + .75 * light);
     cairo_pattern_t *gradient = cairo_pattern_create_linear(0, -5, 0, 46);
     stop(gradient, 0, mix(s->ink, s->sky, light));
@@ -123,16 +93,16 @@ static void sky(cairo_t *c, double light) {
     /* Keep the light on the opposite side of the peak from the breaker. */
     double x = mode == BRIGHTNESS ? 81 : 182;
     double y = 45 - 30 * light;
-    if (!open_water()) {
+    if (!has("ocean")) {
         glow(c, s->light, x, y, 47, .38 * light);
-        if (snowing() || view == AFTER_HOURS) {
+        if (has("moon")) {
             /* A cutout crescent so the gradient shows through the dark side. */
             cairo_arc(c, x, y, 10, G_PI/6, 1.5*G_PI);
             cairo_curve_to(c, x-7,y-3, x-2,y+6, x+8.66,y+5);
             color(c, s->light);
             cairo_fill(c);
         } else {
-            disk(c, view == SUMI ? accent : mix(s->horizon, s->light, .55 + .45 * light), x, y, 13);
+            disk(c, has("accent-sun") ? accent : mix(s->horizon, s->light, .55 + .45 * light), x, y, 13);
         }
     }
 
@@ -142,11 +112,11 @@ static void sky(cairo_t *c, double light) {
     band(c, cloud, 25,20,33);
     band(c, cloud, 207,23,34);
     band(c, cloud, 226,20,42);
-    if (open_water() || view == SUMMER) {
+    if (has("ocean") || has("clouds")) {
         cairo_save(c);
         opposite_bank(c);
         cairo_translate(c, 0, 4 - 6*light);
-        color(c, open_water() ? mix(s->ink, horizon, .27) : mix(horizon, s->light, .48));
+        color(c, has("ocean") ? mix(s->ink, horizon, .27) : mix(horizon, s->light, .48));
         cairo_move_to(c, 0,4);
         cairo_curve_to(c, 12,-1, 23,4, 24,11);
         cairo_curve_to(c, 33,7, 44,10, 46,17);
@@ -155,7 +125,7 @@ static void sky(cairo_t *c, double light) {
         cairo_fill(c);
         cairo_restore(c);
     }
-    if (view == OFFSHORE) {
+    if (has("rain")) {
         glow(c, s->light, 104, 38, 76, .45 * light);
         cairo_set_source_rgba(c, .78, .84, .95, .36);
         for (int i = 0; i < 55; i++) {
@@ -168,7 +138,7 @@ static void sky(cairo_t *c, double light) {
 }
 
 static void mountain(cairo_t *c) {
-    const struct scene *s = &scenes[view];
+    const struct scene *s = &palette;
     unsigned slope = mix(s->ink, s->sky, .59);
     unsigned ridge = mix(s->ink, accent, .30);
     unsigned snow = mix(s->light, 0xffffff, .61);
@@ -181,7 +151,7 @@ static void mountain(cairo_t *c) {
     shape(c, snow, 103,35, 118,25, 131,14, 142,14, 158,27, 167,32, 151,26,
           155,31, 141,20, 139,27, 136,21, 122,33, 126,26, 116,33, 119,29);
     shape(c, mix(accent, snow, .53), 141,20, 151,26, 155,31);
-    if (view == CONTOUR) {
+    if (has("ridges")) {
         /* Trace successive elevation lines across the cone. */
         cairo_set_line_width(c, .8);
         for (int i = 0; i < 6; i++) {
@@ -200,20 +170,21 @@ static void mountain(cairo_t *c) {
 
 /* Landmarks sit on the far bank, behind the moving water. */
 static void shore(cairo_t *c) {
-    unsigned ink = scenes[view].ink;
-    if (view == CEDAR || view == SUMMER || view == GARDEN || snowing()) {
+    unsigned ink = palette.ink;
+    if (has("trees")) {
+        gboolean clearing = has("gate") || has("cabin");
         for (int i = 0; i < 22; i++) {
             double x = i < 11 ? 5*i : 262 - 5*(i-11);
             double edge = MIN(x, 262-x);
             double h = (22 + i*17%12) * (1 - edge/64);
-            if ((snowing() || view == GARDEN) && x > 222 && x < 255) h *= .31;
+            if (clearing && x > 222 && x < 255) h *= .31;
             double y = 43 + edge*.15;
             double w = h*.22;
             shape(c, i%3 ? ink : mix(ink, accent, .17), x-w,y, x-.40*w,y-.42*h,
                   x-.77*w,y-.42*h, x,y-h, x+.77*w,y-.42*h, x+.40*w,y-.42*h, x+w,y);
         }
     }
-    if (view == DAWN || view == WINTER || view == GARDEN) {
+    if (has("gate")) {
         shape(c, ink, 219,18, 233,20, 245,20, 259,18, 256,22, 245,23, 233,23, 222,22);
         shape(c, ink, 224,26, 254,26, 254,28, 224,28);
         shape(c, ink, 229,21, 232,21, 231,46, 227,46);
@@ -222,7 +193,7 @@ static void shore(cairo_t *c) {
             glow(c, 0xffab53, x, 30, 6, .58);
             disk(c, 0xffd08c, x, 30, 1.3);
         }
-    } else if (view == CROSSING || view == LAST_TRAIN) {
+    } else if (has("train")) {
         cairo_save(c);
         opposite_bank(c);
         double track = mode == BRIGHTNESS ? 41 : 32;
@@ -236,7 +207,7 @@ static void shore(cairo_t *c) {
                 shape(c, 0xffd897, x+i,35, x+i+2,35, x+i+2,37, x+i,37);
         }
         cairo_restore(c);
-    } else if (view == SNOW || view == SNOW_LINE) {
+    } else if (has("cabin")) {
         shape(c, ink, 231,26, 249,26, 249,45, 231,45);
         shape(c, 0xe3e3ed, 224,26, 235,19, 243,19, 256,26);
         shape(c, ink, 224,26, 256,26, 251,29, 229,29);
@@ -244,7 +215,7 @@ static void shore(cairo_t *c) {
         shape(c, 0xffdb99, 235,30, 245,30, 245,35, 235,35);
         shape(c, ink, 239,30, 240,30, 240,35, 239,35);
         band(c, 0xc3c9db, 229,36,24);
-    } else if (view == AFTER_HOURS) {
+    } else if (has("shops")) {
         /* A row of shopfronts, lit windows and hanging signs. */
         for (int i = 0; i < 4; i++) {
             int x = 214 + 13*i, y = 24 - 4*i + 7*(i%2);
@@ -253,35 +224,36 @@ static void shore(cairo_t *c) {
                 shape(c, j == i ? accent : 0x514651, x+2+3*j,y+3, x+4+3*j,y+3,
                       x+4+3*j,y+7, x+2+3*j,y+7);
             glow(c, accent, x, y+10, 8, .7);
-            shape(c, scenes[view].light, x-2,y+6, x+1,y+6, x+1,y+14, x-2,y+14);
+            shape(c, palette.light, x-2,y+6, x+1,y+6, x+1,y+14, x-2,y+14);
         }
     }
 }
 
 static void drift(cairo_t *c) {
-    if (view == SPRING || view == AUTUMN || view == GINKGO) {
-        unsigned leaf = view == GINKGO ? accent : view == SPRING ? 0xffb7cc : 0xee8039;
+    gboolean petals = has("petals"), fans = has("fans");
+    if (petals || fans || has("leaves")) {
+        unsigned leaf = fans ? accent : petals ? 0xffb7cc : 0xee8039;
         cairo_save(c);
         opposite_bank(c);
-        shape(c, scenes[view].ink, 0,3, 17,8, 38,3, 63,1, 41,6, 30,11,
+        shape(c, palette.ink, 0,3, 17,8, 38,3, 63,1, 41,6, 30,11,
               47,16, 25,13, 13,15, 0,12);
         for (int i = 0; i < 46; i++) {
             int x = i*17%61, y = (i*i*13%19) - x/5;
-            unsigned hue = mix(leaf, scenes[view].ink, .14 * (i%5));
+            unsigned hue = mix(leaf, palette.ink, .14 * (i%5));
             disk(c, hue, x, y, 2 + i%3);
             disk(c, hue, x+3, y+2, 1.7);
         }
         cairo_restore(c);
         for (int i = 0; i < 16; i++) {
             double x = (i*73)%248 + 8*position, y = (i*23)%51 + 5*position;
-            if (view == SPRING)
+            if (petals)
                 shape(c, leaf, x,y, x+4,y-2, x+2,y+1, x-1,y+1);
-            else if (view == GINKGO)
+            else if (fans)
                 shape(c, leaf, x,y+2, x-3,y-1, x-1,y-3, x,y-1, x+1,y-3, x+3,y-2);
             else
                 shape(c, leaf, x,y, x-2,y-2, x,y-1, x+1,y-4, x+2,y-1, x+4,y-1, x+1,y+1);
         }
-    } else if (snowing()) {
+    } else if (has("snow")) {
         for (int i = 0; i < 65; i++) {
             double y = (i*i*7)%67 - 6 + (3 + i%4)*position;
             disk(c, 0xf5f5fa, (i*73)%262 - 2*position, y, .38 + .24*(i%3));
@@ -312,7 +284,7 @@ static void crest(cairo_t *c) {
 }
 
 static void breaker(cairo_t *c, double p) {
-    unsigned deep = scenes[view].ink;
+    unsigned deep = palette.ink;
     unsigned foam = mix(accent, 0xffffff, .79);
     /* Stretch the curl, but keep the spray round at every volume. */
     cairo_save(c);
@@ -364,7 +336,7 @@ static void breaker(cairo_t *c, double p) {
 
 static void sea(cairo_t *c, double p, gboolean muted) {
     /* The boat, reflection and breaking wave share a moving waterline. */
-    const struct scene *s = &scenes[view];
+    const struct scene *s = &palette;
     cairo_translate(c, 0, 52 - 11*p);
     for (int i = 0; i < 5; ++i) {
         double y = 6*i, shift = 6*i;
@@ -382,7 +354,7 @@ static void sea(cairo_t *c, double p, gboolean muted) {
         cairo_set_line_width(c, .75);
         cairo_stroke(c);
     }
-    if (!open_water() && !muted) {
+    if (!has("ocean") && !muted) {
         unsigned shine = mix(accent, s->light, .62);
         band(c, shine, 172,1,21);
         band(c, shine, 179,4,10);
@@ -395,7 +367,7 @@ static void sea(cairo_t *c, double p, gboolean muted) {
 }
 
 static void lake(cairo_t *c) {
-    const struct scene *s = &scenes[view];
+    const struct scene *s = &palette;
     shape(c, mix(s->ink, s->horizon, .36), 0,53, 262,53, 262,65, 0,65);
     shape(c, mix(s->ink, accent, .26), 90,53, 183,53, 146,62, 129,62);
     shape(c, s->ink, 0,50, 71,55, 25,59, 0,59);
@@ -432,19 +404,14 @@ static void meter(cairo_t *c) {
     shape(c, 0x363636, 42,93, 225,93, 224,97, 41,97);
     if (p > 0)
         shape(c, accent, 42,93, 42+183*p,93, 41+183*p,97, 41,97);
-    /* The slanted icon tab shares Waybar's face and 3px leading edge. */
-    unsigned ink = muted ? 0xd09a9f : accent;
-    shape(c, ink, 11,83, 38,83, 31,107, 4,107);
-    if (inlay)
-        shape(c, 0x262626, 14,83, 38,83, 31,107, 7,107);
-    color(c, inlay ? ink : 0x0f0f0f);
+    color(c, accent);
     const char *icon = "󰖨";
     if (mode == VOLUME)
         icon = muted ? "󰝟" : level < 34 ? "󰕿" : level < 67 ? "󰖀" : "󰕾";
     else if (mode == MIC)
         icon = muted ? "󰍭" : "󰍬";
-    label(c, inlay ? 23 : 21, mode == BRIGHTNESS ? "FiraCode Nerd Font Propo 17px" : "Fuji Status 16px", icon, FALSE);
-    color(c, muted ? ink : 0xf0f0f0);
+    label(c, 21, mode == BRIGHTNESS ? "FiraCode Nerd Font Propo 17px" : "Fuji Status 16px", icon, FALSE);
+    color(c, muted ? 0xd09a9f : 0xf0f0f0);
     char text[16];
     g_snprintf(text, sizeof text, "%d%%", level);
     label(c, 275, "FiraCode Nerd Font Medium 13px", muted ? "Muted" : text, TRUE);
@@ -502,14 +469,16 @@ static gboolean dismiss(gpointer app) {
 
 static int show(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
     g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
-    if (g_strv_length(args) != 7)
+    if (g_strv_length(args) != 11)
         return 1;
-    /* A repeat can arrive from a different workspace in the same process. */
-    view = DAWN;
-    for (unsigned i = 0; i < G_N_ELEMENTS(scenes); i++)
-        if (g_str_equal(args[3], scenes[i].id)) view = i;
+    g_strfreev(details);
+    details = g_strsplit(args[3], ",", -1);
     accent = g_ascii_strtoull(args[4], NULL, 16);
     inlay = g_str_equal(args[6], "inlay");
+    palette.ink = g_ascii_strtoull(args[7], NULL, 16);
+    palette.sky = g_ascii_strtoull(args[8], NULL, 16);
+    palette.horizon = g_ascii_strtoull(args[9], NULL, 16);
+    palette.light = g_ascii_strtoull(args[10], NULL, 16);
     enum control previous = mode;
     mode = g_str_equal(args[1], "brightness") ? BRIGHTNESS : g_str_equal(args[1], "mic") ? MIC : VOLUME;
     level = atoi(args[2]);
@@ -548,5 +517,7 @@ static int show(GApplication *app, GApplicationCommandLine *command, gpointer da
 int main(int argc, char **argv) {
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Osd", G_APPLICATION_HANDLES_COMMAND_LINE);
     g_signal_connect(app, "command-line", G_CALLBACK(show), NULL);
-    return g_application_run(G_APPLICATION(app), argc, argv);
+    int status = g_application_run(G_APPLICATION(app), argc, argv);
+    g_strfreev(details);
+    return status;
 }

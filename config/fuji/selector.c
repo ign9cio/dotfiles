@@ -1,4 +1,4 @@
-/* The fuji script handles style changes and wallpaper choices independently. */
+/* The fuji script handles highlight changes and theme choices independently. */
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
 #include <stdio.h>
@@ -8,7 +8,7 @@
 #define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
 
 static GtkWidget *window, *current, *solid, *inlay;
-static const char *selection, *season, *highlight;
+static const char *selection, *highlight;
 static char *art;
 
 static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
@@ -71,6 +71,7 @@ static GtkWidget *label(const char *text, const char *style) {
 
 static GtkWidget *row(GtkWidget *panel) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_widget_set_halign(box, GTK_ALIGN_CENTER);
     gtk_box_set_homogeneous(GTK_BOX(box), TRUE);
     gtk_container_add(GTK_CONTAINER(panel), box);
     return box;
@@ -95,8 +96,8 @@ static GdkPixbuf *thumbnail(const char *id, int width, int height) {
     return image;
 }
 
-static GtkWidget *preview(const char *id, int width) {
-    int height = (width * 9 + 8) / 16;
+static GtkWidget *preview(const char *id) {
+    const int width = 160, height = 90;
     g_autoptr(GdkPixbuf) image = thumbnail(id, 2 * width, 2 * height);
     GtkWidget *picture = gtk_image_new();
     gtk_widget_set_size_request(picture, width, height);
@@ -135,7 +136,7 @@ static void pointer(GtkButton *button, gpointer data G_GNUC_UNUSED) {
     gdk_window_set_cursor(area, cursor);
 }
 
-/* Leave keyboard focus on the wallpaper while previewing the highlight. */
+/* Leave keyboard focus on the theme while previewing the highlight. */
 static void focus_color(GtkWindow *win G_GNUC_UNUSED, GtkWidget *button, GtkCssProvider *css) {
     if (!GTK_IS_BUTTON(button)) return;
     GdkRGBA ink;
@@ -167,8 +168,7 @@ static GtkWidget *highlights(void) {
     return box;
 }
 
-static void card(GtkWidget *row, const char *id, const char *color, const char *title,
-                 const char *detail, GtkWidget *picture) {
+static void card(GtkWidget *row, const char *id, const char *color, const char *title) {
     GtkWidget *button = gtk_button_new();
     gtk_widget_set_name(button, id);
     atk_object_set_name(gtk_widget_get_accessible(button), title);
@@ -179,10 +179,7 @@ static void card(GtkWidget *row, const char *id, const char *color, const char *
     gtk_style_context_add_provider(style, GTK_STYLE_PROVIDER(accent), SHEET_PRIORITY);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(button), box);
-    if (picture)
-        gtk_container_add(GTK_CONTAINER(box), picture);
-    else
-        gtk_style_context_add_class(style, "mode");
+    gtk_container_add(GTK_CONTAINER(box), preview(id));
     GtkWidget *caption = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_style_context_add_class(gtk_widget_get_style_context(caption), "caption");
     gtk_container_add(GTK_CONTAINER(box), caption);
@@ -191,8 +188,6 @@ static void card(GtkWidget *row, const char *id, const char *color, const char *
     g_signal_connect(mark, "draw", G_CALLBACK(swatch), button);
     gtk_container_add(GTK_CONTAINER(caption), mark);
     gtk_container_add(GTK_CONTAINER(caption), label(title, NULL));
-    if (detail)
-        gtk_container_add(GTK_CONTAINER(caption), label(detail, "hint"));
     if (g_str_equal(selection, id)) current = button;
     g_signal_connect(button, "realize", G_CALLBACK(pointer), NULL);
     g_signal_connect(button, "clicked", G_CALLBACK(choose), NULL);
@@ -229,7 +224,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_widget_set_name(title, "title");
     gtk_container_add(GTK_CONTAINER(header), title);
     gtk_box_pack_end(GTK_BOX(header), highlights(), FALSE, FALSE, 0);
-    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply theme   ·   Esc to close   ·   Tab to switch style", "hint"), FALSE, FALSE, 14);
+    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply   ·   Esc to close   ·   Tab to switch style", "hint"), FALSE, FALSE, 14);
     gtk_container_add(GTK_CONTAINER(panel), header);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -238,38 +233,19 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     gtk_container_add(GTK_CONTAINER(panel), scroll);
     GtkWidget *cards = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_add(GTK_CONTAINER(scroll), cards);
-    GtkWidget *modes = row(cards);
-    GtkWidget *views = row(cards);
-    GtkWidget *seasons = row(cards);
-    GtkWidget *studies = NULL;
-    unsigned study_count = 0;
-    card(modes, "views", "8f8aac", "Five Views", "· By workspace", NULL);
+    GtkWidget *strip = NULL;
+    unsigned count = 0;
     g_autofree char *catalog = g_build_filename(art, "themes", NULL);
     g_autofree char *contents = NULL;
     if (!g_file_get_contents(catalog, &contents, NULL, NULL))
         g_error("Missing theme catalog: %s", catalog);
     g_auto(GStrv) lines = g_strsplit(contents, "\n", -1);
     for (char **line = lines; *line; ++line) {
-        /* ID, accent, collection, Rofi crop, display title. */
-        g_auto(GStrv) item = g_strsplit(*line, " ", 5);
-        if (g_strv_length(item) != 5) continue;
-        if (g_str_equal(item[0], season)) {
-            g_autofree char *detail = g_strdup_printf("· %s in Japan", item[4]);
-            card(modes, "seasonal", item[1], "Seasonal", detail, NULL);
-        }
-        GtkWidget *strip = views;
-        if (g_str_equal(item[2], "season")) {
-            strip = seasons;
-        } else if (g_str_equal(item[2], "study")) {
-            if (!studies) {
-                GtkWidget *heading = label("Mountain studies", "hint");
-                gtk_widget_set_halign(heading, GTK_ALIGN_START);
-                gtk_container_add(GTK_CONTAINER(cards), heading);
-            }
-            if (study_count++ % 4 == 0) studies = row(cards);
-            strip = studies;
-        }
-        card(strip, item[0], item[1], item[4], NULL, preview(item[0], strip == views ? 144 : 183));
+        /* ID, accent, crop, four OSD colors, scene, display title. */
+        g_auto(GStrv) item = g_strsplit(*line, " ", 9);
+        if (g_strv_length(item) != 9) continue;
+        if (count++ % 6 == 0) strip = row(cards);
+        card(strip, item[0], item[1], item[8]);
     }
     gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
     g_signal_connect(window, "button-press-event", G_CALLBACK(outside), panel);
@@ -279,10 +255,9 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 4) return 1;
+    if (argc != 3) return 1;
     selection = argv[1];
-    season = argv[2];
-    highlight = argv[3];
+    highlight = argv[2];
     art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Themes", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);

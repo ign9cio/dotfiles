@@ -40,11 +40,10 @@ Includes Hyprland, Waybar, Kitty, Rofi, Dunst, graphical apps, fonts, and wallpa
 `--desktop` is independent of `--core`; it does not install core tools implicitly.
 
 **Fuji themes:** click the mountain at the top left of Waybar or press
-`Super+Shift+T` to [choose a theme](install/README.md#five-views-of-fuji).
-Pick a landscape, season, or one of eight darker **Mountain studies** for the
-whole desktop. **Seasonal** follows the seasons in Japan, and **Five Views**
-follows each workspace. Press `Tab` in the picker to switch between **Solid**
-and **Inlay** highlights across the desktop.
+`Super+Shift+T` to [choose a theme](install/README.md#fuji-themes).
+Your choice stays on every workspace and display until you change it.
+Press `Tab` to switch between **Solid** and **Inlay** highlights.
+See [how to add a theme](config/fuji/README.md).
 
 ### Optional services
 
