@@ -2,7 +2,6 @@
 return {
     -- Programs
     terminal    = "kitty",
-    fileManager = "dolphin",
     browser     = "firefox",
 
     -- Modifiers
