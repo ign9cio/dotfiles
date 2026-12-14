@@ -1,15 +1,12 @@
--- Autostart: start the systemd graphical session (which pulls in user
--- services such as waybar.service) and the wallpaper daemon.
+-- Publish the compositor environment before starting graphical user services.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("systemctl --user start hyprland-session.target")
-    hl.exec_cmd("hyprpaper")
-    hl.exec_cmd("~/.config/scripts/fuji refresh")
+    hl.exec_cmd("~/.config/scripts/fuji session start")
 end)
 hl.on("config.reloaded", function()
     hl.exec_cmd("~/.config/scripts/fuji refresh")
 end)
 
--- Stop the session on shutdown so bound services (waybar) don't linger.
+-- Queue teardown without blocking the compositor on Wayland clients.
 hl.on("hyprland.shutdown", function()
-    os.execute("systemctl --user stop hyprland-session.target && sleep 0.1")
+    os.execute("systemctl --user --no-block stop hyprland-session.target")
 end)

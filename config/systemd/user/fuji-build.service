@@ -1,0 +1,9 @@
+[Unit]
+Description=Build Fuji desktop clients
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/scripts/fuji build
+RemainAfterExit=yes

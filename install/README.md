@@ -128,13 +128,31 @@ Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
 a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).
-The selector, monitor and level overlays build on demand in `~/.cache/fuji/build/`.
+The selector, monitor and level overlays build at login in `~/.cache/fuji/build/`
+and rebuild on demand after source changes.
 Run `~/.config/scripts/fuji build` to compile all three with GNU Make.
 Waybar watches `~/.cache/fuji/waybar.css` so theme changes apply in place.
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using
 [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+
+## Desktop session
+
+Hyprland imports the Wayland session environment into D-Bus and systemd
+before starting `hyprland-session.target`. The target starts Hyprpaper,
+Dunst and a one-shot Fuji build. Waybar joins the graphical session when
+enabled by `--desktop --activate`. Logging out stops the graphical units.
+Restarting Hyprpaper restores the saved wallpaper.
+
+```bash
+~/.config/scripts/fuji session status
+~/.config/scripts/fuji session restart waybar  # or dunst, hyprpaper, fuji-build
+```
+
+After pulling these changes on an older installation, rerun desktop
+preparation to link the new units, reload the user manager with
+`systemctl --user daemon-reload`, then log out and back in.
 
 ## Performance monitor
 

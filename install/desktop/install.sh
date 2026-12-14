@@ -8,6 +8,8 @@ prepare_desktop() {
     link_desktop_configs
     link_user_unit waybar.service
     link_user_unit hyprland-session.target
+    link_user_unit fuji-build.service
+    link_user_unit hyprpaper.service.d/fuji.conf
     # Desktop notifications remain available, but are never auto-enabled.
     link_user_unit docker-notify.service
     create_symlink "$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"

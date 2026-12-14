@@ -171,7 +171,29 @@ menu() {
 	done
 }
 
+session() {
+	case ${1:-status} in
+		start)
+			dbus-update-activation-environment --systemd WAYLAND_DISPLAY \
+				HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+			systemctl --user start hyprland-session.target
+			;;
+		status)
+			systemctl --user --no-pager list-units --all hyprland-session.target \
+				fuji-build.service hyprpaper.service dunst.service waybar.service
+			;;
+		restart)
+			case ${2:-} in
+				waybar|dunst|hyprpaper|fuji-build) systemctl --user restart "$2.service" ;;
+				*) echo "usage: fuji session restart waybar|dunst|hyprpaper|fuji-build" >&2; return 1 ;;
+			esac
+			;;
+		*) echo "usage: fuji session [start|status|restart SERVICE]" >&2; return 1 ;;
+	esac
+}
+
 case ${1:-} in
+	session) session "${@:2}" ;;
 	build) source "$art/client.sh"; fuji_build all ;;
 	menu) menu ;;
 	monitor) native_client monitor ;;
@@ -194,5 +216,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji build | menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji session | build | menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac
