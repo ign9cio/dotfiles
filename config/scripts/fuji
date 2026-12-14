@@ -92,6 +92,7 @@ bar_style() {
 		while IFS=$'\t' read -r output view; do
 			[[ -n $output ]] || continue
 			css+="
+window#waybar.$output #workspaces,
 window#waybar.$output #clock-tab,
 window#waybar.$output #custom-codex:not(.unavailable) { color: #${colors[$view]}; }"
 		done <<< "$1"

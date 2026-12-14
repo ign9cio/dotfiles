@@ -123,6 +123,11 @@ window#waybar > box {
 	color: @subtle;
 }
 
+/* Hovered numbers inherit this output's accent without overriding active or urgent tabs. */
+#workspaces {
+	color: @accent;
+}
+
 #workspaces button {
 	color: @text;
 }
@@ -132,7 +137,7 @@ window#waybar > box {
 }
 
 #workspaces button:hover {
-	color: @cyan;
+	color: inherit;
 }
 
 #workspaces button:hover,
