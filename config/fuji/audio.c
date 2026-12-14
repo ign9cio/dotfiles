@@ -14,7 +14,7 @@ typedef struct {
     char *name, *port, *requested, *serial;
     guint32 target;
     GtkWidget *box, *label, *scale, *level, *mute, *select;
-    GtkWidget *choice, *selector, *subtitle, *icon;
+    GtkWidget *choice, *selector, *icon;
 } Device;
 
 static GtkWidget *devices[GROUPS];
@@ -187,13 +187,10 @@ static Device *create(int group, guint32 index, const char *name) {
     GtkWidget *line = row(d->box);
     if (group == PLAYBACK || group == RECORDING) {
         d->icon = fuji_label(line, group == PLAYBACK ? "󰐊" : "󰍬", "glyph");
-        GtkWidget *names = gtk_box_new(GTK_ORIENTATION_VERTICAL, 3);
-        gtk_widget_set_size_request(names, 120, -1);
-        gtk_container_add(GTK_CONTAINER(line), names);
-        d->label = caption(names, "");
-        d->subtitle = caption(names, "");
-        style(d->subtitle, "muted");
-        gtk_widget_set_hexpand(names, FALSE);
+        d->label = caption(line, "");
+        gtk_label_set_max_width_chars(GTK_LABEL(d->label), 12);
+        gtk_widget_set_size_request(d->label, 120, -1);
+        gtk_widget_set_hexpand(d->label, FALSE);
         d->selector = d->choice = combo(d, 14);
         gtk_widget_set_size_request(d->choice, 180, -1);
         gtk_widget_set_valign(d->choice, GTK_ALIGN_CENTER);
@@ -472,15 +469,13 @@ static void source(pa_context *c G_GNUC_UNUSED, const pa_source_info *i, int end
     schedule_refresh();
 }
 
-static void stream_info(Device *d, pa_proplist *props, const char *name, guint32 target) {
+static void stream_info(Device *d, pa_proplist *props, guint32 target) {
     d->target = target;
     node_info(d, props);
     const char *requested = pa_proplist_gets(props, "target.object");
     if (!requested) requested = pa_proplist_gets(props, "node.target");
     g_free(d->requested);
     d->requested = g_strdup(requested);
-    gtk_label_set_text(GTK_LABEL(d->subtitle), name ? name : "");
-    gtk_widget_set_tooltip_text(d->subtitle, name);
     const char *icon = pa_proplist_gets(props, PA_PROP_APPLICATION_ICON_NAME);
     g_autofree char *fallback = NULL;
     if (!icon) {
@@ -503,20 +498,26 @@ static void stream_info(Device *d, pa_proplist *props, const char *name, guint32
     schedule_refresh();
 }
 
+static const char *app_name(pa_proplist *props, const char *fallback) {
+    const char *app = pa_proplist_gets(props, PA_PROP_APPLICATION_NAME);
+    if (!app || !*app) app = pa_proplist_gets(props, PA_PROP_APPLICATION_PROCESS_BINARY);
+    return app && *app ? app : fallback;
+}
+
 static void playback(pa_context *c G_GNUC_UNUSED, const pa_sink_input_info *i, int end, void *data G_GNUC_UNUSED) {
     if (end || !window) return;
-    const char *app = pa_proplist_gets(i->proplist, PA_PROP_APPLICATION_NAME);
-    Device *d = update(PLAYBACK, i->index, NULL, app ? app : i->name, i->has_volume ? &i->volume : NULL, i->mute,
+    Device *d = update(PLAYBACK, i->index, NULL, app_name(i->proplist, "Playback"),
+                       i->has_volume ? &i->volume : NULL, i->mute,
                        i->has_volume && i->volume_writable);
-    stream_info(d, i->proplist, i->name, i->sink);
+    stream_info(d, i->proplist, i->sink);
 }
 
 static void recording(pa_context *c G_GNUC_UNUSED, const pa_source_output_info *i, int end, void *data G_GNUC_UNUSED) {
     if (end || !window) return;
-    const char *app = pa_proplist_gets(i->proplist, PA_PROP_APPLICATION_NAME);
-    Device *d = update(RECORDING, i->index, NULL, app ? app : i->name, i->has_volume ? &i->volume : NULL, i->mute,
+    Device *d = update(RECORDING, i->index, NULL, app_name(i->proplist, "Recording"),
+                       i->has_volume ? &i->volume : NULL, i->mute,
                        i->has_volume && i->volume_writable);
-    stream_info(d, i->proplist, i->name, i->source);
+    stream_info(d, i->proplist, i->source);
 }
 
 static void card(pa_context *c G_GNUC_UNUSED, const pa_card_info *i, int end, void *data G_GNUC_UNUSED) {
