@@ -198,21 +198,27 @@ static Device *create(int group, guint32 index, const char *name) {
         gtk_widget_set_size_request(d->choice, 180, -1);
         gtk_widget_set_valign(d->choice, GTK_ALIGN_CENTER);
         gtk_container_add(GTK_CONTAINER(line), d->choice);
+    } else if (group < PLAYBACK) {
+        style(d->box, "device-row");
+        fuji_label(line, group == INPUT ? "󰍬  Input" : "󰕾  Output", "device-type");
+        d->label = caption(line, "");
+        d->select = button(line, "Use", G_CALLBACK(select_device), d);
+        gtk_widget_set_size_request(d->select, 78, -1);
+        style(d->select, "device-default");
+        line = row(d->box);
+        d->selector = d->choice = combo(d, 20);
+        gtk_widget_set_size_request(d->choice, 240, -1);
+        gtk_widget_set_tooltip_text(d->choice, "Device port");
+        gtk_container_add(GTK_CONTAINER(line), d->choice);
     } else {
         d->label = caption(line, "");
-        if (group < PLAYBACK) {
-            fuji_label(line, group == INPUT ? "Input" : "Output", "muted");
-            d->select = button(line, "Use", G_CALLBACK(select_device), d);
-        }
         d->selector = row(d->box);
-        fuji_label(d->selector, group == CARD ? "Profile" : "Port", "muted");
+        fuji_label(d->selector, "Profile", "muted");
         d->choice = combo(d, 22);
         gtk_box_pack_start(GTK_BOX(d->selector), d->choice, TRUE, TRUE, 0);
-        line = d->selector;
     }
     style(d->label, "mixer-name");
     if (group != CARD) {
-        if (group < PLAYBACK) line = row(d->box);
         d->scale = slider(line, d);
         d->level = fuji_label(line, "", "muted");
         gtk_label_set_width_chars(GTK_LABEL(d->level), 5);
@@ -615,6 +621,17 @@ static gboolean shortcut(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gp
     return TRUE;
 }
 
+static gboolean clear_focus(GtkWidget *widget, GdkEventButton *event, gpointer data G_GNUC_UNUSED) {
+    if (event->button != GDK_BUTTON_PRIMARY) return GDK_EVENT_PROPAGATE;
+    for (GtkWidget *target = gtk_get_event_widget((GdkEvent *)event);
+         target && target != widget; target = gtk_widget_get_parent(target)) {
+        if (GTK_IS_BUTTON(target) || GTK_IS_RANGE(target) || GTK_IS_COMBO_BOX(target))
+            return GDK_EVENT_PROPAGATE;
+    }
+    gtk_window_set_focus(GTK_WINDOW(widget), NULL);
+    return GDK_EVENT_PROPAGATE;
+}
+
 static void build(GtkWidget *panel) {
     gtk_window_set_default_size(GTK_WINDOW(window), 784, -1);
     gtk_widget_set_name(panel, "mixer");
@@ -643,7 +660,7 @@ static void build(GtkWidget *panel) {
     for (int i = 0; i < 4; i++) {
         GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
         gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-        gtk_widget_set_size_request(scroll, -1, 162);
+        gtk_widget_set_size_request(scroll, -1, 194);
         gtk_stack_add_named(GTK_STACK(pages), scroll, names[i]);
         GtkWidget *list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
         gtk_container_add(GTK_CONTAINER(scroll), list);
@@ -662,6 +679,8 @@ static void build(GtkWidget *panel) {
     gtk_widget_show_all(panel);
     gtk_button_clicked(GTK_BUTTON(tabs[0]));
     gtk_widget_grab_focus(tabs[0]);
+    gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(window, "button-press-event", G_CALLBACK(clear_focus), NULL);
     g_signal_connect(window, "key-press-event", G_CALLBACK(shortcut), NULL);
     refresh();
     watch_routes();

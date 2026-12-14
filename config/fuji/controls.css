@@ -32,6 +32,10 @@ scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
 #mixer .mixer-tabs button.selected label { font-weight: bold; }
 #mixer .mixer-tabs button:hover, #mixer .mixer-tabs button:focus { background: #242424; color: white; }
 #mixer .mixer-row { padding: 14px 0; border-bottom: 1px solid #252525; }
+#mixer .device-row { padding: 7px 0; }
+#mixer .device-type { color: mix(@accent, white, .28); min-width: 80px; }
+#mixer .device-default { padding: 4px 10px; }
+#mixer .device-default:disabled label { color: mix(@accent, white, .28); }
 #mixer .mixer-footer { padding-top: 13px; border-top: 1px solid #303030; }
 #mixer combobox arrow { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); min-width: 14px; min-height: 14px; }
 #mixer scale indicator { min-height: 5px; min-width: 1px; background: @accent; }
