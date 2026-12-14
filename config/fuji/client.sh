@@ -11,6 +11,7 @@ fuji_client() {
 	local name=$1 bin="$cache/build/$1" source
 	shift
 	for source in "$art/Makefile" "$art/$name.c" "$art"/lib/*.[ch]; do
+		[[ $name == bar || $source != "$art"/lib/bar* ]] || continue
 		if [[ ! -x $bin || $source -nt $bin ]]; then
 			fuji_build "$name" || return 1
 			break

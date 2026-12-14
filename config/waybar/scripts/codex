@@ -56,10 +56,12 @@ umask 077
 cache="${XDG_RUNTIME_DIR:-$HOME/.cache}/waybar-codex"
 exec 9>"$cache.lock" || exit 1
 flock 9 || exit 1
-if [[ ${1:-} == refresh ]]; then
+if [[ ${1:-} == refresh || ${1:-} == resample ]]; then
 	rm -f -- "$cache"
-	pkill -RTMIN+8 -u "$UID" -x waybar
-	exit
+	if [[ $1 == refresh ]]; then
+		pkill -RTMIN+8 -u "$UID" -x waybar
+		exit
+	fi
 fi
 
 sampled=0

@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session
+CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -20,6 +20,9 @@ $(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
 $(OUT)/power.o $(OUT)/power: private PACKAGES += upower-glib
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
 $(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
+BAR_OBJECTS := $(OUT)/lib/bar-workspaces.o $(OUT)/lib/bar-tray.o $(OUT)/lib/bar-status.o
+$(OUT)/bar.o $(OUT)/bar $(BAR_OBJECTS): private PACKAGES += gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
+$(OUT)/bar: $(BAR_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
