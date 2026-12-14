@@ -154,9 +154,14 @@ adjust levels or move through the calendar.
 | `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles and interfaces |
 | `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
 | `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
-| `Super+Shift+C` | `calendar` | Local clock, calendar, week numbers and Today |
-| `Super+Shift+M` | `media` | Previous, play/pause and next for each MPRIS player |
+| `Super+Shift+C` | `calendar` | Local clock, Monday-first calendar and selected ISO week |
+| `Super+Shift+M` | `media` | Current artwork and controls for each MPRIS player |
 | `Super+Shift+Q` | `session menu` | Confirm suspend, logout, restart or shutdown |
+
+Calendar uses the arrow keys for days and weeks, Page Up/Down for months and
+`T` for today. The selected date's ISO week appears at the bottom right.
+Use Left/Right and Enter to choose a power profile or session action.
+The session confirmation starts on **Cancel**.
 
 In Audio, the **Output** and **Input** cards select the system defaults.
 Use `1`–`4` to switch between **Playback**, **Recording**, **Devices** and

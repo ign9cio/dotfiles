@@ -19,7 +19,7 @@ $(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplum
 $(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
 $(OUT)/power.o $(OUT)/power: private PACKAGES += upower-glib
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
-$(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl
+$(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 

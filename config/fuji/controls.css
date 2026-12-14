@@ -4,19 +4,16 @@
 button, entry { padding: 8px 12px; background: #232323; }
 button label { color: inherit; }
 button:hover { background: #303030; }
-button:focus, entry:focus, scale:focus, calendar:focus { box-shadow: inset 0 -2px @accent; }
+button:focus, entry:focus, scale:focus { box-shadow: inset 0 -2px @accent; }
 button:disabled, button:disabled label { color: #777; }
-button.active, calendar:selected { background: @accent; color: #101010; }
-window.inlay button.active, window.inlay calendar:selected {
+button.active { background: @accent; color: #101010; }
+window.inlay button.active {
     color: @accent; background: #252525; box-shadow: inset 3px 0 @accent;
 }
 scale { padding: 10px; }
 scale trough, progressbar trough { min-height: 6px; background: #333; }
 scale highlight, progressbar progress { min-height: 6px; background: @accent; }
 scale slider { min-height: 16px; min-width: 8px; background: white; margin: -5px 0; }
-calendar { padding: 10px; background: #191919; }
-calendar.header, calendar.highlight { color: @accent; padding: 8px; }
-calendar:indeterminate { color: #737373; }
 scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
 #mixer { padding: 20px 25px 16px; }
 #mixer .master { background: #191919; padding: 14px 18px; }
@@ -84,3 +81,43 @@ window.popup menuitem:hover { background: #373737; }
 #bluetooth .bt-forget:hover, #bluetooth .bt-forget:focus { background: #242424; color: white; }
 #bluetooth .bt-empty { padding: 18px 0; color: #aaa; }
 #bluetooth .bt-footer { padding-top: 13px; border-top: 1px solid #303030; }
+.control-panel { padding: 22px 25px 16px; }
+.control-panel .muted, .control-panel button label { font-size: 12px; }
+.control-footer { padding-top: 15px; border-top: 1px solid #303030; }
+.control-panel .highlight { color: mix(@accent, white, .3); font-weight: bold; }
+#dates box:first-child .highlight { font-size: 21px; }
+#month { background: #191919; padding: 10px 14px; }
+#month > label { font-size: 17px; font-weight: bold; }
+#dates grid separator { min-height: 1px; background: #303030; margin: 6px 0 8px; }
+#dates grid button { background: transparent; padding: 6px 0; }
+#dates grid button label { font-size: 15px; }
+#dates grid button.outside { color: #777; }
+#dates grid button:hover { background: #292929; }
+#dates grid button.today { box-shadow: inset 0 -2px @accent; }
+#dates grid button.active { background: @accent; color: #101010; box-shadow: none; }
+window.inlay #dates grid button.active { background: #252525; color: @accent; box-shadow: inset 3px 0 @accent; }
+#session stack > box > button, #confirmation { background: #191919; }
+#session #confirmation { padding: 0 20px; }
+#session #confirmation button { background: #292929; }
+#session .session-name { font-size: 14px; font-weight: bold; color: inherit; }
+#session .session-icon { font-size: 29px; color: mix(@accent, white, .3); }
+#session button box { color: inherit; }
+#session stack button:hover { background: #303030; }
+#session stack button:focus, #session #confirmation button:focus { background: @accent; color: #101010; }
+#session button:focus .session-icon { color: inherit; }
+window.inlay #session stack button:focus, window.inlay #session #confirmation button:focus { background: #252525; color: @accent; box-shadow: inset 3px 0 @accent; }
+.off-icon { color: mix(@accent, #191919, .38); }
+#featured { padding: 16px; background: #191919; }
+#cover { background: #252525; color: @accent; margin-right: 8px; }
+#secondary { padding: 13px 6px; border-bottom: 1px solid #292929; }
+#media #track { font-size: 14px; font-weight: bold; }
+#media #featured #track { font-size: 19px; }
+#media button { padding: 5px 8px; }
+#media button label { font-size: 17px; }
+#charge { background: #191919; padding: 15px 18px; }
+#charge .percentage { font-size: 34px; font-weight: bold; }
+#charge .highlight { font-size: 16px; }
+#charge trough { min-height: 8px; background: #363636; }
+#charge progress { min-height: 8px; background: @accent; }
+#power .metric { font-size: 18px; font-weight: bold; }
+#power .profile-title { padding-top: 16px; border-top: 1px solid #303030; font-weight: bold; }
