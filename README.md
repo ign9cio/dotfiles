@@ -50,7 +50,7 @@ See [how to add a theme](config/fuji/README.md).
 **Notifications:** press `Super+N` for recent notifications and Do Not Disturb.
 
 **[System controls](install/README.md#system-controls):** `Super+A` opens audio
-and `Super+W` opens Wi-Fi. Click the battery or clock for power and calendar.
+and `Super+W` opens Network. Click the battery or clock for power and calendar.
 
 ### Optional services
 

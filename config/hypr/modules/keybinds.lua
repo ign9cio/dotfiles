@@ -38,7 +38,7 @@ hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/fuji monitor"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("gapplication action local.fuji.Notifications center"))
 for key, panel in pairs({
-    A = "audio", W = "wifi", ["SHIFT + B"] = "bluetooth", ["SHIFT + P"] = "power",
+    A = "audio", W = "network", ["SHIFT + B"] = "bluetooth", ["SHIFT + P"] = "power",
     ["SHIFT + C"] = "calendar", ["SHIFT + M"] = "media", ["SHIFT + Q"] = "session menu",
 }) do
     hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("~/.config/scripts/fuji " .. panel))

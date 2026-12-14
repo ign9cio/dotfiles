@@ -151,7 +151,7 @@ adjust levels or move through the calendar.
 | Shortcut | Command | Controls |
 | --- | --- | --- |
 | `Super+A` | `audio` | Device ports, defaults, app routing, volume, mute and card profiles |
-| `Super+W` | `wifi` | Scan, join, disconnect and toggle Wi-Fi |
+| `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles, VPN and interfaces |
 | `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
 | `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
 | `Super+Shift+C` | `calendar` | Local clock, calendar, week numbers and Today |
@@ -169,7 +169,14 @@ system defaults. In Recording, select an output monitor to capture desktop audio
 using that device. **Profiles** selects a hardware configuration per card.
 Volume sliders support amplification up to 153%.
 
-Right-click audio or microphone in Waybar, or click Wi-Fi, Bluetooth, the
+In Network, click the **IP** or **Gateway** value on either card to copy it.
+Use `1`–`4` for **Nearby**, **Saved**, **VPN** and **Interfaces**. Nearby
+includes hidden network setup. **Manage** lets you change auto-connect,
+priority and personal Wi-Fi passwords, or forget a profile. VPN controls
+existing NetworkManager VPN and WireGuard profiles. Interfaces also lists
+externally managed tunnels and bridges. `fuji wifi` remains an alias.
+
+Right-click audio or microphone in Waybar, or click Network, Bluetooth, the
 battery, date or time. Right-clicking a radio still toggles it directly.
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
 Enterprise networks need a saved profile. Bluetooth discovery ends on close.
