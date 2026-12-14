@@ -6,6 +6,8 @@
 .card.critical { border-color: #bf7777; }
 .source { color: mix(@accent, white, .3); font-size: 12px; }
 .critical .source { color: #ee9c9c; }
+.card .glyph { font-size: 22px; }
+.critical .glyph { color: #ee9c9c; }
 .summary { font-weight: bold; font-size: 14px; }
 .body { color: #c7c7c7; }
 .empty { color: #999; padding: 80px 0; }

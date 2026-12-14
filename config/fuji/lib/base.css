@@ -7,3 +7,4 @@
 window { background-color: #0f0f0f; }
 #title { font-weight: bold; }
 .muted { color: #a59fa0; }
+.glyph { font: 19px "FiraCode Nerd Font Propo"; min-width: 24px; color: @accent; }

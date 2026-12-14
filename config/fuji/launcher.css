@@ -16,6 +16,7 @@ entry selection, button.selected { background: @accent; color: #0f0f0f; }
 button { padding: 0 18px; min-height: 41px; }
 button:hover { background: #222; }
 button box, button label { color: inherit; }
+button.selected .glyph { color: inherit; }
 window.inlay button.selected {
 	background: #262626;
 	color: @accent;

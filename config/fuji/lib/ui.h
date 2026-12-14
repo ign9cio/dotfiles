@@ -9,4 +9,5 @@
 GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *stylesheet);
 GtkWidget *fuji_panel(GtkWidget *window, int spacing);
 GtkWidget *fuji_label(GtkWidget *box, const char *text, const char *style);
+const char *fuji_glyph(const char *name, const char *fallback);
 void fuji_style(GtkWidget *window, const FujiTheme *theme);

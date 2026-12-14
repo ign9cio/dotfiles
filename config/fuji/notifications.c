@@ -14,6 +14,7 @@ typedef struct {
     guint8 urgency;
     gboolean live, transient, resident, suppressed;
     char *app, *title, *body, *tag, *time;
+    const char *glyph;
     GStrv actions;
     GdkPixbuf *image;
     GtkWidget *toast, *row;
@@ -149,6 +150,10 @@ static GtkWidget *card(Note *n, gboolean toast) {
         GtkWidget *image = gtk_image_new_from_pixbuf(n->image);
         gtk_widget_set_valign(image, GTK_ALIGN_START);
         gtk_container_add(GTK_CONTAINER(box), image);
+    } else {
+        GtkWidget *glyph = fuji_label(box, n->glyph, "glyph");
+        gtk_widget_set_valign(glyph, GTK_ALIGN_START);
+        gtk_label_set_xalign(GTK_LABEL(glyph), .5);
     }
     GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_box_pack_start(GTK_BOX(box), content, TRUE, TRUE, 0);
@@ -241,10 +246,10 @@ static GdkPixbuf *image_for(const char *icon, GVariant *hints) {
     if (!g_variant_lookup(hints, "image-path", "&s", &path) &&
         !g_variant_lookup(hints, "image_path", "&s", &path)) path = icon;
     g_autofree char *file = g_filename_from_uri(path, NULL, NULL);
-    if (file || g_path_is_absolute(path))
-        return gdk_pixbuf_new_from_file_at_scale(file ? file : path, 80, 64, TRUE, NULL);
-    return gtk_icon_theme_load_icon(gtk_icon_theme_get_default(), *path ? path : "dialog-information",
-                                    40, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+    if (file) path = file;
+    if (g_path_is_absolute(path) && !strstr(path, "/fuji/alerts/"))
+        return gdk_pixbuf_new_from_file_at_scale(path, 80, 64, TRUE, NULL);
+    return NULL;
 }
 
 static guint notify(GVariant *parameters) {
@@ -264,6 +269,9 @@ static guint notify(GVariant *parameters) {
     n->urgency = 1;
     n->progress = -1;
     g_variant_lookup(hints, "urgency", "y", &n->urgency);
+    const char *source = n->app;
+    if (g_str_equal(source, "System")) source = n->title;
+    n->glyph = fuji_glyph(source, n->urgency == 2 ? "󰀪" : "󰂜");
     g_variant_lookup(hints, "value", "i", &n->progress);
     g_variant_lookup(hints, "transient", "b", &n->transient);
     g_variant_lookup(hints, "resident", "b", &n->resident);

@@ -1,4 +1,4 @@
-/* Only materialize the six visible icons, even for a large app catalog. */
+/* Reuse six visible rows, even for a large app catalog. */
 #include "ui.h"
 #include <gio/gdesktopappinfo.h>
 
@@ -82,9 +82,8 @@ static void display(void) {
         if (g_object_get_data(G_OBJECT(buttons[i]), "app") == app) continue;
         g_object_set_data(G_OBJECT(buttons[i]), "app", app);
         gtk_label_set_text(GTK_LABEL(labels[i]), g_app_info_get_display_name(app->info));
-        GIcon *icon = g_app_info_get_icon(app->info);
-        if (icon) gtk_image_set_from_gicon(GTK_IMAGE(icons[i]), icon, GTK_ICON_SIZE_BUTTON);
-        else gtk_image_set_from_icon_name(GTK_IMAGE(icons[i]), "application-x-executable", GTK_ICON_SIZE_BUTTON);
+        const char *id = g_app_info_get_id(app->info);
+        gtk_label_set_text(GTK_LABEL(icons[i]), fuji_glyph(id ? id : app->name, "󰀻"));
     }
 }
 
@@ -225,9 +224,8 @@ static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         gtk_container_add(GTK_CONTAINER(list), buttons[i]);
         GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 14);
         gtk_container_add(GTK_CONTAINER(buttons[i]), row);
-        icons[i] = gtk_image_new();
-        gtk_image_set_pixel_size(GTK_IMAGE(icons[i]), 21);
-        gtk_container_add(GTK_CONTAINER(row), icons[i]);
+        icons[i] = fuji_label(row, "", "glyph");
+        gtk_label_set_xalign(GTK_LABEL(icons[i]), .5);
         labels[i] = fuji_label(row, "", NULL);
         gtk_label_set_ellipsize(GTK_LABEL(labels[i]), PANGO_ELLIPSIZE_END);
         g_signal_connect(buttons[i], "clicked", G_CALLBACK(clicked), GINT_TO_POINTER(i));
