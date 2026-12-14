@@ -132,8 +132,8 @@ Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
 a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).
-The selector, monitor and level overlays build at login in `~/.cache/fuji/build/`
-and rebuild on demand after source changes.
+The clients build at login in `~/.cache/fuji/build/` and rebuild on launch
+after source changes. Restart a running service to pick up code changes.
 Run `~/.config/scripts/fuji build` to compile all clients with GNU Make.
 Waybar watches `~/.cache/fuji/waybar.css` so theme changes apply in place.
 
@@ -157,13 +157,15 @@ wait while the active workspace is fullscreen. Try `notify-send "Hello" "From Fu
 
 Hyprland imports the Wayland session environment into D-Bus and systemd
 before starting `hyprland-session.target`. The target starts Hyprpaper,
-Fuji notifications, the launcher and a one-shot build. Waybar joins the graphical session when
+Fuji notifications, the launcher, the level overlay and a one-shot build.
+The overlay listens for level changes without drawing while hidden.
+Waybar joins the graphical session when
 enabled by `--desktop --activate`. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
 ```bash
 ~/.config/scripts/fuji session status
-~/.config/scripts/fuji session restart waybar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications
+~/.config/scripts/fuji session restart waybar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd
 ```
 
 After pulling these changes on an older installation, rerun desktop

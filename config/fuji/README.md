@@ -6,6 +6,8 @@
 `$XDG_CACHE_HOME/fuji/build` (normally `~/.cache/fuji/build`). Launching a
 client also rebuilds it if its sources changed. From the repository, run
 `make -C config/fuji check` for a build and an isolated theme integration test.
+Restart `fuji-launcher`, `fuji-notifications` or `fuji-osd` with
+`~/.config/scripts/fuji session restart SERVICE` after editing resident clients.
 
 The [fuji script](../scripts/fuji) owns the catalog and persistent selection.
 It publishes an atomic `active.theme` snapshot in the cache. `lib/theme.c`
@@ -62,7 +64,8 @@ and mountain, or combine these details:
 - Foreground: choose one of `petals`, `leaves`, `fans`, or `snow`.
 
 Preview the active theme with `~/.config/scripts/level volume show` or
-`~/.config/scripts/level brightness show`. Each preview reads the catalog again.
+`~/.config/scripts/level brightness show`. The running overlay tracks the active
+theme, so use `~/.config/scripts/fuji refresh` after editing the catalog.
 
 ## Waybar
 

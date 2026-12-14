@@ -1,5 +1,5 @@
-/* A short-lived layer surface. GtkApplication forwards key repeats to the
- * same window; the last key releases the application after 1.4 seconds. */
+/* The session service reuses one layer surface. A standalone launch still
+ * works before login services are ready and exits after the last key. */
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
 #include <math.h>
@@ -17,6 +17,7 @@ static enum control mode;
 static int level;
 static GtkWidget *window;
 static guint expiry;
+static gboolean resident;
 static double position, start_position;
 static gint64 start_time;
 static guint tick;
@@ -464,7 +465,9 @@ static gboolean animate(GtkWidget *area, GdkFrameClock *clock, gpointer data G_G
 }
 
 static gboolean dismiss(gpointer app) {
-    g_application_quit(app);
+    expiry = 0;
+    if (resident) gtk_widget_hide(window);
+    else g_application_quit(app);
     return G_SOURCE_REMOVE;
 }
 
@@ -477,17 +480,14 @@ static void restyle(const FujiTheme *theme) {
     gtk_widget_queue_draw(window);
 }
 
-static int show(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
-    g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
-    if (g_strv_length(args) != 4)
-        return 1;
+static void show(GApplication *app, const char *kind, int value, const char *action) {
     enum control previous = mode;
-    mode = g_str_equal(args[1], "brightness") ? BRIGHTNESS : g_str_equal(args[1], "mic") ? MIC : VOLUME;
-    level = atoi(args[2]);
+    mode = g_str_equal(kind, "brightness") ? BRIGHTNESS : g_str_equal(kind, "mic") ? MIC : VOLUME;
+    level = CLAMP(value, -1, 100);
     /* Start a fresh animation in the direction of the key. Repeats continue
      * from the position already on screen, even if the direction reverses. */
-    if (!window || previous != mode) {
-        double offset = g_str_equal(args[3], "down") ? .18 : -.18;
+    if (!window || !gtk_widget_get_visible(window) || previous != mode) {
+        double offset = g_str_equal(action, "down") ? .18 : -.18;
         position = CLAMP(fraction() + offset, 0., 1.);
     }
     if (!window) {
@@ -504,8 +504,8 @@ static int show(GApplication *app, GApplicationCommandLine *command, gpointer da
         cairo_region_t *empty = cairo_region_create();
         gtk_widget_input_shape_combine_region(window, empty);
         cairo_region_destroy(empty);
-        gtk_widget_show(window);
     }
+    gtk_widget_show(window);
     start_position = position;
     start_time = g_get_monotonic_time();
     if (!tick && position != fraction())
@@ -514,12 +514,32 @@ static int show(GApplication *app, GApplicationCommandLine *command, gpointer da
     if (expiry)
         g_source_remove(expiry);
     expiry = g_timeout_add(1400, dismiss, app);
+}
+
+static void update(GSimpleAction *action G_GNUC_UNUSED, GVariant *parameters, gpointer app) {
+    const char *kind, *direction;
+    int value;
+    g_variant_get(parameters, "(&si&s)", &kind, &value, &direction);
+    show(app, kind, value, direction);
+}
+
+static int command_line(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
+    g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
+    if (g_strv_length(args) == 2 && g_str_equal(args[1], "--serve")) {
+        if (!resident) g_application_hold(app);
+        resident = TRUE;
+        return 0;
+    }
+    if (g_strv_length(args) != 4) return 1;
+    show(app, args[1], atoi(args[2]), args[3]);
     return 0;
 }
 
 int main(int argc, char **argv) {
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Osd", G_APPLICATION_HANDLES_COMMAND_LINE);
-    g_signal_connect(app, "command-line", G_CALLBACK(show), NULL);
+    const GActionEntry actions[] = {{.name = "show", .activate = update, .parameter_type = "(sis)"}};
+    g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), app);
+    g_signal_connect(app, "command-line", G_CALLBACK(command_line), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);
     g_strfreev(details);
     return status;

@@ -11,6 +11,7 @@ prepare_desktop() {
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service
     link_user_unit fuji-notifications.service
+    link_user_unit fuji-osd.service
     create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.Notifications.service" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services/org.freedesktop.Notifications.service"
     link_user_unit hyprpaper.service.d/fuji.conf

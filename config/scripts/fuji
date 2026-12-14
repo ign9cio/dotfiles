@@ -168,12 +168,14 @@ session() {
 			;;
 		status)
 			systemctl --user --no-pager list-units --all hyprland-session.target \
-				fuji-build.service fuji-launcher.service hyprpaper.service fuji-notifications.service waybar.service
+				fuji-build.service fuji-launcher.service hyprpaper.service fuji-notifications.service \
+				fuji-osd.service waybar.service
 			;;
 		restart)
 			case ${2:-} in
-				waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications) systemctl --user restart "$2.service" ;;
-				*) echo "usage: fuji session restart waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications" >&2; return 1 ;;
+				waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd)
+					systemctl --user restart "$2.service" ;;
+				*) echo "usage: fuji session restart waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd" >&2; return 1 ;;
 			esac
 			;;
 		*) echo "usage: fuji session [start|status|restart SERVICE]" >&2; return 1 ;;
@@ -193,7 +195,11 @@ case ${1:-} in
 		if [[ ${2:-} == --serve ]]; then native_client launcher --serve; fi
 		gapplication action local.fuji.Launcher toggle 2>/dev/null || native_client launcher
 		;;
-	osd) native_client osd "$2" "$3" "$4" ;;
+	osd)
+		if [[ ${2:-} == --serve ]]; then native_client osd --serve; fi
+		gapplication action local.fuji.Osd show "('$2', $3, '$4')" 2>/dev/null ||
+			native_client osd "$2" "$3" "$4"
+		;;
 	waybar)
 		load_theme
 		bar_style
