@@ -110,11 +110,11 @@ static gboolean scroll(GtkWidget *widget G_GNUC_UNUSED, GdkEventScroll *event, g
     return TRUE;
 }
 
-static gboolean drawer(GtkWidget *button, GdkEventCrossing *event, GtkWidget *label) {
+static gboolean drawer(GtkWidget *button, GdkEventCrossing *event, GtkRevealer *revealer) {
     if (event->detail == GDK_NOTIFY_INFERIOR) return FALSE;
     gboolean open = event->type == GDK_ENTER_NOTIFY;
     bar_class(button, "expanded", open);
-    gtk_widget_set_visible(label, open);
+    gtk_revealer_set_reveal_child(revealer, open);
     return FALSE;
 }
 
@@ -126,7 +126,7 @@ void status_attach(Bar *bar, GtkWidget *box) {
         gtk_widget_set_name(b, names[i]);
         if (i == DATE) bar_class(b, "date", TRUE);
         gtk_container_add(GTK_CONTAINER(box), b);
-        GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 5);
+        GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
         gtk_widget_set_halign(line, GTK_ALIGN_CENTER);
         gtk_container_add(GTK_CONTAINER(b), line);
         GtkWidget *icon = bar->icons[i] = gtk_label_new("");
@@ -136,10 +136,16 @@ void status_attach(Bar *bar, GtkWidget *box) {
         gtk_widget_set_no_show_all(b, TRUE);
         g_signal_connect(b, "button-press-event", G_CALLBACK(press), GINT_TO_POINTER(i));
         if (i == OUTPUT || i == INPUT || i == BATTERY) {
+            GtkWidget *reveal = gtk_revealer_new();
+            gtk_revealer_set_transition_type(GTK_REVEALER(reveal), GTK_REVEALER_TRANSITION_TYPE_SLIDE_LEFT);
+            gtk_revealer_set_transition_duration(GTK_REVEALER(reveal), 150);
+            gtk_container_add(GTK_CONTAINER(line), reveal);
             GtkWidget *extra = bar->levels[i] = gtk_label_new("");
-            gtk_container_add(GTK_CONTAINER(line), extra);
-            g_signal_connect(b, "enter-notify-event", G_CALLBACK(drawer), extra);
-            g_signal_connect(b, "leave-notify-event", G_CALLBACK(drawer), extra);
+            gtk_widget_set_margin_start(extra, 5);
+            gtk_container_add(GTK_CONTAINER(reveal), extra);
+            gtk_widget_show_all(reveal);
+            g_signal_connect(b, "enter-notify-event", G_CALLBACK(drawer), reveal);
+            g_signal_connect(b, "leave-notify-event", G_CALLBACK(drawer), reveal);
             if (i != BATTERY) {
                 gtk_widget_add_events(b, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK);
                 g_signal_connect(b, "scroll-event", G_CALLBACK(scroll), GINT_TO_POINTER(i));
