@@ -73,7 +73,12 @@ Preview the active theme with `~/.config/scripts/level volume show` or
 `~/.config/scripts/level brightness show`. The running overlay tracks the active
 theme, so use `~/.config/scripts/fuji refresh` after editing the catalog.
 
-## Waybar
+## Fuji Bar
+
+`fuji bar` runs a native GTK layer surface on each display. The user unit
+`fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
+The layout in [bar.css](bar.css) imports the existing mountain artwork and
+GTK palette from `config/waybar`. Waybar itself is not required.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in

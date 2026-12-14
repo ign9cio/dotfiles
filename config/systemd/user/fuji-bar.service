@@ -1,0 +1,14 @@
+[Unit]
+Description=Fuji status bar
+PartOf=graphical-session.target
+Wants=fuji-build.service
+After=graphical-session.target fuji-build.service waybar.service
+Conflicts=waybar.service
+
+[Service]
+ExecStart=%h/.config/scripts/fuji bar
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -26,7 +26,7 @@ machine, combine `--core --service opencode-tailscale` or `--core --service all`
 
 Without `--activate`, service preparation only installs packages and configuration.
 Add `--activate` to enable/start selected services. For the desktop profile, this
-enables Bluetooth and enables Waybar for the next graphical session; it does not
+enables Bluetooth and enables Fuji Bar for the next graphical session; it does not
 launch a desktop inside the installer. `--activate` alone is an error.
 
 ```bash
@@ -63,7 +63,7 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - The desktop profile installs the libraries for Fuji's native system controls.
   It then removes any installed packages listed
   in `desktop/unnecessary_packages.txt`.
-- For Waybar's Codex indicator, run `codex login` once and sign in with ChatGPT.
+- For Fuji Bar's Codex indicator, run `codex login` once and sign in with ChatGPT.
   The top rail shows weekly quota left; the bottom rail shows time left until
   reset. Hover for the exact percentage and reset time. Left click opens the
   usage dashboard; right click refreshes the five-minute sample immediately.
@@ -84,7 +84,7 @@ it after reboot. Prefer an always-on Linux host if you need continuous remote ac
 
 ## Fuji themes
 
-Press `Super+Shift+T` or click the mountain at the top left of Waybar.
+Press `Super+Shift+T` or click the mountain at the top left of Fuji Bar.
 Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
 mark shows your current theme. Close the floating window with `Esc` or `Super+Q`.
 
@@ -92,7 +92,7 @@ The selector shows all themes in one alphabetical grid. **First light** is
 the default. Your choice stays on every workspace and display until you
 choose another theme.
 
-The wallpaper, Waybar miniature, active tab, clock, Codex icon and quota rail, launcher
+The wallpaper, Fuji Bar miniature, active tab, clock, Codex icon and quota rail, launcher
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
 follow the same theme. The Codex tooltip marker turns red at 25% weekly
 quota remaining or less.
@@ -106,7 +106,7 @@ a theme by ID or print the current ID and accent from a terminal:
 
 Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent
 on charcoal), or press `Tab` in the selector. This changes the focused card,
-Waybar's workspace and clock, the launcher's selected row, focused window borders,
+Fuji Bar's workspace and clock, the launcher's selected row, focused window borders,
 and the frames of the brightness and audio overlays. The style applies right
 away and persists in `~/.local/state/fuji/highlight` across themes, even if
 you close the selector with `Esc` without changing the theme.
@@ -120,7 +120,7 @@ replacing a wallpaper restart `fuji-launcher` to reload its portrait. The select
 caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../config/fuji/README.md)
 for the catalog format and launcher crop settings.
 
-Waybar uses the First light silhouette with each print's colors and sky.
+Fuji Bar uses the First light silhouette with each print's colors and sky.
 Snowfall, Winter, After hours, and Snow line have a crescent moon;
 Offshore and Undertow have no sun or moon.
 Mist, rain, and snow at Mount Fuji change the mountain's
@@ -135,7 +135,7 @@ a setting with `~/.config/scripts/level volume show`
 The clients build at login in `~/.cache/fuji/build/` and rebuild on launch
 after source changes. Restart a running service to pick up code changes.
 Run `~/.config/scripts/fuji build` to compile all clients with GNU Make.
-Waybar watches `~/.cache/fuji/waybar.css` so theme changes apply in place.
+Fuji Bar watches `~/.cache/fuji/active.theme` so theme changes apply in place.
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using
@@ -180,12 +180,18 @@ includes hidden network setup. **Manage** lets you change auto-connect,
 priority and personal Wi-Fi passwords, or forget a profile. Interfaces also lists
 externally managed tunnels and bridges. `fuji wifi` remains an alias.
 
-Right-click audio or microphone in Waybar, or click Network, Bluetooth, the
-battery, date or time. Right-clicking a radio still toggles it directly.
+Fuji Bar shows workspaces 1–5 plus additional numbered workspaces in use.
+Click one to focus it, or scroll to cycle through existing workspaces.
+Right-click a tray icon for its menu. Hover over audio or battery to reveal
+the percentage. Click audio or microphone to mute, scroll to adjust, or
+right-click for the mixer. Click Network, Bluetooth, battery, date or time
+to open the respective panel. Right-click a radio to toggle it. Middle-click
+the speaker for Media, the date for notifications or the clock for Session.
+Left/right-click the power profile to cycle forward/backward.
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
 Enterprise networks need a saved profile. Bluetooth discovery ends on close.
 
-`fuji-battery.service` watches UPower independently of Waybar. While discharging,
+`fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
 
 ## Notifications
@@ -206,18 +212,19 @@ Hyprland imports the Wayland session environment into D-Bus and systemd
 before starting `hyprland-session.target`. The target starts Hyprpaper,
 Fuji notifications, the launcher, the level overlay and a one-shot build.
 The overlay listens for level changes without drawing while hidden.
-Waybar joins the graphical session when
+Fuji Bar joins the graphical session when
 enabled by `--desktop --activate`. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
 ```bash
 ~/.config/scripts/fuji session status
-~/.config/scripts/fuji session restart waybar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd, fuji-battery
+~/.config/scripts/fuji session restart fuji-bar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd, fuji-battery
 ```
 
-After pulling these changes on an older installation, rerun desktop
-preparation to link the new units, reload the user manager with
-`systemctl --user daemon-reload`, then log out and back in.
+After pulling these changes on an older installation, run
+`bash install/install --desktop --activate` to install dependencies and
+replace the previous managed Waybar autostart link. Log out and back in,
+or run `systemctl --user start fuji-bar.service` to switch immediately.
 
 ## Performance monitor
 

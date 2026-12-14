@@ -381,7 +381,8 @@ prepare_core
         removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol"]
         self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
         packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
-        self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl"} <= set(packages))
+        self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
+                         "json-glib", "libdbusmenu-gtk3"} <= set(packages))
         self.assertLess(commands.index(packages), commands.index(removal))
 
     def test_hyprland_close_keybind_is_graceful(self):
@@ -445,6 +446,7 @@ link_desktop_configs
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
                       "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",
+                      "bar.c", "bar.css", "lib/bar-workspaces.c", "lib/bar-status.c", "lib/bar-tray.c",
                       "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():
@@ -919,7 +921,8 @@ vim.cmd("qa!")
         self.assertEqual(result.stdout.count("pacman -Syu"), 1)
         self.assertEqual(result.stdout.count("@opencode/cli@2.2.7"), 1)
         self.assertIn("systemctl --user enable --now ssh-agent.service", result.stdout)
-        self.assertIn("systemctl --user enable waybar.service", result.stdout)
+        self.assertIn("systemctl --user enable fuji-bar.service", result.stdout)
+        self.assertNotIn("systemctl --user enable waybar.service", result.stdout)
         self.assertNotIn("gamepad", result.stdout)
         self.assertNotIn("enable --now ssh-add", result.stdout)
         self.assertIn("tailscale serve --bg --https=443", result.stdout)
@@ -936,7 +939,7 @@ vim.cmd("qa!")
         units = self.home / ".config/systemd/user"
         self.assertTrue((units / "ssh-agent.service").is_symlink())
         self.assertTrue((units / "opencode.service").is_symlink())
-        self.assertFalse((units / "waybar.service").exists())
+        self.assertFalse((units / "fuji-bar.service").exists())
         environment = self.home / ".config/dotfiles/opencode.env"
         self.assertEqual(stat.S_IMODE(environment.stat().st_mode), 0o600)
         self.assertIn(str(self.bin), environment.read_text())

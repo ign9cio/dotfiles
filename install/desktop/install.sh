@@ -5,7 +5,7 @@ prepare_desktop() {
     install_pacman_manifest "$INSTALL_DIR/desktop/packages_pacman.txt"
 
     link_desktop_configs
-    link_user_unit waybar.service
+    link_user_unit fuji-bar.service
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service
@@ -103,8 +103,12 @@ activate_desktop() {
         run_cmd gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     fi
     run_cmd sudo systemctl enable --now bluetooth.service
-    # Waybar starts with the next graphical session, not in this installer terminal.
-    run_cmd systemctl --user enable waybar.service
-    log "Waybar will start with your next Hyprland session."
+    # Retire only the previous desktop profile's autostart link.
+    local legacy="$CONFIG_DIR/systemd/user/graphical-session.target.wants/waybar.service"
+    if [[ -L $legacy && $legacy -ef "$DOTFILES_REPO/config/systemd/user/waybar.service" ]]; then
+        run_cmd rm -- "$legacy"
+    fi
+    run_cmd systemctl --user enable fuji-bar.service
+    log "Fuji Bar will start with your next Hyprland session."
     log "Docker notifications are prepared but require manual opt-in."
 }

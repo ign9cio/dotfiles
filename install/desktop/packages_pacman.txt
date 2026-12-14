@@ -1,6 +1,7 @@
 hyprland
 hyprpaper
-waybar
+json-glib
+libdbusmenu-gtk3
 gtk3
 gtk-layer-shell
 librsvg

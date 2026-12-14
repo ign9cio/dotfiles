@@ -36,10 +36,10 @@ bash install/install --desktop
 bash install/install --core --desktop
 ```
 
-Includes Hyprland, Waybar, Kitty, Fuji Launcher, Fuji notifications, graphical apps, fonts, and wallpapers.
+Includes Hyprland, Fuji Bar, Kitty, Fuji Launcher, Fuji notifications, graphical apps, fonts, and wallpapers.
 `--desktop` is independent of `--core`; it does not install core tools implicitly.
 
-**Fuji themes:** click the mountain at the top left of Waybar or press
+**Fuji themes:** click the mountain at the top left of Fuji Bar or press
 `Super+Shift+T` to [choose a theme](install/README.md#fuji-themes).
 Your choice stays on every workspace and display until you change it.
 Press `Tab` to switch between **Solid** and **Inlay** highlights.
@@ -86,7 +86,7 @@ skills directory. See [skill setup and usage](install/README.md#project-preview-
 ## Components
 
 - **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, OpenCode, and Node/NPM tools.
-- **Desktop:** Hyprland, Waybar, Kitty, Fuji Launcher, Fuji notifications and shared desktop scripts.
+- **Desktop:** Hyprland, Fuji Bar, Kitty, Fuji Launcher, Fuji notifications and shared desktop scripts.
 - **Services:** Docker, SSH agent, and an authenticated OpenCode V2 server behind Tailscale Serve.
 
 ## Color scheme

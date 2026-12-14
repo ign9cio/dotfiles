@@ -3,5 +3,5 @@
 # Keep notification history while Hyprland refreshes the theme.
 
 hyprctl reload
-systemctl --user restart waybar.service
-notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland, Waybar and Fuji"
+systemctl --user restart fuji-bar.service
+notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland and Fuji"
