@@ -65,3 +65,16 @@ window.popup menuitem:hover { background: #373737; }
 #network button:checked { color: @accent; box-shadow: inset 3px 0 @accent; }
 #network spinbutton { background: #222; padding-left: 6px; }
 #network .net-footer { padding-top: 13px; border-top: 1px solid #303030; }
+#bluetooth { padding: 22px 25px 16px; }
+#bluetooth .bt-card { background: #191919; padding: 15px 17px; }
+#bluetooth .bt-icon { font-size: 26px; color: @accent; padding-right: 6px; }
+#bluetooth .bt-title { font-size: 16px; font-weight: bold; }
+#bluetooth .bt-name { font-size: 14px; font-weight: bold; }
+#bluetooth .bt-section { font-weight: bold; padding: 12px 0 8px; border-bottom: 1px solid #303030; }
+#bluetooth .bt-section, #bluetooth .bt-on, #bluetooth image { color: mix(@accent, white, .3); }
+#bluetooth .bt-row { padding: 10px 0; border-bottom: 1px solid #252525; }
+#bluetooth .muted, #bluetooth .bt-on, #bluetooth button label { font-size: 12px; }
+#bluetooth .bt-forget { background: transparent; color: #aaa; }
+#bluetooth .bt-forget:hover, #bluetooth .bt-forget:focus { background: #242424; color: white; }
+#bluetooth .bt-empty { padding: 18px 0; color: #aaa; }
+#bluetooth .bt-footer { padding-top: 13px; border-top: 1px solid #303030; }

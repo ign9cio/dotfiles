@@ -6,9 +6,15 @@
 
 static GDBusObjectManager *manager;
 static GDBusProxy *adapter;
-static GtkWidget *list, *toggle, *scan, *label, *prompt, *question;
+static GtkWidget *list, *scroll, *toggle, *scan, *label, *summary, *prompt, *question;
 static GDBusMethodInvocation *request;
 static gboolean discovering;
+
+static void style(GtkWidget *widget, const char *name) {
+    gtk_style_context_add_class(gtk_widget_get_style_context(widget), name);
+}
+
+static void render(void);
 
 static gboolean flag(GDBusProxy *proxy, const char *key) {
     g_autoptr(GVariant) value = g_dbus_proxy_get_cached_property(proxy, key);
@@ -28,8 +34,7 @@ static void discovery_done(GObject *object, GAsyncResult *result, gpointer data)
     if (!window || object != G_OBJECT(adapter)) return;
     if (error) status(error->message);
     else discovering = GPOINTER_TO_INT(data);
-    gtk_button_set_label(GTK_BUTTON(scan), discovering ? "Stop scan" : "Scan");
-    gtk_widget_set_sensitive(scan, flag(adapter, "Powered"));
+    render();
 }
 
 static void discover(void) {
@@ -50,9 +55,10 @@ static void operate(GtkButton *button, gpointer method) {
     }
 }
 
-static void command(GtkWidget *line, GDBusProxy *device, char *method, const char *title) {
+static GtkWidget *command(GtkWidget *line, GDBusProxy *device, char *method, const char *title) {
     GtkWidget *b = button(line, title, G_CALLBACK(operate), method);
     g_object_set_data_full(G_OBJECT(b), "device", g_object_ref(device), g_object_unref);
+    return b;
 }
 
 static void find_adapter(GList *objects) {
@@ -61,45 +67,94 @@ static void find_adapter(GList *objects) {
         adapter = (GDBusProxy *)g_dbus_object_get_interface(it->data, ADAPTER);
 }
 
-static void render(void) {
-    if (!window) return;
-    g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(manager);
-    find_adapter(objects);
+static void device_row(GDBusProxy *device, const char *name, gboolean connected, gboolean paired) {
+    GtkWidget *line = row(list);
+    style(line, "bt-row");
+    g_autoptr(GVariant) icon = g_dbus_proxy_get_cached_property(device, "Icon");
+    g_autofree char *symbol = icon ? g_strconcat(g_variant_get_string(icon, NULL), "-symbolic", NULL) : NULL;
+    const char *icon_name = symbol && gtk_icon_theme_has_icon(gtk_icon_theme_get_default(), symbol)
+        ? symbol : "bluetooth-symbolic";
+    GtkWidget *image = gtk_image_new_from_icon_name(icon_name, GTK_ICON_SIZE_LARGE_TOOLBAR);
+    gtk_image_set_pixel_size(GTK_IMAGE(image), 18);
+    gtk_widget_set_size_request(image, 32, -1);
+    gtk_container_add(GTK_CONTAINER(line), image);
+    GtkWidget *title = caption(line, name);
+    style(title, "bt-name");
+    gtk_widget_set_tooltip_text(title, name);
+    if (connected || paired) {
+        GtkWidget *state = fuji_label(line, connected ? "Connected" : "Paired", connected ? "bt-on" : "muted");
+        gtk_widget_set_size_request(state, 96, -1);
+    }
+    char *method = connected ? "Disconnect" : paired ? "Connect" : "Pair";
+    gtk_widget_set_size_request(command(line, device, method, method), 110, -1);
+    if (paired) style(command(line, device, "RemoveDevice", "Forget"), "bt-forget");
+}
+
+static void section(const char *title, guint count) {
+    g_autofree char *text = g_strdup_printf("%s  %u", title, count);
+    fuji_label(list, text, "bt-section");
+}
+
+static void display(GList *objects) {
     gboolean on = adapter && flag(adapter, "Powered");
     if (!on) discovering = FALSE;
-    gtk_button_set_label(GTK_BUTTON(scan), discovering ? "Stop scan" : "Scan");
+    gtk_button_set_label(GTK_BUTTON(scan), discovering ? "Stop scan" : "  Scan");
     gtk_widget_set_sensitive(scan, on);
     gtk_widget_set_sensitive(toggle, adapter != NULL);
     gtk_button_set_label(GTK_BUTTON(toggle), on ? "Turn off" : "Turn on");
     gtk_label_set_text(GTK_LABEL(label), !adapter ? "No adapter" : on ? "Bluetooth on" : "Bluetooth off");
+    GtkStyleContext *css = gtk_widget_get_style_context(scan);
+    if (discovering) gtk_style_context_add_class(css, "active");
+    else gtk_style_context_remove_class(css, "active");
     empty_box(list);
-    if (!on) return;
-    int count = 0;
+    gtk_widget_set_visible(scroll, on);
+    if (!on) {
+        gtk_label_set_text(GTK_LABEL(summary), adapter ? "Turn on to use your devices." : "Bluetooth unavailable");
+        return;
+    }
+    g_autoptr(GPtrArray) devices = g_ptr_array_new_with_free_func(g_object_unref);
+    guint connected = 0, known = 0;
     for (GList *it = objects; it; it = it->next) {
         g_autoptr(GDBusProxy) device = (GDBusProxy *)g_dbus_object_get_interface(it->data, DEVICE);
         if (!device) continue;
         g_autoptr(GVariant) parent = g_dbus_proxy_get_cached_property(device, "Adapter");
         if (!parent || !g_str_equal(g_variant_get_string(parent, NULL), g_dbus_proxy_get_object_path(adapter))) continue;
-        gboolean paired = flag(device, "Paired"), connected = flag(device, "Connected");
         g_autoptr(GVariant) name = g_dbus_proxy_get_cached_property(device, "Alias");
         if (!name) continue;
-        GtkWidget *line = row(list);
-        caption(line, g_variant_get_string(name, NULL));
-        if (connected) command(line, device, "Disconnect", "Disconnect");
-        else if (paired) command(line, device, "Connect", "Connect");
-        else command(line, device, "Pair", "Pair");
-        if (paired) command(line, device, "RemoveDevice", "Forget");
-        if (connected || paired) gtk_box_reorder_child(GTK_BOX(list), line, 0);
-        count++;
+        gboolean active = flag(device, "Connected");
+        gboolean saved = active || flag(device, "Paired");
+        int position = active ? (int)connected : saved ? (int)known : -1;
+        g_ptr_array_insert(devices, position, g_steal_pointer(&device));
+        if (active) connected++;
+        if (saved) known++;
     }
-    if (!count) fuji_label(list, "Scan to find nearby devices.", "muted");
+    g_autofree char *text = g_strdup_printf("%u connected  ·  %s", connected, discovering ? "Scanning…" : "Ready");
+    gtk_label_set_text(GTK_LABEL(summary), text);
+    if (known) section("My devices", known);
+    for (guint i = 0; i < devices->len; i++) {
+        if (i == known) section("Nearby", devices->len - known);
+        GDBusProxy *device = devices->pdata[i];
+        g_autoptr(GVariant) name = g_dbus_proxy_get_cached_property(device, "Alias");
+        device_row(device, g_variant_get_string(name, NULL), i < connected, flag(device, "Paired"));
+    }
+    if (known == devices->len) {
+        section("Nearby", 0);
+        fuji_label(list, discovering ? "Looking for nearby devices…" : "Scan to find nearby devices.", "bt-empty");
+    }
     gtk_widget_show_all(list);
+}
+
+static void render(void) {
+    if (!window) return;
+    g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(manager);
+    find_adapter(objects);
+    display(objects);
 }
 
 static void changed(GDBusObjectManagerClient *m G_GNUC_UNUSED, GDBusObjectProxy *o G_GNUC_UNUSED,
                     GDBusProxy *proxy G_GNUC_UNUSED, GVariant *changes, char **invalidated,
                     gpointer data G_GNUC_UNUSED) {
-    const char *keys[] = {"Powered", "Paired", "Connected", "Alias"};
+    const char *keys[] = {"Powered", "Paired", "Connected", "Alias", "Icon"};
     for (guint i = 0; i < G_N_ELEMENTS(keys); i++) {
         g_autoptr(GVariant) value = g_variant_lookup_value(changes, keys[i], NULL);
         if (value || g_strv_contains((const char *const *)invalidated, keys[i])) {
@@ -161,18 +216,38 @@ static void init_manager(void) {
 static void build(GtkWidget *panel) {
     init_manager();
     if (!manager) { status("Bluetooth service unavailable"); return; }
+    gtk_window_set_default_size(GTK_WINDOW(window), 660, -1);
+    gtk_widget_set_name(panel, "bluetooth");
     GtkWidget *header = row(panel);
-    label = caption(header, "");
+    style(header, "bt-card");
+    fuji_label(header, "", "bt-icon");
+    GtkWidget *info = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
+    gtk_box_pack_start(GTK_BOX(header), info, TRUE, TRUE, 0);
+    label = fuji_label(info, "", "bt-title");
+    summary = fuji_label(info, "", "muted");
     scan = button(header, "Scan", G_CALLBACK(discover), NULL);
     toggle = button(header, "", G_CALLBACK(power), NULL);
+    gtk_widget_set_valign(scan, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
+    gtk_widget_set_size_request(scan, 100, -1);
     prompt = row(panel);
+    style(prompt, "bt-card");
     question = caption(prompt, "");
-    button(prompt, "Confirm", G_CALLBACK(answer), GINT_TO_POINTER(1));
+    style(question, "bt-name");
+    style(button(prompt, "Confirm", G_CALLBACK(answer), GINT_TO_POINTER(1)), "active");
     button(prompt, "Decline", G_CALLBACK(answer), NULL);
     gtk_widget_show_all(prompt);
     gtk_widget_hide(prompt);
     gtk_widget_set_no_show_all(prompt, TRUE);
     list = device_list(panel);
+    gtk_box_set_spacing(GTK_BOX(list), 0);
+    scroll = gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW);
+    gtk_widget_show_all(scroll);
+    gtk_widget_set_no_show_all(scroll, TRUE);
+    GtkWidget *footer = row(panel);
+    style(footer, "bt-footer");
+    gtk_widget_set_hexpand(fuji_label(footer, "Tab  Navigate     Enter  Select", "muted"), TRUE);
+    fuji_label(footer, "Esc  Close", "muted");
     g_signal_connect(manager, "object-added", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "object-removed", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "interface-proxy-properties-changed", G_CALLBACK(changed), NULL);
