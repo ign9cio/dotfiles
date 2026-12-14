@@ -14,10 +14,13 @@ kitty
 libnotify
 bluez
 bluez-utils
-bluetui
+networkmanager
+libnm
+libpulse
+upower
+playerctl
 pipewire-pulse
 wireplumber
-wiremix
 firefox
 noto-fonts-cjk
 ttf-cascadia-code-nerd

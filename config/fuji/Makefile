@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications
+CLIENTS := monitor selector osd launcher notifications audio wifi bluetooth power battery calendar media session
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -15,10 +15,15 @@ $(OUT)/lib:
 
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
+$(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib
+$(OUT)/wifi.o $(OUT)/wifi: private PACKAGES += libnm
+$(OUT)/power.o $(OUT)/power: private PACKAGES += upower-glib
+$(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
+$(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/ui.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o
 	$(AR) rcs $@ $^
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a

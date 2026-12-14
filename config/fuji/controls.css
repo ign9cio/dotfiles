@@ -1,0 +1,20 @@
+#panel { padding: 22px; }
+#title { font-size: 19px; padding-left: 12px; border-left: 4px solid @accent; }
+.value { color: @accent; font-size: 26px; }
+button, entry { padding: 8px 12px; background: #232323; }
+button label { color: inherit; }
+button:hover { background: #303030; }
+button:focus, entry:focus, scale:focus, calendar:focus { box-shadow: inset 0 -2px @accent; }
+button:disabled, button:disabled label { color: #777; }
+button.active, calendar:selected { background: @accent; color: #101010; }
+window.inlay button.active, window.inlay calendar:selected {
+    color: @accent; background: #252525; box-shadow: inset 3px 0 @accent;
+}
+scale { padding: 10px; }
+scale trough, progressbar trough { min-height: 6px; background: #333; }
+scale highlight, progressbar progress { min-height: 6px; background: @accent; }
+scale slider { min-height: 16px; min-width: 8px; background: white; margin: -5px 0; }
+calendar { padding: 10px; background: #191919; }
+calendar.header, calendar.highlight { color: @accent; padding: 8px; }
+calendar:indeterminate { color: #737373; }
+scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
