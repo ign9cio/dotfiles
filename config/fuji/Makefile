@@ -10,17 +10,27 @@ WARNINGS := -Wall -Wextra
 all: $(CLIENTS)
 $(CLIENTS): %: $(OUT)/%
 
-$(OUT):
+$(OUT)/lib:
 	mkdir -p "$@"
 
 $(OUT)/osd.o $(OUT)/osd: private PACKAGES += gtk-layer-shell-0
-$(OUT)/%.o: %.c Makefile | $(OUT)
+$(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/%: $(OUT)/%.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/ui.o
+	$(AR) rcs $@ $^
+
+$(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
 	$(CC) $(LDFLAGS) $^ $(shell pkg-config --libs $(PACKAGES)) -lm -o "$@.tmp"
 	mv -f "$@.tmp" "$@"
 
 .DELETE_ON_ERROR:
 .SECONDARY:
--include $(wildcard $(OUT)/*.d)
+-include $(wildcard $(OUT)/*.d $(OUT)/lib/*.d)
+
+.PHONY: check
+check: all $(OUT)/test-theme
+	bash tests/theme.sh "$(abspath $(OUT))/test-theme"
+
+$(OUT)/test-theme: tests/theme.c $(OUT)/libfuji.a
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(LDFLAGS) $^ $(shell pkg-config --cflags --libs gio-2.0) -o "$@"

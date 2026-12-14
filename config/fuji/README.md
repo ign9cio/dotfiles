@@ -1,4 +1,23 @@
-# Add a Fuji theme
+# Fuji
+
+## Native clients
+
+`~/.config/scripts/fuji build` compiles the selector, monitor and OSD into
+`$XDG_CACHE_HOME/fuji/build` (normally `~/.cache/fuji/build`). Launching a
+client also rebuilds it if its sources changed. From the repository, run
+`make -C config/fuji check` for a build and an isolated theme integration test.
+
+The [fuji script](../scripts/fuji) owns the catalog and persistent selection.
+It publishes an atomic `active.theme` snapshot in the cache. `lib/theme.c`
+reads it once, then watches for changes while a client is open. No polling
+or background theme process is needed. Open a monitor and select a different
+accent to see the graphs change without resetting history. After editing the
+catalog, run `~/.config/scripts/fuji refresh` to apply it to open clients.
+
+`lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
+base stylesheet. The OSD uses just the theme library and its own layer surface.
+
+## Add a Fuji theme
 
 You need a JPEG and one line in [themes](themes). The desktop installer links
 this directory to `~/.config/fuji`, so edits here are picked up directly.

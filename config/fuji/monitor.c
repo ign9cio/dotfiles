@@ -1,5 +1,5 @@
 /* Fuji's performance window. Collect a sample only while the window is open. */
-#include <gtk/gtk.h>
+#include "ui.h"
 #include <glob.h>
 #include <math.h>
 #include <stdarg.h>
@@ -35,16 +35,7 @@ static Rate download, upload, reads, writes;
 static Sample previous;
 static char *cpu_temp, *gpu_busy, *gpu_temp, *gpu_vram;
 static GPtrArray *drives;
-static const char *accent;
 static double seconds;
-
-static GtkWidget *label(GtkWidget *box, const char *text, const char *style) {
-    GtkWidget *widget = gtk_label_new(text);
-    gtk_label_set_xalign(GTK_LABEL(widget), 0);
-    gtk_style_context_add_class(gtk_widget_get_style_context(widget), style);
-    gtk_container_add(GTK_CONTAINER(box), widget);
-    return widget;
-}
 
 static void set_text(GtkWidget *widget, const char *format, ...) G_GNUC_PRINTF(2, 3);
 static void set_text(GtkWidget *widget, const char *format, ...) {
@@ -120,9 +111,9 @@ static void card(GtkWidget *row, Metric *metric, enum chart_type type, const cha
     gtk_container_add(GTK_CONTAINER(row), box);
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 32);
     gtk_container_add(GTK_CONTAINER(box), header);
-    label(header, name, "heading");
-    metric->detail = label(header, "—", "detail");
-    metric->value = label(header, "—", "value");
+    fuji_label(header, name, "heading");
+    metric->detail = fuji_label(header, "—", "detail");
+    metric->value = fuji_label(header, "—", "value");
     align_right(metric->value);
     metric->chart = gtk_drawing_area_new();
     gtk_style_context_add_class(gtk_widget_get_style_context(metric->chart), "sparkline");
@@ -132,19 +123,19 @@ static void card(GtkWidget *row, Metric *metric, enum chart_type type, const cha
     if (graph) {
         GtkWidget *axis = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
         gtk_container_add(GTK_CONTAINER(box), axis);
-        label(axis, "−60 s", "muted");
-        align_right(label(axis, "Now", "muted"));
+        fuji_label(axis, "−60 s", "muted");
+        align_right(fuji_label(axis, "Now", "muted"));
     }
 }
 
 static void rate_column(GtkWidget *row, Rate *rate, const char *title) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_add(GTK_CONTAINER(row), box);
-    label(box, title, "muted");
+    fuji_label(box, title, "muted");
     GtkWidget *reading = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_container_add(GTK_CONTAINER(box), reading);
-    rate->value = label(reading, "—", "rate");
-    rate->unit = label(reading, "", "unit");
+    rate->value = fuji_label(reading, "—", "rate");
+    rate->unit = fuji_label(reading, "", "unit");
     gtk_widget_set_valign(rate->unit, GTK_ALIGN_BASELINE);
     gtk_widget_set_valign(rate->value, GTK_ALIGN_BASELINE);
 }
@@ -343,10 +334,8 @@ static gboolean refresh(gpointer data G_GNUC_UNUSED) {
     return G_SOURCE_CONTINUE;
 }
 
-static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
-    if (event->keyval != GDK_KEY_Escape) return FALSE;
-    gtk_window_close(GTK_WINDOW(widget));
-    return TRUE;
+static void restyle(const FujiTheme *theme) {
+    fuji_style(window, theme);
 }
 
 static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
@@ -355,25 +344,14 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         return;
     }
     discover_devices();
-    window = gtk_application_window_new(app);
-    gtk_window_set_title(GTK_WINDOW(window), "Fuji performance");
-    gtk_window_set_decorated(GTK_WINDOW(window), FALSE);
+    window = fuji_window(app, "Fuji performance", "monitor.css");
+    fuji_watch_theme(G_OBJECT(window), restyle);
     gtk_window_set_default_size(GTK_WINDOW(window), 960, 504);
-    g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "monitor.css", NULL);
-    g_autofree char *sheet = contents(path);
-    if (!sheet) g_error("Missing stylesheet: %s", path);
-    g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", accent, sheet);
-    gtk_css_provider_load_from_data(css, rules, -1, NULL);
-    gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(window), GTK_STYLE_PROVIDER(css),
-                                              GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
-    GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 24);
-    gtk_widget_set_name(panel, "panel");
-    gtk_container_add(GTK_CONTAINER(window), panel);
+    GtkWidget *panel = fuji_panel(window, 24);
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_container_add(GTK_CONTAINER(panel), header);
-    gtk_widget_set_name(label(header, "Performance", "heading"), "title");
-    uptime = label(header, "", "muted");
+    gtk_widget_set_name(fuji_label(header, "Performance", "heading"), "title");
+    uptime = fuji_label(header, "", "muted");
     align_right(uptime);
     GtkWidget *graphs = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_box_set_homogeneous(GTK_BOX(graphs), TRUE);
@@ -395,16 +373,14 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     rate_column(rates, &upload, "↑ Upload");
     rate_column(rates, &reads, "↘ Read");
     rate_column(rates, &writes, "↗ Write");
-    g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
     refresh(NULL);
     gtk_widget_show_all(window);
     g_timeout_add(1000, refresh, NULL);
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) return 1;
+    if (argc != 1) return 1;
     g_set_prgname("fuji-monitor");
-    accent = argv[1];
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Monitor", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int status = g_application_run(G_APPLICATION(app), 1, argv);

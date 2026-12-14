@@ -1,0 +1,9 @@
+* {
+	all: unset;
+	font: 500 13px "FiraCode Nerd Font Propo", monospace;
+	color: #f0f0f0;
+}
+
+window { background-color: #0f0f0f; }
+#title { font-weight: bold; }
+.muted { color: #a59fa0; }

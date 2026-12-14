@@ -1,13 +1,11 @@
 /* The fuji script handles highlight changes and theme choices independently. */
-#include <gtk/gtk.h>
+#include "ui.h"
 #include <stdio.h>
 #include <sys/stat.h>
 
-/* Override the global Mountain widget rules only in the selector. */
-#define SHEET_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
-
 static GtkWidget *window, *current, *solid, *inlay;
-static const char *selection, *highlight;
+static GHashTable *buttons_by_id;
+static gboolean syncing;
 static char *art;
 
 static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
@@ -16,20 +14,27 @@ static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
 }
 
 static void change_highlight(GtkToggleButton *button, gpointer data G_GNUC_UNUSED) {
-    if (!gtk_toggle_button_get_active(button)) return;
+    if (syncing || !gtk_toggle_button_get_active(button)) return;
     GtkStyleContext *style = gtk_widget_get_style_context(window);
-    gtk_style_context_remove_class(style, highlight);
-    highlight = gtk_widget_get_name(GTK_WIDGET(button));
+    const char *highlight = gtk_widget_get_name(GTK_WIDGET(button));
+    gtk_style_context_remove_class(style, GTK_WIDGET(button) == solid ? "inlay" : "solid");
     gtk_style_context_add_class(style, highlight);
     g_print("highlight %s\n", highlight);
     fflush(stdout);
 }
 
+static void restyle(const FujiTheme *theme) {
+    fuji_style(window, theme);
+    current = g_hash_table_lookup(buttons_by_id, theme->id);
+    syncing = TRUE;
+    GtkWidget *active = g_str_equal(theme->highlight, "inlay") ? inlay : solid;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(active), TRUE);
+    syncing = FALSE;
+    gtk_widget_queue_draw(window);
+}
+
 static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
     switch (event->keyval) {
-        case GDK_KEY_Escape:
-            gtk_widget_destroy(widget);
-            return TRUE;
         case GDK_KEY_Return:
         case GDK_KEY_KP_Enter:
             return gtk_window_activate_focus(GTK_WINDOW(widget));
@@ -50,13 +55,6 @@ static gboolean key(GtkWidget *widget, GdkEventKey *event, gpointer data G_GNUC_
         case GDK_KEY_l: return gtk_widget_child_focus(widget, GTK_DIR_RIGHT);
         default: return FALSE;
     }
-}
-
-static GtkWidget *label(const char *text, const char *style) {
-    GtkWidget *w = gtk_label_new(text);
-    if (style)
-        gtk_style_context_add_class(gtk_widget_get_style_context(w), style);
-    return w;
 }
 
 static GtkWidget *row(GtkWidget *panel) {
@@ -140,13 +138,12 @@ static GtkWidget *highlights(void) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_name(box, "highlights");
     g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
-    gtk_style_context_add_provider(gtk_widget_get_style_context(box), GTK_STYLE_PROVIDER(css), SHEET_PRIORITY);
+    gtk_style_context_add_provider(gtk_widget_get_style_context(box), GTK_STYLE_PROVIDER(css), FUJI_STYLE_PRIORITY);
     g_signal_connect_object(window, "set-focus", G_CALLBACK(focus_color), css, 0);
     solid = gtk_radio_button_new_with_label(NULL, "Solid");
     inlay = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(solid), "Inlay");
     gtk_widget_set_name(solid, "solid");
     gtk_widget_set_name(inlay, "inlay");
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(inlay), g_str_equal(highlight, "inlay"));
     GtkWidget *buttons[] = { solid, inlay };
     for (unsigned i = 0; i < G_N_ELEMENTS(buttons); i++) {
         gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(buttons[i]), FALSE);
@@ -166,7 +163,7 @@ static void card(GtkWidget *row, const char *id, const char *color, const char *
     g_autoptr(GtkCssProvider) accent = gtk_css_provider_new();
     g_autofree char *rule = g_strdup_printf("button { color: #%s; }", color);
     gtk_css_provider_load_from_data(accent, rule, -1, NULL);
-    gtk_style_context_add_provider(style, GTK_STYLE_PROVIDER(accent), SHEET_PRIORITY);
+    gtk_style_context_add_provider(style, GTK_STYLE_PROVIDER(accent), FUJI_STYLE_PRIORITY);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(button), box);
     gtk_container_add(GTK_CONTAINER(box), preview(id));
@@ -177,8 +174,8 @@ static void card(GtkWidget *row, const char *id, const char *color, const char *
     gtk_widget_set_size_request(mark, 13, 16);
     g_signal_connect(mark, "draw", G_CALLBACK(swatch), button);
     gtk_container_add(GTK_CONTAINER(caption), mark);
-    gtk_container_add(GTK_CONTAINER(caption), label(title, NULL));
-    if (g_str_equal(selection, id)) current = button;
+    fuji_label(caption, title, NULL);
+    g_hash_table_insert(buttons_by_id, g_strdup(id), button);
     g_signal_connect(button, "realize", G_CALLBACK(pointer), NULL);
     g_signal_connect(button, "clicked", G_CALLBACK(choose), NULL);
     gtk_container_add(GTK_CONTAINER(row), button);
@@ -189,25 +186,15 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         gtk_widget_destroy(window);
         return;
     }
-    window = gtk_application_window_new(app);
-    gtk_style_context_add_class(gtk_widget_get_style_context(window), highlight);
-    GtkWindow *win = GTK_WINDOW(window);
-    gtk_window_set_title(win, "Fuji themes");
-    gtk_window_set_decorated(win, FALSE);
-    g_autoptr(GtkCssProvider) css = gtk_css_provider_new();
-    g_autofree char *path = g_build_filename(art, "selector.css", NULL);
-    gtk_css_provider_load_from_path(css, path, NULL);
-    gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(window), GTK_STYLE_PROVIDER(css), SHEET_PRIORITY);
-
-    GtkWidget *panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
-    gtk_widget_set_name(panel, "panel");
-    gtk_container_add(GTK_CONTAINER(window), panel);
+    window = fuji_window(app, "Fuji themes", "selector.css");
+    buttons_by_id = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GtkWidget *panel = fuji_panel(window, 10);
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    GtkWidget *title = label("Fuji themes", NULL);
+    GtkWidget *title = fuji_label(header, "Fuji themes", NULL);
     gtk_widget_set_name(title, "title");
-    gtk_container_add(GTK_CONTAINER(header), title);
     gtk_box_pack_end(GTK_BOX(header), highlights(), FALSE, FALSE, 0);
-    gtk_box_pack_end(GTK_BOX(header), label("Enter to apply   ·   Esc to close   ·   Tab to switch style", "hint"), FALSE, FALSE, 14);
+    GtkWidget *hint = fuji_label(NULL, "Enter to apply   ·   Esc to close   ·   Tab to switch style", "hint");
+    gtk_box_pack_end(GTK_BOX(header), hint, FALSE, FALSE, 14);
     gtk_container_add(GTK_CONTAINER(panel), header);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -230,20 +217,20 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         if (count++ % 6 == 0) strip = row(cards);
         card(strip, item[0], item[1], item[8]);
     }
+    fuji_watch_theme(G_OBJECT(window), restyle);
     g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
     gtk_widget_show_all(window);
     if (current) gtk_widget_grab_focus(current);
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) return 1;
+    if (argc != 1) return 1;
     g_set_prgname("fuji-themes");
-    selection = argv[1];
-    highlight = argv[2];
     art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Themes", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int status = g_application_run(G_APPLICATION(app), 1, argv);
+    g_clear_pointer(&buttons_by_id, g_hash_table_unref);
     g_free(art);
     return status;
 }

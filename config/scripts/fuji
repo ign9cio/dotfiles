@@ -89,6 +89,34 @@ save_choice() {
 	mv -f "$file.$$" "$file"
 }
 
+# Publish one complete revision for native clients, including the OSD palette.
+# Only write under theme.lock; a rename wakes open clients without polling.
+theme_is_current() {
+	snapshot="$theme $highlight $accent $ink $sky $horizon $light $scene"
+	[[ -s $cache/active.theme && $(<"$cache/active.theme") == "$snapshot" ]]
+}
+
+publish_theme() {
+	local snapshot file="$cache/active.theme"
+	theme_is_current && return 0
+	printf '%s\n' "$snapshot" > "$file.$BASHPID"
+	mv -f "$file.$BASHPID" "$file"
+}
+
+native_client() {
+	local snapshot
+	load_theme
+	if ! theme_is_current; then
+		(
+			flock 9
+			load_theme
+			publish_theme
+		) 9>"$cache/theme.lock"
+	fi
+	source "$art/client.sh"
+	fuji_client "$@"
+}
+
 apply_theme() {
 	flock 9
 	load_theme
@@ -109,6 +137,7 @@ apply_theme() {
 	mkdir -p "$state"
 	save_choice selection "$theme"
 	save_choice highlight "$highlight"
+	publish_theme
 	bar_style
 	hyprctl dispatch "function() require('modules/window-rules').apply_theme('$accent', '$highlight') end" >/dev/null
 	[[ $1 != highlight ]] || return 0
@@ -131,9 +160,7 @@ launch_apps() {
 
 menu() {
 	local event value
-	load_theme
-	source "$art/client.sh"
-	fuji_client selector "$theme" "$highlight" | while read -r event value; do
+	native_client selector | while read -r event value; do
 		case $event in
 			highlight) apply_theme highlight "$value" ;;
 			theme)
@@ -147,19 +174,11 @@ menu() {
 case ${1:-} in
 	build) source "$art/client.sh"; fuji_build all ;;
 	menu) menu ;;
-	monitor)
-		load_theme
-		source "$art/client.sh"
-		fuji_client monitor "$accent"
-		;;
+	monitor) native_client monitor ;;
 	select) apply_theme select "${2:?expected a theme}" "${3:-}" ;;
 	current) load_theme; printf '%s %s\n' "$theme" "$accent" ;;
 	drun) load_theme; launch_apps ;;
-	osd)
-		load_theme
-		source "$art/client.sh"
-		fuji_client osd "$2" "$3" "$scene" "$accent" "$4" "$highlight" "$ink" "$sky" "$horizon" "$light"
-		;;
+	osd) native_client osd "$2" "$3" "$4" ;;
 	waybar)
 		load_theme
 		bar_style

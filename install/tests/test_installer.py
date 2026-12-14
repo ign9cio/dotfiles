@@ -439,7 +439,8 @@ link_desktop_configs
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
-        for asset in ("Makefile", "client.sh", "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
+        for asset in ("Makefile", "client.sh", "lib/ui.c", "lib/base.css", "lib/theme.c",
+                      "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():
             key = theme.split()[0]

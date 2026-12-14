@@ -3,6 +3,7 @@
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
 #include <math.h>
+#include "theme.h"
 
 enum control { BRIGHTNESS, VOLUME, MIC };
 static struct scene {
@@ -467,29 +468,31 @@ static gboolean dismiss(gpointer app) {
     return G_SOURCE_REMOVE;
 }
 
+static void restyle(const FujiTheme *theme) {
+    g_strfreev(details);
+    details = g_strsplit(theme->scene, ",", -1);
+    accent = g_ascii_strtoull(theme->accent, NULL, 16);
+    inlay = g_str_equal(theme->highlight, "inlay");
+    palette = (struct scene){theme->ink, theme->sky, theme->horizon, theme->light};
+    gtk_widget_queue_draw(window);
+}
+
 static int show(GApplication *app, GApplicationCommandLine *command, gpointer data G_GNUC_UNUSED) {
     g_auto(GStrv) args = g_application_command_line_get_arguments(command, NULL);
-    if (g_strv_length(args) != 11)
+    if (g_strv_length(args) != 4)
         return 1;
-    g_strfreev(details);
-    details = g_strsplit(args[3], ",", -1);
-    accent = g_ascii_strtoull(args[4], NULL, 16);
-    inlay = g_str_equal(args[6], "inlay");
-    palette.ink = g_ascii_strtoull(args[7], NULL, 16);
-    palette.sky = g_ascii_strtoull(args[8], NULL, 16);
-    palette.horizon = g_ascii_strtoull(args[9], NULL, 16);
-    palette.light = g_ascii_strtoull(args[10], NULL, 16);
     enum control previous = mode;
     mode = g_str_equal(args[1], "brightness") ? BRIGHTNESS : g_str_equal(args[1], "mic") ? MIC : VOLUME;
     level = atoi(args[2]);
     /* Start a fresh animation in the direction of the key. Repeats continue
      * from the position already on screen, even if the direction reverses. */
     if (!window || previous != mode) {
-        double offset = g_str_equal(args[5], "down") ? .18 : -.18;
+        double offset = g_str_equal(args[3], "down") ? .18 : -.18;
         position = CLAMP(fraction() + offset, 0., 1.);
     }
     if (!window) {
         window = gtk_application_window_new(GTK_APPLICATION(app));
+        fuji_watch_theme(G_OBJECT(window), restyle);
         gtk_layer_init_for_window(GTK_WINDOW(window));
         gtk_layer_set_namespace(GTK_WINDOW(window), "fuji-osd");
         gtk_layer_set_layer(GTK_WINDOW(window), GTK_LAYER_SHELL_LAYER_OVERLAY);
