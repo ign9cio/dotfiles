@@ -1,0 +1,24 @@
+* { font-size: 14px; }
+.caption {
+	margin: 0 0 23px 15px;
+	padding-left: 12px;
+	border-left: 6px solid @accent;
+}
+#apps { min-width: 394px; padding: 0 13px 12px; }
+entry {
+	margin: 0 12px 8px;
+	min-height: 52px;
+	border-bottom: 1px solid #363636;
+	caret-color: @accent;
+}
+entry image { margin-right: 14px; color: @accent; }
+entry selection, button.selected { background: @accent; color: #0f0f0f; }
+button { padding: 0 18px; min-height: 41px; }
+button:hover { background: #222; }
+button box, button label { color: inherit; }
+window.inlay button.selected {
+	background: #262626;
+	color: @accent;
+	box-shadow: inset 3px 0 @accent;
+}
+.muted { margin: 16px; }

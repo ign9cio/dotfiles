@@ -6,6 +6,8 @@
 typedef struct {
     const char *id, *highlight, *accent, *scene;
     unsigned ink, sky, horizon, light;
+    unsigned crop;
+    const char *title;
 } FujiTheme;
 
 typedef void (*FujiThemeChanged)(const FujiTheme *theme);

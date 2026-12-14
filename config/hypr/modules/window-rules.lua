@@ -91,15 +91,9 @@ hl.window_rule({
 
 hl.window_rule({
     name = "fuji-windows",
-    match = { class = "^fuji-(themes|monitor)$" },
+    match = { class = "^fuji-(themes|monitor|launcher)$" },
     float = true,
     center = true,
-    dim_around = true,
-})
-
-hl.layer_rule({
-    name = "fuji-launcher",
-    match = { namespace = "^rofi$" },
     dim_around = true,
 })
 

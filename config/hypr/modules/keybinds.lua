@@ -21,7 +21,7 @@ hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
 -- Close the focused window without killing the application's process.
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-local launch_apps = hl.dsp.exec_cmd("~/.config/scripts/fuji drun")
+local launch_apps = hl.dsp.exec_cmd("gapplication action local.fuji.Launcher toggle || ~/.config/scripts/fuji launcher")
 hl.bind(control .. " + space", launch_apps)
 hl.bind(mainMod .. " + S", launch_apps)
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())

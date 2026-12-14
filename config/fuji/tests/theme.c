@@ -5,6 +5,8 @@ static int updates;
 static void check_theme(const FujiTheme *theme) {
     if (updates++ == 0) {
         g_assert_cmpstr(theme->id, ==, "cedar-mist");
+        g_assert_cmpstr(theme->title, ==, "Cedar mist");
+        g_assert_cmpuint(theme->crop, ==, 175);
         g_assert_cmpstr(theme->highlight, ==, "solid");
     } else {
         g_assert_cmpstr(theme->id, ==, "offshore");

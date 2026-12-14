@@ -92,7 +92,7 @@ The selector shows all themes in one alphabetical grid. **First light** is
 the default. Your choice stays on every workspace and display until you
 choose another theme.
 
-The wallpaper, Waybar miniature, active tab, clock, Codex icon and quota rail, Rofi
+The wallpaper, Waybar miniature, active tab, clock, Codex icon and quota rail, launcher
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
 follow the same theme. The Codex tooltip marker turns red at 25% weekly
 quota remaining or less.
@@ -106,15 +106,19 @@ a theme by ID or print the current ID and accent from a terminal:
 
 Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent
 on charcoal), or press `Tab` in the selector. This changes the focused card,
-Waybar's workspace and clock, Rofi's selected row, focused window borders,
+Waybar's workspace and clock, the launcher's selected row, focused window borders,
 and the frames of the brightness and audio overlays. The style applies right
 away and persists in `~/.local/state/fuji/highlight` across themes, even if
 you close the selector with `Esc` without changing the theme.
 
-The selector and Rofi both use `~/.config/fuji/views/<theme>.jpg`. Replace a
-wallpaper and both cards update the next time you open them. The selector
+Use `Super+S` or `Ctrl+Space` to toggle Fuji Launcher. Type an app name,
+abbreviation or keyword. Use arrows, Tab, Page Up/Down or scroll to navigate,
+Enter or click to launch, and Esc to cancel. The launcher watches for new apps.
+
+The selector and launcher both use `~/.config/fuji/views/<theme>.jpg`. After
+replacing a wallpaper restart `fuji-launcher` to reload its portrait. The selector
 caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../config/fuji/README.md)
-for the catalog format and Rofi crop settings.
+for the catalog format and launcher crop settings.
 
 Waybar uses the First light silhouette with each print's colors and sky.
 Snowfall, Winter, After hours, and Snow line have a crescent moon;
@@ -130,7 +134,7 @@ a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).
 The selector, monitor and level overlays build at login in `~/.cache/fuji/build/`
 and rebuild on demand after source changes.
-Run `~/.config/scripts/fuji build` to compile all three with GNU Make.
+Run `~/.config/scripts/fuji build` to compile all clients with GNU Make.
 Waybar watches `~/.cache/fuji/waybar.css` so theme changes apply in place.
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).

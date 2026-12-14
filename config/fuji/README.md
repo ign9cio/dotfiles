@@ -2,7 +2,7 @@
 
 ## Native clients
 
-`~/.config/scripts/fuji build` compiles the selector, monitor and OSD into
+`~/.config/scripts/fuji build` compiles the GTK clients into
 `$XDG_CACHE_HOME/fuji/build` (normally `~/.cache/fuji/build`). Launching a
 client also rebuilds it if its sources changed. From the repository, run
 `make -C config/fuji check` for a build and an isolated theme integration test.
@@ -35,7 +35,7 @@ this directory to `~/.config/fuji`, so edits here are picked up directly.
    | --- | --- | --- |
    | ID | `blue-hour` | Filename without `.jpg`, also used by `fuji select` |
    | Accent | `8a98ac` | Six hex digits without `#` |
-   | Rofi crop | `195` | Left edge of the launcher portrait, in pixels |
+   | Launcher crop | `195` | Left edge of the launcher portrait, in pixels |
    | Ink | `101625` | Darkest silhouettes and deep water |
    | Sky | `213961` | Top of the sky |
    | Horizon | `85b4d0` | Bottom of the sky |
@@ -44,11 +44,11 @@ this directory to `~/.config/fuji`, so edits here are picked up directly.
    | Title | `Blue hour` | Display name, including any spaces |
 
 3. Reopen the picker with `Super+Shift+T` and choose the card, or run
-   `~/.config/scripts/fuji select blue-hour`. Open Rofi with `Super+S` to
-   check the crop. Rofi scales the image to 332 px tall and shows a 201 px
+   `~/.config/scripts/fuji select blue-hour`. Open the launcher with `Super+S` to
+   check the crop. Fuji scales the image to 332 px tall and shows a 201 px
    wide slice. Start at `195` for a centered 16:9 image. Increase the offset
    to show more of the right side, or decrease it to show more of the left.
-   Reopen Rofi after each edit.
+   Run `~/.config/scripts/fuji refresh` after editing the crop.
 
 ## Volume, microphone and brightness overlays
 

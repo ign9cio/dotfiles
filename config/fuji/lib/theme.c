@@ -13,8 +13,8 @@ static void read_theme(ThemeWatch *watch) {
     g_strchomp(text);
     if (g_strcmp0(text, watch->last) == 0) return;
 
-    g_auto(GStrv) fields = g_strsplit(text, " ", -1);
-    if (g_strv_length(fields) != 8) return;
+    g_auto(GStrv) fields = g_strsplit(text, " ", 10);
+    if (g_strv_length(fields) != 10) return;
     unsigned colors[5];
     for (int i = 0; i < 5; i++) {
         const char *hex = fields[i + 2];
@@ -25,6 +25,7 @@ static void read_theme(ThemeWatch *watch) {
         .id = fields[0], .highlight = fields[1], .accent = fields[2],
         .ink = colors[1], .sky = colors[2], .horizon = colors[3],
         .light = colors[4], .scene = fields[7],
+        .crop = g_ascii_strtoull(fields[8], NULL, 10), .title = fields[9],
     };
     g_free(watch->last);
     watch->last = g_steal_pointer(&text);

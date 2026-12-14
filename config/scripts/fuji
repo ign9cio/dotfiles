@@ -92,7 +92,7 @@ save_choice() {
 # Publish one complete revision for native clients, including the OSD palette.
 # Only write under theme.lock; a rename wakes open clients without polling.
 theme_is_current() {
-	snapshot="$theme $highlight $accent $ink $sky $horizon $light $scene"
+	snapshot="$theme $highlight $accent $ink $sky $horizon $light $scene $crop $title"
 	[[ -s $cache/active.theme && $(<"$cache/active.theme") == "$snapshot" ]]
 }
 
@@ -146,18 +146,6 @@ apply_theme() {
 	hyprctl hyprpaper wallpaper ",$art/views/$theme.jpg,cover" >/dev/null
 } 9>"$cache/theme.lock"
 
-launch_apps() {
-	# Left edge of the 201px portrait after Rofi scales the wallpaper to 332px tall.
-	export FUJIWALL="url(\"$art/views/$theme.jpg\", height)"
-	export FUJISHIFT="0 0 0 -${crop}px" FUJIINSET="0 0 0 ${crop}px"
-	export FUJITITLE="\"$title\"" FUJIACCENT="#$accent"
-	if [[ $highlight == inlay ]]; then
-		export FUJISELECT="url(\"$config/rofi/inlay.svg\", both)"
-		export FUJISELECTTEXT="$FUJIACCENT" FUJIMATCH="bold #f0f0f0" FUJIBORDER="#393939"
-	fi
-	exec rofi -show drun
-}
-
 menu() {
 	local event value
 	native_client selector | while read -r event value; do
@@ -180,12 +168,12 @@ session() {
 			;;
 		status)
 			systemctl --user --no-pager list-units --all hyprland-session.target \
-				fuji-build.service hyprpaper.service dunst.service waybar.service
+				fuji-build.service fuji-launcher.service hyprpaper.service dunst.service waybar.service
 			;;
 		restart)
 			case ${2:-} in
-				waybar|dunst|hyprpaper|fuji-build) systemctl --user restart "$2.service" ;;
-				*) echo "usage: fuji session restart waybar|dunst|hyprpaper|fuji-build" >&2; return 1 ;;
+				waybar|dunst|hyprpaper|fuji-build|fuji-launcher) systemctl --user restart "$2.service" ;;
+				*) echo "usage: fuji session restart waybar|dunst|hyprpaper|fuji-build|fuji-launcher" >&2; return 1 ;;
 			esac
 			;;
 		*) echo "usage: fuji session [start|status|restart SERVICE]" >&2; return 1 ;;
@@ -199,7 +187,10 @@ case ${1:-} in
 	monitor) native_client monitor ;;
 	select) apply_theme select "${2:?expected a theme}" "${3:-}" ;;
 	current) load_theme; printf '%s %s\n' "$theme" "$accent" ;;
-	drun) load_theme; launch_apps ;;
+	launcher|drun)
+		if [[ ${2:-} == --serve ]]; then native_client launcher --serve; fi
+		gapplication action local.fuji.Launcher toggle 2>/dev/null || native_client launcher
+		;;
 	osd) native_client osd "$2" "$3" "$4" ;;
 	waybar)
 		load_theme
@@ -216,5 +207,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji session | build | menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji session | build | menu | monitor | select THEME [solid|inlay] | current | launcher | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

@@ -36,7 +36,7 @@ bash install/install --desktop
 bash install/install --core --desktop
 ```
 
-Includes Hyprland, Waybar, Kitty, Rofi, Dunst, graphical apps, fonts, and wallpapers.
+Includes Hyprland, Waybar, Kitty, Fuji Launcher, Dunst, graphical apps, fonts, and wallpapers.
 `--desktop` is independent of `--core`; it does not install core tools implicitly.
 
 **Fuji themes:** click the mountain at the top left of Waybar or press
@@ -81,7 +81,7 @@ skills directory. See [skill setup and usage](install/README.md#project-preview-
 ## Components
 
 - **Core:** Zsh, Starship, fzf, eza, Atuin, Neovim, Zellij, btop, Git tools, OpenCode, and Node/NPM tools.
-- **Desktop:** Hyprland, Waybar, Kitty, Rofi, Dunst, and shared desktop scripts.
+- **Desktop:** Hyprland, Waybar, Kitty, Fuji Launcher, Dunst, and shared desktop scripts.
 - **Services:** Docker, SSH agent, and an authenticated OpenCode V2 server behind Tailscale Serve.
 
 ## Color scheme

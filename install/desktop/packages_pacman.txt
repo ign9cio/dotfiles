@@ -10,7 +10,6 @@ pkgconf
 openai-codex
 jq
 xdg-utils
-rofi
 kitty
 dunst
 libnotify
