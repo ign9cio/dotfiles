@@ -103,4 +103,3 @@ No command widgets are configured.
 - `install/lib/` — shared installation helpers.
 - `install/desktop/` — desktop setup and package manifests.
 - `install/services/` — optional service modules with prepare and activation phases.
-- `wallpapers/` — copied to `~/wallpapers` only with `--desktop`.

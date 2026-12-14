@@ -12,10 +12,6 @@ prepare_desktop() {
     link_user_unit docker-notify.service
     create_symlink "$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"
 
-    if [[ -d "$DOTFILES_REPO/wallpapers" ]]; then
-        run_cmd mkdir -p "$HOME/wallpapers"
-        run_cmd cp -rn -- "$DOTFILES_REPO/wallpapers/." "$HOME/wallpapers/"
-    fi
     remove_unnecessary_desktop_packages
 }
 
