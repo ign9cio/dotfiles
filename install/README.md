@@ -60,8 +60,8 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - OpenCode is pinned to the tested V2 version in `core/packages_npm.txt`. Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- The desktop profile installs wlctl, Bluetui, and Wiremix for Waybar's network,
-  Bluetooth, and audio controls. It then removes any installed packages listed
+- The desktop profile installs the libraries for Fuji's native system controls.
+  It then removes any installed packages listed
   in `desktop/unnecessary_packages.txt`.
 - For Waybar's Codex indicator, run `codex login` once and sign in with ChatGPT.
   The top rail shows weekly quota left; the bottom rail shows time left until
@@ -141,6 +141,31 @@ Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using
 [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 
+## System controls
+
+Run `~/.config/scripts/fuji` with the command below, or use the shortcut.
+Repeat it to close the panel. `Esc` and `Super+Q` close the focused panel.
+Use Tab and Shift+Tab to navigate, Space to activate buttons, and arrows to
+adjust levels or move through the calendar.
+
+| Shortcut | Command | Controls |
+| --- | --- | --- |
+| `Super+A` | `audio` | Output, microphone, defaults, playback and recording levels and mute |
+| `Super+W` | `wifi` | Scan, join, disconnect and toggle Wi-Fi |
+| `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
+| `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
+| `Super+Shift+C` | `calendar` | Local clock, calendar, week numbers and Today |
+| `Super+Shift+M` | `media` | Previous, play/pause and next for each MPRIS player |
+| `Super+Shift+Q` | `session menu` | Confirm suspend, logout, restart or shutdown |
+
+Right-click audio or microphone in Waybar, or click Wi-Fi, Bluetooth, the
+battery, date or time. Right-clicking a radio still toggles it directly.
+Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
+Enterprise networks need a saved profile. Bluetooth discovery ends on close.
+
+`fuji-battery.service` watches UPower independently of Waybar. While discharging,
+25% and 10% trigger critical alerts. Full charge sends a normal notification.
+
 ## Notifications
 
 `Super+N` toggles the Fuji notification center. It keeps the latest 60
@@ -165,7 +190,7 @@ Restarting Hyprpaper restores the saved wallpaper.
 
 ```bash
 ~/.config/scripts/fuji session status
-~/.config/scripts/fuji session restart waybar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd
+~/.config/scripts/fuji session restart waybar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd, fuji-battery
 ```
 
 After pulling these changes on an older installation, rerun desktop

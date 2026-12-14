@@ -19,6 +19,12 @@ catalog, run `~/.config/scripts/fuji refresh` to apply it to open clients.
 `lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD uses just the theme library and its own layer surface.
 
+The [system panels](../../install/README.md#system-controls) share `lib/control.c`
+and `controls.css`. They subscribe to changes while open. `battery.c` runs
+without GTK and watches UPower's aggregate display device. `lib/events.c`
+defines the notification text, urgency and replacement tags for battery and
+radio changes. It sends standard desktop notifications to the session bus.
+
 ## Add a Fuji theme
 
 You need a JPEG and one line in [themes](themes). The desktop installer links

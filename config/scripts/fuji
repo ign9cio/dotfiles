@@ -169,16 +169,17 @@ session() {
 		status)
 			systemctl --user --no-pager list-units --all hyprland-session.target \
 				fuji-build.service fuji-launcher.service hyprpaper.service fuji-notifications.service \
-				fuji-osd.service waybar.service
+				fuji-osd.service fuji-battery.service waybar.service
 			;;
 		restart)
 			case ${2:-} in
-				waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd)
+				waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery)
 					systemctl --user restart "$2.service" ;;
-				*) echo "usage: fuji session restart waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd" >&2; return 1 ;;
+				*) echo "usage: fuji session restart waybar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery" >&2; return 1 ;;
 			esac
 			;;
-		*) echo "usage: fuji session [start|status|restart SERVICE]" >&2; return 1 ;;
+		menu) native_client session ;;
+		*) echo "usage: fuji session [start|status|restart SERVICE|menu]" >&2; return 1 ;;
 	esac
 }
 
@@ -188,7 +189,7 @@ case ${1:-} in
 	menu) menu ;;
 	notifications) native_client notifications ;;
 	center|dnd) exec gapplication action local.fuji.Notifications "$1" ;;
-	monitor) native_client monitor ;;
+	monitor|audio|wifi|bluetooth|power|calendar|media) native_client "$@" ;;
 	select) apply_theme select "${2:?expected a theme}" "${3:-}" ;;
 	current) load_theme; printf '%s %s\n' "$theme" "$accent" ;;
 	launcher|drun)
@@ -215,5 +216,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji session | build | menu | monitor | center | dnd | select THEME [solid|inlay] | current | launcher | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji session | build | menu | monitor | audio | wifi | bluetooth | power | calendar | media | center | dnd | select THEME [solid|inlay] | current | launcher | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

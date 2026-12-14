@@ -380,7 +380,9 @@ prepare_core
         commands = self.commands()
         removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol"]
         self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
-        self.assertLess(commands.index(["yay", "-S", "--needed", "--noconfirm", "wlctl-bin"]), commands.index(removal))
+        packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
+        self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl"} <= set(packages))
+        self.assertLess(commands.index(packages), commands.index(removal))
 
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
@@ -441,6 +443,8 @@ link_desktop_configs
         art = self.config / "fuji"
         for asset in ("Makefile", "client.sh", "lib/ui.c", "lib/base.css", "lib/theme.c",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
+                      "controls.css", "lib/control.c", "lib/events.c", "audio.c", "wifi.c", "bluetooth.c",
+                      "power.c", "battery.c", "media.c", "calendar.c", "session.c",
                       "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():

@@ -80,18 +80,9 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Waybar's terminal controls
-hl.window_rule({
-    name = "desktop-controls-float",
-    match = { class = "^(wlctl|bluetui|wiremix)$" },
-    float = true,
-    center = true,
-    size = "820 520",
-})
-
 hl.window_rule({
     name = "fuji-windows",
-    match = { class = "^fuji-(themes|monitor|launcher|notifications)$" },
+    match = { class = "^fuji-(themes|monitor|launcher|notifications|controls)$" },
     float = true,
     center = true,
     dim_around = true,

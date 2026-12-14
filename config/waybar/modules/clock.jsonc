@@ -1,13 +1,12 @@
 {
 	"clock#date": {
+		"on-click": "~/.config/scripts/fuji calendar",
 		"format": "{:%a %d %b}",
 		"tooltip-format": "<b>{0:%A, %d %B %Y}</b>\n<span foreground='#a0a0a0' size='small'>Week {0:%V} · Day {0:%j} of the year</span>"
 	},
 	"clock#time": {
 		"format": "<b>{:%H:%M}</b>",
-		"actions": {
-			"on-click": "mode"
-		},
+		"on-click": "~/.config/scripts/fuji calendar",
 
 		"calendar": {
 			"mode": "month",
@@ -19,6 +18,6 @@
 			}
 		},
 
-		"tooltip-format": "{0:%A} · <b>{0:%I:%M %p}</b>\n\n<span font_family='FiraCode Nerd Font Mono'>{calendar}</span>\n\n<span foreground='#a0a0a0' size='small'>Left click: month / year</span>"
+		"tooltip-format": "{0:%A} · <b>{0:%I:%M %p}</b>\n\n<span font_family='FiraCode Nerd Font Mono'>{calendar}</span>\n\n<span foreground='#a0a0a0' size='small'>Left click: calendar</span>"
 	}
 }

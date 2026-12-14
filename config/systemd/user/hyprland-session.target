@@ -3,5 +3,6 @@ Description=Hyprland session
 BindsTo=graphical-session.target
 Wants=graphical-session-pre.target hyprpaper.service fuji-build.service
 Wants=fuji-launcher.service fuji-notifications.service fuji-osd.service
+Wants=fuji-battery.service
 After=graphical-session-pre.target
 PropagatesStopTo=graphical-session.target

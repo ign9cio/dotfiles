@@ -3,7 +3,6 @@
 prepare_desktop() {
     log "Installing opt-in desktop packages and configuration."
     install_pacman_manifest "$INSTALL_DIR/desktop/packages_pacman.txt"
-    install_aur_manifest "$INSTALL_DIR/desktop/packages_yay.txt"
 
     link_desktop_configs
     link_user_unit waybar.service
@@ -12,6 +11,7 @@ prepare_desktop() {
     link_user_unit fuji-launcher.service
     link_user_unit fuji-notifications.service
     link_user_unit fuji-osd.service
+    link_user_unit fuji-battery.service
     create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.Notifications.service" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services/org.freedesktop.Notifications.service"
     link_user_unit hyprpaper.service.d/fuji.conf
