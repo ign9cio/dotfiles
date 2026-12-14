@@ -18,3 +18,8 @@ calendar { padding: 10px; background: #191919; }
 calendar.header, calendar.highlight { color: @accent; padding: 8px; }
 calendar:indeterminate { color: #737373; }
 scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
+#mixer combobox arrow { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); min-width: 14px; min-height: 14px; }
+#mixer scale indicator { min-height: 5px; min-width: 1px; background: @accent; }
+window.popup menu { background: #191919; border: 1px solid #444; }
+window.popup menuitem { padding: 7px 12px; }
+window.popup menuitem:hover { background: #373737; }

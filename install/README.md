@@ -150,13 +150,18 @@ adjust levels or move through the calendar.
 
 | Shortcut | Command | Controls |
 | --- | --- | --- |
-| `Super+A` | `audio` | Output, microphone, defaults, playback and recording levels and mute |
+| `Super+A` | `audio` | Device ports, defaults, app routing, volume, mute and card profiles |
 | `Super+W` | `wifi` | Scan, join, disconnect and toggle Wi-Fi |
 | `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
 | `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
 | `Super+Shift+C` | `calendar` | Local clock, calendar, week numbers and Today |
 | `Super+Shift+M` | `media` | Previous, play/pause and next for each MPRIS player |
 | `Super+Shift+Q` | `session menu` | Confirm suspend, logout, restart or shutdown |
+
+In Audio, **Use** selects a default device. **Play on** and **Record from**
+move an active stream independently. Select an output monitor under **Record
+from** to capture desktop audio. Sliders support amplification up to 153%.
+**Configuration** changes the hardware profile for each card.
 
 Right-click audio or microphone in Waybar, or click Wi-Fi, Bluetooth, the
 battery, date or time. Right-clicking a radio still toggles it directly.
