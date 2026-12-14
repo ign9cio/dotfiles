@@ -189,7 +189,8 @@ case ${1:-} in
 	menu) menu ;;
 	notifications) native_client notifications ;;
 	center|dnd) exec gapplication action local.fuji.Notifications "$1" ;;
-	monitor|audio|wifi|bluetooth|power|calendar|media) native_client "$@" ;;
+	wifi) native_client network "${@:2}" ;;
+	monitor|audio|network|bluetooth|power|calendar|media) native_client "$@" ;;
 	select) apply_theme select "${2:?expected a theme}" "${3:-}" ;;
 	current) load_theme; printf '%s %s\n' "$theme" "$accent" ;;
 	launcher|drun)
@@ -216,5 +217,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji session | build | menu | monitor | audio | wifi | bluetooth | power | calendar | media | center | dnd | select THEME [solid|inlay] | current | launcher | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji session | build | menu | monitor | audio | network | bluetooth | power | calendar | media | center | dnd | select THEME [solid|inlay] | current | launcher | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

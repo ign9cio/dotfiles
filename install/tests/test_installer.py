@@ -443,7 +443,7 @@ link_desktop_configs
         art = self.config / "fuji"
         for asset in ("Makefile", "client.sh", "lib/ui.c", "lib/base.css", "lib/theme.c",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
-                      "controls.css", "lib/control.c", "lib/events.c", "audio.c", "wifi.c", "bluetooth.c",
+                      "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",
                       "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
