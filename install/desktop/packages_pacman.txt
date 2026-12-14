@@ -5,6 +5,7 @@ gtk3
 gtk-layer-shell
 librsvg
 gcc
+make
 pkgconf
 openai-codex
 jq

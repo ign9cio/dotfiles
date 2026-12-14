@@ -145,6 +145,7 @@ menu() {
 }
 
 case ${1:-} in
+	build) source "$art/client.sh"; fuji_build all ;;
 	menu) menu ;;
 	monitor)
 		load_theme
@@ -174,5 +175,5 @@ case ${1:-} in
 		apply_theme refresh
 		;;
 	weather) weather; update_bar ;;
-	*) echo "usage: fuji menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
+	*) echo "usage: fuji build | menu | monitor | select THEME [solid|inlay] | current | drun | osd KIND LEVEL ACTION | refresh | weather | miniature | waybar" >&2; exit 1 ;;
 esac

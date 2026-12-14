@@ -128,8 +128,9 @@ Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
 a setting with `~/.config/scripts/level volume show`
 (or substitute `brightness` or `mic`).
-The selector and level overlays build on first use in `~/.cache/fuji/`.
-Waybar watches a small stylesheet there so theme changes apply in place.
+The selector, monitor and level overlays build on demand in `~/.cache/fuji/build/`.
+Run `~/.config/scripts/fuji build` to compile all three with GNU Make.
+Waybar watches `~/.cache/fuji/waybar.css` so theme changes apply in place.
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using
@@ -148,7 +149,6 @@ space. The bottom row shows network and disk rates across physical devices.
 The capacity bars show memory and root filesystem (`/`) usage. As with
 `df`, the disk percentage excludes reserved space.
 
-The monitor builds on first use using GTK 3.
 Run `~/.config/scripts/fuji monitor` to start it from a terminal.
 
 ## Docker
