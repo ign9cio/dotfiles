@@ -293,7 +293,7 @@ source "$INSTALL_DIR/desktop/install.sh"
         self.assertIn("Linking bundled OpenCode skills.", result.stdout)
         self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
         self.assertIn(".config/opencode/skills", result.stdout)
-        for unwanted in ("hyprland", "waybar", "dbeaver", "wl-clipboard", "docker", "systemctl"):
+        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker", "systemctl"):
             self.assertNotIn(unwanted, result.stdout)
         # The core skill's name includes tailscale; installing its Markdown is
         # not the same as preparing or activating the optional network service.

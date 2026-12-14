@@ -34,8 +34,8 @@ hl.window_rule({
     workspace = "2",
 })
 hl.window_rule({
-    name = "dbeaver-workspace",
-    match = { class = "^(DBeaver)$" },
+    name = "opencode-desktop-workspace",
+    match = { class = "^ai[.]opencode[.]desktop$" },
     workspace = "3",
 })
 hl.window_rule({
@@ -57,18 +57,6 @@ hl.window_rule({
     name = "youtube-workspace",
     match = { initial_title = "^(YouTube.*)$" },
     workspace = "5",
-})
-
--- DBeaver loading screen fix
-hl.window_rule({
-    name = "dbeaver-loading-workspace",
-    match = { title = "^(Dbeaver)$" },
-    workspace = "3",
-})
-hl.window_rule({
-    name = "dbeaver-loading-float",
-    match = { title = "^(Dbeaver)$" },
-    float = true,
 })
 
 -- Ignore maximize requests from apps. You'll probably like this.
