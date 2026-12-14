@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher
+CLIENTS := monitor selector osd launcher notifications
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -13,7 +13,7 @@ $(CLIENTS): %: $(OUT)/%
 $(OUT)/lib:
 	mkdir -p "$@"
 
-$(OUT)/osd.o $(OUT)/osd: private PACKAGES += gtk-layer-shell-0
+$(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/launcher.o: private PACKAGES += gio-unix-2.0
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"

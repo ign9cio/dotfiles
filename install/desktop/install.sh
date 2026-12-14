@@ -10,6 +10,9 @@ prepare_desktop() {
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service
+    link_user_unit fuji-notifications.service
+    create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.Notifications.service" \
+        "${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services/org.freedesktop.Notifications.service"
     link_user_unit hyprpaper.service.d/fuji.conf
     # Desktop notifications remain available, but are never auto-enabled.
     link_user_unit docker-notify.service
@@ -58,7 +61,7 @@ install_mountain_ports() {
 link_desktop_configs() {
     local config version profile legacy_content
     local legacy_menu="$CONFIG_DIR/menu"
-    for config in kitty hypr waybar dunst scripts fuji; do
+    for config in kitty hypr waybar scripts fuji; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
     done
     create_symlink "$DOTFILES_REPO/config/waybar/styles/fonts/FujiStatus.ttf" \

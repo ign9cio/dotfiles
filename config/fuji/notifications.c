@@ -1,0 +1,435 @@
+/* One session notification owner. Expired toasts remain readable in history,
+ * but no longer expose actions or send a second NotificationClosed signal. */
+#include "ui.h"
+#include <gtk-layer-shell.h>
+
+#define BUS "org.freedesktop.Notifications"
+#define PATH "/org/freedesktop/Notifications"
+#define HISTORY 60
+#define VISIBLE 5
+
+typedef struct {
+    guint id, timer;
+    int timeout, progress;
+    guint8 urgency;
+    gboolean live, transient, resident, suppressed;
+    char *app, *title, *body, *tag, *time;
+    GStrv actions;
+    GdkPixbuf *image;
+    GtkWidget *toast, *row;
+} Note;
+
+static GQueue history = G_QUEUE_INIT;
+static guint next_id, owner;
+static gboolean failed;
+static GDBusConnection *bus;
+static GtkWidget *center, *popup, *stack, *items, *empty, *quiet;
+static gboolean dnd, fullscreen;
+static char *dnd_file;
+
+static void render(void);
+
+static Note *lookup(guint id) {
+    for (GList *it = history.head; it; it = it->next) {
+        Note *n = it->data;
+        if (n->id == id) return n;
+    }
+    return NULL;
+}
+
+static void remove_widget(GtkWidget **widget) {
+    if (*widget) gtk_widget_destroy(*widget);
+    *widget = NULL;
+}
+
+static void free_note(Note *n) {
+    if (n->timer) g_source_remove(n->timer);
+    remove_widget(&n->toast);
+    remove_widget(&n->row);
+    g_clear_object(&n->image);
+    g_free(n->app);
+    g_free(n->title);
+    g_free(n->body);
+    g_free(n->tag);
+    g_free(n->time);
+    g_strfreev(n->actions);
+    g_free(n);
+}
+
+static void close_note(Note *n, guint reason, gboolean erase) {
+    if (n->live) {
+        g_dbus_connection_emit_signal(bus, NULL, PATH, BUS, "NotificationClosed",
+                                      g_variant_new("(uu)", n->id, reason), NULL);
+        n->live = FALSE;
+    }
+    if (erase || n->transient) {
+        g_queue_remove(&history, n);
+        free_note(n);
+    } else {
+        if (n->timer) g_source_remove(n->timer);
+        n->timer = 0;
+        remove_widget(&n->toast);
+        remove_widget(&n->row);
+    }
+}
+
+static gboolean expire(gpointer data) {
+    Note *n = data;
+    n->timer = 0;
+    close_note(n, 1, FALSE);
+    render();
+    return G_SOURCE_REMOVE;
+}
+
+static void action(Note *n, const char *key) {
+    if (!n->live) return;
+    g_dbus_connection_emit_signal(bus, NULL, PATH, BUS, "ActionInvoked",
+                                  g_variant_new("(us)", n->id, key), NULL);
+    if (!n->resident) close_note(n, 2, TRUE);
+    render();
+}
+
+static void button_clicked(GtkButton *button, gpointer data) {
+    Note *n = data;
+    const char *key = g_object_get_data(G_OBJECT(button), "action");
+    if (key) action(n, key);
+    else {
+        close_note(n, 2, TRUE);
+        render();
+    }
+}
+
+static gboolean click(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gpointer data) {
+    Note *n = data;
+    if (event->button == 3) {
+        for (GList *it = history.head, *next; it; it = next) {
+            next = it->next;
+            Note *other = it->data;
+            if (other->live) close_note(other, 2, FALSE);
+        }
+    } else if (event->button == 2 && n->live && n->actions[0]) {
+        action(n, n->actions[0]);
+        return TRUE;
+    } else if (event->button == 1) {
+        if (n->live) {
+            for (int i = 0; n->actions[i] && n->actions[i+1]; i += 2) {
+                if (g_str_equal(n->actions[i], "default")) {
+                    action(n, "default");
+                    return TRUE;
+                }
+            }
+        }
+        close_note(n, 2, FALSE);
+    } else return FALSE;
+    render();
+    return TRUE;
+}
+
+static GtkWidget *text(GtkWidget *box, const char *value, const char *style, int lines) {
+    GtkWidget *label = fuji_label(box, value, style);
+    gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
+    gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
+    gtk_label_set_lines(GTK_LABEL(label), lines);
+    gtk_widget_set_hexpand(label, TRUE);
+    return label;
+}
+
+static GtkWidget *card(Note *n, gboolean toast) {
+    GtkWidget *event = gtk_event_box_new();
+    gtk_event_box_set_visible_window(GTK_EVENT_BOX(event), FALSE);
+    gtk_widget_add_events(event, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK);
+    g_signal_connect(event, "button-release-event", G_CALLBACK(click), n);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_container_add(GTK_CONTAINER(event), box);
+    GtkStyleContext *style = gtk_widget_get_style_context(box);
+    gtk_style_context_add_class(style, "card");
+    if (n->urgency == 2) gtk_style_context_add_class(style, "critical");
+    if (n->image) {
+        GtkWidget *image = gtk_image_new_from_pixbuf(n->image);
+        gtk_widget_set_valign(image, GTK_ALIGN_START);
+        gtk_container_add(GTK_CONTAINER(box), image);
+    }
+    GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+    gtk_box_pack_start(GTK_BOX(box), content, TRUE, TRUE, 0);
+    GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_container_add(GTK_CONTAINER(content), header);
+    text(header, n->app, "source", 1);
+    fuji_label(header, n->time, "muted");
+    GtkWidget *close = gtk_button_new_with_label("×");
+    gtk_style_context_add_class(gtk_widget_get_style_context(close), "close");
+    gtk_widget_set_tooltip_text(close, "Dismiss");
+    g_signal_connect(close, "clicked", G_CALLBACK(button_clicked), n);
+    gtk_container_add(GTK_CONTAINER(header), close);
+    text(content, n->title, "summary", toast ? 2 : 3);
+    if (*n->body) text(content, n->body, "body", toast ? 3 : 12);
+    if (n->progress >= 0) {
+        GtkWidget *bar = gtk_progress_bar_new();
+        gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(bar), MIN(n->progress, 100) / 100.);
+        gtk_container_add(GTK_CONTAINER(content), bar);
+    }
+    if (n->live) {
+        GtkWidget *actions = NULL;
+        for (int i = 0; n->actions[i] && n->actions[i+1]; i += 2) {
+            if (g_str_equal(n->actions[i], "default")) continue;
+            if (!actions) {
+                actions = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+                gtk_container_add(GTK_CONTAINER(content), actions);
+            }
+            GtkWidget *button = gtk_button_new_with_label(n->actions[i+1]);
+            gtk_label_set_ellipsize(GTK_LABEL(gtk_bin_get_child(GTK_BIN(button))), PANGO_ELLIPSIZE_END);
+            g_object_set_data(G_OBJECT(button), "action", n->actions[i]);
+            g_signal_connect(button, "clicked", G_CALLBACK(button_clicked), n);
+            gtk_container_add(GTK_CONTAINER(actions), button);
+        }
+    }
+    gtk_widget_show_all(event);
+    return event;
+}
+
+static void render(void) {
+    gboolean open = gtk_widget_get_visible(center);
+    int visible = 0, index = 0;
+    for (GList *it = history.head; it; it = it->next) {
+        Note *n = it->data;
+        if (open && !n->row) {
+            n->row = card(n, FALSE);
+            gtk_container_add(GTK_CONTAINER(items), n->row);
+            gtk_box_reorder_child(GTK_BOX(items), n->row, index);
+        }
+        index++;
+        if (!n->live) continue;
+        if (open || (dnd && n->urgency < 2)) n->suppressed = TRUE;
+        gboolean defer = fullscreen && !n->urgency && !n->suppressed;
+        gboolean show = !defer && !n->suppressed && visible < VISIBLE;
+        if (show) {
+            if (!n->toast) {
+                n->toast = card(n, TRUE);
+                gtk_container_add(GTK_CONTAINER(stack), n->toast);
+                gtk_box_reorder_child(GTK_BOX(stack), n->toast, 0);
+            }
+            visible++;
+        } else remove_widget(&n->toast);
+        if (!n->timer && n->timeout && (show || n->suppressed))
+            n->timer = g_timeout_add(n->timeout, expire, n);
+    }
+    gtk_widget_set_visible(empty, !history.length);
+    gtk_widget_set_visible(popup, visible > 0);
+}
+
+static GdkPixbuf *image_for(const char *icon, GVariant *hints) {
+    const GVariantType *type = G_VARIANT_TYPE("(iiibiiay)");
+    g_autoptr(GVariant) raw = g_variant_lookup_value(hints, "image-data", type);
+    if (!raw) raw = g_variant_lookup_value(hints, "image_data", type);
+    if (raw) {
+        int width, height, stride, bits, channels;
+        gboolean alpha;
+        g_autoptr(GVariant) pixels = NULL;
+        g_variant_get(raw, "(iiibii@ay)", &width, &height, &stride, &alpha, &bits, &channels, &pixels);
+        gsize size;
+        const guint8 *data = g_variant_get_fixed_array(pixels, &size, 1);
+        if (width > 0 && height > 0 && width <= 8192 && height <= 8192 && bits == 8 &&
+            channels == (alpha ? 4 : 3) && stride >= width * channels &&
+            (guint64)stride * (height - 1) + width * channels <= size) {
+            g_autoptr(GdkPixbuf) pix = gdk_pixbuf_new_from_data(data, GDK_COLORSPACE_RGB, alpha,
+                                                               bits, width, height, stride, NULL, NULL);
+            double scale = 48. / MAX(width, height);
+            return gdk_pixbuf_scale_simple(pix, MAX(1, width * scale), MAX(1, height * scale), GDK_INTERP_BILINEAR);
+        }
+    }
+    const char *path = NULL;
+    if (!g_variant_lookup(hints, "image-path", "&s", &path) &&
+        !g_variant_lookup(hints, "image_path", "&s", &path)) path = icon;
+    g_autofree char *file = g_filename_from_uri(path, NULL, NULL);
+    if (file || g_path_is_absolute(path))
+        return gdk_pixbuf_new_from_file_at_scale(file ? file : path, 80, 64, TRUE, NULL);
+    return gtk_icon_theme_load_icon(gtk_icon_theme_get_default(), *path ? path : "dialog-information",
+                                    40, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+}
+
+static guint notify(GVariant *parameters) {
+    const char *app, *icon, *title, *body, *tag = NULL;
+    guint replace;
+    g_autoptr(GVariant) hints = NULL;
+    Note *n = g_new0(Note, 1);
+    g_variant_get(parameters, "(&su&s&s&s^as@a{sv}i)", &app, &replace, &icon, &title,
+                  &body, &n->actions, &hints, &n->timeout);
+    if (!g_variant_lookup(hints, "x-dunst-stack-tag", "&s", &tag))
+        g_variant_lookup(hints, "x-canonical-private-synchronous", "&s", &tag);
+    n->app = g_strdup(*app ? app : "Notification");
+    n->tag = g_strdup(tag);
+    n->title = g_utf8_substring(title, 0, MIN(g_utf8_strlen(title, -1), 512));
+    n->body = g_utf8_substring(body, 0, MIN(g_utf8_strlen(body, -1), 8192));
+    n->image = image_for(icon, hints);
+    n->urgency = 1;
+    n->progress = -1;
+    g_variant_lookup(hints, "urgency", "y", &n->urgency);
+    g_variant_lookup(hints, "value", "i", &n->progress);
+    g_variant_lookup(hints, "transient", "b", &n->transient);
+    g_variant_lookup(hints, "resident", "b", &n->resident);
+    if (n->timeout < 0) n->timeout = n->urgency ? 5000 : 2000;
+    g_autoptr(GDateTime) now = g_date_time_new_now_local();
+    n->time = g_date_time_format(now, "%H:%M");
+    n->live = TRUE;
+    Note *old = lookup(replace);
+    if (old && !old->live) old = NULL;
+    if (!old && tag && *tag) {
+        for (GList *it = history.head; it; it = it->next) {
+            Note *candidate = it->data;
+            if (g_strcmp0(candidate->tag, tag) == 0 && g_str_equal(candidate->app, n->app)) {
+                old = candidate;
+                break;
+            }
+        }
+    }
+    n->id = old && old->live ? old->id : ++next_id;
+    if (old) {
+        g_queue_remove(&history, old);
+        free_note(old);
+    }
+    g_queue_push_head(&history, n);
+    if (history.length > HISTORY) close_note(g_queue_peek_tail(&history), 4, TRUE);
+    render();
+    return n->id;
+}
+
+static void call(GDBusConnection *connection G_GNUC_UNUSED, const char *sender G_GNUC_UNUSED,
+                 const char *path G_GNUC_UNUSED, const char *interface G_GNUC_UNUSED,
+                 const char *method, GVariant *parameters, GDBusMethodInvocation *invocation,
+                 gpointer data G_GNUC_UNUSED) {
+    GVariant *reply = NULL;
+    if (g_str_equal(method, "Notify")) {
+        reply = g_variant_new("(u)", notify(parameters));
+    } else if (g_str_equal(method, "CloseNotification")) {
+        guint id;
+        g_variant_get(parameters, "(u)", &id);
+        Note *n = lookup(id);
+        if (n && n->live) close_note(n, 3, TRUE);
+        render();
+    } else if (g_str_equal(method, "GetServerInformation")) {
+        reply = g_variant_new("(ssss)", "Fuji", "Fuji", "1.0", "1.2");
+    } else if (g_str_equal(method, "GetCapabilities")) {
+        const char *caps[] = {"body", "actions", "icon-static", NULL};
+        reply = g_variant_new("(^as)", caps);
+    }
+    g_dbus_method_invocation_return_value(invocation, reply);
+}
+
+static void clear(GtkButton *button G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
+    while (history.length) close_note(g_queue_peek_head(&history), 2, TRUE);
+    render();
+}
+
+static void toggle_dnd(GtkToggleButton *button, gpointer data G_GNUC_UNUSED) {
+    dnd = gtk_toggle_button_get_active(button);
+    g_file_set_contents(dnd_file, dnd ? "on" : "off", -1, NULL);
+    render();
+}
+
+static void quiet_action(GSimpleAction *action G_GNUC_UNUSED, GVariant *args G_GNUC_UNUSED,
+                         gpointer data G_GNUC_UNUSED) {
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(quiet), !dnd);
+}
+
+static void toggle_center(GSimpleAction *action G_GNUC_UNUSED, GVariant *args G_GNUC_UNUSED,
+                          gpointer data G_GNUC_UNUSED) {
+    if (gtk_widget_get_visible(center)) gtk_widget_hide(center);
+    else gtk_window_present(GTK_WINDOW(center));
+    render();
+}
+
+static void set_fullscreen(GSimpleAction *action G_GNUC_UNUSED, GVariant *args, gpointer data G_GNUC_UNUSED) {
+    fullscreen = g_variant_get_boolean(args);
+    render();
+}
+
+static void restyle(const FujiTheme *theme) {
+    fuji_style(center, theme);
+}
+
+static void build_ui(GtkApplication *app) {
+    center = fuji_window(app, "Fuji notifications", "notifications.css");
+    gtk_window_set_default_size(GTK_WINDOW(center), 520, 550);
+    g_signal_connect(center, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
+    GtkWidget *panel = fuji_panel(center, 18);
+    gtk_widget_set_name(panel, "center");
+    GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_container_add(GTK_CONTAINER(panel), header);
+    GtkWidget *title = fuji_label(header, "Notifications", NULL);
+    gtk_widget_set_name(title, "title");
+    gtk_widget_set_hexpand(title, TRUE);
+    quiet = gtk_toggle_button_new_with_label("Do not disturb");
+    g_autofree char *dir = g_build_filename(g_get_user_state_dir(), "fuji", NULL);
+    g_mkdir_with_parents(dir, 0700);
+    dnd_file = g_build_filename(dir, "dnd", NULL);
+    g_autofree char *saved = NULL;
+    dnd = g_file_get_contents(dnd_file, &saved, NULL, NULL) && g_str_equal(saved, "on");
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(quiet), dnd);
+    g_signal_connect(quiet, "toggled", G_CALLBACK(toggle_dnd), NULL);
+    gtk_container_add(GTK_CONTAINER(header), quiet);
+    GtkWidget *clear_all = gtk_button_new_with_label("Clear all");
+    g_signal_connect(clear_all, "clicked", G_CALLBACK(clear), NULL);
+    gtk_container_add(GTK_CONTAINER(header), clear_all);
+    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(panel), scroll, TRUE, TRUE, 0);
+    items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 9);
+    gtk_container_add(GTK_CONTAINER(scroll), items);
+    empty = fuji_label(items, "No notifications", "empty");
+    gtk_label_set_xalign(GTK_LABEL(empty), .5);
+    gtk_widget_show_all(panel);
+    fuji_watch_theme(G_OBJECT(center), restyle);
+
+    popup = gtk_application_window_new(app);
+    gtk_widget_set_name(popup, "toasts");
+    GtkWindow *win = GTK_WINDOW(popup);
+    gtk_layer_init_for_window(win);
+    gtk_layer_set_namespace(win, "fuji-notifications");
+    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_OVERLAY);
+    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+    gtk_layer_set_margin(win, GTK_LAYER_SHELL_EDGE_RIGHT, 15);
+    gtk_layer_set_margin(win, GTK_LAYER_SHELL_EDGE_BOTTOM, 15);
+    gtk_window_set_resizable(win, FALSE);
+    stack = gtk_box_new(GTK_ORIENTATION_VERTICAL, 9);
+    gtk_widget_set_size_request(stack, 370, -1);
+    gtk_container_add(GTK_CONTAINER(popup), stack);
+    gtk_widget_show(stack);
+}
+
+static void name_lost(GDBusConnection *connection G_GNUC_UNUSED, const char *name, gpointer data) {
+    failed = TRUE;
+    g_warning("Cannot own %s; another notification server may be running", name);
+    g_application_quit(data);
+}
+
+static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
+    build_ui(app);
+    bus = g_application_get_dbus_connection(G_APPLICATION(app));
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "notifications.xml", NULL);
+    g_autofree char *xml = NULL;
+    if (!g_file_get_contents(path, &xml, NULL, NULL)) g_error("Cannot read %s", path);
+    g_autoptr(GDBusNodeInfo) node = g_dbus_node_info_new_for_xml(xml, NULL);
+    static const GDBusInterfaceVTable vtable = {.method_call = call};
+    if (!node || !g_dbus_connection_register_object(bus, PATH, node->interfaces[0], &vtable, NULL, NULL, NULL))
+        g_error("Cannot register notification interface");
+    owner = g_bus_own_name_on_connection(bus, BUS, G_BUS_NAME_OWNER_FLAGS_DO_NOT_QUEUE,
+                                          NULL, name_lost, app, NULL);
+}
+
+int main(int argc, char **argv) {
+    g_set_prgname("fuji-notifications");
+    g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Notifications", G_APPLICATION_IS_SERVICE);
+    const GActionEntry actions[] = {
+        {.name = "center", .activate = toggle_center},
+        {.name = "dnd", .activate = quiet_action},
+        {.name = "fullscreen", .activate = set_fullscreen, .parameter_type = "b"},
+    };
+    g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), NULL);
+    g_signal_connect(app, "startup", G_CALLBACK(startup), NULL);
+    int status = g_application_run(G_APPLICATION(app), argc, argv);
+    if (owner) g_bus_unown_name(owner);
+    g_free(dnd_file);
+    return failed ? 1 : status;
+}

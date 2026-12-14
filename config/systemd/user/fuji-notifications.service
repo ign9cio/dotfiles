@@ -1,0 +1,12 @@
+[Unit]
+Description=Fuji notifications and history
+PartOf=graphical-session.target
+After=graphical-session.target
+Conflicts=dunst.service
+
+[Service]
+Type=dbus
+BusName=local.fuji.Notifications
+ExecStart=%h/.config/scripts/fuji notifications
+Restart=on-failure
+RestartSec=2

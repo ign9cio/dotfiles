@@ -1,7 +1,7 @@
 [Unit]
 Description=Hyprland session
 BindsTo=graphical-session.target
-Wants=graphical-session-pre.target hyprpaper.service dunst.service fuji-build.service
-Wants=fuji-launcher.service
+Wants=graphical-session-pre.target hyprpaper.service fuji-build.service
+Wants=fuji-launcher.service fuji-notifications.service
 After=graphical-session-pre.target
 PropagatesStopTo=graphical-session.target

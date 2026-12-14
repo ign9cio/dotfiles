@@ -440,6 +440,7 @@ link_desktop_configs
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
         for asset in ("Makefile", "client.sh", "lib/ui.c", "lib/base.css", "lib/theme.c",
+                      "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
                       "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():

@@ -91,7 +91,7 @@ hl.window_rule({
 
 hl.window_rule({
     name = "fuji-windows",
-    match = { class = "^fuji-(themes|monitor|launcher)$" },
+    match = { class = "^fuji-(themes|monitor|launcher|notifications)$" },
     float = true,
     center = true,
     dim_around = true,

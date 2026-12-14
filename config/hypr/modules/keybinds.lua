@@ -36,6 +36,7 @@ hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot windo
 hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji menu"))
 
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/fuji monitor"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("gapplication action local.fuji.Notifications center"))
 
 -- ES-DE in a scratchpad
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))

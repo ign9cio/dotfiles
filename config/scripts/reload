@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
-# Reload Hyprland, Waybar and Dunst
+# Keep notification history while Hyprland refreshes the theme.
 
 hyprctl reload
 systemctl --user restart waybar.service
-dunstctl reload
-notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland, Waybar and Dunst"
+notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland, Waybar and Fuji"
