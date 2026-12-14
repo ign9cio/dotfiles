@@ -4,7 +4,7 @@
 enum { NEARBY, SAVED, INTERFACES, PAGES };
 enum { ETHERNET, WIFI };
 typedef struct {
-    GtkWidget *name, *address, *gateway, *quality, *badge, *manage, *action;
+    GtkWidget *name, *address, *gateway, *quality, *badge, *manage, *action, *body, *offline;
     NMDevice *device;
 } Card;
 
@@ -406,12 +406,19 @@ static void build_card(GtkWidget *parent, int type) {
         toggle = button(header, "On", G_CALLBACK(radio), NULL);
         gtk_widget_set_tooltip_text(toggle, "Toggle Wi-Fi");
     }
-    card->name = caption(box, "");
+    card->body = gtk_stack_new();
+    gtk_container_add(GTK_CONTAINER(box), card->body);
+    GtkWidget *details = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    gtk_stack_add_named(GTK_STACK(card->body), details, "details");
+    GtkWidget *empty = empty_state(type == WIFI ? "network-wireless-disabled-symbolic" :
+                                   "network-wired-disconnected-symbolic", "", 28, &card->offline);
+    gtk_stack_add_named(GTK_STACK(card->body), empty, "offline");
+    card->name = caption(details, "");
     style(card->name, "net-name");
-    GtkWidget *ip = row(box);
+    GtkWidget *ip = row(details);
     card->address = address_button(ip, "IP");
     card->quality = fuji_label(ip, "", "muted");
-    card->gateway = address_button(row(box), "Gateway");
+    card->gateway = address_button(row(details), "Gateway");
     GtkWidget *actions = row(box);
     card->manage = button(actions, "Manage  ", G_CALLBACK(card_manage), card);
     style(card->manage, "net-link");
@@ -424,6 +431,8 @@ static void update_card(int type) {
     NMDevice *device = card->device;
     NMActiveConnection *active = device ? nm_device_get_active_connection(device) : NULL;
     gboolean online = device && nm_device_get_state(device) == NM_DEVICE_STATE_ACTIVATED;
+    gboolean enabled = type != WIFI || radio_on();
+    if (!enabled) active = NULL;
     const char *title = online && active ? nm_active_connection_get_id(active) : device_state(device);
     g_autofree char *name = NULL, *quality = NULL;
     gboolean ready = device && nm_device_get_managed(device) &&
@@ -431,7 +440,6 @@ static void update_card(int type) {
     gboolean primary = active && (nm_active_connection_get_default(active) || nm_active_connection_get_default6(active));
     gtk_label_set_text(GTK_LABEL(card->badge), primary ? "DEFAULT" : "");
     if (type == WIFI) {
-        gboolean enabled = radio_on();
         gtk_button_set_label(GTK_BUTTON(toggle), enabled ? "On" : "Off");
         gtk_widget_set_sensitive(toggle, device && nm_client_wireless_hardware_get_enabled(client));
         GtkStyleContext *css = gtk_widget_get_style_context(toggle);
@@ -452,7 +460,9 @@ static void update_card(int type) {
                                                 g_strdup_printf("%u Mbps", speed);
         }
     }
-    label(card->name, title);
+    gboolean show_details = online && enabled;
+    gtk_stack_set_visible_child_name(GTK_STACK(card->body), show_details ? "details" : "offline");
+    label(show_details ? card->name : card->offline, title);
     gtk_label_set_text(GTK_LABEL(card->quality), quality ? quality : "");
     NMIPConfig *ip = ip_config(device);
     set_address(card->address, address(ip));
@@ -489,7 +499,8 @@ static gint strongest(gconstpointer a, gconstpointer b) {
 
 static void nearby(void) {
     if (!wifi() || !radio_on()) {
-        fuji_label(list, wifi() ? "Turn on Wi-Fi to find networks." : "No Wi-Fi adapter.", "muted");
+        gtk_container_add(GTK_CONTAINER(list), empty_state("network-wireless-disabled-symbolic",
+                          wifi() ? "Wi-Fi is off" : "No Wi-Fi adapter found", 52, NULL));
         return;
     }
     NMAccessPoint *current = nm_device_wifi_get_active_access_point(wifi());
@@ -835,6 +846,11 @@ static void build(GtkWidget *panel) {
         "notify::wireless-hardware-enabled", "notify::nm-running"};
     for (guint i = 0; i < G_N_ELEMENTS(signals); i++) watch(G_OBJECT(client), signals[i]);
     gtk_widget_show_all(panel);
+    /* Keep the Interfaces-only rows out of the initial Nearby allocation. */
+    gtk_widget_set_no_show_all(columns, TRUE);
+    gtk_widget_set_no_show_all(extras, TRUE);
+    gtk_widget_hide(columns);
+    gtk_widget_hide(extras);
     show_page(NEARBY);
 }
 
