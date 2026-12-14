@@ -1,7 +1,7 @@
 #include "control.h"
 #include <NetworkManager.h>
 
-enum { NEARBY, SAVED, VPN, INTERFACES, PAGES };
+enum { NEARBY, SAVED, INTERFACES, PAGES };
 enum { ETHERNET, WIFI };
 typedef struct {
     GtkWidget *name, *address, *gateway, *quality, *badge, *manage, *action;
@@ -49,11 +49,6 @@ static NMDeviceWifi *wifi(void) {
 
 static gboolean radio_on(void) {
     return nm_client_wireless_get_enabled(client) && nm_client_wireless_hardware_get_enabled(client);
-}
-
-static gboolean vpn_profile(NMConnection *profile) {
-    return nm_connection_is_type(profile, NM_SETTING_VPN_SETTING_NAME) ||
-           nm_connection_is_type(profile, NM_SETTING_WIREGUARD_SETTING_NAME);
 }
 
 static gboolean saved_profile(NMConnection *profile) {
@@ -529,34 +524,27 @@ static void nearby(void) {
 
 static void profiles(void) {
     const GPtrArray *connections = nm_client_get_connections(client);
-    guint saved = 0, vpns = 0;
+    guint saved = 0;
     for (guint i = 0; i < connections->len; i++) {
         NMConnection *profile = connections->pdata[i];
-        gboolean vpn = vpn_profile(profile);
-        if (vpn) vpns++;
-        else if (saved_profile(profile)) saved++;
-        else continue;
-        if (page != (vpn ? VPN : SAVED)) continue;
+        if (!saved_profile(profile)) continue;
+        saved++;
+        if (page != SAVED) continue;
         GtkWidget *line = item();
         gboolean wireless = nm_connection_is_type(profile, NM_SETTING_WIRELESS_SETTING_NAME);
-        fuji_label(line, vpn ? "󰌆" : wireless ? "󰖩" : "󰈀", "glyph");
+        fuji_label(line, wireless ? "󰖩" : "󰈀", "glyph");
         GtkWidget *name = caption(line, nm_connection_get_id(profile));
         gtk_widget_set_tooltip_text(name, nm_connection_get_id(profile));
         NMActiveConnection *active = active_profile(profile);
-        const char *kind = wireless ? "Wi-Fi" : "Ethernet";
-        if (vpn) kind = nm_connection_is_type(profile, NM_SETTING_WIREGUARD_SETTING_NAME) ? "WireGuard" : "VPN";
-        fuji_label(line, kind, "muted");
+        fuji_label(line, wireless ? "Wi-Fi" : "Ethernet", "muted");
         if (active) fuji_label(line, nm_active_connection_get_state(active) == NM_ACTIVE_CONNECTION_STATE_ACTIVATED ?
                               "Connected" : "Connecting…", "net-badge");
-        if (!vpn) action(line, "Manage", G_CALLBACK(manage), G_OBJECT(profile));
+        action(line, "Manage", G_CALLBACK(manage), G_OBJECT(profile));
         action(line, active ? "Disconnect" : "Connect", G_CALLBACK(activate_profile), G_OBJECT(profile));
     }
     g_autofree char *saved_label = g_strdup_printf("Saved  %u", saved);
-    g_autofree char *vpn_label = g_strdup_printf("VPN  %u", vpns);
     gtk_button_set_label(GTK_BUTTON(tabs[SAVED]), saved_label);
-    gtk_button_set_label(GTK_BUTTON(tabs[VPN]), vpn_label);
     if (page == SAVED && !saved) fuji_label(list, "No saved connections.", "muted");
-    if (page == VPN && !vpns) fuji_label(list, "No VPN or WireGuard profiles in NetworkManager.", "muted");
 }
 
 static void interfaces(void) {
@@ -705,7 +693,7 @@ static void tab_clicked(GtkButton *b G_GNUC_UNUSED, gpointer data) {
 static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
     if (editor || (event->state & gtk_accelerator_get_default_mod_mask())) return FALSE;
     guint key = event->keyval;
-    if (key >= GDK_KEY_1 && key <= GDK_KEY_4) {
+    if (key >= GDK_KEY_1 && key < GDK_KEY_1 + PAGES) {
         show_page(key - GDK_KEY_1);
         return TRUE;
     }
@@ -743,7 +731,7 @@ static void build(GtkWidget *panel) {
 
     GtkWidget *bar = row(panel);
     style(bar, "mixer-tabs");
-    const char *names[] = {"Nearby", "Saved", "VPN", "Interfaces"};
+    const char *names[] = {"Nearby", "Saved", "Interfaces"};
     for (int i = 0; i < PAGES; i++)
         tabs[i] = button(bar, names[i], G_CALLBACK(tab_clicked), GINT_TO_POINTER(i));
     caption(bar, "");
@@ -765,7 +753,7 @@ static void build(GtkWidget *panel) {
     style(hidden, "net-link");
     GtkWidget *footer = row(panel);
     style(footer, "net-footer");
-    gtk_widget_set_hexpand(fuji_label(footer, "1–4  Sections     ↑ ↓  Navigate     Enter  Select", "muted"), TRUE);
+    gtk_widget_set_hexpand(fuji_label(footer, "1–3  Sections     ↑ ↓  Navigate     Enter  Select", "muted"), TRUE);
     fuji_label(footer, "Esc  Close", "muted");
     g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
     const char *signals[] = {"notify::devices", "notify::connections", "notify::active-connections",

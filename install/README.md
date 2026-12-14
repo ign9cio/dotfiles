@@ -151,7 +151,7 @@ adjust levels or move through the calendar.
 | Shortcut | Command | Controls |
 | --- | --- | --- |
 | `Super+A` | `audio` | Device ports, defaults, app routing, volume, mute and card profiles |
-| `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles, VPN and interfaces |
+| `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles and interfaces |
 | `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
 | `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
 | `Super+Shift+C` | `calendar` | Local clock, calendar, week numbers and Today |
@@ -170,10 +170,9 @@ using that device. **Profiles** selects a hardware configuration per card.
 Volume sliders support amplification up to 153%.
 
 In Network, click the **IP** or **Gateway** value on either card to copy it.
-Use `1`–`4` for **Nearby**, **Saved**, **VPN** and **Interfaces**. Nearby
+Use `1`–`3` for **Nearby**, **Saved** and **Interfaces**. Nearby
 includes hidden network setup. **Manage** lets you change auto-connect,
-priority and personal Wi-Fi passwords, or forget a profile. VPN controls
-existing NetworkManager VPN and WireGuard profiles. Interfaces also lists
+priority and personal Wi-Fi passwords, or forget a profile. Interfaces also lists
 externally managed tunnels and bridges. `fuji wifi` remains an alias.
 
 Right-click audio or microphone in Waybar, or click Network, Bluetooth, the
