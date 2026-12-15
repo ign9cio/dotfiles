@@ -10,7 +10,6 @@ static GHashTable *requests;
 static GDBusNodeInfo *request_xml;
 static GtkCssProvider *css;
 static GVariant *accent;
-static const char *highlight;
 static char *broker;
 
 const char *option(Request *r, const char *key, const char *fallback) {
@@ -23,15 +22,7 @@ gboolean flag(Request *r, const char *key, gboolean fallback) {
     return g_variant_lookup(r->options, key, "b", &value) ? value : fallback;
 }
 
-static void style(GtkWidget *window) {
-    GtkStyleContext *ctx = gtk_widget_get_style_context(window);
-    gtk_style_context_remove_class(ctx, "solid");
-    gtk_style_context_remove_class(ctx, "inlay");
-    gtk_style_context_add_class(ctx, highlight);
-}
-
 static void theme(const FujiTheme *t) {
-    highlight = g_intern_string(t->highlight);
     guint rgb = g_ascii_strtoull(t->accent, NULL, 16);
     GVariant *color = g_variant_ref_sink(g_variant_new("(ddd)", (rgb >> 16)/255.,
         ((rgb >> 8) & 255)/255., (rgb & 255)/255.));
@@ -45,14 +36,6 @@ static void theme(const FujiTheme *t) {
     if (!g_file_get_contents(path, &sheet, NULL, NULL)) return;
     g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", t->accent, sheet);
     gtk_css_provider_load_from_data(css, rules, -1, NULL);
-    GHashTableIter iter;
-    gpointer data;
-    g_hash_table_iter_init(&iter, requests);
-    while (g_hash_table_iter_next(&iter, NULL, &data)) {
-        Request *r = data;
-        if (r->window) style(r->window);
-        if (r->confirm) style(r->confirm);
-    }
 }
 
 /* The broker merges these keys with GTK's contrast and toolkit settings. */
@@ -198,7 +181,7 @@ static void dispatch(GDBusConnection *conn G_GNUC_UNUSED, const char *sender, co
     GtkWindow *window = GTK_WINDOW(r->window);
     gtk_window_set_modal(window, flag(r, "modal", TRUE));
     gtk_window_set_decorated(window, FALSE);
-    style(r->window);
+    fuji_keyboard_focus(r->window);
     g_signal_connect(window, "response", G_CALLBACK(response), r);
     g_signal_connect(window, "key-press-event", G_CALLBACK(keypress), NULL);
     gtk_widget_realize(r->window);

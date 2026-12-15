@@ -5,7 +5,7 @@ dialog filechooser box, dialog filechooser stack { background-color: transparent
 dialog filechooser .path-bar button:checked { color: mix(@accent, white, .3); background: #302729; }
 dialog placessidebar row { padding: 1px 4px; }
 dialog placessidebar image, dialog filechooser .path-bar image { color: mix(@accent, white, .3); }
-dialog .dialog-action-area button:focus { outline: 1px solid @accent; outline-offset: 2px; }
+dialog.keyboard .dialog-action-area button:focus { outline: 1px solid @accent; outline-offset: 2px; }
 dialog .heading { font-size: 19px; font-weight: bold; padding-left: 12px; border-left: 4px solid @accent; }
 dialog .strong { font-size: 14px; font-weight: bold; }
 dialog .muted { font-size: 12px; color: #ada6a7; }
@@ -14,7 +14,7 @@ dialog button, dialog entry { background: #252525; border: none; padding: 7px 12
 dialog button:hover { background: #333; }
 dialog button label { font-size: 12px; color: inherit; }
 #file-type button { padding: 5px 10px; }
-dialog button:focus, dialog entry:focus { box-shadow: inset 0 -2px @accent; }
+dialog.keyboard button:focus, dialog.keyboard entry:focus { box-shadow: inset 0 -2px @accent; }
 dialog button:disabled { color: #777; }
 dialog list { background: #101010; }
 dialog .dialog-action-area { border-top: 1px solid #303030; padding: 15px 20px; }
@@ -27,9 +27,6 @@ dialog row:selected, dialog treeview.view:selected, dialog button.primary:not(:d
     background: @accent; color: #101010; box-shadow: none;
 }
 dialog row:selected label { color: inherit; }
-dialog.inlay row:selected, dialog.inlay treeview.view:selected, dialog.inlay button.primary:not(:disabled) {
-    background: #252525; color: mix(@accent, white, .3); box-shadow: inset 3px 0 @accent;
-}
 dialog sidebar, dialog placessidebar list { background: #191919; }
 dialog placessidebar row:selected { background: #302729; color: mix(@accent, white, .3); box-shadow: inset 3px 0 @accent; }
 dialog notebook > header tab:checked { box-shadow: inset 0 -3px @accent; }
@@ -42,7 +39,4 @@ dialog notebook > header tab:checked { box-shadow: inset 0 -3px @accent; }
 #printer .dialog-action-area { border-top: 1px solid #303030; padding: 14px 20px; }
 #printer .dialog-action-area button { min-width: 95px; background: #252525; }
 #printer button.primary:not(:disabled), #printer treeview.view:selected { background: @accent; color: #101010; }
-#printer.inlay button.primary:not(:disabled), #printer.inlay treeview.view:selected {
-    background: #252525; color: mix(@accent, white, .3); box-shadow: inset 3px 0 @accent;
-}
 #printer button label { color: inherit; }

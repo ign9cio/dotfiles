@@ -116,8 +116,7 @@ static char *destination(Request *r) {
         gtk_window_set_transient_for(GTK_WINDOW(r->confirm), GTK_WINDOW(r->window));
         gtk_window_set_modal(GTK_WINDOW(r->confirm), TRUE);
         gtk_window_set_decorated(GTK_WINDOW(r->confirm), FALSE);
-        if (gtk_style_context_has_class(gtk_widget_get_style_context(r->window), "inlay"))
-            gtk_style_context_add_class(gtk_widget_get_style_context(r->confirm), "inlay");
+        fuji_keyboard_focus(r->confirm);
         g_signal_connect(r->confirm, "response", G_CALLBACK(replace), r);
         gtk_widget_show_all(r->confirm);
         gtk_widget_grab_focus(gtk_dialog_get_widget_for_response(GTK_DIALOG(r->confirm), GTK_RESPONSE_CANCEL));
@@ -201,12 +200,37 @@ static void browse(GtkToggleButton *button, Request *r) {
     if (!open) gtk_widget_grab_focus(r->entry);
 }
 
+/* GTK 3 moves the cursor to row zero after loading an Open dialog. Don't
+ * turn that programmatic move into a selection on the user's behalf. */
+static void initial_row(GtkTreeSelection *selection, GtkTreeView *view) {
+    if (!g_object_get_data(G_OBJECT(view), "loading")) return;
+    g_autoptr(GtkTreePath) path = NULL;
+    gtk_tree_view_get_cursor(view, &path, NULL);
+    if (!path || !gtk_tree_selection_path_is_selected(selection, path)) return;
+    g_object_set_data(G_OBJECT(view), "loading", NULL);
+    g_autoptr(GdkEvent) event = gtk_get_current_event();
+    if (!event && gtk_tree_path_get_indices(path)[0] == 0)
+        gtk_tree_selection_unselect_all(selection);
+}
+
+static void loading(GtkTreeView *view) {
+    g_object_set_data(G_OBJECT(view), "loading", GINT_TO_POINTER(TRUE));
+}
+
 /* GtkFileChooserWidget is a composite; focus its visible file list, not
  * the first toolbar button in the container's tab order. */
 static void focus_files(GtkWidget *widget, gpointer data) {
     if (!gtk_widget_get_mapped(widget)) return;
-    if (GTK_IS_TREE_VIEW(widget)) gtk_widget_grab_focus(widget);
-    else if (GTK_IS_CONTAINER(widget)) gtk_container_forall(GTK_CONTAINER(widget), focus_files, data);
+    if (GTK_IS_TREE_VIEW(widget)) {
+        GtkTreeView *view = GTK_TREE_VIEW(widget);
+        if (data && !g_object_get_data(G_OBJECT(view), "watching")) {
+            g_object_set_data(G_OBJECT(view), "watching", GINT_TO_POINTER(TRUE));
+            loading(view);
+            g_signal_connect(view, "notify::model", G_CALLBACK(loading), NULL);
+            g_signal_connect(gtk_tree_view_get_selection(view), "changed", G_CALLBACK(initial_row), view);
+        }
+        gtk_widget_grab_focus(widget);
+    } else if (GTK_IS_CONTAINER(widget)) gtk_container_forall(GTK_CONTAINER(widget), focus_files, data);
 }
 
 static void compact_save(Request *r, GtkWidget *box, const char *name, GtkWidget *combo) {
@@ -329,7 +353,8 @@ void file_dialog(Request *r, const char *title) {
     }
     add_choices(r, box);
     g_signal_connect(chooser, "selection-changed", G_CALLBACK(selection), r);
-    g_signal_connect_after(chooser, "map", G_CALLBACK(focus_files), NULL);
+    g_signal_connect_after(chooser, "map", G_CALLBACK(focus_files),
+                           GINT_TO_POINTER(action == GTK_FILE_CHOOSER_ACTION_OPEN && !parent));
     g_signal_connect(chooser, "current-folder-changed", G_CALLBACK(selection), r);
     if (!save) g_signal_connect(chooser, "file-activated", G_CALLBACK(activate), r);
     g_signal_connect(r->window, "key-press-event", G_CALLBACK(shortcuts), r);

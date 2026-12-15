@@ -84,14 +84,16 @@ void add_choices(Request *r, GtkWidget *box) {
 static void search(GtkSearchEntry *entry, Request *r) {
     g_autofree char *query = g_utf8_casefold(gtk_entry_get_text(GTK_ENTRY(entry)), -1);
     g_autoptr(GList) rows = gtk_container_get_children(GTK_CONTAINER(r->list));
-    GtkListBoxRow *first = NULL;
+    gtk_list_box_unselect_all(GTK_LIST_BOX(r->list));
     for (GList *it = rows; it; it = it->next) {
         gboolean match = strstr(g_object_get_data(it->data, "name"), query) != NULL;
         gtk_widget_set_visible(it->data, match);
-        if (match && !first) first = it->data;
     }
-    gtk_list_box_select_row(GTK_LIST_BOX(r->list), first);
-    gtk_dialog_set_response_sensitive(GTK_DIALOG(r->window), GTK_RESPONSE_ACCEPT, first != NULL);
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(r->window), GTK_RESPONSE_ACCEPT, FALSE);
+}
+
+static void selected_app(GtkListBox *list G_GNUC_UNUSED, GtkListBoxRow *row, Request *r) {
+    gtk_dialog_set_response_sensitive(GTK_DIALOG(r->window), GTK_RESPONSE_ACCEPT, row != NULL);
 }
 
 void update_apps(Request *r, GVariant *apps) {
@@ -131,9 +133,13 @@ static gboolean navigate(GtkWidget *entry G_GNUC_UNUSED, GdkEventKey *event, Req
     if (event->keyval != GDK_KEY_Up && event->keyval != GDK_KEY_Down) return FALSE;
     GtkListBox *list = GTK_LIST_BOX(r->list);
     GtkListBoxRow *row = gtk_list_box_get_selected_row(list);
-    if (!row) return TRUE;
     int step = event->keyval == GDK_KEY_Up ? -1 : 1;
-    for (int i = gtk_list_box_row_get_index(row) + step; i >= 0; i += step) {
+    int start = row ? gtk_list_box_row_get_index(row) + step : 0;
+    if (!row && step < 0) {
+        g_autoptr(GList) rows = gtk_container_get_children(GTK_CONTAINER(list));
+        start = (int)g_list_length(rows) - 1;
+    }
+    for (int i = start; i >= 0; i += step) {
         row = gtk_list_box_get_row_at_index(list, i);
         if (!row) break;
         if (!gtk_widget_get_visible(GTK_WIDGET(row))) continue;
@@ -161,6 +167,7 @@ static void app_list(Request *r, GtkWidget *box) {
     gtk_widget_show(empty);
     gtk_list_box_set_placeholder(GTK_LIST_BOX(r->list), empty);
     g_signal_connect(r->list, "row-activated", G_CALLBACK(activate), r);
+    g_signal_connect(r->list, "row-selected", G_CALLBACK(selected_app), r);
     g_signal_connect(r->entry, "changed", G_CALLBACK(search), r);
     g_signal_connect(r->entry, "key-press-event", G_CALLBACK(navigate), r);
     g_autoptr(GVariant) apps = g_variant_get_child_value(r->args, 3);

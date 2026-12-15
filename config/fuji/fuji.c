@@ -59,7 +59,7 @@ static gboolean session(int count, char **args, GError **error) {
     if (count == 1 && g_str_equal(args[0], "start")) {
         g_autoptr(GSubprocess) env = g_subprocess_new(0, error, "dbus-update-activation-environment",
             "--systemd", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "XDG_CURRENT_DESKTOP",
-            "XDG_SESSION_TYPE", NULL);
+            "XDG_SESSION_TYPE", "GTK_USE_PORTAL", "GDK_DEBUG", "QT_QPA_PLATFORMTHEME", NULL);
         if (!env || !g_subprocess_wait_check(env, NULL, error)) return FALSE;
         return execute((const char *[]){"systemctl", "--user", "start", "hyprland-session.target", NULL}, error);
     }
