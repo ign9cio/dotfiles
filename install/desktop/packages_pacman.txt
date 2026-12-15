@@ -22,7 +22,6 @@ gcc
 binutils
 make
 pkgconf
-openai-codex
 jq
 xdg-utils
 kitty

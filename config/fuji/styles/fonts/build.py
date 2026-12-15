@@ -13,22 +13,15 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 
 def battery_fill(glyph):
-    # Shrink the cell's inner cutout toward its top. Keep the case, status
+    # Shrink the cell's inner cutout toward its right edge. Keep the case, status
     # symbol and four TrueType metric points fixed at every charge level.
     outer_end, inner_end = glyph.endPtsOfContours[:2]
     inner = range(outer_end + 1, inner_end + 1)
-    top = max(glyph.coordinates[i][1] for i in inner)
+    right = max(glyph.coordinates[i][0] for i in inner)
     deltas = [(0, 0)] * (len(glyph.coordinates) + 4)
     for i in inner:
-        deltas[i] = (0, top - glyph.coordinates[i][1])
+        deltas[i] = (right - glyph.coordinates[i][0], 0)
     return TupleVariation({"BATT": (0, 1, 1)}, deltas)
-
-
-def rail_fill(glyph, axis):
-    # Slide the slanted right edge back to the left at 0%, keeping the advance.
-    deltas = [(0, 0)] * (len(glyph.coordinates) + 4)
-    deltas[1] = deltas[2] = (glyph.coordinates[0][0] - glyph.coordinates[1][0], 0)
-    return TupleVariation({axis: (-1, -1, 0)}, deltas)
 
 
 def build(source):
@@ -72,12 +65,8 @@ def build(source):
     font.setupPost()
     font.setupFvar([
         ("BATT", 0, 0, 100, "Battery charge"),
-        ("QUOT", 0, 100, 100, "Weekly quota remaining"),
-        ("WEEK", 0, 100, 100, "Time until weekly reset"),
     ], [])
     variations = {name: [battery_fill(glyphs[name])] for name in ("battery", "charging", "plugged")}
-    variations["quota-rail"] = [rail_fill(glyphs["quota-rail"], "QUOT")]
-    variations["week-rail"] = [rail_fill(glyphs["week-rail"], "WEEK")]
     font.setupGvar(variations)
 
     # Replace the file atomically: the bar can have the current font mapped.

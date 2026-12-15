@@ -17,10 +17,13 @@ menu check:checked, menu radio:checked { -gtk-icon-source: -gtk-icontheme("objec
 #audio.muted, #charge.muted { color: @subtle; }
 #charge.warning, #charge.critical { color: @red; }
 #charge.critical .symbol { animation: battery-blink 1s linear infinite; }
-#audio .symbol, #network label, #bluetooth label { font-family: "Fuji Status", "FiraCode Nerd Font Propo"; font-size: 14px; }
-#power label { font-size: 16px; }
+#audio .symbol, #network label, #bluetooth label, #power label, #bell label {
+    font-family: "Fuji Status", "FiraCode Nerd Font Propo";
+    font-size: 14px;
+}
+#bell label { font-size: 16px; }
 .compact #workspaces button, .compact #network, .compact #bluetooth,
-.compact #power, .compact #tray button { min-width: 28px; }
+.compact #coffee, .compact #bell, .compact #power, .compact #tray button { min-width: 28px; }
 .compact #audio, .compact #charge { min-width: 16px; padding: 0 5px; }
 .compact #clock.date { padding: 0 4px; }
-.compact #custom-codex, .compact #clock-tab { padding: 0 8px; }
+.compact #clock-tab { padding: 0 8px; }

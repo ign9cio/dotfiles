@@ -1,6 +1,5 @@
 @import "styles/themes/mountain.css";
 
-/* Inlay swaps the face and digits while the leading edge keeps the accent. */
 @define-color tab-fill currentColor;
 @define-color tab-text @base;
 
@@ -27,8 +26,15 @@ window#fuji-bar > box {
 }
 
 .modules-right {
-	padding: 0 12px 0 14px;
+	padding: 0 9px 0 8px;
 	background-image: linear-gradient(106deg, transparent 7px, @base 8px);
+}
+
+#modes {
+	margin-left: 2px;
+	padding: 0 6px;
+	background-image: linear-gradient(106deg, transparent 7px, @base 8px,
+		@base calc(100% - 8px), transparent calc(100% - 7px));
 }
 
 /* Each print's sky sits behind the shared First light silhouette. */
@@ -94,6 +100,8 @@ window#fuji-bar > box {
 
 /* Overlap the angled ends by 2px to keep the 34px horizontal pitch. */
 #workspaces button,
+#coffee,
+#bell,
 #audio,
 #bluetooth,
 #network,
@@ -105,7 +113,6 @@ window#fuji-bar > box {
 }
 
 /* Wide angled tabs and open drawers share 14px end insets. */
-#custom-codex,
 #clock-tab {
 	margin: 0 -1px;
 	padding: 0 14px;
@@ -126,24 +133,22 @@ window#fuji-bar > box {
 }
 
 #workspaces button:hover,
+#coffee.awake,
+#bell.quiet,
 #power {
 	color: @accent;
 }
 
 #workspaces button:hover,
-#custom-codex:hover,
-#audio.expanded,
-#charge.expanded,
+#bell:hover,
+#coffee:hover,
+#audio:hover,
+#charge:hover,
 #bluetooth:hover,
 #network:hover,
 #power:hover {
 	background-image: linear-gradient(106deg, transparent 7px, @overlay 8px,
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
-}
-
-/* The prompt and quota fill share the accent; the reset rail stays gray. */
-#custom-codex {
-	color: @accent;
 }
 
 /* The clock and visible workspace tabs share the theme accent. */
@@ -177,10 +182,6 @@ window#fuji-bar > box {
 
 #network.disconnected {
 	color: @warning;
-}
-
-#custom-codex.unavailable {
-	color: @muted;
 }
 
 @keyframes battery-blink {

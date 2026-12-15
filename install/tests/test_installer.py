@@ -477,7 +477,7 @@ retire_desktop_links
         art = self.config / "fuji"
         for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c", "lib/catalog.c",
                       "region.c", "clipboard.c", "auth.c", "hyprlock.conf", "hypridle.conf",
-                      "codex", "mountain.css", "styles/fuji/mountain-symbolic.svg",
+                      "mountain.css", "styles/fuji/mountain-symbolic.svg",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
                       "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",
@@ -489,7 +489,7 @@ retire_desktop_links
             wallpaper = art / "views" / f"{key}.jpg"
             self.assertTrue(wallpaper.is_file(), wallpaper)
         self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "styles/fonts/FujiStatus.ttf")
-        for helper in ("scripts/fuji", "scripts/level", "scripts/screenshot", "fuji/codex"):
+        for helper in ("scripts/fuji", "scripts/level", "scripts/screenshot"):
             self.assertTrue(os.access(self.config / helper, os.X_OK), helper)
         for version in ("3.0", "4.0"):
             for name in ("gtk.css", "settings.ini"):

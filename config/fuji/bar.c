@@ -89,7 +89,9 @@ static void add_output(GdkDisplay *display G_GNUC_UNUSED, GdkMonitor *monitor) {
     gtk_container_add(GTK_CONTAINER(w), box);
     GtkWidget *left = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     GtkWidget *right = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    bar_class(left, "modules-left", TRUE);
+    GtkWidget *navigation = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    bar_class(navigation, "modules-left", TRUE);
+    gtk_container_add(GTK_CONTAINER(left), navigation);
     bar_class(right, "modules-right", TRUE);
     gtk_box_pack_start(GTK_BOX(box), left, FALSE, FALSE, 0);
     gtk_box_pack_end(GTK_BOX(box), right, FALSE, FALSE, 0);
@@ -98,10 +100,11 @@ static void add_output(GdkDisplay *display G_GNUC_UNUSED, GdkMonitor *monitor) {
     bar_class(bar->mountain, theme_class, TRUE);
     if (weather) bar_class(bar->mountain, weather, TRUE);
     g_signal_connect(bar->mountain, "clicked", G_CALLBACK(menu), NULL);
-    gtk_container_add(GTK_CONTAINER(left), bar->mountain);
+    gtk_container_add(GTK_CONTAINER(navigation), bar->mountain);
     bar->workspaces = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_name(bar->workspaces, "workspaces");
-    gtk_container_add(GTK_CONTAINER(left), bar->workspaces);
+    gtk_container_add(GTK_CONTAINER(navigation), bar->workspaces);
+    modes_attach(bar, left);
     bar->tray = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_name(bar->tray, "tray");
     gtk_container_add(GTK_CONTAINER(right), bar->tray);

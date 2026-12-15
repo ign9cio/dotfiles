@@ -1,27 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     viewBox="0 0 2200 840" width="880" height="336">
-  <title>Fuji Status — Waybar icons</title>
+      viewBox="0 0 2200 840" width="880" height="336">
+  <title>Fuji Status — bar icons</title>
   <desc>Each path uses a 160 × 160 grid and a Nerd Font code point for fallback.
     Rebuild here with fonttools installed: SOURCE_DATE_EPOCH=0 python build.py</desc>
   <defs>
     <font id="FujiStatus" horiz-adv-x="160">
       <font-face font-family="Fuji Status" units-per-em="160" ascent="120" descent="-40"/>
-
-      <!-- At 16px, leave 5px after the prompt and 2px between the two 78 × 4px rails.
-           The tracks and top fill overprint; the bottom fill owns the advance. -->
-      <glyph unicode="&#xF07B7;" data-advance="210">
-        <path id="codex" d="M21 27L58 73Q63 80 58 87L21 133A12 12 0 0 1 3 119L34 80L3 41A12 12 0 0 1 21 27Z
-          M86 114H148A12 12 0 0 1 148 138H86A12 12 0 0 1 86 114Z"/>
-      </glyph>
-      <glyph unicode="&#xF01FC;" data-advance="0">
-        <path id="rail-tracks" d="M11 30H780L769 70H0Z M11 90H780L769 130H0Z"/>
-      </glyph>
-      <glyph unicode="&#xF0374;" data-advance="0">
-        <path id="quota-rail" d="M11 30H780L769 70H0Z"/>
-      </glyph>
-      <glyph unicode="&#xF05B0;">
-        <path id="week-rail" d="M11 90H780L769 130H0Z"/>
-      </glyph>
 
       <!-- Sound -->
       <glyph unicode="&#xF057F;">
@@ -59,8 +43,8 @@
           M12 75Q12 62 16 52L33 69H56V117H24L12 105Z M74 131H99L116 148H74Z"/>
       </glyph>
       <glyph unicode="&#xF036C;">
-        <path id="mic" d="M52 39A28 28 0 0 1 108 39V75A28 28 0 0 1 52 75Z
-          M23 63H40V76A40 40 0 0 0 120 76V63H137V76Q137 124 89 132V150H71V132Q23 124 23 76Z"/>
+        <path id="mic" d="M51 33A29 29 0 0 1 109 33V71A29 29 0 0 1 51 71Z
+          M18 76A8 8 0 0 1 34 76A46 44 0 0 0 126 76A8 8 0 0 1 142 76Q142 128 88 136V143H103A8 8 0 0 1 103 159H57A8 8 0 0 1 57 143H72V136Q18 128 18 76Z"/>
       </glyph>
       <glyph unicode="&#xF036D;">
         <path id="mic-muted" d="M20 8L152 140L140 152L8 20Z
@@ -111,22 +95,39 @@
           M47 106L65 94L79 108L59 120Z M67 133A13 13 0 1 1 93 133A13 13 0 1 1 67 133Z"/>
       </glyph>
       <glyph unicode="&#xF0200;">
-        <path id="ethernet" d="M10 32L21 21H139L150 32V128L139 139H21L10 128Z
-          M28 39V100H54V121H106V100H132V39H114V68H98V39H88V68H72V39H62V68H46V39Z"/>
+        <path id="ethernet" d="M26 17H134Q156 17 156 39V121Q156 143 134 143H26Q4 143 4 121V39Q4 17 26 17Z
+          M24 35V100H50V125H110V100H136V35H120V66H107V35H87V66H73V35H53V66H40V35Z"/>
       </glyph>
 
-      <!-- BATT raises the bottom edge of the second contour. All Nerd Font
-           battery levels map to this same variable cell. -->
+      <!-- BATT shrinks the second contour from the left. The cutouts for
+           charging and plugged reverse contrast as the fill crosses them. -->
       <glyph unicode="&#xF008E;" data-aliases="&#xF0079;&#xF007A;&#xF007B;&#xF007C;&#xF007D;&#xF007E;&#xF007F;&#xF0080;&#xF0081;&#xF0082;">
-        <path id="battery" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z"/>
+        <path id="battery" d="M21 25H156Q177 25 177 46V114Q177 135 156 135H21Q0 135 0 114V46Q0 25 21 25Z
+          M16 41V119H161V41Z M188 65Q198 48 207 65V95Q198 112 188 95Z"/>
       </glyph>
       <glyph unicode="&#xF0084;" horiz-adv-x="252">
-        <path id="charging" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z
-          M204 16L146 91H177L166 148L222 70H191Z"/>
+        <path id="charging" d="M21 25H156Q177 25 177 46V114Q177 135 156 135H21Q0 135 0 114V46Q0 25 21 25Z
+          M16 41V119H161V41Z M188 65Q198 48 207 65V95Q198 112 188 95Z
+          M106 35L51 90H84L74 125L128 70H95Z"/>
       </glyph>
       <glyph unicode="&#xF1E6;" horiz-adv-x="252">
-        <path id="plugged" d="M62 6H98V20H117L128 31V143L117 154H43L32 143V31L43 20H62Z M48 36V138H112V36Z
-          M156 25H174V58H194V25H212V58H220V82Q220 108 194 114V140H174V114Q148 108 148 82V58H156Z"/>
+        <path id="plugged" d="M21 25H156Q177 25 177 46V114Q177 135 156 135H21Q0 135 0 114V46Q0 25 21 25Z
+          M16 41V119H161V41Z M188 65Q198 48 207 65V95Q198 112 188 95Z
+          M65 46V65H56V79Q56 99 81 103V115H97V103Q122 99 122 79V65H113V46H99V65H79V46Z"/>
+      </glyph>
+
+      <glyph unicode="&#xF009A;">
+        <path id="bell" d="M69 18A11 11 0 0 1 91 18Q129 25 129 72Q129 90 144 109Q151 120 138 120H22Q9 120 16 109Q31 90 31 72Q31 25 69 18Z
+          M59 132A21 21 0 0 0 101 132Z"/>
+      </glyph>
+      <glyph unicode="&#xF009B;">
+        <path id="bell-off" d="M69 18A11 11 0 0 1 91 18Q129 25 129 72Q129 84 134 94L55 23Z
+          M31 68L84 120H22Q9 120 16 109Q31 90 31 68Z M59 132A21 21 0 0 0 101 132Z
+          M11 26A9 9 0 0 1 24 13L149 138A9 9 0 0 1 136 151Z"/>
+      </glyph>
+      <glyph unicode="&#xF0425;">
+        <path id="power" d="M70 11A10 10 0 0 1 90 11V79A10 10 0 0 1 70 79Z
+          M32 28A10 10 0 0 1 45 43A54 54 0 1 0 115 43A10 10 0 0 1 128 28A74 74 0 1 1 32 28Z"/>
       </glyph>
 
       <!-- Power profiles -->
@@ -174,22 +175,18 @@
     </g>
     <g transform="translate(120 440)">
       <use xlink:href="#battery"/>
-      <use xlink:href="#battery" x="200"/>
-      <use xlink:href="#battery" x="400"/>
-      <use xlink:href="#battery" x="600"/>
-      <use xlink:href="#battery" x="800"/>
-      <path d="M246 112H314V140H246Z M446 87H514V140H446Z M646 61H714V140H646Z M846 34H914V140H846Z"/>
-      <use xlink:href="#charging" x="954"/>
-      <use xlink:href="#plugged" x="1154"/>
+      <use xlink:href="#battery" x="270"/>
+      <path d="M285 40H358V120H285Z"/>
+      <use xlink:href="#charging" x="540"/>
+      <use xlink:href="#plugged" x="810"/>
       <use xlink:href="#power-saver" x="1400" fill="#8aac8b"/>
       <use xlink:href="#balanced" x="1600" fill="#aca98a"/>
       <use xlink:href="#performance" x="1800" fill="#ac8a8c"/>
     </g>
-    <g transform="translate(605 640)">
-      <use xlink:href="#codex"/>
-      <use xlink:href="#rail-tracks" x="210" fill="#363636"/>
-      <path d="M221 30H667L656 70H210Z" fill="#8f8aac"/>
-      <path d="M221 90H913L902 130H210Z" fill="#818181"/>
+    <g transform="translate(120 640)">
+      <use xlink:href="#bell"/>
+      <use xlink:href="#bell-off" x="200"/>
+      <use xlink:href="#power" x="400"/>
     </g>
   </g>
 </svg>

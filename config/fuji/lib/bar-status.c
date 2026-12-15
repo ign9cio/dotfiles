@@ -1,6 +1,6 @@
 #include "bar.h"
+#include "preferences.h"
 #include <NetworkManager.h>
-#include <stdio.h>
 #include <pulse/glib-mainloop.h>
 #include <pulse/pulseaudio.h>
 #include <upower.h>
@@ -14,12 +14,7 @@ static Status values[MODULES];
 static GDBusObjectManager *bluez;
 static NMClient *network;
 static GPtrArray *batteries;
-static gboolean sampling;
-static gint64 sampled, resets;
-static int used = -1;
-static const char *quota_error = "Usage unavailable";
-static void codex(gboolean force);
-
+static const char *modules[] = {"bluetooth", "network", "volume", "microphone", "battery", "date", "clock"};
 static void apply(Bar *bar, Module module, const char *old) {
     Status *value = &values[module];
     GtkWidget *button = bar->buttons[module];
@@ -27,9 +22,8 @@ static void apply(Bar *bar, Module module, const char *old) {
     if (value->state) bar_class(button, value->state, TRUE);
     if (value->text) gtk_label_set_markup(GTK_LABEL(bar->icons[module]), value->text);
     if (value->level) gtk_label_set_text(GTK_LABEL(bar->levels[module]), value->level);
-    if (module == CODEX) gtk_widget_set_tooltip_markup(button, value->tip);
-    else gtk_widget_set_tooltip_text(button, value->tip);
-    gtk_widget_set_visible(button, value->text != NULL);
+    gtk_widget_set_tooltip_text(button, value->tip);
+    gtk_widget_set_visible(button, value->text && preference(modules[module], 1));
 }
 
 static void publish(Module module, const char *text, const char *tip, const char *state, const char *level) {
@@ -42,6 +36,136 @@ static void publish(Module module, const char *text, const char *tip, const char
     g_free(value->level);
     *value = (Status){g_strdup(text), g_strdup(tip), g_strdup(state), g_strdup(level)};
     for (GList *it = bars; it; it = it->next) apply(it->data, module, old);
+}
+
+#define SAVER "org.freedesktop.ScreenSaver"
+static GDBusConnection *idle_bus;
+static char *idle_owner;
+static guint idle_cookie;
+static gboolean awake, pending;
+static GSimpleAction *stay;
+
+static gboolean draw_coffee(GtkWidget *button, cairo_t *cr, gpointer unused G_GNUC_UNUSED) {
+    GtkStyleContext *style = gtk_widget_get_style_context(button);
+    GdkRGBA color;
+    gtk_style_context_get_color(style, gtk_style_context_get_state(style), &color);
+    gdk_cairo_set_source_rgba(cr, &color);
+    cairo_translate(cr, gtk_widget_get_allocated_width(button) / 2.,
+                    gtk_widget_get_allocated_height(button) / 2.);
+    cairo_scale(cr, .75, .75);
+    cairo_set_line_width(cr, 2);
+    cairo_move_to(cr, 6, 0);
+    cairo_curve_to(cr, 14, -2, 12, 6, 6, 5);
+    cairo_stroke(cr);
+    cairo_move_to(cr, -8, -2);
+    cairo_line_to(cr, 6, -2);
+    cairo_line_to(cr, 6, 3);
+    cairo_curve_to(cr, 6, 10, -8, 10, -8, 3);
+    cairo_fill(cr);
+    if (awake) {
+        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        cairo_set_line_width(cr, 1.6);
+        for (int x = -5; x <= 3; x += 4) {
+            cairo_move_to(cr, x, -5);
+            cairo_curve_to(cr, x + 2, -7, x - 2, -8, x, x == -1 ? -12 : -10);
+        }
+        cairo_stroke(cr);
+    }
+    return FALSE;
+}
+
+static void coffee_state(GtkWidget *button) {
+    bar_class(button, "awake", awake);
+    atk_object_set_name(gtk_widget_get_accessible(button), awake ? "Stay awake: on" : "Stay awake: off");
+    gtk_widget_set_sensitive(button, idle_owner != NULL);
+    gtk_widget_queue_draw(button);
+}
+
+static void refresh_coffee(void) {
+    g_simple_action_set_enabled(stay, idle_owner && !pending);
+    g_simple_action_set_state(stay, g_variant_new_boolean(awake));
+    for (GList *it = bars; it; it = it->next) coffee_state(((Bar *)it->data)->coffee);
+}
+
+static void idle_gone(GDBusConnection *bus G_GNUC_UNUSED, const char *name G_GNUC_UNUSED,
+                      gpointer data G_GNUC_UNUSED) {
+    g_clear_pointer(&idle_owner, g_free);
+    g_clear_object(&idle_bus);
+    awake = FALSE;
+    refresh_coffee();
+}
+
+static void idle_ready(GDBusConnection *bus, const char *name G_GNUC_UNUSED,
+                       const char *owner, gpointer data G_GNUC_UNUSED) {
+    idle_bus = g_object_ref(bus);
+    idle_owner = g_strdup(owner);
+    refresh_coffee();
+}
+
+static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
+    g_autofree char *owner = data;
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(bus), result, &error);
+    pending = FALSE;
+    if (g_strcmp0(owner, idle_owner) || !reply) {
+        if (error) g_warning("Stay awake: %s", error->message);
+        refresh_coffee();
+        return;
+    }
+    if (!awake) g_variant_get(reply, "(u)", &idle_cookie);
+    awake = !awake;
+    refresh_coffee();
+}
+
+static void toggle_coffee(void) {
+    if (!idle_owner || pending) return;
+    pending = TRUE;
+    refresh_coffee();
+    /* Hypridle ties the cookie to this bus client. Never save it across sessions. */
+    g_dbus_connection_call(idle_bus, idle_owner, "/org/freedesktop/ScreenSaver", SAVER,
+        awake ? "UnInhibit" : "Inhibit",
+        awake ? g_variant_new("(u)", idle_cookie) : g_variant_new("(ss)", "Fuji Bar", "Stay awake"),
+        G_VARIANT_TYPE(awake ? "()" : "(u)"), 0, -1, NULL, idle_reply, g_strdup(idle_owner));
+}
+
+static void set_awake(GSimpleAction *action G_GNUC_UNUSED, GVariant *value, gpointer data G_GNUC_UNUSED) {
+    if (g_variant_get_boolean(value) != awake) toggle_coffee();
+}
+
+static gboolean dnd;
+
+static void bell_state(GtkWidget *button) {
+    gtk_button_set_label(GTK_BUTTON(button), dnd ? "󰂛" : "󰂚");
+    bar_class(button, "quiet", dnd);
+    atk_object_set_name(gtk_widget_get_accessible(button), dnd ? "Do not disturb: on" : "Do not disturb: off");
+}
+
+static void toggle_dnd(void) {
+    bar_launch("dnd", NULL);
+}
+
+static gboolean bell_press(GtkWidget *button G_GNUC_UNUSED, GdkEventButton *event, gpointer data G_GNUC_UNUSED) {
+    if (event->button != GDK_BUTTON_SECONDARY) return FALSE;
+    bar_launch("center", NULL);
+    return TRUE;
+}
+
+void modes_attach(Bar *bar, GtkWidget *box) {
+    GtkWidget *modes = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_name(modes, "modes");
+    gtk_container_add(GTK_CONTAINER(box), modes);
+    bar->coffee = gtk_button_new();
+    gtk_widget_set_name(bar->coffee, "coffee");
+    g_signal_connect_after(bar->coffee, "draw", G_CALLBACK(draw_coffee), NULL);
+    g_signal_connect(bar->coffee, "clicked", G_CALLBACK(toggle_coffee), NULL);
+    coffee_state(bar->coffee);
+    gtk_container_add(GTK_CONTAINER(modes), bar->coffee);
+    bar->bell = gtk_button_new();
+    gtk_widget_set_name(bar->bell, "bell");
+    g_signal_connect(bar->bell, "clicked", G_CALLBACK(toggle_dnd), NULL);
+    g_signal_connect(bar->bell, "button-press-event", G_CALLBACK(bell_press), NULL);
+    bell_state(bar->bell);
+    gtk_container_add(GTK_CONTAINER(modes), bar->bell);
 }
 
 static void session_menu(void) {
@@ -73,10 +197,6 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
     case NETWORK: bar_launch("network", right ? "toggle" : NULL); break;
     case BATTERY: bar_launch("power", NULL); break;
     case DATE: case CLOCK: bar_launch("calendar", NULL); break;
-    case CODEX:
-        if (right) codex(TRUE);
-        else g_app_info_launch_default_for_uri_async("https://chatgpt.com/settings/usage", NULL, NULL, NULL, NULL);
-        break;
     default: break;
     }
     return TRUE;
@@ -98,15 +218,17 @@ static gboolean scroll(GtkWidget *widget G_GNUC_UNUSED, GdkEventScroll *event, g
 
 static gboolean drawer(GtkWidget *button, GdkEventCrossing *event, GtkRevealer *revealer) {
     if (event->detail == GDK_NOTIFY_INFERIOR) return FALSE;
-    gboolean open = event->type == GDK_ENTER_NOTIFY;
+    gboolean open = event->type == GDK_ENTER_NOTIFY && preference("drawers", 1);
     bar_class(button, "expanded", open);
     gtk_revealer_set_reveal_child(revealer, open);
     return FALSE;
 }
 
 void status_attach(Bar *bar, GtkWidget *box) {
-    const char *names[] = {"custom-codex", "audio", "audio", "bluetooth", "network", "charge",
-                           "clock", "clock-tab"};
+    const char *names[] = {
+        [BLUETOOTH] = "bluetooth", [NETWORK] = "network", [OUTPUT] = "audio", [INPUT] = "audio",
+        [BATTERY] = "charge", [DATE] = "clock", [CLOCK] = "clock-tab"
+    };
     for (int i = 0; i < MODULES; i++) {
         GtkWidget *b = bar->buttons[i] = gtk_button_new();
         gtk_widget_set_name(b, names[i]);
@@ -146,78 +268,38 @@ void status_attach(Bar *bar, GtkWidget *box) {
     gtk_container_add(GTK_CONTAINER(box), power);
 }
 
-static void render_quota(gint64 now) {
-    int percent = used < 0 ? 0 : 100 - used;
-    const char *state = used < 0 ? "unavailable" : percent <= 25 ? "warning" : "normal";
-    int seconds = CLAMP(resets - now, 0, 7 * 86400);
-    char week[G_ASCII_DTOSTR_BUF_SIZE];
-    g_ascii_formatd(week, sizeof(week), "%.3f", 100. * seconds / (7 * 86400));
-    g_autofree char *markup = g_strdup_printf(
-        "<span font='Fuji Status, FiraCode Nerd Font Propo 16px @QUOT=%d,WEEK=%s'>"
-        "󰞷<span foreground='#363636'>󰇼</span>󰍴<span foreground='#818181'>󰖰</span></span>", percent, week);
-    g_autoptr(GString) tip = g_string_new("<b>Codex</b> <span foreground='#a0a0a0'>· Weekly quota</span>\n");
-    if (used < 0) g_string_append(tip, quota_error);
-    else g_string_append_printf(tip, "<span foreground='%s'>━</span> <b>%d%% left</b> "
-        "<span foreground='#a0a0a0'>· %d%% used</span>", percent <= 25 ? "#ac8a8c" : "#f0f0f0", percent, used);
-    if (seconds) {
-        g_autoptr(GDateTime) reset = g_date_time_new_from_unix_local(resets);
-        g_autofree char *date = g_date_time_format(reset, "%a %d %b, %H:%M");
-        g_autofree char *interval = seconds >= 86400 ? g_strdup_printf("%dd %dh", seconds / 86400, seconds / 3600 % 24) :
-            seconds >= 3600 ? g_strdup_printf("%dh %dm", seconds / 3600, seconds / 60 % 60) :
-                              g_strdup_printf("%dm", (seconds + 59) / 60);
-        g_string_append_printf(tip, "\n<span foreground='#818181'>━</span> Resets %s "
-            "<span foreground='#a0a0a0'>· in %s</span>", date, interval);
-    }
-    g_string_append(tip, "\n<span foreground='#a0a0a0' size='small'>Left click: usage page · Right click: refresh</span>");
-    publish(CODEX, markup, tip->str, state, NULL);
-}
-
-static void quota_ready(GObject *object, GAsyncResult *res, gpointer unused G_GNUC_UNUSED) {
-    sampling = FALSE;
-    g_autofree char *output = NULL;
-    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(object), res, &output, NULL, NULL);
-    if (!output || sscanf(g_strstrip(output), "%d %" G_GINT64_FORMAT, &used, &resets) != 2) {
-        used = -1;
-        resets = 0;
-        quota_error = !g_strcmp0(output, "login") ? "Sign in with ChatGPT: <b>codex login</b>" :
-            !g_strcmp0(output, "missing") ? "Install <b>openai-codex</b> to see your quota" :
-            !g_strcmp0(output, "no-weekly") ? "No weekly limit reported" : "Usage unavailable";
-    }
-    render_quota(g_get_real_time() / G_USEC_PER_SEC);
-}
-
-static void codex(gboolean force) {
-    if (sampling) return;
-    gint64 now = g_get_real_time() / G_USEC_PER_SEC;
-    if (!force && now >= sampled && now - sampled < 300 && !(sampled < resets && resets <= now)) {
-        render_quota(now);
-        return;
-    }
-    sampled = now;
-    g_autofree char *script = g_build_filename(g_get_user_config_dir(), "fuji", "codex", NULL);
-    g_autoptr(GSubprocess) proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL, script, NULL);
-    if (!proc) return;
-    sampling = TRUE;
-    g_subprocess_communicate_utf8_async(proc, NULL, NULL, quota_ready, NULL);
-}
-
+static guint clock_timer;
 static gboolean tick(gpointer unused G_GNUC_UNUSED) {
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *date = g_date_time_format(now, "%a %d %b");
-    g_autofree char *clock = g_date_time_format(now, "%H:%M");
+    g_autofree char *clock = g_date_time_format(now, preference("clock-format", 24) == 12 ? "%I:%M %p" : "%H:%M");
     g_autofree char *tip = g_date_time_format(now, "%A, %d %B %Y\nWeek %V · Day %j");
     g_autofree char *time_tip = g_date_time_format(now, "%A · %I:%M %p\nClick: calendar · Middle: session");
     publish(DATE, date, tip, NULL, NULL);
     publish(CLOCK, clock, time_tip, NULL, NULL);
-    codex(FALSE);
-    g_timeout_add(60000 - g_date_time_get_second(now)*1000 - g_date_time_get_microsecond(now)/1000, tick, NULL);
+    clock_timer = g_timeout_add(60000 - g_date_time_get_second(now)*1000 - g_date_time_get_microsecond(now)/1000, tick, NULL);
     return G_SOURCE_REMOVE;
 }
 
-static void read_weather(void) {
-    g_autofree char *path = g_build_filename(g_get_user_cache_dir(), "fuji", "weather", NULL);
-    g_autofree char *sky = NULL;
-    if (g_file_get_contents(path, &sky, NULL, NULL)) bar_weather(g_strstrip(sky));
+static void read_status(GFileMonitor *monitor G_GNUC_UNUSED, GFile *file, GFile *other G_GNUC_UNUSED,
+                        GFileMonitorEvent event G_GNUC_UNUSED, gpointer data) {
+    g_autofree char *value = NULL;
+    if (!g_file_load_contents(file, NULL, &value, NULL, NULL, NULL)) return;
+    g_strstrip(value);
+    if (g_str_equal((const char *)data, "weather")) {
+        bar_weather(value);
+    } else {
+        /* The notification service owns this setting, including changes from Super+N. */
+        dnd = g_str_equal(value, "on");
+        for (GList *it = bars; it; it = it->next) bell_state(((Bar *)it->data)->bell);
+    }
+}
+
+static void watch_status(const char *dir, const char *name) {
+    g_autoptr(GFile) file = g_file_new_build_filename(dir, "fuji", name, NULL);
+    GFileMonitor *monitor = g_file_monitor_file(file, 0, NULL, NULL);
+    if (monitor) g_signal_connect(monitor, "changed", G_CALLBACK(read_status), (gpointer)name);
+    read_status(monitor, file, NULL, 0, (gpointer)name);
 }
 
 static gboolean weather(gpointer unused G_GNUC_UNUSED) {
@@ -243,7 +325,7 @@ static void battery(UpDevice *device) {
     gboolean drawing = state == UP_DEVICE_STATE_DISCHARGING;
     const char *icons[] = {"󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"};
     const char *icon = charging ? "󰂄" : n == 100 ? icons[10] : drawing ? icons[MIN(9, (n + 5)/10)] : "";
-    g_autofree char *markup = g_strdup_printf("<span font='Fuji Status, FiraCode Nerd Font Propo 13px @BATT=%d'>%s</span>", n, icon);
+    g_autofree char *markup = g_strdup_printf("<span font='Fuji Status, FiraCode Nerd Font Propo 14px @BATT=%d'>%s</span>", n, icon);
     g_autofree char *amount = g_strdup_printf("%d%%", n);
     long minutes = (charging ? full : empty) / 60;
     g_autofree char *eta = minutes > 0 ? g_strdup_printf(" · %ldh %02ldm %s", minutes/60, minutes%60, charging ? "to full" : "left") : NULL;
@@ -417,13 +499,23 @@ static gboolean connect_audio(gpointer unused G_GNUC_UNUSED) {
     return G_SOURCE_REMOVE;
 }
 
-void status_start(void) {
+static void preferences_changed(void) {
+    if (clock_timer) g_source_remove(clock_timer);
     tick(NULL);
-    g_autofree char *path = g_build_filename(g_get_user_cache_dir(), "fuji", "weather", NULL);
-    g_autoptr(GFile) file = g_file_new_for_path(path);
-    GFileMonitor *monitor = g_file_monitor_file(file, 0, NULL, NULL);
-    if (monitor) g_signal_connect(monitor, "changed", G_CALLBACK(read_weather), NULL);
-    read_weather();
+    for (GList *it = bars; it; it = it->next)
+        for (int i = 0; i < MODULES; i++) apply(it->data, i, NULL);
+}
+
+void status_start(void) {
+    stay = g_simple_action_new_stateful("awake", NULL, g_variant_new_boolean(FALSE));
+    g_simple_action_set_enabled(stay, FALSE);
+    g_signal_connect(stay, "activate", G_CALLBACK(toggle_coffee), NULL);
+    g_signal_connect(stay, "change-state", G_CALLBACK(set_awake), NULL);
+    g_action_map_add_action(G_ACTION_MAP(g_application_get_default()), G_ACTION(stay));
+    g_bus_watch_name(G_BUS_TYPE_SESSION, SAVER, 0, idle_ready, idle_gone, NULL, NULL);
+    watch_preferences(G_OBJECT(g_application_get_default()), preferences_changed);
+    watch_status(g_get_user_cache_dir(), "weather");
+    watch_status(g_get_user_state_dir(), "dnd");
     weather(NULL);
     g_timeout_add_seconds(1800, weather, NULL);
     UpClient *upower = up_client_new();
