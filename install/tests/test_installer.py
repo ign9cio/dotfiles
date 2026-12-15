@@ -388,8 +388,10 @@ prepare_core
 
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
-        self.assertIn('hl.bind(mainMod .. " + Q", hl.dsp.window.close())', keybinds)
-        self.assertNotIn('hl.bind(mainMod .. " + Q", hl.dsp.window.kill())', keybinds)
+        close = keybinds.split('hl.bind(mainMod .. " + Q",', 1)[1].split("end)", 1)[0]
+        self.assertIn("local.fuji.Region cancel", close)
+        self.assertIn("hl.dsp.window.close()", close)
+        self.assertNotIn("hl.dsp.window.kill()", close)
 
     def test_core_symlinks_static_configs_without_touching_opencode_private_data(self):
         directory = self.config / "opencode"

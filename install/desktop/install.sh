@@ -11,6 +11,9 @@ prepare_desktop() {
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service
+    link_user_unit fuji-clipboard.service
+    link_user_unit fuji-auth.service
+    link_user_unit fuji-idle.service
     link_user_unit fuji-notifications.service
     link_user_unit fuji-osd.service
     link_user_unit fuji-battery.service

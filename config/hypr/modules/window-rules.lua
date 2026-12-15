@@ -82,10 +82,16 @@ hl.window_rule({
 
 hl.window_rule({
     name = "fuji-windows",
-    match = { class = "^fuji-(themes|monitor|launcher|notifications|controls|portal)$" },
+    match = { class = "^fuji-(themes|monitor|launcher|notifications|controls|portal|clipboard|auth)$" },
     float = true,
     center = true,
     dim_around = true,
+})
+
+hl.layer_rule({
+    name = "fuji-capture",
+    match = { namespace = "^fuji-region$" },
+    no_anim = true,
 })
 
 hl.window_rule({

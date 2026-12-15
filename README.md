@@ -47,6 +47,10 @@ See [how to add a theme](config/fuji/README.md).
 
 **Performance:** press `Super+P` to toggle the [Fuji monitor](install/README.md#performance-monitor).
 
+**Fuji Shell:** `fuji help` lists commands and `fuji session status` shows the
+running services. Use `Print` to capture a region, `Super+Shift+V` for clipboard
+history and `Super+Shift+L` to lock. See [desktop shortcuts](install/README.md#screenshots-and-clipboard).
+
 **Notifications:** press `Super+N` for recent notifications and Do Not Disturb.
 
 **[System controls](install/README.md#system-controls):** `Super+A` opens audio

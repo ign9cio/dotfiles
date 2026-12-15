@@ -20,8 +20,14 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
 -- Close the focused window without killing the application's process.
-hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-local launch_apps = hl.dsp.exec_cmd("gapplication action local.fuji.Launcher toggle || ~/.config/scripts/fuji launcher")
+hl.bind(mainMod .. " + Q", function()
+    if #hl.get_layers({ namespace = "fuji-region" }) > 0 then
+        hl.exec_cmd("gapplication action local.fuji.Region cancel")
+    else
+        hl.dispatch(hl.dsp.window.close())
+    end
+end)
+local launch_apps = hl.dsp.exec_cmd("~/.config/scripts/fuji launcher")
 hl.bind(control .. " + space", launch_apps)
 hl.bind(mainMod .. " + S", launch_apps)
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
@@ -29,17 +35,17 @@ hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/scripts/
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
 -- Screenshots: region (Print), full screen (SUPER+Print), active window (SHIFT+Print)
-hl.bind("Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot"))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot full"))
-hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/screenshot window"))
+hl.bind("Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot full"))
+hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot window"))
 
 hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji menu"))
 
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/fuji monitor"))
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("gapplication action local.fuji.Notifications center"))
 for key, panel in pairs({
     A = "audio", W = "network", ["SHIFT + B"] = "bluetooth", ["SHIFT + P"] = "power",
     ["SHIFT + C"] = "calendar", ["SHIFT + M"] = "media", ["SHIFT + Q"] = "session menu",
+    N = "center", ["SHIFT + V"] = "clipboard", ["SHIFT + L"] = "lock",
 }) do
     hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("~/.config/scripts/fuji " .. panel))
 end

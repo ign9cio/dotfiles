@@ -3,23 +3,19 @@
 # Take a screenshot and copy it to the clipboard.
 # Usage: screenshot [region|full|window]   (default: region)
 
+set -eu
 mode="${1:-region}"
 dir="$HOME/screenshots"
-file_name="screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
-file_path="$dir/$file_name"
-
-mkdir -p "$dir"
-
+args=()
 case "$mode" in
     region)
-        geometry="$(slurp)" || { echo "screenshot cancelled"; exit 1; }
-        grim -g "$geometry" "$file_path"
+        geometry="$("${XDG_CONFIG_HOME:-$HOME/.config}/scripts/fuji" region)" || exit 1
+        args=(-g "$geometry")
         ;;
-    full)
-        grim "$file_path"
-        ;;
+    full) ;;
     window)
-        grim -g "$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" "$file_path"
+        geometry="$(hyprctl -j activewindow | jq -er 'select(.at and .size) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')"
+        args=(-g "$geometry")
         ;;
     *)
         echo "usage: screenshot [region|full|window]" >&2
@@ -27,7 +23,10 @@ case "$mode" in
         ;;
 esac
 
-if [ ! -s "$file_path" ]; then
+mkdir -p "$dir"
+file_path=$(mktemp "$dir/screenshot-$(date +'%Y-%m-%d_%H-%M-%S')-XXXXXX.png")
+if ! grim "${args[@]}" "$file_path" || [[ ! -s $file_path ]]; then
+    rm -f "$file_path"
     notify-send -a Screenshot -i ~/.config/fuji/alerts/summit.svg -u critical "Screenshot failed" "No image was captured"
     exit 1
 fi

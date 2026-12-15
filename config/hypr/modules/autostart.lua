@@ -13,7 +13,7 @@ local function notification_mode()
     local active = workspace ~= nil and workspace.has_fullscreen
     if active == fullscreen then return end
     fullscreen = active
-    hl.exec_cmd("gapplication action local.fuji.Notifications fullscreen " .. tostring(active))
+    hl.exec_cmd("~/.config/scripts/fuji fullscreen " .. tostring(active))
 end
 hl.on("window.fullscreen", notification_mode)
 hl.on("workspace.active", notification_mode)

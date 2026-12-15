@@ -1,0 +1,11 @@
+[Unit]
+Description=Fuji clipboard history
+PartOf=graphical-session.target
+After=graphical-session.target fuji-build.service
+
+[Service]
+Type=dbus
+BusName=local.fuji.Clipboard
+ExecStart=%h/.config/scripts/fuji clipboard --serve
+Restart=on-failure
+RestartSec=2

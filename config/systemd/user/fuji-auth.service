@@ -1,0 +1,9 @@
+[Unit]
+Description=Fuji Polkit authentication agent
+PartOf=graphical-session.target
+After=graphical-session.target fuji-build.service
+
+[Service]
+ExecStart=%h/.config/scripts/fuji auth
+Restart=on-failure
+RestartSec=2
