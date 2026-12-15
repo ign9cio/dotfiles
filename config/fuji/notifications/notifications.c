@@ -15,7 +15,7 @@ typedef struct {
     guint id, timer;
     int timeout, progress;
     guint8 urgency;
-    gboolean live, transient, resident, suppressed;
+    gboolean live, transient, resident, suppressed, feedback;
     char *app, *title, *body, *tag, *time;
     const char *glyph;
     GStrv actions;
@@ -242,7 +242,7 @@ static void render(void) {
         }
         index++;
         if (!n->live) continue;
-        if (open || (dnd && n->urgency < 2)) n->suppressed = TRUE;
+        if (open || (dnd && !n->feedback && n->urgency < 2)) n->suppressed = TRUE;
         gboolean defer = fullscreen && !n->urgency && !n->suppressed;
         gboolean show = !defer && !n->suppressed && visible < VISIBLE;
         if (show) toasts[visible++] = n;
@@ -318,6 +318,8 @@ static const char *fallback(const Note *n) {
     return n->urgency == 2 ? "󰀪" : "󰂜";
 }
 
+static guint publish(Note *n, guint replace);
+
 static guint notify(GVariant *parameters) {
     const char *app, *icon, *title, *body, *tag = NULL;
     guint replace;
@@ -340,15 +342,20 @@ static guint notify(GVariant *parameters) {
     g_variant_lookup(hints, "transient", "b", &n->transient);
     g_variant_lookup(hints, "resident", "b", &n->resident);
     if (n->timeout < 0) n->timeout = n->urgency ? CLAMP(preference("duration", 5), 1, 60)*1000 : 2000;
+    return publish(n, replace);
+}
+
+static guint publish(Note *n, guint replace) {
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     n->time = g_date_time_format(now, "%H:%M");
     n->live = TRUE;
     Note *old = lookup(replace);
     if (old && !old->live) old = NULL;
-    if (!old && tag && *tag) {
+    if (!old && n->tag && *n->tag) {
         for (GList *it = history.head; it; it = it->next) {
             Note *candidate = it->data;
-            if (g_strcmp0(candidate->tag, tag) == 0 && g_str_equal(candidate->app, n->app)) {
+            if (candidate->feedback == n->feedback && g_strcmp0(candidate->tag, n->tag) == 0 &&
+                g_str_equal(candidate->app, n->app)) {
                 old = candidate;
                 break;
             }
@@ -397,11 +404,32 @@ static void clear(GtkButton *button G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) 
     render();
 }
 
+/* User feedback stays visible in DND without marking it as a critical alert. */
+static void mode_feedback(const char *mode, gboolean enabled, const char *glyph) {
+    Note *n = g_new0(Note, 1);
+    n->feedback = TRUE;
+    n->app = g_strdup("System");
+    n->tag = g_strdup(mode);
+    n->title = g_strdup_printf("%s %s", mode, enabled ? "on" : "off");
+    n->body = g_strdup("");
+    n->actions = g_new0(char *, 1);
+    n->glyph = glyph;
+    n->progress = -1;
+    n->urgency = 1;
+    n->timeout = 2000;
+    publish(n, 0);
+}
+
+static void awake_feedback(GSimpleAction *action G_GNUC_UNUSED, GVariant *state, gpointer data G_GNUC_UNUSED) {
+    mode_feedback("Stay Awake", g_variant_get_boolean(state), "󰅶");
+}
+
 static void set_quiet(GSimpleAction *action, GVariant *state, gpointer data G_GNUC_UNUSED) {
+    if (dnd == g_variant_get_boolean(state)) return;
     dnd = g_variant_get_boolean(state);
     g_simple_action_set_state(action, state);
     g_file_set_contents(dnd_file, dnd ? "on" : "off", -1, NULL);
-    render();
+    mode_feedback("Do Not Disturb", dnd, dnd ? "󰂛" : "󰂚");
 }
 
 static void quiet_action(GSimpleAction *action, GVariant *args G_GNUC_UNUSED,
@@ -502,6 +530,7 @@ int main(int argc, char **argv) {
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Notifications", G_APPLICATION_IS_SERVICE);
     const GActionEntry actions[] = {
         {.name = "center", .activate = toggle_center},
+        {.name = "awake-feedback", .activate = awake_feedback, .parameter_type = "b"},
         {.name = "dnd", .activate = quiet_action, .state = "false", .change_state = set_quiet},
         {.name = "fullscreen", .activate = set_fullscreen, .parameter_type = "b"},
     };

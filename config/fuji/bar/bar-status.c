@@ -102,6 +102,13 @@ static void idle_ready(GDBusConnection *bus, const char *name G_GNUC_UNUSED,
     refresh_coffee();
 }
 
+static void notification_action(const char *name, GVariant *arg) {
+    GDBusConnection *bus = g_application_get_dbus_connection(g_application_get_default());
+    g_autoptr(GDBusActionGroup) group =
+        g_dbus_action_group_get(bus, "local.fuji.Notifications", "/local/fuji/Notifications");
+    g_action_group_activate_action(G_ACTION_GROUP(group), name, arg);
+}
+
 static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
     g_autofree char *owner = data;
     g_autoptr(GError) error = NULL;
@@ -115,6 +122,7 @@ static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
     if (!awake) g_variant_get(reply, "(u)", &idle_cookie);
     awake = !awake;
     refresh_coffee();
+    notification_action("awake-feedback", g_variant_new_boolean(awake));
 }
 
 static void toggle_coffee(void) {
