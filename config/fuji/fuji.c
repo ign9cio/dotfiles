@@ -48,7 +48,7 @@ static gboolean session(int count, char **args, GError **error) {
     static const char *services[] = {
         "fuji-build.service", "hyprpaper.service", "fuji-bar.service", "fuji-launcher.service",
         "fuji-notifications.service", "fuji-osd.service", "fuji-battery.service", "fuji-clipboard.service",
-        "fuji-auth.service", "fuji-idle.service", "xdg-desktop-portal-fuji.service", NULL
+        "fuji-auth.service", "fuji-idle.service", "fuji-panels.service", "xdg-desktop-portal-fuji.service", NULL
     };
     if (!count || (count == 1 && g_str_equal(args[0], "status"))) {
         const char *cmd[6 + G_N_ELEMENTS(services)] = {"systemctl", "--user", "--no-pager",
@@ -69,7 +69,8 @@ static gboolean session(int count, char **args, GError **error) {
         if (g_strv_contains(services, unit))
             return execute((const char *[]){"systemctl", "--user", "restart", unit, NULL}, error);
     }
-    if (count == 1 && g_str_equal(args[0], "menu")) return client("session", args, error);
+    if (count == 1 && g_str_equal(args[0], "menu"))
+        return action("Panels", "open", g_variant_new_string("session"), error);
     return FALSE;
 }
 
@@ -233,18 +234,30 @@ static gboolean run(int argc, char **argv, GError **error) {
         }
         return client(cmd, argv + 1, error);
     }
-    static const char *pages[] = {"audio", "power", "network", "bluetooth", NULL};
-    if (g_str_equal(cmd, "settings") && n <= 1) return client("settings", argv + 1, error);
-    if (g_strv_contains(pages, cmd) && (!n || (n == 1 && g_str_equal(args[0], "toggle") &&
-            (g_str_equal(cmd, "network") || g_str_equal(cmd, "bluetooth")))))
-        return client("settings", argv, error);
-    static const char *clients[] = {"bar", "monitor", "calendar", "media",
-        "region", "auth", "notifications", "xdg-desktop-portal-fuji", NULL};
+    if (g_str_equal(cmd, "panels") && n == 1 && g_str_equal(args[0], "--serve"))
+        return client("panels", argv + 2, error);
+    if (n == 1 && g_str_equal(args[0], "toggle") &&
+        (g_str_equal(cmd, "network") || g_str_equal(cmd, "bluetooth")))
+        return client("panels", argv, error);
+    static const char *pages[] = {"overview", "audio", "power", "network", "bluetooth",
+                                  "appearance", "shell", "shortcuts", NULL};
+    static const char *panels[] = {"audio", "power", "network", "bluetooth", "monitor", "calendar", "media", NULL};
+    if (g_str_equal(cmd, "settings") && (!n || (n == 1 && g_strv_contains(pages, args[0]))))
+        return action("Panels", "open", g_variant_new_string(n ? args[0] : "overview"), error);
+    if (!n && g_strv_contains(panels, cmd))
+        return action("Panels", "open", g_variant_new_string(cmd), error);
+    static const char *clients[] = {"bar", "auth", "notifications", "xdg-desktop-portal-fuji", NULL};
     if (!n && g_strv_contains(clients, cmd)) return client(cmd, argv + 1, error);
     return FALSE;
 }
 
 int main(int argc, char **argv) {
+    if (argc == 2 && g_str_equal(argv[1], "region")) {
+        /* Forward stdout and the exit code to the screenshot script. */
+        g_autoptr(GApplication) app = g_application_new("local.fuji.Panels",
+            G_APPLICATION_IS_LAUNCHER | G_APPLICATION_HANDLES_COMMAND_LINE);
+        return g_application_run(app, argc, argv);
+    }
     g_autoptr(GError) error = NULL;
     if (run(argc, argv, &error)) return 0;
     if (!error) g_printerr("%s", usage);

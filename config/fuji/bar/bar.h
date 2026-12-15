@@ -20,4 +20,5 @@ void status_start(void);
 void modes_attach(Bar *bar, GtkWidget *box);
 void status_attach(Bar *bar, GtkWidget *box);
 void bar_weather(const char *sky);
+void bar_panel(const char *name);
 void bar_launch(const char *command, const char *option);

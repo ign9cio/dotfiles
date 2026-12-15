@@ -22,7 +22,7 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
 -- Close the focused window without killing the application's process.
 hl.bind(mainMod .. " + Q", function()
     if #hl.get_layers({ namespace = "fuji-region" }) > 0 then
-        hl.exec_cmd("gapplication action local.fuji.Region cancel")
+        hl.exec_cmd("gapplication action local.fuji.Panels cancel")
     else
         hl.dispatch(hl.dsp.window.close())
     end

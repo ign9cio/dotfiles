@@ -12,6 +12,8 @@ and login. It also prepares any missing or outdated theme previews so the
 picker can open without decoding the wallpapers. Run `fuji build` after source
 edits, then `fuji session restart SERVICE` for any changed resident service.
 `make -C config/fuji check` runs a build and an isolated theme integration test.
+Use `make -C config/fuji check-panels` in a graphical session to exercise
+window reuse and teardown on a private D-Bus session.
 
 The CLI and Settings use [lib/catalog.c](lib/catalog.c) for the catalog,
 saved selection and atomic `active.theme` snapshot in the cache. `lib/theme.c`
@@ -23,15 +25,23 @@ catalog, run `fuji refresh` to apply it to open clients.
 `lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD uses just the theme library and its own layer surface.
 
-The [system panels](../../install/README.md#system-controls) share `panels/control.c`
-and `panels/controls.css`. They subscribe to changes while open. `services/battery.c` runs
+The [system panels](../../install/README.md#system-controls) share a GTK runtime
+in [panels/](panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
+Settings stays ready; Monitor retains its window after first use and stops
+sampling when hidden. Calendar, Media and Session release their windows on
+close. Region selection forwards the result to the calling screenshot script.
+Restart this runtime with `fuji session restart fuji-panels`.
+
+`bar/`, `notifications/`, `clipboard/` and `portal/` each contain an independent
+client and its resources. Smaller clients live in `services/`. `services/battery.c` runs
 without GTK and watches UPower's aggregate display device. `lib/events.c`
 defines the notification text, urgency and replacement tags for battery and
 radio changes. It sends standard desktop notifications to the session bus.
 
 `fuji settings [overview|network|bluetooth|audio|power|appearance|shell|shortcuts]`
-opens one GTK window. Hardware pages load on first use; Overview uses their
-same adjustments and live device subscriptions. The bar and notification
+opens one GTK window. `panels/settings/assets.c` caches the two 2× wallpaper
+crops and grid thumbnails, invalidated on image replacement. Overview shares
+adjustments and device subscriptions with the hardware pages. The bar and notification
 service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
 `lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
 `~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent

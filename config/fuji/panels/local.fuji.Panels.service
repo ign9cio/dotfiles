@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=local.fuji.Panels
+Exec=/usr/bin/systemctl --user start fuji-panels.service
+SystemdService=fuji-panels.service

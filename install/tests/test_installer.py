@@ -390,7 +390,7 @@ prepare_core
         self.assertLess(commands.index(packages), build)
         self.assertLess(build, commands.index(removal))
         self.assertEqual((self.home / ".local/bin/fuji").resolve(), ROOT / "config/scripts/fuji")
-        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "xdg-desktop-portal-fuji"):
+        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "fuji-panels", "xdg-desktop-portal-fuji"):
             self.assertEqual((self.config / f"systemd/user/{unit}.service").resolve(),
                              ROOT / f"config/systemd/user/{unit}.service")
 
@@ -412,7 +412,7 @@ prepare_core
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
         close = keybinds.split('hl.bind(mainMod .. " + Q",', 1)[1].split("end)", 1)[0]
-        self.assertIn("local.fuji.Region cancel", close)
+        self.assertIn("local.fuji.Panels cancel", close)
         self.assertIn("hl.dsp.window.close()", close)
         self.assertNotIn("hl.dsp.window.kill()", close)
 
@@ -485,8 +485,10 @@ retire_desktop_links
                       "panels/settings/network.c", "panels/settings/bluetooth.c", "panels/settings/power.c",
                       "services/battery.c", "panels/media.c", "panels/calendar.c", "panels/session.c",
                       "bar/bar.c", "bar/bar.css", "bar/bar-workspaces.c", "bar/bar-status.c", "bar/bar-tray.c",
-                      "services/osd.c", "panels/monitor.c", "panels/monitor.css"):
+                      "services/osd.c", "panels/monitor.c", "panels/monitor.css", "panels/panels.c"):
             self.assertTrue((art / asset).is_file(), asset)
+        self.assertEqual((self.data / "dbus-1/services/local.fuji.Panels.service").resolve(),
+                         art.resolve() / "panels/local.fuji.Panels.service")
         for theme in (art / "themes").read_text().splitlines():
             key = theme.split()[0]
             wallpaper = art / "views" / f"{key}.jpg"

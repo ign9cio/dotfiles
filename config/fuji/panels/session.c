@@ -11,6 +11,7 @@ static Action actions[] = {
 };
 static GtkWidget *pages, *question, *symbol, *note, *back, *apply;
 static Action *selected;
+static GtkWidget *window;
 
 static void cancel(void) {
     gtk_stack_set_visible_child_name(GTK_STACK(pages), "actions");
@@ -19,7 +20,7 @@ static void cancel(void) {
 }
 
 static void choose(GtkButton *button G_GNUC_UNUSED, Action *action) {
-    status("");
+    status(window, "");
     selected = action;
     g_autofree char *text = g_strdup_printf("%s?", action->name);
     gtk_label_set_text(GTK_LABEL(question), text);
@@ -40,7 +41,7 @@ static void execute(void) {
     if (process && g_subprocess_wait_check(process, NULL, &error)) gtk_window_close(GTK_WINDOW(window));
     else {
         cancel();
-        status(error->message);
+        status(window, error->message);
     }
 }
 
@@ -83,6 +84,8 @@ static void build(GtkWidget *panel) {
     gtk_widget_grab_focus(actions[0].tile);
 }
 
-int main(void) {
-    return control("Session", "Session", build);
+GtkWidget *session_build(GtkApplication *app) {
+    selected = NULL;
+    window = control(app, "Session", build);
+    return window;
 }

@@ -11,6 +11,7 @@ prepare_desktop() {
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service
+    link_user_unit fuji-panels.service
     link_user_unit fuji-clipboard.service
     link_user_unit fuji-auth.service
     link_user_unit fuji-idle.service
@@ -86,6 +87,8 @@ install_mountain_ports() {
 link_desktop_configs() {
     local config version profile legacy_content
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    create_symlink "$DOTFILES_REPO/config/fuji/panels/local.fuji.Panels.service" \
+        "$data/dbus-1/services/local.fuji.Panels.service"
     create_symlink "$DOTFILES_REPO/config/fuji/fuji.portal" "$data/xdg-desktop-portal/portals/fuji.portal"
     create_symlink "$DOTFILES_REPO/config/fuji/hyprland-portals.conf" "$CONFIG_DIR/xdg-desktop-portal/hyprland-portals.conf"
     create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.impl.portal.desktop.fuji.service" \

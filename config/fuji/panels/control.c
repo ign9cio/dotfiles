@@ -1,10 +1,5 @@
 #include "control.h"
 
-GtkWidget *window;
-static GtkWidget *feedback;
-static const char *heading;
-static void (*populate)(GtkWidget *);
-
 GtkWidget *row(GtkWidget *box) {
     GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_container_add(GTK_CONTAINER(box), line);
@@ -12,7 +7,7 @@ GtkWidget *row(GtkWidget *box) {
 }
 
 GtkWidget *panel_header(GtkWidget *panel, const char *name, int width) {
-    if (width > 0) gtk_window_set_default_size(GTK_WINDOW(window), width, -1);
+    if (width > 0) gtk_window_set_default_size(GTK_WINDOW(gtk_widget_get_toplevel(panel)), width, -1);
     gtk_widget_set_name(panel, name);
     gtk_style_context_add_class(gtk_widget_get_style_context(panel), "control-panel");
     g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
@@ -75,8 +70,9 @@ GtkWidget *device_list(GtkWidget *panel) {
     return list;
 }
 
-void status(const char *message) {
+void status(GtkWidget *window, const char *message) {
     if (!window) return;
+    GtkWidget *feedback = g_object_get_data(G_OBJECT(window), "feedback");
     gtk_label_set_text(GTK_LABEL(feedback), message);
     gtk_widget_set_visible(feedback, *message != 0);
 }
@@ -102,37 +98,19 @@ int toggle_radio(GDBusProxy *proxy, const char *property, FujiEvent on, FujiEven
     return 0;
 }
 
-static void restyle(const FujiTheme *theme) {
-    fuji_style(window, theme);
-}
-
-static void activate(GtkApplication *app, gpointer unused G_GNUC_UNUSED) {
-    if (window) {
-        gtk_window_close(GTK_WINDOW(window));
-        return;
-    }
-    window = fuji_window(app, heading, "panels/controls.css");
+GtkWidget *control(GtkApplication *app, const char *heading, void (*populate)(GtkWidget *)) {
+    GtkWidget *window = fuji_window(app, heading, NULL);
     gtk_window_set_default_size(GTK_WINDOW(window), 500, -1);
-    g_signal_connect(window, "destroy", G_CALLBACK(gtk_widget_destroyed), &window);
     GtkWidget *panel = fuji_panel(window, 14);
     gtk_widget_set_name(fuji_label(panel, heading, NULL), "title");
-    feedback = fuji_label(NULL, "", "muted");
+    GtkWidget *feedback = fuji_label(NULL, "", "muted");
+    g_object_set_data(G_OBJECT(window), "feedback", feedback);
     gtk_label_set_line_wrap(GTK_LABEL(feedback), TRUE);
     gtk_label_set_max_width_chars(GTK_LABEL(feedback), 48);
     gtk_label_set_line_wrap_mode(GTK_LABEL(feedback), PANGO_WRAP_WORD_CHAR);
     gtk_widget_set_no_show_all(feedback, TRUE);
-    fuji_watch_theme(G_OBJECT(window), restyle);
     populate(panel);
     gtk_container_add(GTK_CONTAINER(panel), feedback);
-    gtk_widget_show_all(window);
-}
-
-int control(const char *name, const char *title, void (*build)(GtkWidget *)) {
-    heading = title;
-    populate = build;
-    g_autofree char *id = g_strconcat("local.fuji.", name, NULL);
-    g_set_prgname("fuji-controls");
-    g_autoptr(GtkApplication) app = gtk_application_new(id, G_APPLICATION_DEFAULT_FLAGS);
-    g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
-    return g_application_run(G_APPLICATION(app), 0, NULL);
+    gtk_widget_show_all(panel);
+    return window;
 }

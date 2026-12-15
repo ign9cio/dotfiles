@@ -16,6 +16,7 @@ static void style(GtkWidget *widget, const char *name) {
 }
 
 static void render(void);
+static void discover(void);
 
 static gboolean flag(GDBusProxy *proxy, const char *key) {
     g_autoptr(GVariant) value = g_dbus_proxy_get_cached_property(proxy, key);
@@ -54,6 +55,7 @@ static void discovery_done(GObject *object, GAsyncResult *result, gpointer data)
     scanning_pending = FALSE;
     if (!error) discovering = !discovering;
     else if (!power_pending) page_status(BLUETOOTH_PAGE, error->message);
+    if (!error && discovering && !gtk_widget_get_visible(window)) discover();
     render();
 }
 
@@ -188,7 +190,7 @@ static void display(GList *objects) {
 }
 
 static void render(void) {
-    if (!window) return;
+    if (!window || !gtk_widget_get_visible(window)) return;
     g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(manager);
     find_adapter(objects);
     display(objects);
@@ -221,7 +223,7 @@ static void agent(GDBusConnection *bus G_GNUC_UNUSED, const char *sender, const 
                   const char *iface G_GNUC_UNUSED, const char *method, GVariant *args,
                   GDBusMethodInvocation *invocation, gpointer data G_GNUC_UNUSED) {
     g_autofree char *owner = g_dbus_object_manager_client_get_name_owner(G_DBUS_OBJECT_MANAGER_CLIENT(manager));
-    if (!window || g_strcmp0(owner, sender)) {
+    if (!window || !gtk_widget_get_visible(window) || g_strcmp0(owner, sender)) {
         g_dbus_method_invocation_return_dbus_error(invocation, "org.bluez.Error.Rejected", "Unavailable");
         return;
     }
@@ -249,6 +251,11 @@ static void agent(GDBusConnection *bus G_GNUC_UNUSED, const char *sender, const 
         }
         g_dbus_method_invocation_return_value(invocation, NULL);
     }
+}
+
+static void pause_bluetooth(void) {
+    answer(NULL, NULL);
+    if (adapter && discovering && !scanning_pending) discover();
 }
 
 static void init_manager(void) {
@@ -304,6 +311,8 @@ void bluetooth_page(GtkWidget *panel) {
     offline = fuji_label(empty, "", NULL);
     gtk_label_set_xalign(GTK_LABEL(offline), .5);
     gtk_widget_show_all(pages);
+    g_signal_connect_after(window, "show", G_CALLBACK(render), NULL);
+    g_signal_connect(window, "hide", G_CALLBACK(pause_bluetooth), NULL);
     g_signal_connect(manager, "object-added", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "object-removed", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "interface-proxy-properties-changed", G_CALLBACK(changed), NULL);

@@ -2,6 +2,7 @@
 
 static GtkWidget *clock_label, *month, *date, *week, *days[42];
 static GDateTime *selected;
+static guint timer;
 static int offset;
 
 /* Represent local calendar dates at UTC midnight to avoid DST transitions. */
@@ -47,13 +48,12 @@ static void select_date(GDateTime *next) {
 }
 
 static gboolean tick(gpointer data G_GNUC_UNUSED) {
-    if (!window) return G_SOURCE_REMOVE;
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     g_autofree char *time = g_date_time_format(now, "%H:%M");
     gtk_label_set_text(GTK_LABEL(clock_label), time);
     if (!g_date_time_get_hour(now) && !g_date_time_get_minute(now))
         select_date(g_date_time_ref(selected));
-    g_timeout_add(60000 - g_date_time_get_second(now)*1000 - g_date_time_get_microsecond(now)/1000, tick, NULL);
+    timer = g_timeout_add(60000 - g_date_time_get_second(now)*1000 - g_date_time_get_microsecond(now)/1000, tick, NULL);
     return G_SOURCE_REMOVE;
 }
 
@@ -109,11 +109,18 @@ static void build(GtkWidget *panel) {
     gtk_widget_set_hexpand(date, TRUE);
     week = fuji_label(line, "", "muted");
     panel_footer(panel, "Arrows  Navigate     T  Today");
-    g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
+    g_signal_connect(gtk_widget_get_toplevel(panel), "key-press-event", G_CALLBACK(keys), NULL);
     select_date(local_date());
     tick(NULL);
 }
 
-int main(void) {
-    return control("Calendar", "Calendar", build);
+static void closed(void) {
+    g_clear_handle_id(&timer, g_source_remove);
+    g_clear_pointer(&selected, g_date_time_unref);
+}
+
+GtkWidget *calendar_build(GtkApplication *app) {
+    GtkWidget *window = control(app, "Calendar", build);
+    g_signal_connect(window, "destroy", G_CALLBACK(closed), NULL);
+    return window;
 }

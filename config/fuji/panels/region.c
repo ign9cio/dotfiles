@@ -1,5 +1,5 @@
 #include "theme.h"
-#include <gtk/gtk.h>
+#include "panels.h"
 #include <gtk-layer-shell.h>
 
 /* All selection coordinates are logical desktop pixels, including on mixed-DPI outputs. */
@@ -13,7 +13,8 @@ static Output *outputs, *active;
 static int count, drag, start_x, start_y;
 static GdkRectangle desktop, area, initial, tools;
 static GdkRGBA accent;
-static gboolean captured;
+static GApplicationCommandLine *request;
+static void finish(gboolean captured);
 
 static void redraw(void) {
     GdkRectangle b = active->bounds;
@@ -103,8 +104,7 @@ static void capture(void) {
     if (!area.width || !area.height) return;
     for (int i = 0; i < count; i++)
         if (gdk_rectangle_intersect(&outputs[i].bounds, &area, NULL)) {
-            captured = TRUE;
-            gtk_main_quit();
+            finish(TRUE);
             return;
         }
 }
@@ -118,7 +118,7 @@ static gboolean key(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *e) {
     int step = (e->state & GDK_CONTROL_MASK) ? 10 : 1;
     int dx = 0, dy = 0;
     switch (e->keyval) {
-    case GDK_KEY_Escape: gtk_main_quit(); return TRUE;
+    case GDK_KEY_Escape: region_cancel(); return TRUE;
     case GDK_KEY_Return: case GDK_KEY_KP_Enter: capture(); return TRUE;
     case GDK_KEY_Left: dx = -step; break;
     case GDK_KEY_Right: dx = step; break;
@@ -137,13 +137,13 @@ static gboolean key(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *e) {
 }
 
 static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *e, Output *out) {
-    if (e->button == 3) gtk_main_quit();
+    if (e->button == 3) region_cancel();
     if (e->button != 1 || e->type != GDK_BUTTON_PRESS) return TRUE;
     int x = out->bounds.x + e->x, y = out->bounds.y + e->y;
     int end = tools.x + tools.width;
     if (out == active && area.width && area.height && ABS(y - tools.y - 27) <= 15) {
         if (x >= end - 110 && x < end - 12) { capture(); return TRUE; }
-        if (x >= end - 194 && x < end - 120) { gtk_main_quit(); return TRUE; }
+        if (x >= end - 194 && x < end - 120) { region_cancel(); return TRUE; }
     }
     active = out;
     start_x = x;
@@ -189,19 +189,20 @@ static gboolean release(GtkWidget *w G_GNUC_UNUSED, GdkEventButton *e, Output *o
     return TRUE;
 }
 
-static void cancel(GSimpleAction *action G_GNUC_UNUSED, GVariant *args G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
-    gtk_main_quit();
+void region_cancel(void) {
+    if (request) finish(FALSE);
 }
 
-int main(int argc, char **argv) {
-    gtk_init(&argc, &argv);
-    g_autoptr(GApplication) app = g_application_new("local.fuji.Region", G_APPLICATION_DEFAULT_FLAGS);
-    const GActionEntry actions[] = {{.name = "cancel", .activate = cancel}};
-    g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), NULL);
-    if (!g_application_register(app, NULL, NULL) || g_application_get_is_remote(app)) return 1;
+/* Hold the caller's stdout until the selection completes, without nesting the
+ * GTK main loop or blocking the other panels. */
+int region_select(GApplicationCommandLine *cmd) {
+    if (request) return 1;
     GdkDisplay *display = gdk_display_get_default();
     count = gdk_display_get_n_monitors(display);
     if (!count || !gtk_layer_is_supported()) return 1;
+    request = g_object_ref(cmd);
+    drag = 0;
+    area = (GdkRectangle){0};
     active = outputs = g_new0(Output, count);
     g_autoptr(GdkCursor) cursor = gdk_cursor_new_from_name(display, "crosshair");
     for (int i = 0; i < count; i++) {
@@ -231,13 +232,18 @@ int main(int argc, char **argv) {
         gdk_window_set_cursor(gtk_widget_get_window(w), cursor);
     }
     fuji_watch_theme(G_OBJECT(outputs[0].window), restyle);
-    g_signal_connect(display, "monitor-removed", G_CALLBACK(gtk_main_quit), NULL);
-    g_signal_connect(display, "monitor-added", G_CALLBACK(gtk_main_quit), NULL);
-    gtk_main();
+    g_signal_connect(display, "monitor-removed", G_CALLBACK(region_cancel), NULL);
+    g_signal_connect(display, "monitor-added", G_CALLBACK(region_cancel), NULL);
+    return 0;
+}
+
+static void finish(gboolean captured) {
+    GdkDisplay *display = gdk_display_get_default();
+    g_signal_handlers_disconnect_by_func(display, region_cancel, NULL);
     for (int i = 0; i < count; i++) gtk_widget_destroy(outputs[i].window);
     gdk_display_sync(display);
-    g_free(outputs);
-    if (!captured) return 1;
-    g_print("%d,%d %dx%d\n", area.x, area.y, area.width, area.height);
-    return 0;
+    g_clear_pointer(&outputs, g_free);
+    if (captured) g_application_command_line_print(request, "%d,%d %dx%d\n", area.x, area.y, area.width, area.height);
+    g_application_command_line_set_exit_status(request, captured ? 0 : 1);
+    g_clear_object(&request);
 }

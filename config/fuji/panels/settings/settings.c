@@ -2,6 +2,7 @@
 #include "preferences.h"
 
 Overview overview_controls;
+GtkWidget *window;
 static GtkWidget *stack, *search, *banner, *theme_title, *themes, *active_theme;
 static GtkWidget *nav[PAGE_COUNT], *panels[PAGE_COUNT], *messages[PAGE_COUNT];
 static GtkWidget *preview, *clock_preview, *shortcut_list, *shortcut_hint;
@@ -152,12 +153,7 @@ static void restyle(const FujiTheme *theme) {
     fuji_style(window, theme);
     g_free(theme_id);
     theme_id = g_strdup(theme->id);
-    /* Decode once at the widest crop's pixel width; retain only the two strips. */
-    const int strip_width = 684;
-    g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), theme->id);
-    g_autoptr(GdkPixbuf) wallpaper = gdk_pixbuf_new_from_file_at_scale(path, 2 * strip_width, -1, TRUE, NULL);
-    fuji_banner(banner, wallpaper, 202, 101);
-    fuji_banner(preview, wallpaper, strip_width, 60);
+    settings_artwork(theme->id, banner, preview);
     gtk_label_set_text(GTK_LABEL(theme_title), theme->title);
     mark_theme();
 }
@@ -519,8 +515,10 @@ static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpoint
     return TRUE;
 }
 
-static void build(GtkApplication *app) {
+void settings_build(GtkApplication *app) {
     window = fuji_window(app, "Fuji Settings", "panels/controls.css");
+    fuji_append_style(window, "panels/monitor.css");
+    g_signal_connect(window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
     gtk_window_set_default_size(GTK_WINDOW(window), 936, 588);
     g_signal_connect(window, "destroy", G_CALLBACK(gtk_widget_destroyed), &window);
     g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
@@ -562,45 +560,19 @@ static void build(GtkApplication *app) {
     load_page(SHELL);
     fuji_watch_theme(G_OBJECT(window), restyle);
     gtk_widget_show_all(layout);
+    select_page(OVERVIEW);
 }
 
-static int command(GApplication *app, GApplicationCommandLine *cmd, gpointer unused G_GNUC_UNUSED) {
-    int argc;
-    g_auto(GStrv) argv = g_application_command_line_get_arguments(cmd, &argc);
-    const char *id = argc > 1 ? argv[1] : "overview";
+gboolean settings_open(const char *id) {
     for (int i = 0; i < PAGE_COUNT; i++) {
         if (!g_str_equal(id, pages[i].id)) continue;
-        if (window && current == (SettingsPage)i && gtk_window_is_active(GTK_WINDOW(window))) {
-            gtk_window_close(GTK_WINDOW(window));
-            return 0;
+        if (current == (SettingsPage)i && gtk_window_is_active(GTK_WINDOW(window)) && gtk_widget_get_visible(window)) {
+            gtk_widget_hide(window);
+            return TRUE;
         }
-        if (!window) build(GTK_APPLICATION(app));
         select_page(i);
         gtk_window_present(GTK_WINDOW(window));
-        return 0;
+        return TRUE;
     }
-    g_application_command_line_printerr(cmd, "Unknown settings page: %s\n", id);
-    return 1;
-}
-
-int main(int argc, char **argv) {
-    if (argc == 2 && g_str_equal(argv[1], "--cache")) {
-        g_autoptr(GPtrArray) catalog = fuji_catalog(NULL);
-        if (!catalog) return 1;
-        for (guint i = 0; i < catalog->len; i++) {
-            FujiTheme *theme = catalog->pdata[i];
-            g_autoptr(GdkPixbuf) image = fuji_thumbnail(theme->id);
-            if (!image) g_printerr("Cannot preview %s\n", theme->id);
-        }
-        return 0;
-    }
-    if (argc == 3 && g_str_equal(argv[2], "toggle")) {
-        if (g_str_equal(argv[1], "network")) return network_toggle();
-        if (g_str_equal(argv[1], "bluetooth")) return bluetooth_toggle();
-        return 1;
-    }
-    g_set_prgname("fuji-controls");
-    g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Settings", G_APPLICATION_HANDLES_COMMAND_LINE);
-    g_signal_connect(app, "command-line", G_CALLBACK(command), NULL);
-    return g_application_run(G_APPLICATION(app), argc, argv);
+    return FALSE;
 }

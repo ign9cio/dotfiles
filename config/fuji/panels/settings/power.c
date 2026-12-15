@@ -5,8 +5,8 @@
 static GDBusProxy *profiles;
 static GtkWidget *charge, *bar, *detail, *choices, *estimate, *source, *draw;
 
-static void battery(UpDevice *device, GParamSpec *property G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
-    if (!window) return;
+static void battery(UpDevice *device) {
+    if (!window || !gtk_widget_get_visible(window)) return;
     gboolean present;
     UpDeviceState state;
     double percent, rate, energy, full;
@@ -55,7 +55,7 @@ static void select_profile(GtkButton *b G_GNUC_UNUSED, gpointer name) {
 }
 
 static void highlight(void) {
-    if (!window) return;
+    if (!window || !gtk_widget_get_visible(window)) return;
     g_autoptr(GVariant) active = g_dbus_proxy_get_cached_property(profiles, "ActiveProfile");
     g_autoptr(GList) buttons = gtk_container_get_children(GTK_CONTAINER(choices));
     for (GList *it = buttons; it; it = it->next) {
@@ -100,7 +100,7 @@ void power_page(GtkWidget *panel) {
         gtk_widget_set_no_show_all(bar, TRUE);
         gtk_widget_set_no_show_all(detail, TRUE);
         g_signal_connect(device, "notify", G_CALLBACK(battery), NULL);
-        battery(device, NULL, NULL);
+        g_signal_connect_swapped(window, "show", G_CALLBACK(battery), device);
         g_autoptr(GPtrArray) devices = up_client_get_devices2(client);
         for (guint i = 0; devices && i < devices->len; i++) {
             double health;
@@ -139,5 +139,5 @@ void power_page(GtkWidget *panel) {
         gtk_widget_set_hexpand(b, TRUE);
     }
     g_signal_connect(profiles, "g-properties-changed", G_CALLBACK(highlight), NULL);
-    highlight();
+    g_signal_connect_after(window, "show", G_CALLBACK(highlight), NULL);
 }

@@ -396,7 +396,7 @@ static gboolean flush_updates(gpointer unused G_GNUC_UNUSED) {
 }
 
 static void schedule_refresh(void) {
-    if (!queued && window) queued = g_idle_add(flush_updates, NULL);
+    if (!queued && window && gtk_widget_get_visible(window)) queued = g_idle_add(flush_updates, NULL);
 }
 
 static void metadata_changed(WpMetadata *m G_GNUC_UNUSED, guint32 subject G_GNUC_UNUSED,
@@ -417,6 +417,9 @@ static void metadata_removed(WpObjectManager *manager G_GNUC_UNUSED, WpMetadata 
 }
 
 static void watch_routes(void) {
+    static gboolean watching;
+    if (watching) return;
+    watching = TRUE;
     wp_init(WP_INIT_PIPEWIRE | WP_INIT_SPA_TYPES);
     WpCore *core = wp_core_new(NULL, NULL, NULL);
     WpObjectManager *manager = wp_object_manager_new();
@@ -437,7 +440,7 @@ static void node_info(Device *d, pa_proplist *props) {
 }
 
 static void sink(pa_context *c G_GNUC_UNUSED, const pa_sink_info *i, int end, void *data G_GNUC_UNUSED) {
-    if (end || !window) return;
+    if (end || !window || !gtk_widget_get_visible(window)) return;
     Device *d = update(OUTPUT, i->index, i->name, i->description, &i->volume, i->mute, TRUE);
     node_info(d, i->proplist);
     GVariantBuilder ports = G_VARIANT_BUILDER_INIT(G_VARIANT_TYPE("a(ss)"));
@@ -452,7 +455,7 @@ static void sink(pa_context *c G_GNUC_UNUSED, const pa_sink_info *i, int end, vo
 }
 
 static void source(pa_context *c G_GNUC_UNUSED, const pa_source_info *i, int end, void *data G_GNUC_UNUSED) {
-    if (end || !window) return;
+    if (end || !window || !gtk_widget_get_visible(window)) return;
     Device *d = update(INPUT, i->index, i->name, i->description, &i->volume, i->mute, TRUE);
     node_info(d, i->proplist);
     /* Loopback sources are recording destinations, not microphones. */
@@ -505,7 +508,7 @@ static const char *app_name(pa_proplist *props, const char *fallback) {
 }
 
 static void playback(pa_context *c G_GNUC_UNUSED, const pa_sink_input_info *i, int end, void *data G_GNUC_UNUSED) {
-    if (end || !window) return;
+    if (end || !window || !gtk_widget_get_visible(window)) return;
     Device *d = update(PLAYBACK, i->index, NULL, app_name(i->proplist, "Playback"),
                        i->has_volume ? &i->volume : NULL, i->mute,
                        i->has_volume && i->volume_writable);
@@ -513,7 +516,7 @@ static void playback(pa_context *c G_GNUC_UNUSED, const pa_sink_input_info *i, i
 }
 
 static void recording(pa_context *c G_GNUC_UNUSED, const pa_source_output_info *i, int end, void *data G_GNUC_UNUSED) {
-    if (end || !window) return;
+    if (end || !window || !gtk_widget_get_visible(window)) return;
     Device *d = update(RECORDING, i->index, NULL, app_name(i->proplist, "Recording"),
                        i->has_volume ? &i->volume : NULL, i->mute,
                        i->has_volume && i->volume_writable);
@@ -521,7 +524,7 @@ static void recording(pa_context *c G_GNUC_UNUSED, const pa_source_output_info *
 }
 
 static void card(pa_context *c G_GNUC_UNUSED, const pa_card_info *i, int end, void *data G_GNUC_UNUSED) {
-    if (end || !window) return;
+    if (end || !window || !gtk_widget_get_visible(window)) return;
     Device *d = find_device(CARD, i->index);
     if (!d) d = create(CARD, i->index, i->name);
     const char *name = pa_proplist_gets(i->proplist, PA_PROP_DEVICE_DESCRIPTION);
@@ -536,7 +539,7 @@ static void card(pa_context *c G_GNUC_UNUSED, const pa_card_info *i, int end, vo
 }
 
 static void server(pa_context *c, const pa_server_info *i, void *data G_GNUC_UNUSED) {
-    if (!i) return;
+    if (!i || !window || !gtk_widget_get_visible(window)) return;
     g_free(defaults[0]);
     g_free(defaults[1]);
     defaults[0] = g_strdup(i->default_sink_name);
@@ -546,7 +549,7 @@ static void server(pa_context *c, const pa_server_info *i, void *data G_GNUC_UNU
 }
 
 static void changed(pa_context *c, pa_subscription_event_type_t type, guint32 index, void *data G_GNUC_UNUSED) {
-    if (!window) return;
+    if (!window || !gtk_widget_get_visible(window)) return;
     int facility = type & PA_SUBSCRIPTION_EVENT_FACILITY_MASK;
     int group;
     switch (facility) {
@@ -569,8 +572,9 @@ static void changed(pa_context *c, pa_subscription_event_type_t type, guint32 in
     else finish(pa_context_get_sink_info_by_index(c, index, sink, NULL));
 }
 
-static void connected(pa_context *c, void *data G_GNUC_UNUSED) {
-    if (pa_context_get_state(c) == PA_CONTEXT_READY) {
+static void resume_audio(void) {
+    pa_context *c = context;
+    if (pa_context_get_state(c) == PA_CONTEXT_READY && gtk_widget_get_visible(window)) {
         page_status(AUDIO_PAGE, "");
         pa_context_set_subscribe_callback(c, changed, NULL);
         finish(pa_context_subscribe(c, PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SINK |
@@ -581,6 +585,17 @@ static void connected(pa_context *c, void *data G_GNUC_UNUSED) {
         finish(pa_context_get_sink_input_info_list(c, playback, NULL));
         finish(pa_context_get_source_output_info_list(c, recording, NULL));
     } else if (pa_context_get_state(c) == PA_CONTEXT_FAILED) page_status(AUDIO_PAGE, "Audio service unavailable");
+}
+
+static void connected(pa_context *c G_GNUC_UNUSED, void *data G_GNUC_UNUSED) {
+    resume_audio();
+}
+
+static void pause_audio(void) {
+    if (pa_context_get_state(context) == PA_CONTEXT_READY)
+        finish(pa_context_subscribe(context, PA_SUBSCRIPTION_MASK_NULL, NULL, NULL));
+    g_clear_handle_id(&queued, g_source_remove);
+    for (int group = 0; group < GROUPS; group++) empty_box(devices[group]);
 }
 
 static void overview(GtkWidget *cards, int group) {
@@ -688,10 +703,12 @@ void audio_page(GtkWidget *panel) {
     g_signal_connect(panel, "button-press-event", G_CALLBACK(clear_focus), NULL);
     g_signal_connect(panel, "key-press-event", G_CALLBACK(shortcut), NULL);
     refresh();
-    watch_routes();
+    g_signal_connect(panel, "map", G_CALLBACK(watch_routes), NULL);
     page_status(AUDIO_PAGE, "Connecting…");
     pa_glib_mainloop *loop = pa_glib_mainloop_new(NULL);
     context = pa_context_new(pa_glib_mainloop_get_api(loop), "Fuji Audio");
+    g_signal_connect_after(window, "show", G_CALLBACK(resume_audio), NULL);
+    g_signal_connect(window, "hide", G_CALLBACK(pause_audio), NULL);
     pa_context_set_state_callback(context, connected, NULL);
     if (pa_context_connect(context, NULL, PA_CONTEXT_NOAUTOSPAWN, NULL) < 0)
         page_status(AUDIO_PAGE, "Audio service unavailable");

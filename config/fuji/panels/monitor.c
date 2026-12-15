@@ -334,20 +334,33 @@ static gboolean refresh(gpointer data G_GNUC_UNUSED) {
     return G_SOURCE_CONTINUE;
 }
 
-static void restyle(const FujiTheme *theme) {
-    fuji_style(window, theme);
+static guint timer;
+
+static void resume(void) {
+    /* The time axis covers the last minute, not a previous visit. */
+    previous = (Sample){0};
+    cpu.count = gpu.count = 0;
+    gtk_label_set_text(GTK_LABEL(cpu.value), "—");
+    Rate *rates[] = {&download, &upload, &reads, &writes};
+    for (guint i = 0; i < G_N_ELEMENTS(rates); i++) {
+        gtk_label_set_text(GTK_LABEL(rates[i]->value), "—");
+        gtk_label_set_text(GTK_LABEL(rates[i]->unit), "");
+    }
+    refresh(NULL);
+    timer = g_timeout_add(1000, refresh, NULL);
 }
 
-static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
-    if (window) {
-        gtk_window_close(GTK_WINDOW(window));
-        return;
-    }
+static void pause_sampling(void) {
+    g_clear_handle_id(&timer, g_source_remove);
+}
+
+GtkWidget *monitor_build(GtkApplication *app) {
     discover_devices();
-    window = fuji_window(app, "Fuji performance", "panels/monitor.css");
-    fuji_watch_theme(G_OBJECT(window), restyle);
+    window = fuji_window(app, "Fuji performance", NULL);
+    g_signal_connect(window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
     gtk_window_set_default_size(GTK_WINDOW(window), 960, 504);
     GtkWidget *panel = fuji_panel(window, 24);
+    gtk_widget_set_name(panel, "monitor");
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_container_add(GTK_CONTAINER(panel), header);
     gtk_widget_set_name(fuji_label(header, "Performance", "heading"), "title");
@@ -373,21 +386,8 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     rate_column(rates, &upload, "↑ Upload");
     rate_column(rates, &reads, "↘ Read");
     rate_column(rates, &writes, "↗ Write");
-    refresh(NULL);
-    gtk_widget_show_all(window);
-    g_timeout_add(1000, refresh, NULL);
-}
-
-int main(int argc, char **argv) {
-    if (argc != 1) return 1;
-    g_set_prgname("fuji-monitor");
-    g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Monitor", G_APPLICATION_DEFAULT_FLAGS);
-    g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
-    int status = g_application_run(G_APPLICATION(app), 1, argv);
-    if (drives) g_ptr_array_unref(drives);
-    g_free(cpu_temp);
-    g_free(gpu_busy);
-    g_free(gpu_temp);
-    g_free(gpu_vram);
-    return status;
+    gtk_widget_show_all(panel);
+    g_signal_connect(window, "show", G_CALLBACK(resume), NULL);
+    g_signal_connect(window, "hide", G_CALLBACK(pause_sampling), NULL);
+    return window;
 }

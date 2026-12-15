@@ -715,7 +715,7 @@ static void adapters(void) {
 
 static gboolean render(gpointer unused G_GNUC_UNUSED) {
     queued = 0;
-    if (!window) return G_SOURCE_REMOVE;
+    if (!window || !gtk_widget_get_visible(window)) return G_SOURCE_REMOVE;
     adapters();
     update_summary();
     update_card(ETHERNET);
@@ -753,7 +753,7 @@ static gboolean render(gpointer unused G_GNUC_UNUSED) {
 }
 
 static void schedule(void) {
-    if (window && !queued) queued = g_idle_add(render, NULL);
+    if (window && gtk_widget_get_visible(window) && !queued) queued = g_idle_add(render, NULL);
 }
 
 static void show_page(int index) {
@@ -856,6 +856,8 @@ void network_page(GtkWidget *panel) {
     gtk_widget_set_no_show_all(extras, TRUE);
     gtk_widget_hide(columns);
     gtk_widget_hide(extras);
+    g_signal_connect_after(window, "show", G_CALLBACK(schedule), NULL);
+    g_signal_connect(window, "hide", G_CALLBACK(close_editor), NULL);
     show_page(NEARBY);
 }
 

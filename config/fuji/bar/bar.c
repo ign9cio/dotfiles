@@ -12,6 +12,12 @@ void bar_class(GtkWidget *widget, const char *name, gboolean enabled) {
     else gtk_style_context_remove_class(style, name);
 }
 
+void bar_panel(const char *name) {
+    GDBusConnection *bus = g_application_get_dbus_connection(g_application_get_default());
+    g_autoptr(GDBusActionGroup) group = g_dbus_action_group_get(bus, "local.fuji.Panels", "/local/fuji/Panels");
+    g_action_group_activate_action(G_ACTION_GROUP(group), "open", g_variant_new_string(name));
+}
+
 void bar_launch(const char *command, const char *option) {
     g_autofree char *cli = g_build_filename(g_get_user_config_dir(), "scripts", "fuji", NULL);
     g_autoptr(GSubprocess) child = g_subprocess_new(0, NULL, cli, command, option, NULL);
@@ -44,7 +50,7 @@ static void theme_changed(const FujiTheme *theme) {
 }
 
 static void menu(void) {
-    bar_launch("settings", NULL);
+    bar_panel("overview");
 }
 
 static void geometry(GdkMonitor *monitor, GParamSpec *property G_GNUC_UNUSED, Bar *bar) {

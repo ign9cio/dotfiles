@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := fuji monitor osd launcher notifications settings battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
+CLIENTS := fuji panels osd launcher notifications battery bar xdg-desktop-portal-fuji clipboard auth
 vpath %.c panels panels/settings bar clipboard notifications portal services
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
@@ -12,7 +12,7 @@ all: $(CLIENTS)
 build: | $(OUT)/lib
 	flock "$(OUT).lock" $(MAKE) --no-print-directory -j4 all
 	"$(OUT)/fuji" init
-	"$(OUT)/settings" --cache
+	"$(OUT)/panels" --cache
 	touch "$(OUT)/.ready"
 $(CLIENTS): %: $(OUT)/%
 
@@ -21,7 +21,7 @@ $(OUT)/lib:
 
 $(OUT)/fuji.o $(OUT)/fuji: private PACKAGES := gio-2.0 json-glib-1.0
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
-$(OUT)/region.o $(OUT)/region: private PACKAGES += gtk-layer-shell-0
+$(OUT)/region.o $(OUT)/panels: private PACKAGES += gtk-layer-shell-0
 $(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
 CLIP_OBJECTS := $(OUT)/clip-watch.o $(OUT)/clip-preview.o $(OUT)/data-control.o
 $(OUT)/clipboard.o $(OUT)/clipboard $(CLIP_OBJECTS): private PACKAGES += wayland-client
@@ -36,12 +36,12 @@ $(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
 $(OUT)/data-control.o: $(OUT)/data-control.c
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
-$(OUT)/audio.o $(OUT)/settings: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
-$(OUT)/network.o $(OUT)/settings: private PACKAGES += libnm
-$(OUT)/power.o $(OUT)/settings: private PACKAGES += upower-glib
-$(OUT)/settings: $(OUT)/audio.o $(OUT)/network.o $(OUT)/bluetooth.o $(OUT)/power.o
+$(OUT)/audio.o $(OUT)/panels: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
+$(OUT)/network.o $(OUT)/panels: private PACKAGES += libnm
+$(OUT)/power.o $(OUT)/panels: private PACKAGES += upower-glib
+$(OUT)/panels: $(addprefix $(OUT)/,control.o settings.o audio.o network.o bluetooth.o power.o monitor.o calendar.o media.o session.o region.o assets.o)
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
-$(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
+$(OUT)/media.o $(OUT)/panels: private PACKAGES += playerctl libsoup-3.0
 BAR_OBJECTS := $(OUT)/bar-workspaces.o $(OUT)/bar-tray.o $(OUT)/bar-status.o
 $(OUT)/bar.o $(OUT)/bar $(BAR_OBJECTS): private PACKAGES += gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
 $(OUT)/bar: $(BAR_OBJECTS)
@@ -51,8 +51,9 @@ $(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/control.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
-	$(AR) rcs $@ $^
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
+	$(AR) rcs $@.tmp $^
+	mv -f "$@.tmp" "$@"
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
 	$(CC) $(LDFLAGS) $(filter %.o,$^) $(OUT)/libfuji.a $(shell pkg-config --libs $(PACKAGES)) -lm -o "$@.tmp"
@@ -62,7 +63,10 @@ $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
 .SECONDARY:
 -include $(wildcard $(OUT)/*.d $(OUT)/lib/*.d)
 
-.PHONY: check check-portal
+.PHONY: check check-portal check-panels
+check-panels: $(OUT)/panels $(OUT)/fuji
+	dbus-run-session --config-file=tests/session.conf -- python3 tests/panels.py "$(abspath $(OUT))"
+
 check-portal: $(OUT)/xdg-desktop-portal-fuji
 	dbus-run-session --config-file=tests/session.conf -- python3 tests/portal.py "$(abspath $<)"
 

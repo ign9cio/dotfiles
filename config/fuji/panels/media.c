@@ -9,7 +9,8 @@ typedef struct {
     GtkWidget *title, *artist, *state, *play;
 } Player;
 
-static GtkWidget *list, *pages, *counter, *cover;
+static GtkWidget *window, *list, *pages, *counter, *cover;
+static PlayerctlPlayerManager *manager;
 static GList *players;
 static Player *primary;
 static GCancellable *loading;
@@ -64,7 +65,7 @@ static void transport(GtkButton *b, Player *p) {
     if (action < 0) playerctl_player_previous(p->player, &error);
     else if (action > 0) playerctl_player_next(p->player, &error);
     else playerctl_player_play_pause(p->player, &error);
-    status(error ? error->message : "");
+    status(window, error ? error->message : "");
 }
 
 static void update_row(Player *p) {
@@ -197,9 +198,10 @@ static void vanished(PlayerctlPlayerManager *m G_GNUC_UNUSED, PlayerctlPlayer *p
 }
 
 static void build(GtkWidget *panel) {
+    window = gtk_widget_get_toplevel(panel);
     counter = fuji_label(panel_header(panel, "media", 578), "", "muted");
-    PlayerctlPlayerManager *manager = playerctl_player_manager_new(NULL);
-    if (!manager) { status("Media service unavailable"); return; }
+    manager = playerctl_player_manager_new(NULL);
+    if (!manager) { status(window, "Media service unavailable"); return; }
     pages = gtk_stack_new();
     gtk_container_add(GTK_CONTAINER(panel), pages);
     gtk_stack_add_named(GTK_STACK(pages), empty_state("audio-x-generic-symbolic", "No media players running", 56, NULL), "empty");
@@ -217,6 +219,26 @@ static void build(GtkWidget *panel) {
     render();
 }
 
-int main(void) {
-    return control("Media", "Media", build);
+static void closed(void) {
+    window = NULL;
+    g_cancellable_cancel(loading);
+    g_clear_object(&loading);
+    g_clear_pointer(&art_uri, g_free);
+    for (GList *it = players; it; it = it->next) {
+        Player *p = it->data;
+        g_signal_handlers_disconnect_by_func(p->player, update, NULL);
+        g_object_set_data(G_OBJECT(p->player), "view", NULL);
+        g_free(p->name);
+        g_free(p);
+    }
+    g_clear_pointer(&players, g_list_free);
+    primary = NULL;
+    if (manager) g_signal_handlers_disconnect_by_data(manager, NULL);
+    g_clear_object(&manager);
+}
+
+GtkWidget *media_build(GtkApplication *app) {
+    GtkWidget *widget = control(app, "Media", build);
+    g_signal_connect(widget, "destroy", G_CALLBACK(closed), NULL);
+    return widget;
 }

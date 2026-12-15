@@ -149,12 +149,12 @@ static void bell_state(GtkWidget *button) {
 }
 
 static void toggle_dnd(void) {
-    bar_launch("dnd", NULL);
+    notification_action("dnd", NULL);
 }
 
 static gboolean bell_press(GtkWidget *button G_GNUC_UNUSED, GdkEventButton *event, gpointer data G_GNUC_UNUSED) {
     if (event->button != GDK_BUTTON_SECONDARY) return FALSE;
-    bar_launch("center", NULL);
+    notification_action("center", NULL);
     return TRUE;
 }
 
@@ -177,7 +177,7 @@ void modes_attach(Bar *bar, GtkWidget *box) {
 }
 
 static void session_menu(void) {
-    bar_launch("session", "menu");
+    bar_panel("session");
 }
 
 static void level(Module module, const char *action) {
@@ -190,21 +190,23 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
     Module module = GPOINTER_TO_INT(data);
     gboolean right = event->button == 3;
     if (event->button == 2) {
-        if (module == OUTPUT) bar_launch("media", NULL);
+        if (module == OUTPUT) bar_panel("media");
         if (module == CLOCK) session_menu();
-        if (module == DATE) bar_launch("center", NULL);
+        if (module == DATE) notification_action("center", NULL);
         return TRUE;
     }
     if (!right && event->button != 1) return FALSE;
     switch (module) {
     case OUTPUT: case INPUT:
-        if (right) bar_launch("audio", NULL);
+        if (right) bar_panel("audio");
         else level(module, "mute");
         break;
-    case BLUETOOTH: bar_launch("bluetooth", right ? "toggle" : NULL); break;
-    case NETWORK: bar_launch("network", right ? "toggle" : NULL); break;
-    case BATTERY: bar_launch("power", NULL); break;
-    case DATE: case CLOCK: bar_launch("calendar", NULL); break;
+    case BLUETOOTH: case NETWORK:
+        if (right) bar_launch(modules[module], "toggle");
+        else bar_panel(modules[module]);
+        break;
+    case BATTERY: bar_panel("power"); break;
+    case DATE: case CLOCK: bar_panel("calendar"); break;
     default: break;
     }
     return TRUE;
