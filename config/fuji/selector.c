@@ -1,16 +1,16 @@
-/* The fuji script handles highlight changes and theme choices independently. */
 #include "ui.h"
-#include <stdio.h>
 #include <sys/stat.h>
 
 static GtkWidget *window, *current, *solid, *inlay;
 static GHashTable *buttons_by_id;
 static gboolean syncing;
 static char *art;
+enum { PREVIEW_WIDTH = 160, PREVIEW_HEIGHT = 90 };
 
 static void choose(GtkWidget *button, gpointer data G_GNUC_UNUSED) {
-    g_print("theme %s\n", gtk_widget_get_name(button));
-    gtk_widget_destroy(window);
+    g_autoptr(GError) error = NULL;
+    if (fuji_apply_theme(gtk_widget_get_name(button), NULL, TRUE, &error)) gtk_widget_destroy(window);
+    else g_warning("%s", error->message);
 }
 
 static void change_highlight(GtkToggleButton *button, gpointer data G_GNUC_UNUSED) {
@@ -19,8 +19,8 @@ static void change_highlight(GtkToggleButton *button, gpointer data G_GNUC_UNUSE
     const char *highlight = gtk_widget_get_name(GTK_WIDGET(button));
     gtk_style_context_remove_class(style, GTK_WIDGET(button) == solid ? "inlay" : "solid");
     gtk_style_context_add_class(style, highlight);
-    g_print("highlight %s\n", highlight);
-    fflush(stdout);
+    g_autoptr(GError) error = NULL;
+    if (!fuji_apply_theme(NULL, highlight, FALSE, &error)) g_warning("%s", error->message);
 }
 
 static void restyle(const FujiTheme *theme) {
@@ -67,28 +67,40 @@ static GtkWidget *row(GtkWidget *panel) {
 
 /* Only decode wallpapers that changed. The inode and change time also catch
  * replacements that preserve the original modification time. */
-static GdkPixbuf *thumbnail(const char *id, int width, int height) {
+static GdkPixbuf *thumbnail(const char *id) {
+    const int width = 2 * PREVIEW_WIDTH, height = 2 * PREVIEW_HEIGHT;
     g_autofree char *path = g_strdup_printf("%s/views/%s.jpg", art, id);
     struct stat source;
     if (stat(path, &source) != 0) return NULL;
-    g_autofree char *cache = g_strdup_printf("%s/fuji/preview-%s.png", g_get_user_cache_dir(), id);
-    g_autofree char *stamp = g_strdup_printf("%lu:%ld:%ld:%dx%d", (unsigned long)source.st_ino,
+    /* All 17 previews together are under 3 MiB. Map RGB pixels directly
+     * instead of decoding a second set of compressed images on every open. */
+    g_autofree char *cache = g_strdup_printf("%s/fuji/preview-%s.rgb", g_get_user_cache_dir(), id);
+    g_autofree char *stamp = g_strdup_printf("%lu:%ld:%ld:%dx%d\n", (unsigned long)source.st_ino,
         (long)source.st_ctime, source.st_ctim.tv_nsec, width, height);
-    g_autoptr(GdkPixbuf) saved = gdk_pixbuf_new_from_file(cache, NULL);
-    if (saved && g_strcmp0(gdk_pixbuf_get_option(saved, "tEXt::Source"), stamp) == 0)
-        return g_steal_pointer(&saved);
+    gsize header = strlen(stamp), size = width * height * 3;
+    g_autoptr(GMappedFile) saved = g_mapped_file_new(cache, FALSE, NULL);
+    if (saved && g_mapped_file_get_length(saved) == header + size &&
+        !memcmp(g_mapped_file_get_contents(saved), stamp, header)) {
+        g_autoptr(GBytes) bytes = g_mapped_file_get_bytes(saved);
+        g_autoptr(GBytes) pixels = g_bytes_new_from_bytes(bytes, header, size);
+        return gdk_pixbuf_new_from_bytes(pixels, GDK_COLORSPACE_RGB, FALSE, 8, width, height, width * 3);
+    }
 
     GdkPixbuf *image = gdk_pixbuf_new_from_file_at_size(path, width, height, NULL);
-    if (image)
-        gdk_pixbuf_save(image, cache, "png", NULL, "tEXt::Source", stamp, NULL);
+    if (image && gdk_pixbuf_get_n_channels(image) == 3 && gdk_pixbuf_get_rowstride(image) == width * 3 &&
+        gdk_pixbuf_get_byte_length(image) == size) {
+        g_autofree char *data = g_malloc(header + size);
+        memcpy(data, stamp, header);
+        memcpy(data + header, gdk_pixbuf_read_pixels(image), size);
+        g_file_set_contents_full(cache, data, header + size, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL);
+    }
     return image;
 }
 
 static GtkWidget *preview(const char *id) {
-    const int width = 160, height = 90;
-    g_autoptr(GdkPixbuf) image = thumbnail(id, 2 * width, 2 * height);
+    g_autoptr(GdkPixbuf) image = thumbnail(id);
     GtkWidget *picture = gtk_image_new();
-    gtk_widget_set_size_request(picture, width, height);
+    gtk_widget_set_size_request(picture, PREVIEW_WIDTH, PREVIEW_HEIGHT);
     if (image) {
         cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(image, 2, NULL);
         gtk_image_set_from_surface(GTK_IMAGE(picture), surface);
@@ -204,18 +216,13 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     GtkWidget *cards = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_container_add(GTK_CONTAINER(scroll), cards);
     GtkWidget *strip = NULL;
-    unsigned count = 0;
-    g_autofree char *catalog = g_build_filename(art, "themes", NULL);
-    g_autofree char *contents = NULL;
-    if (!g_file_get_contents(catalog, &contents, NULL, NULL))
-        g_error("Missing theme catalog: %s", catalog);
-    g_auto(GStrv) lines = g_strsplit(contents, "\n", -1);
-    for (char **line = lines; *line; ++line) {
-        /* ID, accent, crop, four OSD colors, scene, display title. */
-        g_auto(GStrv) item = g_strsplit(*line, " ", 9);
-        if (g_strv_length(item) != 9) continue;
-        if (count++ % 6 == 0) strip = row(cards);
-        card(strip, item[0], item[1], item[8]);
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GPtrArray) catalog = fuji_catalog(&error);
+    if (!catalog) g_error("%s", error->message);
+    for (guint i = 0; i < catalog->len; i++) {
+        const FujiTheme *theme = catalog->pdata[i];
+        if (i % 6 == 0) strip = row(cards);
+        card(strip, theme->id, theme->accent, theme->title);
     }
     fuji_watch_theme(G_OBJECT(window), restyle);
     g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
@@ -224,9 +231,25 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 1) return 1;
     g_set_prgname("fuji-themes");
     art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
+    /* Prepare missing previews during installation, before there is a display. */
+    if (argc == 2 && g_str_equal(argv[1], "--cache")) {
+        g_autoptr(GError) error = NULL;
+        g_autoptr(GPtrArray) catalog = fuji_catalog(&error);
+        if (!catalog) {
+            g_printerr("%s\n", error->message);
+            return 1;
+        }
+        for (guint i = 0; i < catalog->len; i++) {
+            const FujiTheme *theme = catalog->pdata[i];
+            g_autoptr(GdkPixbuf) image = thumbnail(theme->id);
+            if (!image) g_printerr("Cannot preview %s/views/%s.jpg\n", art, theme->id);
+        }
+        g_free(art);
+        return 0;
+    }
+    if (argc != 1) return 1;
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Themes", G_APPLICATION_DEFAULT_FLAGS);
     g_signal_connect(app, "activate", G_CALLBACK(activate), NULL);
     int status = g_application_run(G_APPLICATION(app), 1, argv);

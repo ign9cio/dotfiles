@@ -5,5 +5,5 @@ After=graphical-session.target
 
 [Service]
 Type=oneshot
-ExecStart=%h/.config/scripts/fuji build
+ExecStart=/usr/bin/make -s -C %h/.config/fuji build
 RemainAfterExit=yes

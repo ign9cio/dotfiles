@@ -2,19 +2,23 @@
 
 ## Native clients
 
-`~/.config/scripts/fuji build` compiles the GTK clients into
-`$XDG_CACHE_HOME/fuji/build` (normally `~/.cache/fuji/build`). Launching a
-client also rebuilds it if its sources changed. From the repository, run
-`make -C config/fuji check` for a build and an isolated theme integration test.
-Restart `fuji-launcher`, `fuji-notifications` or `fuji-osd` with
-`~/.config/scripts/fuji session restart SERVICE` after editing resident clients.
+The desktop profile installs `fuji` in `~/.local/bin`. Run `fuji help` for
+commands or `fuji session status` for individual services. The [compiled
+CLI](fuji.c) uses D-Bus for resident clients and executes other clients
+directly. The [bootstrap](../scripts/fuji) recovers a missing build cache.
 
-The [fuji script](../scripts/fuji) owns the catalog and persistent selection.
-It publishes an atomic `active.theme` snapshot in the cache. `lib/theme.c`
+Make builds the CLI and clients into `$XDG_CACHE_HOME/fuji/build` at install
+and login. It also prepares any missing or outdated theme previews so the
+picker can open without decoding the wallpapers. Run `fuji build` after source
+edits, then `fuji session restart SERVICE` for any changed resident service.
+`make -C config/fuji check` runs a build and an isolated theme integration test.
+
+The CLI and selector use [lib/catalog.c](lib/catalog.c) for the catalog,
+saved selection and atomic `active.theme` snapshot in the cache. `lib/theme.c`
 reads it once, then watches for changes while a client is open. No polling
 or background theme process is needed. Open a monitor and select a different
 accent to see the graphs change without resetting history. After editing the
-catalog, run `~/.config/scripts/fuji refresh` to apply it to open clients.
+catalog, run `fuji refresh` to apply it to open clients.
 
 `lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD uses just the theme library and its own layer surface.
@@ -52,11 +56,11 @@ this directory to `~/.config/fuji`, so edits here are picked up directly.
    | Title | `Blue hour` | Display name, including any spaces |
 
 3. Reopen the picker with `Super+Shift+T` and choose the card, or run
-   `~/.config/scripts/fuji select blue-hour`. Open the launcher with `Super+S` to
+   `fuji select blue-hour`. Open the launcher with `Super+S` to
    check the crop. Fuji scales the image to 332 px tall and shows a 201 px
    wide slice. Start at `195` for a centered 16:9 image. Increase the offset
    to show more of the right side, or decrease it to show more of the left.
-   Run `~/.config/scripts/fuji refresh` after editing the crop.
+   Run `fuji refresh` after editing the crop.
 
 ## Volume, microphone and brightness overlays
 
@@ -69,9 +73,30 @@ and mountain, or combine these details:
 - Landmark: choose one of `gate`, `train`, `cabin`, or `shops`.
 - Foreground: choose one of `petals`, `leaves`, `fans`, or `snow`.
 
-Preview the active theme with `~/.config/scripts/level volume show` or
-`~/.config/scripts/level brightness show`. The running overlay tracks the active
-theme, so use `~/.config/scripts/fuji refresh` after editing the catalog.
+Preview the active theme with `fuji level volume show` or
+`fuji level brightness show`. The running overlay tracks the active
+theme, so use `fuji refresh` after editing the catalog.
+
+## Clipboard
+
+`fuji-clipboard.service` listens to Hyprland's `ext-data-control-v1` via GDK's
+Wayland event queue. It reads only the regular clipboard, skips offers with
+sensitive hints, and keeps up to 100 entries and 32 MiB of payloads in RAM.
+Text and URI lists are limited to 1 MiB per entry, PNG and JPEG to 16 MiB.
+Pins survive eviction but not service restarts. To change the item limit, run
+`systemctl --user edit fuji-clipboard.service` and add:
+
+```ini
+[Service]
+Environment=FUJI_CLIPBOARD_LIMIT=50
+```
+
+Restart with `systemctl --user restart fuji-clipboard.service`. Values are
+clamped to 1–500. The picker decodes images when selected and previews the
+first 16,384 characters of long text; copying restores the original bytes.
+
+See [desktop shortcuts](../../install/README.md#screenshots-and-clipboard)
+for capture, clipboard, lock and authentication controls.
 
 ## Desktop portals
 
@@ -90,9 +115,11 @@ requests and the install policy. Restart the backend with
 
 `fuji bar` runs a native GTK layer surface on each display. The user unit
 `fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
-The layout in [bar.css](bar.css) imports the existing mountain artwork and
-GTK palette from `config/waybar`. Waybar itself is not required.
+The layout in [bar.css](bar.css) imports [mountain.css](mountain.css), with
+the GTK palette, artwork and variable status font under [styles](styles/).
+The bar updates its quota rails alongside the clock, querying [Codex](codex)
+only every five minutes, at reset or on request.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in
-[style.css](../waybar/style.css). See `theme-snowfall` for a moon.
+[mountain.css](mountain.css). See `theme-snowfall` for a moon.

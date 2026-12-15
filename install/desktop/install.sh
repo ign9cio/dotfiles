@@ -5,6 +5,8 @@ prepare_desktop() {
     install_pacman_manifest "$INSTALL_DIR/desktop/packages_pacman.txt"
 
     link_desktop_configs
+    run_cmd make -s -C "$CONFIG_DIR/fuji" build
+    create_symlink "$DOTFILES_REPO/config/scripts/fuji" "$HOME/.local/bin/fuji"
     link_user_unit fuji-bar.service
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service

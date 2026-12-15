@@ -1,7 +1,7 @@
 [Unit]
 Description=Fuji desktop dialogs and appearance
 PartOf=graphical-session.target
-After=graphical-session.target
+After=graphical-session.target fuji-build.service
 
 [Service]
 Type=dbus

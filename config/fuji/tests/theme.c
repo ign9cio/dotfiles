@@ -25,7 +25,7 @@ int main(void) {
     fuji_watch_theme(owner, check_theme);
     g_assert_cmpint(updates, ==, 1);
     int status;
-    g_assert_true(g_spawn_command_line_sync("../scripts/fuji select offshore inlay",
+    g_assert_true(g_spawn_command_line_sync("fuji select offshore inlay",
                                            NULL, NULL, &status, NULL));
     g_assert_true(g_spawn_check_wait_status(status, NULL));
     g_timeout_add_seconds(3, timeout, NULL);

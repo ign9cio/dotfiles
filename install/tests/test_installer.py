@@ -214,7 +214,7 @@ class InstallerTests(unittest.TestCase):
         mock = self.bin / "mock.py"
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
-        for command in ("sudo", "pacman", "npm", "opencode", "tailscale", "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
+        for command in ("sudo", "pacman", "make", "npm", "opencode", "tailscale", "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
             (self.bin / command).symlink_to(mock)
         self.env = {
             **os.environ,
@@ -448,7 +448,7 @@ link_desktop_configs
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
-        for asset in ("Makefile", "client.sh", "lib/ui.c", "lib/base.css", "lib/theme.c",
+        for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
                       "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",

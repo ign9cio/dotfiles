@@ -1,20 +1,27 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
+CLIENTS := fuji monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
 WARNINGS := -Wall -Wextra
 
-.PHONY: all $(CLIENTS)
+.PHONY: all build $(CLIENTS)
 all: $(CLIENTS)
+build: | $(OUT)/lib
+	flock "$(OUT).lock" $(MAKE) --no-print-directory -j4 all
+	"$(OUT)/fuji" init
+	"$(OUT)/selector" --cache
+	touch "$(OUT)/.ready"
 $(CLIENTS): %: $(OUT)/%
 
 $(OUT)/lib:
 	mkdir -p "$@"
 
+$(OUT)/fuji.o $(OUT)/fuji: private PACKAGES := gio-2.0 json-glib-1.0
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/region.o $(OUT)/region: private PACKAGES += gtk-layer-shell-0
+$(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
 CLIP_OBJECTS := $(OUT)/lib/clip-watch.o $(OUT)/lib/clip-preview.o $(OUT)/data-control.o
 $(OUT)/clipboard.o $(OUT)/clipboard $(CLIP_OBJECTS): private PACKAGES += wayland-client
 $(OUT)/clipboard: $(CLIP_OBJECTS)
@@ -27,7 +34,6 @@ $(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
 	wayland-scanner private-code "$<" "$@"
 $(OUT)/data-control.o: $(OUT)/data-control.c
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
-$(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
 $(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
 $(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
@@ -43,7 +49,7 @@ $(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o
 	$(AR) rcs $@ $^
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a

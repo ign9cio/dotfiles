@@ -50,6 +50,10 @@ void fuji_watch_theme(GObject *owner, FujiThemeChanged changed) {
     ThemeWatch *watch = g_new0(ThemeWatch, 1);
     watch->changed = changed;
     watch->path = g_build_filename(g_get_user_cache_dir(), "fuji", "active.theme", NULL);
+    if (!g_file_test(watch->path, G_FILE_TEST_EXISTS)) {
+        g_autoptr(GError) error = NULL;
+        if (!fuji_theme_init(&error)) g_error("%s", error->message);
+    }
     g_autoptr(GFile) file = g_file_new_for_path(watch->path);
     watch->monitor = g_file_monitor_file(file, G_FILE_MONITOR_NONE, NULL, NULL);
     if (watch->monitor)

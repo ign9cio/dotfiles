@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# Exercise the real shell publisher and GLib subscriber without a desktop.
+# Exercise the compiled publisher and GLib subscriber without touching the desktop.
 set -euo pipefail
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 export XDG_CONFIG_HOME="$root/config" XDG_CACHE_HOME="$root/cache" XDG_STATE_HOME="$root/state"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME/fuji"
 ln -s "$PWD" "$XDG_CONFIG_HOME/fuji"
-hyprctl() { :; }
-pkill() { :; }
-export -f hyprctl pkill
+ln -s /usr/bin/true "$root/hyprctl"
+export PATH="$root:$(dirname "$1"):$PATH"
 printf '2\n' > "$XDG_STATE_HOME/fuji/selection"
-../scripts/fuji refresh
-[[ $(../scripts/fuji current) == 'cedar-mist 8aabac' ]]
+fuji refresh
+[[ $(fuji current) == 'cedar-mist 8aabac' ]]
 "$1"
-if ../scripts/fuji select missing 2>/dev/null; then exit 1; fi
-[[ $(../scripts/fuji current) == 'offshore 8f8aac' ]]
+if fuji select missing 2>/dev/null; then exit 1; fi
+if fuji select first-light invalid 2>/dev/null; then exit 1; fi
+[[ $(fuji current) == 'offshore 8f8aac' ]]
 [[ $(<"$XDG_STATE_HOME/fuji/highlight") == inlay ]]
+printf '/old/fuji/views/snowfall.jpg\n' > "$XDG_STATE_HOME/fuji/selection"
+fuji refresh
+[[ $(fuji current) == 'snowfall c0bed4' ]]
+[[ $(<"$XDG_CACHE_HOME/fuji/active.theme") == 'snowfall inlay c0bed4 '* ]]
+printf '/old/fuji/views/4.jpg\n' > "$XDG_STATE_HOME/fuji/selection"
+[[ $(fuji current) == 'offshore 8f8aac' ]]

@@ -1,0 +1,240 @@
+/* Short-lived command dispatcher. No GTK initialization on the shortcut path. */
+#include "theme.h"
+#include <errno.h>
+#include <fcntl.h>
+#include <glib/gstdio.h>
+#include <json-glib/json-glib.h>
+#include <sys/file.h>
+#include <unistd.h>
+
+static const char *usage =
+    "fuji menu | current | select THEME [solid|inlay] | refresh\n"
+    "     launcher | clipboard | center | dnd | lock | monitor | screenshot [region|full|window]\n"
+    "     audio | network [toggle] | bluetooth [toggle] | power | calendar | media\n"
+    "     level DEVICE ACTION | osd DEVICE LEVEL ACTION | weather | miniature\n"
+    "     session [menu|start|status|restart SERVICE] | build\n";
+
+static gboolean execute(const char *const *args, GError **error) {
+    execvp(args[0], (char *const *)args);
+    g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "%s: %s", args[0], g_strerror(errno));
+    return FALSE;
+}
+
+static gboolean client(const char *name, char **args, GError **error) {
+    g_autofree char *self = g_file_read_link("/proc/self/exe", error);
+    if (!self) return FALSE;
+    g_autofree char *dir = g_path_get_dirname(self);
+    g_autofree char *path = g_build_filename(dir, name, NULL);
+    args[0] = path;
+    return execute((const char *const *)args, error);
+}
+
+static gboolean action(const char *app, const char *name, GVariant *argument, GError **error) {
+    g_autofree char *bus_name = g_strconcat("local.fuji.", app, NULL);
+    g_autofree char *path = g_strconcat("/local/fuji/", app, NULL);
+    GVariantBuilder parameters;
+    g_variant_builder_init(&parameters, G_VARIANT_TYPE("av"));
+    if (argument) g_variant_builder_add(&parameters, "v", argument);
+    g_autoptr(GVariant) body = g_variant_ref_sink(g_variant_new("(sava{sv})", name, &parameters, NULL));
+    g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, error);
+    if (!bus) return FALSE;
+    g_autoptr(GVariant) reply = g_dbus_connection_call_sync(bus, bus_name, path, "org.gtk.Actions",
+        "Activate", body, G_VARIANT_TYPE_UNIT, G_DBUS_CALL_FLAGS_NONE, 2000, NULL, error);
+    return reply != NULL;
+}
+
+static gboolean session(int count, char **args, GError **error) {
+    static const char *services[] = {
+        "fuji-build.service", "hyprpaper.service", "fuji-bar.service", "fuji-launcher.service",
+        "fuji-notifications.service", "fuji-osd.service", "fuji-battery.service", "fuji-clipboard.service",
+        "fuji-auth.service", "fuji-idle.service", "xdg-desktop-portal-fuji.service", NULL
+    };
+    if (!count || (count == 1 && g_str_equal(args[0], "status"))) {
+        const char *cmd[6 + G_N_ELEMENTS(services)] = {"systemctl", "--user", "--no-pager",
+            "list-units", "--all", "hyprland-session.target"};
+        memcpy(cmd + 6, services, sizeof(services));
+        return execute(cmd, error);
+    }
+    if (count == 1 && g_str_equal(args[0], "start")) {
+        g_autoptr(GSubprocess) env = g_subprocess_new(0, error, "dbus-update-activation-environment",
+            "--systemd", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "XDG_CURRENT_DESKTOP",
+            "XDG_SESSION_TYPE", NULL);
+        if (!env || !g_subprocess_wait_check(env, NULL, error)) return FALSE;
+        return execute((const char *[]){"systemctl", "--user", "start", "hyprland-session.target", NULL}, error);
+    }
+    if (count == 2 && g_str_equal(args[0], "restart")) {
+        g_autofree char *unit = g_str_has_suffix(args[1], ".service") ? g_strdup(args[1]) :
+                                g_strconcat(args[1], ".service", NULL);
+        if (g_strv_contains(services, unit))
+            return execute((const char *[]){"systemctl", "--user", "restart", unit, NULL}, error);
+    }
+    if (count == 1 && g_str_equal(args[0], "menu")) return client("session", args, error);
+    return FALSE;
+}
+
+static gboolean configure_lock(GError **error);
+
+static gboolean lock_screen(GError **error) {
+    g_autofree char *dir = g_build_filename(g_get_user_cache_dir(), "fuji", NULL);
+    g_autofree char *lock = g_build_filename(dir, "lock-screen.lock", NULL);
+    if (g_mkdir_with_parents(dir, 0700) < 0) goto failed;
+    /* Deliberately keep the exclusive lock across exec until unlock. */
+    int fd = g_open(lock, O_CREAT | O_RDWR, 0600);
+    if (fd < 0) goto failed;
+    if (flock(fd, LOCK_EX | LOCK_NB) < 0) {
+        if (errno == EWOULDBLOCK) return TRUE;
+        goto failed;
+    }
+    if (access("/etc/pam.d/hyprlock", R_OK)) goto failed;
+    return configure_lock(error);
+failed:
+    g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "Screen not locked: %s", g_strerror(errno));
+    return FALSE;
+}
+
+static gboolean configure_lock(GError **error) {
+    g_autoptr(GPtrArray) catalog = fuji_catalog(error);
+    if (!catalog) return FALSE;
+    const FujiTheme *theme = fuji_selected(catalog);
+    g_autofree char *art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
+    g_autofree char *source = g_build_filename(art, "hyprlock.conf", NULL);
+    g_autofree char *target = g_build_filename(g_get_user_cache_dir(), "fuji", "hyprlock.conf", NULL);
+    g_autofree char *body = NULL;
+    if (!g_file_get_contents(source, &body, NULL, error)) return FALSE;
+    g_autofree char *config = g_strdup_printf("$wallpaper = %s/views/%s.jpg\n$accent_hex = %s\n%s",
+                                             art, theme->id, theme->accent, body);
+    if (!g_file_set_contents(target, config, -1, error)) return FALSE;
+    return execute((const char *[]){"hyprlock", "--config", target, "--grace", "0", NULL}, error);
+}
+
+/* Only the weather command performs network I/O. Keep it out of the bar's
+ * event loop and reuse the cache across bar restarts. */
+static const char *summit(void) {
+    g_autoptr(GSubprocess) proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL,
+        "curl", "-fsS", "--max-time", "6",
+        "https://api.open-meteo.com/v1/forecast?latitude=35.36&longitude=138.73&current=weather_code", NULL);
+    g_autofree char *data = NULL;
+    if (!proc || !g_subprocess_communicate_utf8(proc, NULL, NULL, &data, NULL, NULL) ||
+        !g_subprocess_get_successful(proc)) return "clear";
+    g_autoptr(JsonParser) parser = json_parser_new();
+    if (!json_parser_load_from_data(parser, data, -1, NULL)) return "clear";
+    g_autoptr(JsonNode) codes = json_path_query("$.current.weather_code", json_parser_get_root(parser), NULL);
+    if (!codes || !json_array_get_length(json_node_get_array(codes))) return "clear";
+    int code = json_array_get_int_element(json_node_get_array(codes), 0);
+    if (code == 45 || code == 48) return "mist";
+    if ((code >= 71 && code <= 77) || code == 85 || code == 86) return "snow";
+    if ((code >= 50 && code <= 69) || (code >= 80 && code <= 82) || code >= 90) return "rain";
+    return "clear";
+}
+
+static gboolean weather(gboolean miniature, GError **error) {
+    g_autofree char *dir = g_build_filename(g_get_user_cache_dir(), "fuji", NULL);
+    g_autofree char *file = g_build_filename(dir, "weather", NULL);
+    GStatBuf st;
+    gboolean stale = g_stat(file, &st) || g_get_real_time() / G_USEC_PER_SEC - st.st_mtime >= 1700;
+    if (miniature) {
+        g_autoptr(GPtrArray) catalog = fuji_catalog(error);
+        if (!catalog) return FALSE;
+        g_autofree char *sky = NULL;
+        g_file_get_contents(file, &sky, NULL, NULL);
+        g_print("{\"text\":\" \",\"class\":[\"theme-%s\",\"%s\"]}\n",
+                fuji_selected(catalog)->id, sky ? g_strstrip(sky) : "clear");
+        if (stale) {
+            g_autofree char *self = g_file_read_link("/proc/self/exe", NULL);
+            g_autoptr(GSubprocess) child = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE, NULL, self, "weather", NULL);
+        }
+        return TRUE;
+    }
+    if (!stale) return TRUE;
+    g_autofree char *lock = g_strconcat(file, ".lock", NULL);
+    g_mkdir_with_parents(dir, 0700);
+    g_autofd int fd = g_open(lock, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+    if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB) < 0) {
+        if (errno == EWOULDBLOCK) return TRUE;
+        g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "Weather cache: %s", g_strerror(errno));
+        return FALSE;
+    }
+    return g_file_set_contents(file, summit(), -1, error);
+}
+
+static gboolean run(int argc, char **argv, GError **error) {
+    if (argc < 2) return FALSE;
+    const char *cmd = argv[1];
+    int n = argc - 2;
+    char **args = argv + 2;
+    if (g_str_equal(cmd, "--help") || g_str_equal(cmd, "help")) { g_print("%s", usage); return TRUE; }
+    if (g_str_equal(cmd, "session")) return session(n, args, error);
+    if (g_str_equal(cmd, "init") && !n) return fuji_theme_init(error);
+    if (g_str_equal(cmd, "build") && !n) {
+        g_autofree char *art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
+        return execute((const char *[]){"make", "-s", "-C", art, "build", NULL}, error);
+    }
+    if (g_str_equal(cmd, "current") && !n) {
+        g_autoptr(GPtrArray) catalog = fuji_catalog(error);
+        if (!catalog) return FALSE;
+        const FujiTheme *theme = fuji_selected(catalog);
+        g_print("%s %s\n", theme->id, theme->accent);
+        return TRUE;
+    }
+    if (g_str_equal(cmd, "select") && (n == 1 || n == 2))
+        return fuji_apply_theme(args[0], args[1], FALSE, error);
+    if (g_str_equal(cmd, "refresh") && !n) {
+        /* Hyprpaper's Type=simple unit can start us before IPC is ready. */
+        for (int i = 0; i < 30; i++) {
+            g_autoptr(GSubprocess) ready = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE |
+                G_SUBPROCESS_FLAGS_STDERR_SILENCE, error, "hyprctl", "hyprpaper", "listactive", NULL);
+            if (!ready) return FALSE;
+            if (g_subprocess_wait_check(ready, NULL, NULL)) break;
+            g_usleep(100000);
+        }
+        return fuji_apply_theme(NULL, NULL, FALSE, error);
+    }
+    if (g_str_equal(cmd, "lock") && !n) return lock_screen(error);
+    if ((g_str_equal(cmd, "weather") || g_str_equal(cmd, "miniature")) && !n)
+        return weather(g_str_equal(cmd, "miniature"), error);
+    if ((g_str_equal(cmd, "center") || g_str_equal(cmd, "dnd")) && !n)
+        return action("Notifications", cmd, NULL, error);
+    if (g_str_equal(cmd, "fullscreen") && n == 1 && (!strcmp(args[0], "true") || !strcmp(args[0], "false")))
+        return action("Notifications", cmd, g_variant_new_boolean(g_str_equal(args[0], "true")), error);
+    if (g_str_equal(cmd, "screenshot") || g_str_equal(cmd, "level")) {
+        g_autofree char *script = g_build_filename(g_get_user_config_dir(), "scripts", cmd, NULL);
+        argv[1] = script;
+        return execute((const char *const *)(argv + 1), error);
+    }
+    if (g_str_equal(cmd, "drun")) cmd = "launcher";
+    if (g_str_equal(cmd, "wifi")) cmd = "network";
+    if (g_str_equal(cmd, "menu")) cmd = "selector";
+    if (g_str_equal(cmd, "portal")) cmd = "xdg-desktop-portal-fuji";
+    if (g_str_equal(cmd, "launcher") || g_str_equal(cmd, "clipboard") || g_str_equal(cmd, "osd")) {
+        if (n == 1 && g_str_equal(args[0], "--serve")) return client(cmd, argv + 1, error);
+        if (g_str_equal(cmd, "osd")) {
+            gint64 level;
+            if (n != 3 || !g_ascii_string_to_signed(args[1], 10, -1, G_MAXINT, &level, error)) return FALSE;
+            if (action("Osd", "show", g_variant_new("(sis)", args[0], (int)level, args[2]), NULL)) return TRUE;
+        } else {
+            if (n) return FALSE;
+            if (action(g_str_equal(cmd, "launcher") ? "Launcher" : "Clipboard", "toggle", NULL, NULL)) return TRUE;
+        }
+        return client(cmd, argv + 1, error);
+    }
+    static const char *clients[] = {"bar", "monitor", "selector", "audio", "power", "calendar", "media",
+        "region", "auth", "notifications", "xdg-desktop-portal-fuji", NULL};
+    if ((!n && g_strv_contains(clients, cmd)) ||
+        ((g_str_equal(cmd, "network") || g_str_equal(cmd, "bluetooth")) &&
+         (!n || (n == 1 && g_str_equal(args[0], "toggle"))))) return client(cmd, argv + 1, error);
+    return FALSE;
+}
+
+int main(int argc, char **argv) {
+    g_autoptr(GError) error = NULL;
+    if (run(argc, argv, &error)) return 0;
+    if (!error) g_printerr("%s", usage);
+    else {
+        g_printerr("fuji: %s\n", error->message);
+        if (!g_strcmp0(argv[1], "lock")) {
+            g_autoptr(GSubprocess) notice = g_subprocess_new(0, NULL, "notify-send", "-u", "critical",
+                                                           "Screen not locked", error->message, NULL);
+        }
+    }
+    return 1;
+}

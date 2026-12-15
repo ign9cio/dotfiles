@@ -37,9 +37,8 @@ case $kind in
 	*) exit 1 ;;
 esac
 
-gapplication action local.fuji.Osd show "('$kind', $percent, '$action')" 2>/dev/null && exit 0
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 "$config/scripts/fuji" osd "$kind" "$percent" "$action" && exit 0
 text="$percent%"
 [[ $percent != -1 ]] || text=Muted
-notify-send -u low -h string:x-dunst-stack-tag:level "${kind^}" "$text"
+notify-send -u low -h string:x-canonical-private-synchronous:level "${kind^}" "$text"
