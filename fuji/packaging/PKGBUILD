@@ -28,7 +28,7 @@ package() {
     strip --strip-unneeded "$pkgdir"/usr/lib/fuji/*
     local data="$pkgdir/usr/share/fuji" file
     # Only runtime assets and the per-user setup command enter the package.
-    for file in installer/{common.sh,desktop.sh,migrate.sh,unnecessary_packages.txt} \
+    for file in installer/{common.sh,desktop.sh} \
         config/{gtk/mountain-widgets.css,gtk-{3,4}.0/{gtk.css,settings.ini},gtk-3.0/thunar.css} \
         config/{hypr/hyprland.lua,hypr/hyprpaper.conf,kitty/{kitty,mountain}.conf} \
         config/hypr/modules/{appearance,autostart,env,input,keybinds,monitors,settings,window-rules}.lua \

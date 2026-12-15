@@ -31,9 +31,6 @@ if name == "sudo":
     if not target.is_file():
         sys.exit("Refusing to execute an unmocked privileged command: " + args[0])
     os.execv(str(target), args)
-elif name == "pacman" and args[:2] == ["-Q", "--"]:
-    installed = json.loads(os.environ.get("MOCK_INSTALLED_PACKAGES", "[]"))
-    sys.exit(0 if args[2] in installed else 1)
 '''
 
 
@@ -194,7 +191,6 @@ DEV=true
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 source "$INSTALL_DIR/common.sh"
 source "$INSTALL_DIR/desktop.sh"
-source "$INSTALL_DIR/migrate.sh"
 '''
         return subprocess.run(
             ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT), str(dry_run).lower()],
@@ -226,33 +222,23 @@ source "$INSTALL_DIR/migrate.sh"
         self.assertIn("/usr/share/fuji/mountain/icons", result.stdout)
         self.assertNotIn("codeload.github.com", result.stdout)
         self.assertIn("fuji-desktop.pkg.tar.zst", result.stdout)
-        self.assertNotIn("firefox", (INSTALL / "unnecessary_packages.txt").read_text().splitlines())
         self.assertRegex(
             (ROOT / "config/hypr/modules/settings.lua").read_text(), r'\bbrowser\s*=\s*"firefox"',
         )
         rules = "\n".join(p.read_text() for p in (ROOT / "config/hypr").rglob("*.lua"))
         for personal in ("firefox-workspace", "eDP-1", "HDMI-A-1", "caps:escape", "latam", "opencode", "discord"):
             self.assertNotIn(personal, rules)
-        for invalid in ("--headless", "--workstation", "--service", "--desktop"):
+        for invalid in ("--headless", "--workstation", "--service", "--desktop", "--migrate"):
             self.assertNotEqual(self.run_installer(invalid, "--dry-run").returncode, 0)
         self.assertNotIn("systemctl", result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_explicit_migration_removes_only_installed_superseded_controls(self):
+    def test_dev_install_installs_dependencies_before_building(self):
         self.cached_ports()
-        self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(
-            ["networkmanager", "wireplumber", "nm-connection-editor", "pavucontrol", "waybar", "slurp"],
-        )
         self.assert_success(self.run_installer("--dev"))
-        self.assertFalse(any(command[:2] == ["pacman", "-R"] for command in self.commands()))
-        self.assert_success(self.run_installer("--migrate"))
-        self.env["MOCK_INSTALLED_PACKAGES"] = "[]"
-        self.assert_success(self.run_installer("--migrate"))
-
         commands = self.commands()
-        removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol", "waybar", "slurp"]
-        self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
+        self.assertFalse(any(command[:2] == ["pacman", "-R"] for command in commands))
         packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
         self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
                          "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland",
@@ -260,27 +246,11 @@ source "$INSTALL_DIR/migrate.sh"
                           "hyprlock", "hypridle", "gtk-layer-shell", "gtk3", "libwireplumber"} <= set(packages))
         build = commands.index(["make", "-s", "-C", str(self.config / "fuji"), "build"])
         self.assertLess(commands.index(packages), build)
-        self.assertLess(build, commands.index(removal))
         self.assertEqual((self.home / ".local/bin/fuji").resolve(), ROOT / "config/scripts/fuji")
         for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "fuji-modes",
                      "fuji-panels", "xdg-desktop-portal-fuji"):
             self.assertEqual((self.config / f"systemd/user/{unit}.service").resolve(),
                              ROOT / f"config/systemd/user/{unit}.service")
-
-    def test_retire_only_managed_desktop_links_including_dangling_units(self):
-        units = self.config / "systemd/user"
-        wants = units / "graphical-session.target.wants"
-        wants.mkdir(parents=True)
-        (units / "waybar.service").symlink_to(ROOT.parent / "config/systemd/user/waybar.service")
-        (wants / "waybar.service").symlink_to("../waybar.service")
-        (self.config / "rofi").symlink_to(ROOT.parent / "config/rofi")
-        (self.config / "waybar").symlink_to(self.home / "personal-bar")
-        (self.config / "dunst").mkdir()
-        self.assert_success(self.run_bash("retire_desktop_links\nretire_desktop_links\n"))
-        for old in (units / "waybar.service", wants / "waybar.service", self.config / "rofi"):
-            self.assertFalse(old.is_symlink())
-        self.assertTrue((self.config / "waybar").is_symlink())
-        self.assertTrue((self.config / "dunst").is_dir())
 
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
@@ -340,9 +310,7 @@ source "$INSTALL_DIR/migrate.sh"
         self.assert_success(self.run_bash('''
 curl() { printf 'Unexpected download\\n' >&2; return 1; }
 link_desktop_configs
-retire_desktop_links
 link_desktop_configs
-retire_desktop_links
 '''))
         self.assertEqual((self.config / "fuji").resolve(), ROOT / "shell")
         self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
@@ -386,8 +354,7 @@ retire_desktop_links
             )
         self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
         self.assertEqual((qt / "generated-data").read_text(), "keep")
-        self.assertFalse(legacy_menu.exists())
-        self.assertFalse(legacy_menu.is_symlink())
+        self.assertEqual(legacy_menu.readlink(), ROOT.parent / "config/menu")
         self.assertEqual((self.data / "themes/Mountain").resolve(), self.cache / "gtk")
         self.assertEqual((self.data / "icons/Mountain").resolve(), self.cache / "icons")
         backup, = qt.glob("config.json.bak.*")

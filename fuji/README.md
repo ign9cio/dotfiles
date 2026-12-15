@@ -70,10 +70,6 @@ or `keybinds.lua` under `~/.config/fuji-local/` to override the defaults
 after any user extensions. The same directory can contain `environment.zsh`,
 loaded before completion and prompt initialization.
 
-Legacy package removal is a separate, explicit operation. Review the
-[removal list](installer/unnecessary_packages.txt) and preview it with
-`./fuji/install --migrate --dry-run` before using `--migrate`.
-
 ```bash
 python3 -m unittest discover -s fuji/tests
 make -C fuji/shell check
