@@ -190,7 +190,7 @@ static void startup(GtkApplication *app) {
     g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "icons", NULL);
     gtk_icon_theme_prepend_search_path(gtk_icon_theme_get_default(), path);
     g_object_set(gtk_settings_get_default(), "gtk-icon-theme-name", "Fuji", NULL);
-    window = fuji_window(app, "Fuji clipboard", "clipboard.css");
+    window = fuji_window(app, "Fuji clipboard", "clipboard/clipboard.css");
     watch_preferences(G_OBJECT(window), preferences_changed);
     gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
     gtk_widget_set_size_request(window, 728, 369);

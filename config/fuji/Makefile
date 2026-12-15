@@ -1,9 +1,10 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
 CLIENTS := fuji monitor osd launcher notifications settings battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
+vpath %.c panels panels/settings bar clipboard notifications portal services
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
-CPPFLAGS += -Ilib
+CPPFLAGS += -Ilib -Ipanels
 WARNINGS := -Wall -Wextra
 
 .PHONY: all build $(CLIENTS)
@@ -22,14 +23,14 @@ $(OUT)/fuji.o $(OUT)/fuji: private PACKAGES := gio-2.0 json-glib-1.0
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/region.o $(OUT)/region: private PACKAGES += gtk-layer-shell-0
 $(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
-CLIP_OBJECTS := $(OUT)/lib/clip-watch.o $(OUT)/lib/clip-preview.o $(OUT)/data-control.o
+CLIP_OBJECTS := $(OUT)/clip-watch.o $(OUT)/clip-preview.o $(OUT)/data-control.o
 $(OUT)/clipboard.o $(OUT)/clipboard $(CLIP_OBJECTS): private PACKAGES += wayland-client
 $(OUT)/clipboard: $(CLIP_OBJECTS)
 DATA_CONTROL := $(shell pkg-config --variable=pkgdatadir wayland-protocols)/staging/ext-data-control/ext-data-control-v1.xml
 $(OUT)/data-control.h: $(DATA_CONTROL) | $(OUT)/lib
 	wayland-scanner client-header "$<" "$@"
-$(OUT)/lib/clip-watch.o: private CPPFLAGS += -I$(OUT)
-$(OUT)/lib/clip-watch.o: $(OUT)/data-control.h
+$(OUT)/clip-watch.o: private CPPFLAGS += -I$(OUT)
+$(OUT)/clip-watch.o: $(OUT)/data-control.h
 $(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
 	wayland-scanner private-code "$<" "$@"
 $(OUT)/data-control.o: $(OUT)/data-control.c
@@ -41,16 +42,16 @@ $(OUT)/power.o $(OUT)/settings: private PACKAGES += upower-glib
 $(OUT)/settings: $(OUT)/audio.o $(OUT)/network.o $(OUT)/bluetooth.o $(OUT)/power.o
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
 $(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
-BAR_OBJECTS := $(OUT)/lib/bar-workspaces.o $(OUT)/lib/bar-tray.o $(OUT)/lib/bar-status.o
+BAR_OBJECTS := $(OUT)/bar-workspaces.o $(OUT)/bar-tray.o $(OUT)/bar-status.o
 $(OUT)/bar.o $(OUT)/bar $(BAR_OBJECTS): private PACKAGES += gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
 $(OUT)/bar: $(BAR_OBJECTS)
-PORTAL_OBJECTS := $(OUT)/lib/portal-files.o $(OUT)/lib/portal-dialogs.o $(OUT)/lib/portal-print.o
+PORTAL_OBJECTS := $(OUT)/portal-files.o $(OUT)/portal-dialogs.o $(OUT)/portal-print.o
 $(OUT)/xdg-desktop-portal-fuji.o $(OUT)/xdg-desktop-portal-fuji $(PORTAL_OBJECTS): private PACKAGES += gtk+-unix-print-3.0 gio-unix-2.0
 $(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/control.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
 	$(AR) rcs $@ $^
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a

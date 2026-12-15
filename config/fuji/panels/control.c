@@ -111,7 +111,7 @@ static void activate(GtkApplication *app, gpointer unused G_GNUC_UNUSED) {
         gtk_window_close(GTK_WINDOW(window));
         return;
     }
-    window = fuji_window(app, heading, "controls.css");
+    window = fuji_window(app, heading, "panels/controls.css");
     gtk_window_set_default_size(GTK_WINDOW(window), 500, -1);
     g_signal_connect(window, "destroy", G_CALLBACK(gtk_widget_destroyed), &window);
     GtkWidget *panel = fuji_panel(window, 14);

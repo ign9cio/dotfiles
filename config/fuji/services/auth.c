@@ -161,7 +161,7 @@ static GtkWidget *wrapped(GtkWidget *parent, const char *style) {
 }
 
 static void build(GtkApplication *app) {
-    window = fuji_window(app, "Fuji authentication", "auth.css");
+    window = fuji_window(app, "Fuji authentication", "services/auth.css");
     gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
     GtkWidget *panel = fuji_panel(window, 0);
     fuji_label(panel, "Authentication required", "heading");

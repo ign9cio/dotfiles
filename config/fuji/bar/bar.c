@@ -35,7 +35,7 @@ void bar_weather(const char *sky) {
 static void theme_changed(const FujiTheme *theme) {
     g_autofree char *name = g_strconcat("theme-", theme->id, NULL);
     mountain_class(&theme_class, name);
-    g_autofree char *file = g_build_filename(g_get_user_config_dir(), "fuji", "bar.css", NULL);
+    g_autofree char *file = g_build_filename(g_get_user_config_dir(), "fuji", "bar", "bar.css", NULL);
     g_autofree char *uri = g_filename_to_uri(file, NULL, NULL);
     g_autofree char *sheet = g_strdup_printf("@import url(\"%s\");\n@define-color accent #%s;\n",
                                             uri, theme->accent);

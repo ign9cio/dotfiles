@@ -196,7 +196,7 @@ static void restyle(const FujiTheme *theme) {
 
 static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     index_apps();
-    window = fuji_window(app, "Fuji launcher", "launcher.css");
+    window = fuji_window(app, "Fuji launcher", "services/launcher.css");
     gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_container_add(GTK_CONTAINER(window), box);

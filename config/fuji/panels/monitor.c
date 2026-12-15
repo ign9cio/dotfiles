@@ -344,7 +344,7 @@ static void activate(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
         return;
     }
     discover_devices();
-    window = fuji_window(app, "Fuji performance", "monitor.css");
+    window = fuji_window(app, "Fuji performance", "panels/monitor.css");
     fuji_watch_theme(G_OBJECT(window), restyle);
     gtk_window_set_default_size(GTK_WINDOW(window), 960, 504);
     GtkWidget *panel = fuji_panel(window, 24);

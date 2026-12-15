@@ -426,7 +426,7 @@ static void restyle(const FujiTheme *theme) {
 }
 
 static void build_ui(GtkApplication *app) {
-    center = fuji_window(app, "Fuji notifications", "notifications.css");
+    center = fuji_window(app, "Fuji notifications", "notifications/notifications.css");
     gtk_window_set_default_size(GTK_WINDOW(center), 370, 432);
     gtk_window_set_resizable(GTK_WINDOW(center), FALSE);
     g_signal_connect(center, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
@@ -486,7 +486,7 @@ static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     watch_preferences(G_OBJECT(app), NULL);
     build_ui(app);
     bus = g_application_get_dbus_connection(G_APPLICATION(app));
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "notifications.xml", NULL);
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "notifications", "notifications.xml", NULL);
     g_autofree char *xml = NULL;
     if (!g_file_get_contents(path, &xml, NULL, NULL)) g_error("Cannot read %s", path);
     g_autoptr(GDBusNodeInfo) node = g_dbus_node_info_new_for_xml(xml, NULL);

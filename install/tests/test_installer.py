@@ -476,14 +476,16 @@ retire_desktop_links
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
         for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c", "lib/catalog.c",
-                      "region.c", "clipboard.c", "auth.c", "hyprlock.conf", "hypridle.conf",
-                      "mountain.css", "styles/fuji/mountain-symbolic.svg",
-                      "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
-                      "settings.c", "lib/settings.h", "lib/preferences.c", "lib/preferences.h",
-                      "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
-                      "power.c", "battery.c", "media.c", "calendar.c", "session.c",
-                      "bar.c", "bar.css", "lib/bar-workspaces.c", "lib/bar-status.c", "lib/bar-tray.c",
-                      "osd.c", "monitor.c", "monitor.css"):
+                      "panels/region.c", "clipboard/clipboard.c", "services/auth.c", "hyprlock.conf", "hypridle.conf",
+                      "bar/mountain.css", "styles/fuji/mountain-symbolic.svg",
+                      "services/launcher.c", "services/launcher.css", "notifications/notifications.c",
+                      "notifications/notifications.css", "notifications/notifications.xml",
+                      "panels/settings/settings.c", "panels/settings/settings.h", "lib/preferences.c", "lib/preferences.h",
+                      "panels/controls.css", "panels/control.c", "lib/events.c", "panels/settings/audio.c",
+                      "panels/settings/network.c", "panels/settings/bluetooth.c", "panels/settings/power.c",
+                      "services/battery.c", "panels/media.c", "panels/calendar.c", "panels/session.c",
+                      "bar/bar.c", "bar/bar.css", "bar/bar-workspaces.c", "bar/bar-status.c", "bar/bar-tray.c",
+                      "services/osd.c", "panels/monitor.c", "panels/monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():
             key = theme.split()[0]

@@ -23,8 +23,8 @@ catalog, run `fuji refresh` to apply it to open clients.
 `lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD uses just the theme library and its own layer surface.
 
-The [system panels](../../install/README.md#system-controls) share `lib/control.c`
-and `controls.css`. They subscribe to changes while open. `battery.c` runs
+The [system panels](../../install/README.md#system-controls) share `panels/control.c`
+and `panels/controls.css`. They subscribe to changes while open. `services/battery.c` runs
 without GTK and watches UPower's aggregate display device. `lib/events.c`
 defines the notification text, urgency and replacement tags for battery and
 radio changes. It sends standard desktop notifications to the session bus.
@@ -127,11 +127,11 @@ requests and the install policy. Restart the backend with
 
 `fuji bar` runs a native GTK layer surface on each display. The user unit
 `fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
-The layout in [bar.css](bar.css) imports [mountain.css](mountain.css), with
+The layout in [bar.css](bar/bar.css) imports [mountain.css](bar/mountain.css), with
 the GTK palette, artwork and variable status font under [styles](styles/).
 The cup beside the workspaces inhibits idle locking through Hypridle.
 The bell toggles `fuji dnd` and follows the notification service's saved state.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in
-[mountain.css](mountain.css). See `theme-snowfall` for a moon.
+[mountain.css](bar/mountain.css). See `theme-snowfall` for a moon.

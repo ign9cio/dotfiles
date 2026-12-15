@@ -31,7 +31,7 @@ static void theme(const FujiTheme *t) {
             g_variant_new("(ssv)", APPEARANCE, "accent-color", color), NULL);
     g_clear_pointer(&accent, g_variant_unref);
     accent = color;
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "portal.css", NULL);
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "portal", "portal.css", NULL);
     g_autofree char *sheet = NULL;
     if (!g_file_get_contents(path, &sheet, NULL, NULL)) return;
     g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", t->accent, sheet);

@@ -520,7 +520,7 @@ static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpoint
 }
 
 static void build(GtkApplication *app) {
-    window = fuji_window(app, "Fuji Settings", "controls.css");
+    window = fuji_window(app, "Fuji Settings", "panels/controls.css");
     gtk_window_set_default_size(GTK_WINDOW(window), 936, 588);
     g_signal_connect(window, "destroy", G_CALLBACK(gtk_widget_destroyed), &window);
     g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
