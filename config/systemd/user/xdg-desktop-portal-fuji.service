@@ -1,0 +1,12 @@
+[Unit]
+Description=Fuji desktop dialogs and appearance
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.impl.portal.desktop.fuji
+Environment=GTK_USE_PORTAL=0
+ExecStart=%h/.config/scripts/fuji portal
+Restart=on-failure
+RestartSec=2

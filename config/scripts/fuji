@@ -169,13 +169,13 @@ session() {
 		status)
 			systemctl --user --no-pager list-units --all hyprland-session.target \
 				fuji-build.service fuji-launcher.service hyprpaper.service fuji-notifications.service \
-				fuji-osd.service fuji-battery.service fuji-bar.service
+				fuji-osd.service fuji-battery.service fuji-bar.service xdg-desktop-portal-fuji.service
 			;;
 		restart)
 			case ${2:-} in
-				fuji-bar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery)
+				xdg-desktop-portal-fuji|fuji-bar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery)
 					systemctl --user restart "$2.service" ;;
-				*) echo "usage: fuji session restart fuji-bar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery" >&2; return 1 ;;
+				*) echo "usage: fuji session restart xdg-desktop-portal-fuji|fuji-bar|hyprpaper|fuji-build|fuji-launcher|fuji-notifications|fuji-osd|fuji-battery" >&2; return 1 ;;
 			esac
 			;;
 		menu) native_client session ;;
@@ -188,6 +188,7 @@ case ${1:-} in
 	build) source "$art/client.sh"; fuji_build all ;;
 	menu) menu ;;
 	notifications) native_client notifications ;;
+	portal) native_client xdg-desktop-portal-fuji ;;
 	center|dnd) exec gapplication action local.fuji.Notifications "$1" ;;
 	wifi) native_client network "${@:2}" ;;
 	bar|monitor|audio|network|bluetooth|power|calendar|media) native_client "$@" ;;

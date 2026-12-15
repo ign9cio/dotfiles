@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.fuji
+Exec=/usr/bin/systemctl --user start xdg-desktop-portal-fuji.service
+SystemdService=xdg-desktop-portal-fuji.service

@@ -12,6 +12,7 @@ prepare_desktop() {
     link_user_unit fuji-notifications.service
     link_user_unit fuji-osd.service
     link_user_unit fuji-battery.service
+    link_user_unit xdg-desktop-portal-fuji.service
     create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.Notifications.service" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services/org.freedesktop.Notifications.service"
     link_user_unit hyprpaper.service.d/fuji.conf
@@ -61,6 +62,11 @@ install_mountain_ports() {
 
 link_desktop_configs() {
     local config version profile legacy_content
+    local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    create_symlink "$DOTFILES_REPO/config/fuji/fuji.portal" "$data/xdg-desktop-portal/portals/fuji.portal"
+    create_symlink "$DOTFILES_REPO/config/fuji/hyprland-portals.conf" "$CONFIG_DIR/xdg-desktop-portal/hyprland-portals.conf"
+    create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.impl.portal.desktop.fuji.service" \
+        "$data/dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service"
     local legacy_menu="$CONFIG_DIR/menu"
     for config in kitty hypr waybar scripts fuji; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"

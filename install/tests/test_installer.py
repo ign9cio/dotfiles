@@ -382,6 +382,7 @@ prepare_core
         self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
         packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
         self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
+                         "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland",
                          "json-glib", "libdbusmenu-gtk3"} <= set(packages))
         self.assertLess(commands.index(packages), commands.index(removal))
 
@@ -438,6 +439,11 @@ link_desktop_configs
 link_desktop_configs
 '''))
         self.assertEqual((self.config / "fuji").resolve(), ROOT / "config/fuji")
+        self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
+                         ROOT / "config/fuji/hyprland-portals.conf")
+        for link in ("xdg-desktop-portal/portals/fuji.portal",
+                     "dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service"):
+            self.assertEqual((self.home / ".local/share" / link).resolve(), ROOT / "config/fuji" / Path(link).name)
         wallpaper = (self.config / "hypr/hyprpaper.conf").read_text()
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())

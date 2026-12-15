@@ -1,5 +1,8 @@
 hyprland
 hyprpaper
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
 json-glib
 libdbusmenu-gtk3
 gtk3

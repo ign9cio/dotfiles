@@ -194,6 +194,27 @@ Enterprise networks need a saved profile. Bluetooth discovery ends on close.
 `fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
 
+## Desktop dialogs
+
+Fuji handles portal requests for files, Open With, permission prompts, account
+sharing, launcher installation and printing. It publishes dark appearance
+and the theme accent. Hyprland handles capture and global shortcuts. GTK
+provides other settings, notification forwarding, email, inhibition and
+lockdown policy. Apps that implement their own dialogs can bypass the portal.
+
+Restart Firefox after updating its managed `user.js`. Try a file upload or
+a download that asks for a destination. In the file list, use `Ctrl+L` for
+a path, `Ctrl+F` to search, `Ctrl+H` to show hidden files and `Space` for
+a preview. In Save As, use **Browse folders** to change the destination.
+Press `Esc` or `Super+Q` to cancel. Sharing, installation and replacement
+require explicit confirmation.
+
+After installing, log out and back in so the broker reads the new routes.
+To revert one interface, remove its line from the managed
+`~/.config/xdg-desktop-portal/hyprland-portals.conf` and restart
+`xdg-desktop-portal.service` with `systemctl --user` when no dialogs or
+screen shares are active.
+
 ## Notifications
 
 `Super+N` toggles the Fuji notification center. It keeps the latest 60

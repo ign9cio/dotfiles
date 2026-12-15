@@ -73,6 +73,19 @@ Preview the active theme with `~/.config/scripts/level volume show` or
 `~/.config/scripts/level brightness show`. The running overlay tracks the active
 theme, so use `~/.config/scripts/fuji refresh` after editing the catalog.
 
+## Desktop portals
+
+The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
+loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
+The [descriptor](fuji.portal) advertises the seven supported interfaces and
+[Hyprland preferences](hyprland-portals.conf) select the implementation per
+interface. GTK also supplies settings outside Fuji's appearance keys.
+
+Run `make -C config/fuji check-portal` in a graphical session with Python
+and PyGObject. A private bus tests theme updates, cancellation of concurrent
+requests and the install policy. Restart the backend with
+`systemctl --user restart xdg-desktop-portal-fuji.service` after code changes.
+
 ## Fuji Bar
 
 `fuji bar` runs a native GTK layer surface on each display. The user unit
