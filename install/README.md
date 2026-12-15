@@ -284,8 +284,15 @@ Fuji Bar joins the graphical session when
 enabled by `--desktop --activate`. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
+`Super+Shift+R` restarts Fuji Shell using the latest compiled binaries.
+It closes Fuji panels, clears clipboard and notification history, and turns
+off Stay Awake and Do Not Disturb. Hyprland, open applications, wallpaper,
+portal dialogs and saved preferences stay in place. Run `fuji build` first
+if you edited the source.
+
 ```bash
 fuji session status
+fuji session restart           # same restart as Super+Shift+R
 fuji session restart fuji-bar  # or another listed service
 ```
 

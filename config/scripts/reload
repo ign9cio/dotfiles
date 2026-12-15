@@ -1,7 +1,3 @@
 #!/usr/bin/env bash
-#
-# Keep notification history while Hyprland refreshes the theme.
-
-hyprctl reload
-systemctl --user restart fuji-bar.service
-notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Desktop reloaded" "Hyprland and Fuji"
+"${XDG_CONFIG_HOME:-$HOME/.config}/scripts/fuji" session restart || exit 1
+notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Fuji Shell restarted"

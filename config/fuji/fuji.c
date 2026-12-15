@@ -13,7 +13,7 @@ static const char *usage =
     "     launcher | clipboard | center | dnd | lock | monitor | screenshot [region|full|window]\n"
     "     settings [PAGE] | audio | network [toggle] | bluetooth [toggle] | power | calendar | media\n"
     "     level DEVICE ACTION | osd DEVICE LEVEL ACTION | weather | miniature\n"
-    "     session [menu|start|status|restart SERVICE] | build\n";
+    "     session [menu|start|status|restart [SERVICE]] | build\n";
 
 static gboolean execute(const char *const *args, GError **error) {
     execvp(args[0], (char *const *)args);
@@ -45,15 +45,19 @@ static gboolean action(const char *app, const char *name, GVariant *argument, GE
 }
 
 static gboolean session(int count, char **args, GError **error) {
-    static const char *services[] = {
-        "fuji-build.service", "hyprpaper.service", "fuji-bar.service", "fuji-launcher.service",
+    static const char *shell[] = {
+        "fuji-modes.service", "fuji-bar.service", "fuji-launcher.service",
         "fuji-notifications.service", "fuji-osd.service", "fuji-battery.service", "fuji-clipboard.service",
-        "fuji-auth.service", "fuji-idle.service", "fuji-panels.service", "xdg-desktop-portal-fuji.service", NULL
+        "fuji-auth.service", "fuji-idle.service", "fuji-panels.service", NULL
+    };
+    static const char *extras[] = {
+        "fuji-build.service", "hyprpaper.service", "xdg-desktop-portal-fuji.service", NULL
     };
     if (!count || (count == 1 && g_str_equal(args[0], "status"))) {
-        const char *cmd[6 + G_N_ELEMENTS(services)] = {"systemctl", "--user", "--no-pager",
+        const char *cmd[6 + G_N_ELEMENTS(shell) + G_N_ELEMENTS(extras)] = {"systemctl", "--user", "--no-pager",
             "list-units", "--all", "hyprland-session.target"};
-        memcpy(cmd + 6, services, sizeof(services));
+        memcpy(cmd + 6, shell, sizeof(shell));
+        memcpy(cmd + 6 + G_N_ELEMENTS(shell) - 1, extras, sizeof(extras));
         return execute(cmd, error);
     }
     if (count == 1 && g_str_equal(args[0], "start")) {
@@ -63,10 +67,16 @@ static gboolean session(int count, char **args, GError **error) {
         if (!env || !g_subprocess_wait_check(env, NULL, error)) return FALSE;
         return execute((const char *[]){"systemctl", "--user", "start", "hyprland-session.target", NULL}, error);
     }
+    if (count == 1 && g_str_equal(args[0], "restart")) {
+        /* One transaction stops both mode users before systemd clears their state. */
+        const char *cmd[3 + G_N_ELEMENTS(shell)] = {"systemctl", "--user", "restart"};
+        memcpy(cmd + 3, shell, sizeof(shell));
+        return execute(cmd, error);
+    }
     if (count == 2 && g_str_equal(args[0], "restart")) {
         g_autofree char *unit = g_str_has_suffix(args[1], ".service") ? g_strdup(args[1]) :
                                 g_strconcat(args[1], ".service", NULL);
-        if (g_strv_contains(services, unit))
+        if (g_strv_contains(shell, unit) || g_strv_contains(extras, unit))
             return execute((const char *[]){"systemctl", "--user", "restart", unit, NULL}, error);
     }
     if (count == 1 && g_str_equal(args[0], "menu"))
