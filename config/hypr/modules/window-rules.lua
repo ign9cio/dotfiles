@@ -87,6 +87,13 @@ hl.window_rule({
     pin = true,
     center = true,
     dim_around = true,
+    animation = "popin 96%",
+})
+
+hl.window_rule({
+    name = "fuji-calendar",
+    match = { class = "^fuji-controls$", initial_title = "^Calendar$" },
+    animation = "slide top",
 })
 
 hl.window_rule({
@@ -106,6 +113,18 @@ hl.on("workspace.active", function()
         hl.dispatch(hl.dsp.window.close({ window = "address:" .. inbox.address }))
     end
 end)
+
+hl.layer_rule({
+    name = "fuji-toast",
+    match = { namespace = "^fuji-notifications$" },
+    animation = "slide right",
+})
+
+hl.layer_rule({
+    name = "fuji-level",
+    match = { namespace = "^fuji-osd$" },
+    animation = "fade",
+})
 
 hl.layer_rule({
     name = "fuji-capture",

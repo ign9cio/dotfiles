@@ -9,6 +9,7 @@
 #define PATH "/org/freedesktop/Notifications"
 #define HISTORY 60
 #define VISIBLE 5
+#define TOAST_WIDTH 370
 
 typedef struct {
     guint id, timer;
@@ -26,7 +27,7 @@ static GQueue history = G_QUEUE_INIT;
 static guint next_id, owner;
 static gboolean failed;
 static GDBusConnection *bus;
-static GtkWidget *center, *popup, *stack, *items, *empty, *count;
+static GtkWidget *center, *items, *empty, *count;
 static gboolean dnd, fullscreen;
 static char *dnd_file;
 
@@ -130,6 +131,8 @@ static gboolean click(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
 
 static GtkWidget *text(GtkWidget *box, const char *value, const char *style, int lines) {
     GtkWidget *label = fuji_label(box, value, style);
+    /* Let the card, not the longest line, determine the surface width. */
+    gtk_label_set_max_width_chars(GTK_LABEL(label), 1);
     gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
     gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
     gtk_label_set_line_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
@@ -200,8 +203,35 @@ static GtkWidget *card(Note *n, gboolean toast) {
     return event;
 }
 
+/* Each toast maps independently so Hyprland can animate arrivals and exits
+ * without replaying the animation for the rest of the stack. */
+static int place_toast(Note *n, int bottom) {
+    if (!n->toast) {
+        n->toast = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+        gtk_widget_set_name(n->toast, "toasts");
+        GtkWindow *win = GTK_WINDOW(n->toast);
+        gtk_layer_init_for_window(win);
+        gtk_layer_set_namespace(win, "fuji-notifications");
+        gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_OVERLAY);
+        gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+        gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
+        gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+        gtk_layer_set_margin(win, GTK_LAYER_SHELL_EDGE_RIGHT, 15);
+        gtk_window_set_resizable(win, FALSE);
+        gtk_widget_set_size_request(n->toast, TOAST_WIDTH, -1);
+    }
+    if (!gtk_bin_get_child(GTK_BIN(n->toast)))
+        gtk_container_add(GTK_CONTAINER(n->toast), card(n, TRUE));
+    gtk_layer_set_margin(GTK_WINDOW(n->toast), GTK_LAYER_SHELL_EDGE_BOTTOM, bottom);
+    gtk_widget_show(n->toast);
+    int height;
+    gtk_widget_get_preferred_height_for_width(gtk_bin_get_child(GTK_BIN(n->toast)), TOAST_WIDTH, NULL, &height);
+    return bottom + height + 9;
+}
+
 static void render(void) {
     gboolean open = gtk_widget_get_visible(center);
+    Note *toasts[VISIBLE];
     int visible = 0, index = 0;
     for (GList *it = history.head; it; it = it->next) {
         Note *n = it->data;
@@ -215,14 +245,8 @@ static void render(void) {
         if (open || (dnd && n->urgency < 2)) n->suppressed = TRUE;
         gboolean defer = fullscreen && !n->urgency && !n->suppressed;
         gboolean show = !defer && !n->suppressed && visible < VISIBLE;
-        if (show) {
-            if (!n->toast) {
-                n->toast = card(n, TRUE);
-                gtk_container_add(GTK_CONTAINER(stack), n->toast);
-                gtk_box_reorder_child(GTK_BOX(stack), n->toast, 0);
-            }
-            visible++;
-        } else remove_widget(&n->toast);
+        if (show) toasts[visible++] = n;
+        else remove_widget(&n->toast);
         if (!n->timer && n->timeout && (show || n->suppressed))
             n->timer = g_timeout_add(n->timeout, expire, n);
     }
@@ -231,7 +255,8 @@ static void render(void) {
         gtk_label_set_text(GTK_LABEL(count), total);
     }
     gtk_widget_set_visible(empty, !history.length);
-    gtk_widget_set_visible(popup, visible > 0);
+    int bottom = 15;
+    while (visible) bottom = place_toast(toasts[--visible], bottom);
 }
 
 static GdkPixbuf *image_for(const char *icon, GVariant *hints) {
@@ -331,6 +356,11 @@ static guint notify(GVariant *parameters) {
     }
     n->id = old && old->live ? old->id : ++next_id;
     if (old) {
+        /* A replacement (e.g. progress) updates the existing surface in place. */
+        if (old->toast) {
+            n->toast = g_steal_pointer(&old->toast);
+            gtk_widget_destroy(gtk_bin_get_child(GTK_BIN(n->toast)));
+        }
         g_queue_remove(&history, old);
         free_note(old);
     }
@@ -444,23 +474,6 @@ static void build_ui(GtkApplication *app) {
     gtk_label_set_xalign(GTK_LABEL(empty), .5);
     gtk_widget_show_all(panel);
     fuji_watch_theme(G_OBJECT(center), restyle);
-
-    popup = gtk_application_window_new(app);
-    gtk_widget_set_name(popup, "toasts");
-    GtkWindow *win = GTK_WINDOW(popup);
-    gtk_layer_init_for_window(win);
-    gtk_layer_set_namespace(win, "fuji-notifications");
-    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_OVERLAY);
-    gtk_layer_set_keyboard_mode(win, GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
-    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
-    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
-    gtk_layer_set_margin(win, GTK_LAYER_SHELL_EDGE_RIGHT, 15);
-    gtk_layer_set_margin(win, GTK_LAYER_SHELL_EDGE_BOTTOM, 15);
-    gtk_window_set_resizable(win, FALSE);
-    stack = gtk_box_new(GTK_ORIENTATION_VERTICAL, 9);
-    gtk_widget_set_size_request(stack, 370, -1);
-    gtk_container_add(GTK_CONTAINER(popup), stack);
-    gtk_widget_show(stack);
 }
 
 static void name_lost(GDBusConnection *connection G_GNUC_UNUSED, const char *name, gpointer data) {
