@@ -6,14 +6,11 @@
 #include <upower.h>
 #include <math.h>
 
-#define PROFILES "org.freedesktop.UPower.PowerProfiles"
-
 typedef struct {
     char *text, *tip, *state, *level;
 } Status;
 
 static Status values[MODULES];
-static GDBusProxy *profiles;
 static GDBusObjectManager *bluez;
 static NMClient *network;
 static GPtrArray *batteries;
@@ -47,21 +44,8 @@ static void publish(Module module, const char *text, const char *tip, const char
     for (GList *it = bars; it; it = it->next) apply(it->data, module, old);
 }
 
-static void cycle_profile(int direction) {
-    g_autoptr(GVariant) options = g_dbus_proxy_get_cached_property(profiles, "Profiles");
-    g_autoptr(GVariant) active = g_dbus_proxy_get_cached_property(profiles, "ActiveProfile");
-    if (!options || !active) return;
-    int count = g_variant_n_children(options);
-    for (int i = 0; i < count; i++) {
-        g_autoptr(GVariant) option = g_variant_get_child_value(options, i);
-        const char *name;
-        if (!g_variant_lookup(option, "Profile", "&s", &name) || !g_str_equal(name, g_variant_get_string(active, NULL))) continue;
-        g_autoptr(GVariant) next = g_variant_get_child_value(options, (i + count + direction) % count);
-        if (g_variant_lookup(next, "Profile", "&s", &name))
-            g_dbus_proxy_call(profiles, "org.freedesktop.DBus.Properties.Set",
-                g_variant_new("(ssv)", PROFILES, "ActiveProfile", g_variant_new_string(name)), 0, -1, NULL, NULL, NULL);
-        return;
-    }
+static void session_menu(void) {
+    bar_launch("session", "menu");
 }
 
 static void level(Module module, const char *action) {
@@ -75,7 +59,7 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
     gboolean right = event->button == 3;
     if (event->button == 2) {
         if (module == OUTPUT) bar_launch("media", NULL);
-        if (module == PROFILE || module == CLOCK) bar_launch("session", "menu");
+        if (module == CLOCK) session_menu();
         if (module == DATE) bar_launch("center", NULL);
         return TRUE;
     }
@@ -89,7 +73,6 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
     case NETWORK: bar_launch("network", right ? "toggle" : NULL); break;
     case BATTERY: bar_launch("power", NULL); break;
     case DATE: case CLOCK: bar_launch("calendar", NULL); break;
-    case PROFILE: cycle_profile(right ? -1 : 1); break;
     case CODEX:
         if (right) codex(TRUE);
         else g_app_info_launch_default_for_uri_async("https://chatgpt.com/settings/usage", NULL, NULL, NULL, NULL);
@@ -123,7 +106,7 @@ static gboolean drawer(GtkWidget *button, GdkEventCrossing *event, GtkRevealer *
 
 void status_attach(Bar *bar, GtkWidget *box) {
     const char *names[] = {"custom-codex", "audio", "audio", "bluetooth", "network", "charge",
-                           "clock", "clock-tab", "power-profiles-daemon"};
+                           "clock", "clock-tab"};
     for (int i = 0; i < MODULES; i++) {
         GtkWidget *b = bar->buttons[i] = gtk_button_new();
         gtk_widget_set_name(b, names[i]);
@@ -156,6 +139,11 @@ void status_attach(Bar *bar, GtkWidget *box) {
         }
         apply(bar, i, NULL);
     }
+    GtkWidget *power = gtk_button_new_with_label("󰐥");
+    gtk_widget_set_name(power, "power");
+    atk_object_set_name(gtk_widget_get_accessible(power), "Power and session");
+    g_signal_connect(power, "clicked", G_CALLBACK(session_menu), NULL);
+    gtk_container_add(GTK_CONTAINER(box), power);
 }
 
 static void render_quota(gint64 now) {
@@ -235,15 +223,6 @@ static void read_weather(void) {
 static gboolean weather(gpointer unused G_GNUC_UNUSED) {
     bar_launch("weather", NULL);
     return G_SOURCE_CONTINUE;
-}
-
-static void profile(void) {
-    g_autoptr(GVariant) active = g_dbus_proxy_get_cached_property(profiles, "ActiveProfile");
-    if (!active) { publish(PROFILE, NULL, NULL, NULL, NULL); return; }
-    const char *name = g_variant_get_string(active, NULL);
-    const char *icon = g_str_equal(name, "performance") ? "󰓅" : g_str_equal(name, "balanced") ? "󰾅" : "󰾆";
-    g_autofree char *tip = g_strdup_printf("Power profile: %s\nLeft: next · Right: previous · Middle: session", name);
-    publish(PROFILE, icon, tip, name, NULL);
 }
 
 static void battery_devices(UpClient *client) {
@@ -447,12 +426,6 @@ void status_start(void) {
     read_weather();
     weather(NULL);
     g_timeout_add_seconds(1800, weather, NULL);
-    profiles = g_dbus_proxy_new_for_bus_sync(G_BUS_TYPE_SYSTEM, 0, NULL, PROFILES,
-        "/org/freedesktop/UPower/PowerProfiles", PROFILES, NULL, NULL);
-    if (profiles) {
-        g_signal_connect(profiles, "g-properties-changed", G_CALLBACK(profile), NULL);
-        profile();
-    }
     UpClient *upower = up_client_new();
     UpDevice *device = upower ? up_client_get_display_device(upower) : NULL;
     if (device) {

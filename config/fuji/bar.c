@@ -74,7 +74,7 @@ static void add_output(GdkDisplay *display G_GNUC_UNUSED, GdkMonitor *monitor) {
     Bar *bar = g_new0(Bar, 1);
     bar->monitor = monitor;
     GtkWidget *w = bar->window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_widget_set_name(w, "waybar");
+    gtk_widget_set_name(w, "fuji-bar");
     GdkScreen *screen = gtk_widget_get_screen(w);
     gtk_widget_set_visual(w, gdk_screen_get_rgba_visual(screen));
     gtk_layer_init_for_window(GTK_WINDOW(w));

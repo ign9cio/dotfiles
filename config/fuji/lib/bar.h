@@ -2,7 +2,7 @@
 
 #include <gtk/gtk.h>
 
-typedef enum { CODEX, OUTPUT, INPUT, BLUETOOTH, NETWORK, BATTERY, DATE, CLOCK, PROFILE, MODULES } Module;
+typedef enum { CODEX, OUTPUT, INPUT, BLUETOOTH, NETWORK, BATTERY, DATE, CLOCK, MODULES } Module;
 
 typedef struct {
     GdkMonitor *monitor;

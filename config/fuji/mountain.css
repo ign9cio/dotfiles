@@ -11,12 +11,12 @@
 	font-weight: 500;
 }
 
-window#waybar {
+window#fuji-bar {
 	background: transparent;
 	color: @text;
 }
 
-window#waybar > box {
+window#fuji-bar > box {
 	margin: 5px 5px 1px;
 }
 
@@ -94,25 +94,20 @@ window#waybar > box {
 
 /* Overlap the angled ends by 2px to keep the 34px horizontal pitch. */
 #workspaces button,
-#tray image,
 #audio,
 #bluetooth,
 #network,
 #charge,
-#power-profiles-daemon {
+#power {
 	min-width: 36px;
 	min-height: 24px;
 	margin: 0 -1px;
 }
 
-/* Wide angled tabs and open drawers share 14px end insets (10px at mid-slant). */
+/* Wide angled tabs and open drawers share 14px end insets. */
 #custom-codex,
 #clock-tab {
 	margin: 0 -1px;
-}
-
-#custom-codex,
-#clock.time {
 	padding: 0 14px;
 }
 
@@ -130,7 +125,8 @@ window#waybar > box {
 	color: @muted;
 }
 
-#workspaces button:hover {
+#workspaces button:hover,
+#power {
 	color: @accent;
 }
 
@@ -140,7 +136,7 @@ window#waybar > box {
 #charge.expanded,
 #bluetooth:hover,
 #network:hover,
-#power-profiles-daemon:hover {
+#power:hover {
 	background-image: linear-gradient(106deg, transparent 7px, @overlay 8px,
 		@overlay calc(100% - 8px), transparent calc(100% - 7px));
 }
@@ -162,63 +158,17 @@ window#waybar > box {
 
 #workspaces button.urgent:not(.active) { color: @critical; }
 
-#clock.time,
+#clock-tab label,
 #workspaces button.visible label,
 #workspaces button.active label,
 #workspaces button.urgent label {
 	color: @tab-text;
 }
 
-/* Center each icon in a 36px face until its drawer opens. */
-#pulseaudio.output,
-#pulseaudio.input,
-#battery.icon {
-	min-width: 20px;
-	padding: 0 8px;
-	transition: min-width 150ms ease-out, padding 150ms ease-out;
-}
-
-/* Match the 5px gap between the Codex prompt and its rails. */
-#audio.expanded #pulseaudio.output,
-#audio.expanded #pulseaudio.input,
-#charge.expanded #battery.icon {
-	min-width: 0;
-	padding: 0 5px 0 14px;
-}
-
-#pulseaudio.output-level,
-#pulseaudio.input-level,
-#battery.level {
-	padding-right: 14px;
-}
-
-#pulseaudio.output,
-#pulseaudio.input,
-#bluetooth,
-#network,
-#power-profiles-daemon {
-	font-family: "Fuji Status", "FiraCode Nerd Font Propo", monospace;
-	font-size: 14px;
-}
-
-#power-profiles-daemon.power-saver {
-	color: @green;
-}
-
-#power-profiles-daemon.balanced {
-	color: @yellow;
-}
-
-#power-profiles-daemon.performance {
-	color: @red;
-}
-
 #bluetooth.connected {
 	color: @cyan;
 }
 
-#audio.output #pulseaudio.sink-muted,
-#audio.input #pulseaudio.source-muted,
 #bluetooth.off,
 #bluetooth.disabled,
 #network.disabled {
@@ -233,19 +183,10 @@ window#waybar > box {
 	color: @muted;
 }
 
-#battery.warning:not(.charging):not(.plugged),
-#battery.critical:not(.charging):not(.plugged) {
-	color: @red;
-}
-
 @keyframes battery-blink {
 	50% { opacity: 1; }
 	60% { opacity: 0.15; }
 	90% { opacity: 0.15; }
-}
-
-#battery.icon.critical:not(.charging):not(.plugged) {
-	animation: battery-blink 1s linear infinite;
 }
 
 tooltip {

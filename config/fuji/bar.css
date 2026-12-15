@@ -10,17 +10,17 @@ menuitem:disabled { color: @muted; }
 menu separator { background: @overlay; min-height: 1px; margin: 3px; }
 menu arrow { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); min-width: 14px; min-height: 14px; }
 menu check:checked, menu radio:checked { -gtk-icon-source: -gtk-icontheme("object-select-symbolic"); min-width: 14px; min-height: 14px; }
-#clock-tab label { color: @tab-text; font-weight: bold; }
-#clock-tab { padding: 0 14px; }
-#audio label, #charge label, #power-profiles-daemon label, #bluetooth label, #network label { color: inherit; }
+#clock-tab label { font-weight: bold; }
+#audio label, #charge label, #power label, #bluetooth label, #network label { color: inherit; }
 #audio, #charge { padding: 0 8px; min-width: 20px; transition: padding 150ms ease-out; }
 #audio.expanded, #charge.expanded { padding: 0 14px; }
 #audio.muted, #charge.muted { color: @subtle; }
 #charge.warning, #charge.critical { color: @red; }
 #charge.critical .symbol { animation: battery-blink 1s linear infinite; }
-#audio .symbol, #network label, #bluetooth label, #power-profiles-daemon label { font-family: "Fuji Status", "FiraCode Nerd Font Propo"; font-size: 14px; }
+#audio .symbol, #network label, #bluetooth label { font-family: "Fuji Status", "FiraCode Nerd Font Propo"; font-size: 14px; }
+#power label { font-size: 16px; }
 .compact #workspaces button, .compact #network, .compact #bluetooth,
-.compact #power-profiles-daemon, .compact #tray button { min-width: 28px; }
+.compact #power, .compact #tray button { min-width: 28px; }
 .compact #audio, .compact #charge { min-width: 16px; padding: 0 5px; }
 .compact #clock.date { padding: 0 4px; }
 .compact #custom-codex, .compact #clock-tab { padding: 0 8px; }

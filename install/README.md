@@ -187,7 +187,8 @@ the percentage. Click audio or microphone to mute, scroll to adjust, or
 right-click for the mixer. Click Network, Bluetooth, battery, date or time
 to open the respective panel. Right-click a radio to toggle it. Middle-click
 the speaker for Media, the date for notifications or the clock for Session.
-Left/right-click the power profile to cycle forward/backward.
+Click the power button at the far right for Suspend, Log out, Restart or
+Shut down. Change power profiles in Battery & power (`Super+Shift+P`).
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
 Enterprise networks need a saved profile. Bluetooth discovery ends on close.
 
