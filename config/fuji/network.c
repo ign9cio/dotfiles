@@ -1,4 +1,4 @@
-#include "control.h"
+#include "settings.h"
 #include <NetworkManager.h>
 
 enum { NEARBY, SAVED, INTERFACES, PAGES };
@@ -97,13 +97,13 @@ static void close_editor(void) {
     editor = password = network = security = automatic = priority = NULL;
     g_clear_object(&pending);
     g_clear_object(&editing);
-    status("");
+    page_status(NETWORK_PAGE, "");
     gtk_widget_grab_focus(tabs[page]);
 }
 
 static void begin_editor(const char *title) {
     close_editor();
-    status("");
+    page_status(NETWORK_PAGE, "");
     editor = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
     gtk_stack_add_named(GTK_STACK(stack), editor, "editor");
     style(caption(editor, title), "net-name");
@@ -136,7 +136,7 @@ static void done(GObject *object, GAsyncResult *res, gpointer operation) {
         g_autoptr(GVariant) reply = nm_remote_connection_update2_finish(NM_REMOTE_CONNECTION(object), res, &error);
     } else if (nm_client_dbus_set_property_finish(client, res, &error))
         fuji_notify(g_str_equal(op, "on") ? WIFI_ON : WIFI_OFF);
-    status(error ? error->message : "");
+    page_status(NETWORK_PAGE, error ? error->message : "");
     schedule();
 }
 
@@ -148,13 +148,13 @@ static void radio(void) {
 
 static void refresh(void) {
     if (!wifi() || !radio_on()) return;
-    status("");
+    page_status(NETWORK_PAGE, "");
     nm_device_wifi_request_scan_async(wifi(), NULL, done, "scan");
 }
 
 static void activate_profile(GtkButton *b G_GNUC_UNUSED, NMConnection *profile) {
     NMActiveConnection *active = active_profile(profile);
-    status("");
+    page_status(NETWORK_PAGE, "");
     if (active) nm_client_deactivate_connection_async(client, active, NULL, done, "deactivate");
     else nm_client_activate_connection_async(client, profile, NULL, NULL, NULL, done, "activate");
 }
@@ -170,7 +170,7 @@ static GtkWidget *entry(GtkWidget *box, const char *hint, gboolean secret) {
 static gboolean valid_secret(const char *key, const char *secret) {
     if (g_str_equal(key, "sae") ? (*secret && strlen(secret) <= 63) : nm_utils_wpa_psk_valid(secret))
         return TRUE;
-    status("Enter a valid Wi-Fi password.");
+    page_status(NETWORK_PAGE, "Enter a valid Wi-Fi password.");
     return FALSE;
 }
 
@@ -227,7 +227,7 @@ static void manage(GtkButton *b G_GNUC_UNUSED, NMConnection *profile) {
 }
 
 static void join(void) {
-    if (!wifi() || !radio_on()) { status("Wi-Fi unavailable"); return; }
+    if (!wifi() || !radio_on()) { page_status(NETWORK_PAGE, "Wi-Fi unavailable"); return; }
     const char *key;
     g_autoptr(GBytes) bytes = NULL;
     if (pending) {
@@ -236,7 +236,7 @@ static void join(void) {
         bytes = g_bytes_ref(nm_access_point_get_ssid(pending));
     } else {
         const char *name = gtk_entry_get_text(GTK_ENTRY(network));
-        if (!*name || strlen(name) > 32) { status("Network names must be 1–32 bytes."); return; }
+        if (!*name || strlen(name) > 32) { page_status(NETWORK_PAGE, "Network names must be 1–32 bytes."); return; }
         bytes = g_bytes_new(name, strlen(name));
         key = gtk_combo_box_get_active_id(GTK_COMBO_BOX(security));
     }
@@ -296,7 +296,7 @@ static NMConnection *saved_ap(NMAccessPoint *ap) {
 
 static void choose(GtkButton *b G_GNUC_UNUSED, NMAccessPoint *ap) {
     if (!wifi() || !radio_on()) return;
-    status("");
+    page_status(NETWORK_PAGE, "");
     const char *path = nm_object_get_path(NM_OBJECT(ap));
     NMConnection *profile = saved_ap(ap);
     const char *mode = auth(ap);
@@ -305,7 +305,7 @@ static void choose(GtkButton *b G_GNUC_UNUSED, NMAccessPoint *ap) {
     } else if (g_str_equal(mode, "Open") || g_str_equal(mode, "OWE")) {
         nm_client_add_and_activate_connection_async(client, NULL, NM_DEVICE(wifi()), path, NULL, done, "new");
     } else if (g_str_has_prefix(mode, "WPA")) join_form(ap);
-    else status("This network needs a saved NetworkManager profile.");
+    else page_status(NETWORK_PAGE, "This network needs a saved NetworkManager profile.");
 }
 
 static const char *device_state(NMDevice *device) {
@@ -370,7 +370,7 @@ static GtkWidget *address_button(GtkWidget *line, const char *name) {
 static void card_action(GtkButton *b G_GNUC_UNUSED, Card *card) {
     NMDevice *device = card->device;
     if (!device) return;
-    status("");
+    page_status(NETWORK_PAGE, "");
     if (nm_device_get_active_connection(device)) {
         nm_device_disconnect_async(device, NULL, done, "disconnect");
     } else if (card == &cards[WIFI]) {
@@ -490,6 +490,14 @@ static void update_summary(void) {
     }
     g_autofree char *text = via ? g_strdup_printf("%s  ·  via %s", state, via) : g_strdup(state);
     label(summary, text);
+    label(overview_controls.network, primary ? nm_active_connection_get_id(primary) : state);
+    gtk_switch_set_state(GTK_SWITCH(overview_controls.wifi), nm_client_wireless_get_enabled(client));
+}
+
+static gboolean set_wifi(GtkSwitch *widget G_GNUC_UNUSED, gboolean enabled, gpointer data G_GNUC_UNUSED) {
+    if (enabled == nm_client_wireless_get_enabled(client)) return FALSE;
+    radio();
+    return TRUE;
 }
 
 static gint strongest(gconstpointer a, gconstpointer b) {
@@ -786,11 +794,10 @@ static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpoint
     return FALSE;
 }
 
-static void build(GtkWidget *panel) {
+void network_page(GtkWidget *panel) {
     client = nm_client_new(NULL, NULL);
-    if (!client || !nm_client_get_nm_running(client)) { status("NetworkManager unavailable"); return; }
+    if (!client || !nm_client_get_nm_running(client)) { page_status(NETWORK_PAGE, "NetworkManager unavailable"); return; }
     watched = g_ptr_array_new_with_free_func(unwatch);
-    gtk_window_set_default_size(GTK_WINDOW(window), 784, -1);
     gtk_widget_set_name(panel, "network");
     g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
     GtkWidget *title = g_object_ref(children->data);
@@ -806,6 +813,8 @@ static void build(GtkWidget *panel) {
     gtk_box_set_spacing(GTK_BOX(top), 16);
     build_card(top, ETHERNET);
     build_card(top, WIFI);
+    g_object_bind_property(toggle, "sensitive", overview_controls.wifi, "sensitive", G_BINDING_SYNC_CREATE);
+    g_signal_connect(overview_controls.wifi, "state-set", G_CALLBACK(set_wifi), NULL);
 
     GtkWidget *bar = row(panel);
     style(bar, "mixer-tabs");
@@ -840,7 +849,7 @@ static void build(GtkWidget *panel) {
     style(footer, "net-footer");
     gtk_widget_set_hexpand(fuji_label(footer, "1–3  Sections     ↑ ↓  Navigate     Enter  Select", "muted"), TRUE);
     fuji_label(footer, "Esc  Close", "muted");
-    g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
+    g_signal_connect(panel, "key-press-event", G_CALLBACK(keys), NULL);
     const char *signals[] = {"notify::devices", "notify::connections", "notify::active-connections",
         "notify::connectivity", "notify::primary-connection", "notify::wireless-enabled",
         "notify::wireless-hardware-enabled", "notify::nm-running"};
@@ -854,11 +863,8 @@ static void build(GtkWidget *panel) {
     show_page(NEARBY);
 }
 
-int main(int argc, char **argv) {
-    if (argc == 2 && g_str_equal(argv[1], "toggle")) {
-        g_autoptr(GDBusProxy) proxy = g_dbus_proxy_new_for_bus_sync(G_BUS_TYPE_SYSTEM, 0, NULL,
-            NM_DBUS_SERVICE, NM_DBUS_PATH, NM_DBUS_INTERFACE, NULL, NULL);
-        return toggle_radio(proxy, "WirelessEnabled", WIFI_ON, WIFI_OFF);
-    }
-    return control("Network", "Network", build);
+int network_toggle(void) {
+    g_autoptr(GDBusProxy) proxy = g_dbus_proxy_new_for_bus_sync(G_BUS_TYPE_SYSTEM, 0, NULL,
+        NM_DBUS_SERVICE, NM_DBUS_PATH, NM_DBUS_INTERFACE, NULL, NULL);
+    return toggle_radio(proxy, "WirelessEnabled", WIFI_ON, WIFI_OFF);
 }

@@ -96,7 +96,7 @@ static gboolean hyprctl(const char *op, const char *arg, const char *value, GErr
 
 /* Serialize desktop changes with their snapshot so that concurrent refreshes
  * cannot restore an older wallpaper over a newly selected theme. */
-static gboolean update(const char *id, const char *style, gboolean apply, gboolean notify, GError **error) {
+static gboolean update(const char *id, gboolean apply, gboolean notify, GError **error) {
     const char *cache = g_get_user_cache_dir(), *state = g_get_user_state_dir();
     g_autofree char *cache_dir = g_build_filename(cache, "fuji", NULL);
     g_autofree char *state_dir = g_build_filename(state, "fuji", NULL);
@@ -115,22 +115,15 @@ static gboolean update(const char *id, const char *style, gboolean apply, gboole
         g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Unknown theme: %s", id);
         return FALSE;
     }
-    g_autofree char *saved = read_state("highlight");
-    const char *highlight = style ? style : (!g_strcmp0(saved, "inlay") ? "inlay" : "solid");
-    if (strcmp(highlight, "solid") && strcmp(highlight, "inlay")) {
-        g_set_error(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Unknown highlight: %s", highlight);
-        return FALSE;
-    }
-    g_autofree char *snapshot = g_strdup_printf("%s %s %s %06x %06x %06x %06x %s %u %s",
-        t->id, highlight, t->accent, t->ink, t->sky, t->horizon, t->light, t->scene, t->crop, t->title);
-    if (apply && (!publish(state, "selection", t->id, error) || !publish(state, "highlight", highlight, error)))
-        return FALSE;
+    /* Keep the style field in the snapshot for clients already running during an upgrade. */
+    g_autofree char *snapshot = g_strdup_printf("%s solid %s %06x %06x %06x %06x %s %u %s",
+        t->id, t->accent, t->ink, t->sky, t->horizon, t->light, t->scene, t->crop, t->title);
+    if (apply && !publish(state, "selection", t->id, error)) return FALSE;
     if (!publish(cache, "active.theme", snapshot, error)) return FALSE;
     if (!apply) return TRUE;
     g_autofree char *command = g_strdup_printf(
-        "function() require('modules/window-rules').apply_theme('%s', '%s') end", t->accent, highlight);
+        "function() require('modules/window-rules').apply_theme('%s') end", t->accent);
     if (!hyprctl("dispatch", command, NULL, error)) return FALSE;
-    if (!id && style) return TRUE;
     g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), t->id);
     g_autofree char *wallpaper = g_strdup_printf(",%s,cover", path);
     if (!hyprctl("hyprpaper", "wallpaper", wallpaper, error)) return FALSE;
@@ -142,9 +135,9 @@ static gboolean update(const char *id, const char *style, gboolean apply, gboole
 }
 
 gboolean fuji_theme_init(GError **error) {
-    return update(NULL, NULL, FALSE, FALSE, error);
+    return update(NULL, FALSE, FALSE, error);
 }
 
-gboolean fuji_apply_theme(const char *id, const char *highlight, gboolean notify, GError **error) {
-    return update(id, highlight, TRUE, notify, error);
+gboolean fuji_apply_theme(const char *id, gboolean notify, GError **error) {
+    return update(id, TRUE, notify, error);
 }

@@ -1,4 +1,4 @@
-#include "control.h"
+#include "settings.h"
 #include <upower.h>
 
 #define PROFILES "org.freedesktop.UPower.PowerProfiles"
@@ -41,8 +41,14 @@ static void battery(UpDevice *device, GParamSpec *property G_GNUC_UNUSED, gpoint
     gtk_label_set_text(GTK_LABEL(draw), watts);
 }
 
+static void completed(GObject *object, GAsyncResult *result, gpointer data G_GNUC_UNUSED) {
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish(G_DBUS_PROXY(object), result, &error);
+    if (error) page_status(POWER_PAGE, error->message);
+}
+
 static void select_profile(GtkButton *b G_GNUC_UNUSED, gpointer name) {
-    status("");
+    page_status(POWER_PAGE, "");
     g_dbus_proxy_call(profiles, "org.freedesktop.DBus.Properties.Set",
         g_variant_new("(ssv)", PROFILES, "ActiveProfile", g_variant_new_string(name)),
         G_DBUS_CALL_FLAGS_NONE, -1, NULL, completed, NULL);
@@ -57,6 +63,9 @@ static void highlight(void) {
         if (active && g_str_equal(g_object_get_data(it->data, "name"), g_variant_get_string(active, NULL)))
             gtk_style_context_add_class(style, "active");
         else gtk_style_context_remove_class(style, "active");
+        GtkStyleContext *quick = gtk_widget_get_style_context(g_object_get_data(it->data, "quick"));
+        if (gtk_style_context_has_class(style, "active")) gtk_style_context_add_class(quick, "active");
+        else gtk_style_context_remove_class(quick, "active");
     }
 }
 
@@ -67,8 +76,8 @@ static void metric(GtkWidget *line, const char *name, const char *value) {
     fuji_label(box, value, "metric");
 }
 
-static void build(GtkWidget *panel) {
-    source = fuji_label(panel_header(panel, "power", 540), "", "highlight");
+void power_page(GtkWidget *panel) {
+    source = fuji_label(panel_header(panel, "power", 0), "", "highlight");
     UpClient *client = up_client_new();
     UpDevice *device = client ? up_client_get_display_device(client) : NULL;
     if (device) {
@@ -79,6 +88,8 @@ static void build(GtkWidget *panel) {
         charge = fuji_label(top, "", "percentage");
         gtk_widget_set_hexpand(charge, TRUE);
         estimate = fuji_label(top, "", "highlight");
+        g_object_bind_property(charge, "label", overview_controls.battery, "label", G_BINDING_SYNC_CREATE);
+        g_object_bind_property(estimate, "label", overview_controls.estimate, "label", G_BINDING_SYNC_CREATE);
         bar = gtk_progress_bar_new();
         gtk_container_add(GTK_CONTAINER(card), bar);
         GtkWidget *bottom = row(card);
@@ -110,7 +121,7 @@ static void build(GtkWidget *panel) {
     profiles = g_dbus_proxy_new_for_bus_sync(G_BUS_TYPE_SYSTEM, 0, NULL, PROFILES,
         "/org/freedesktop/UPower/PowerProfiles", PROFILES, NULL, NULL);
     g_autoptr(GVariant) options = profiles ? g_dbus_proxy_get_cached_property(profiles, "Profiles") : NULL;
-    if (!options) { status("Power profiles unavailable"); return; }
+    if (!options) { page_status(POWER_PAGE, "Power profiles unavailable"); return; }
     fuji_label(panel, "Power profile", "profile-title");
     choices = row(panel);
     gtk_box_set_homogeneous(GTK_BOX(choices), TRUE);
@@ -122,14 +133,12 @@ static void build(GtkWidget *panel) {
                             g_str_equal(name, "balanced") ? "󰓅  Balanced" :
                             g_str_equal(name, "performance") ? "󱐋  Performance" : name;
         GtkWidget *b = button(choices, title, G_CALLBACK(select_profile), name);
+        GtkWidget *quick = button(overview_controls.profiles, title, G_CALLBACK(select_profile), name);
+        g_object_set_data(G_OBJECT(b), "quick", quick);
         g_object_set_data_full(G_OBJECT(b), "name", name, g_free);
         gtk_widget_set_hexpand(b, TRUE);
     }
     g_signal_connect(profiles, "g-properties-changed", G_CALLBACK(highlight), NULL);
     highlight();
     panel_footer(panel, "← →  Choose profile     Enter  Apply");
-}
-
-int main(void) {
-    return control("Power", "Battery & power", build);
 }

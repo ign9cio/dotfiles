@@ -37,15 +37,14 @@ static void theme_changed(const FujiTheme *theme) {
     mountain_class(&theme_class, name);
     g_autofree char *file = g_build_filename(g_get_user_config_dir(), "fuji", "bar.css", NULL);
     g_autofree char *uri = g_filename_to_uri(file, NULL, NULL);
-    g_autofree char *sheet = g_strdup_printf("@import url(\"%s\");\n@define-color accent #%s;\n%s",
-        uri, theme->accent, g_str_equal(theme->highlight, "inlay") ?
-        "@define-color tab-fill @overlay;\n@define-color tab-text currentColor;" : "");
+    g_autofree char *sheet = g_strdup_printf("@import url(\"%s\");\n@define-color accent #%s;\n",
+                                            uri, theme->accent);
     g_autoptr(GError) error = NULL;
     if (!gtk_css_provider_load_from_data(css, sheet, -1, &error)) g_warning("%s", error->message);
 }
 
 static void menu(void) {
-    bar_launch("menu", NULL);
+    bar_launch("settings", NULL);
 }
 
 static void geometry(GdkMonitor *monitor, GParamSpec *property G_GNUC_UNUSED, Bar *bar) {

@@ -1,3 +1,4 @@
+#include <sys/stat.h>
 #include "ui.h"
 
 static gboolean escape(GtkWidget *window, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
@@ -58,10 +59,6 @@ GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *style
 }
 
 void fuji_style(GtkWidget *window, const FujiTheme *theme) {
-    GtkStyleContext *style = gtk_widget_get_style_context(window);
-    gtk_style_context_remove_class(style, "solid");
-    gtk_style_context_remove_class(style, "inlay");
-    gtk_style_context_add_class(style, theme->highlight);
     const char *sheet = g_object_get_data(G_OBJECT(window), "sheet");
     GtkCssProvider *css = g_object_get_data(G_OBJECT(window), "css");
     g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", theme->accent, sheet);
@@ -83,4 +80,50 @@ GtkWidget *fuji_label(GtkWidget *box, const char *text, const char *style) {
         gtk_container_add(GTK_CONTAINER(box), widget);
     }
     return widget;
+}
+
+/* Only decode wallpapers that changed. The inode and change time also catch
+ * replacements that preserve the original modification time. */
+GdkPixbuf *fuji_thumbnail(const char *id) {
+    const int width = 2 * PREVIEW_WIDTH, height = 2 * PREVIEW_HEIGHT;
+    g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), id);
+    struct stat source;
+    if (stat(path, &source) != 0) return NULL;
+    /* All 17 previews together are under 3 MiB. Map RGB pixels directly
+     * instead of decoding a second set of compressed images on every open. */
+    g_autofree char *cache = g_strdup_printf("%s/fuji/preview-%s.rgb", g_get_user_cache_dir(), id);
+    g_autofree char *stamp = g_strdup_printf("%lu:%ld:%ld:%dx%d\n", (unsigned long)source.st_ino,
+        (long)source.st_ctime, source.st_ctim.tv_nsec, width, height);
+    gsize header = strlen(stamp), size = width * height * 3;
+    g_autoptr(GMappedFile) saved = g_mapped_file_new(cache, FALSE, NULL);
+    if (saved && g_mapped_file_get_length(saved) == header + size &&
+        !memcmp(g_mapped_file_get_contents(saved), stamp, header)) {
+        g_autoptr(GBytes) bytes = g_mapped_file_get_bytes(saved);
+        g_autoptr(GBytes) pixels = g_bytes_new_from_bytes(bytes, header, size);
+        return gdk_pixbuf_new_from_bytes(pixels, GDK_COLORSPACE_RGB, FALSE, 8, width, height, width * 3);
+    }
+
+    GdkPixbuf *image = gdk_pixbuf_new_from_file_at_size(path, width, height, NULL);
+    if (image && gdk_pixbuf_get_n_channels(image) == 3 && gdk_pixbuf_get_rowstride(image) == width * 3 &&
+        gdk_pixbuf_get_byte_length(image) == size) {
+        g_autofree char *data = g_malloc(header + size);
+        memcpy(data, stamp, header);
+        memcpy(data + header, gdk_pixbuf_read_pixels(image), size);
+        g_file_set_contents_full(cache, data, header + size, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL);
+    }
+    return image;
+}
+
+void fuji_banner(GtkWidget *image, GdkPixbuf *source, int width, int height) {
+    if (!source) { gtk_image_clear(GTK_IMAGE(image)); return; }
+    width *= 2;
+    height *= 2;
+    int w = gdk_pixbuf_get_width(source), h = gdk_pixbuf_get_height(source);
+    double scale = MAX((double)width/w, (double)height/h);
+    g_autoptr(GdkPixbuf) crop = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, width, height);
+    gdk_pixbuf_scale(source, crop, 0, 0, width, height, (width-w*scale)/2, (height-h*scale)*.4,
+                     scale, scale, GDK_INTERP_BILINEAR);
+    cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(crop, 2, NULL);
+    gtk_image_set_from_surface(GTK_IMAGE(image), surface);
+    cairo_surface_destroy(surface);
 }

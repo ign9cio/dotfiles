@@ -15,10 +15,10 @@ fuji refresh
 if fuji select missing 2>/dev/null; then exit 1; fi
 if fuji select first-light invalid 2>/dev/null; then exit 1; fi
 [[ $(fuji current) == 'offshore 8f8aac' ]]
-[[ $(<"$XDG_STATE_HOME/fuji/highlight") == inlay ]]
+[[ ! -e "$XDG_STATE_HOME/fuji/highlight" ]]
 printf '/old/fuji/views/snowfall.jpg\n' > "$XDG_STATE_HOME/fuji/selection"
 fuji refresh
 [[ $(fuji current) == 'snowfall c0bed4' ]]
-[[ $(<"$XDG_CACHE_HOME/fuji/active.theme") == 'snowfall inlay c0bed4 '* ]]
+[[ $(<"$XDG_CACHE_HOME/fuji/active.theme") == 'snowfall solid c0bed4 '* ]]
 printf '/old/fuji/views/4.jpg\n' > "$XDG_STATE_HOME/fuji/selection"
 [[ $(fuji current) == 'offshore 8f8aac' ]]

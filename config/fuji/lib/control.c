@@ -12,7 +12,7 @@ GtkWidget *row(GtkWidget *box) {
 }
 
 GtkWidget *panel_header(GtkWidget *panel, const char *name, int width) {
-    gtk_window_set_default_size(GTK_WINDOW(window), width, -1);
+    if (width > 0) gtk_window_set_default_size(GTK_WINDOW(window), width, -1);
     gtk_widget_set_name(panel, name);
     gtk_style_context_add_class(gtk_widget_get_style_context(panel), "control-panel");
     g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
@@ -79,13 +79,6 @@ void status(const char *message) {
     if (!window) return;
     gtk_label_set_text(GTK_LABEL(feedback), message);
     gtk_widget_set_visible(feedback, *message != 0);
-}
-
-void completed(GObject *object, GAsyncResult *result, gpointer data) {
-    g_autoptr(GError) error = NULL;
-    g_autoptr(GVariant) reply = g_dbus_proxy_call_finish(G_DBUS_PROXY(object), result, &error);
-    if (error) status(error->message);
-    else if (data) fuji_notify(GPOINTER_TO_INT(data));
 }
 
 /* One-shot bar shortcuts have no GTK main loop. Flush the notification

@@ -13,5 +13,4 @@ GtkWidget *caption(GtkWidget *box, const char *text);
 GtkWidget *button(GtkWidget *box, const char *label, GCallback clicked, gpointer data);
 void status(const char *message);
 void empty_box(GtkWidget *box);
-void completed(GObject *object, GAsyncResult *result, gpointer data);
 int toggle_radio(GDBusProxy *proxy, const char *property, FujiEvent on, FujiEvent off);

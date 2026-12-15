@@ -39,10 +39,11 @@ hl.bind("Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot full"))
 hl.bind(shift .. " + Print", hl.dsp.exec_cmd("~/.config/scripts/fuji screenshot window"))
 
-hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji menu"))
+hl.bind(mainMod .. " + " .. shift .. " + T", hl.dsp.exec_cmd("~/.config/scripts/fuji settings appearance"))
 
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/fuji monitor"))
 for key, panel in pairs({
+    comma = "settings",
     A = "audio", W = "network", ["SHIFT + B"] = "bluetooth", ["SHIFT + P"] = "power",
     ["SHIFT + C"] = "calendar", ["SHIFT + M"] = "media", ["SHIFT + Q"] = "session menu",
     N = "center", ["SHIFT + V"] = "clipboard", ["SHIFT + L"] = "lock",

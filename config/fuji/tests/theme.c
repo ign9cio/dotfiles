@@ -7,10 +7,8 @@ static void check_theme(const FujiTheme *theme) {
         g_assert_cmpstr(theme->id, ==, "cedar-mist");
         g_assert_cmpstr(theme->title, ==, "Cedar mist");
         g_assert_cmpuint(theme->crop, ==, 175);
-        g_assert_cmpstr(theme->highlight, ==, "solid");
     } else {
         g_assert_cmpstr(theme->id, ==, "offshore");
-        g_assert_cmpstr(theme->highlight, ==, "inlay");
         g_assert_cmpstr(theme->scene, ==, "ocean,rain");
         g_assert_cmphex(theme->ink, ==, 0x101625);
     }
@@ -25,7 +23,7 @@ int main(void) {
     fuji_watch_theme(owner, check_theme);
     g_assert_cmpint(updates, ==, 1);
     int status;
-    g_assert_true(g_spawn_command_line_sync("fuji select offshore inlay",
+    g_assert_true(g_spawn_command_line_sync("fuji select offshore",
                                            NULL, NULL, &status, NULL));
     g_assert_true(g_spawn_check_wait_status(status, NULL));
     g_timeout_add_seconds(3, timeout, NULL);

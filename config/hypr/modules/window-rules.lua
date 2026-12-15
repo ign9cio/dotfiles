@@ -119,13 +119,8 @@ hl.window_rule({
     animation = "slide top",
 })
 
-local function apply_theme(accent, highlight)
-    local color = "rgb(" .. accent .. ")"
-    local border = color
-    if highlight == "inlay" then
-        border = { colors = { color, "rgb(393939)", "rgb(393939)", "rgb(393939)" }, angle = 0 }
-    end
-    hl.config({ general = { col = { active_border = border } } })
+local function apply_theme(accent)
+    hl.config({ general = { col = { active_border = "rgb(" .. accent .. ")" } } })
 end
 
 return { apply_theme = apply_theme }

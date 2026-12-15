@@ -479,10 +479,11 @@ retire_desktop_links
                       "region.c", "clipboard.c", "auth.c", "hyprlock.conf", "hypridle.conf",
                       "mountain.css", "styles/fuji/mountain-symbolic.svg",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
+                      "settings.c", "lib/settings.h", "lib/preferences.c", "lib/preferences.h",
                       "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",
                       "bar.c", "bar.css", "lib/bar-workspaces.c", "lib/bar-status.c", "lib/bar-tray.c",
-                      "osd.c", "selector.c", "selector.css", "monitor.c", "monitor.css"):
+                      "osd.c", "monitor.c", "monitor.css"):
             self.assertTrue((art / asset).is_file(), asset)
         for theme in (art / "themes").read_text().splitlines():
             key = theme.split()[0]

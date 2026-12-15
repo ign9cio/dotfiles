@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := fuji monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
+CLIENTS := fuji monitor osd launcher notifications settings battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -11,7 +11,7 @@ all: $(CLIENTS)
 build: | $(OUT)/lib
 	flock "$(OUT).lock" $(MAKE) --no-print-directory -j4 all
 	"$(OUT)/fuji" init
-	"$(OUT)/selector" --cache
+	"$(OUT)/settings" --cache
 	touch "$(OUT)/.ready"
 $(CLIENTS): %: $(OUT)/%
 
@@ -35,9 +35,10 @@ $(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
 $(OUT)/data-control.o: $(OUT)/data-control.c
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
-$(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
-$(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
-$(OUT)/power.o $(OUT)/power: private PACKAGES += upower-glib
+$(OUT)/audio.o $(OUT)/settings: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
+$(OUT)/network.o $(OUT)/settings: private PACKAGES += libnm
+$(OUT)/power.o $(OUT)/settings: private PACKAGES += upower-glib
+$(OUT)/settings: $(OUT)/audio.o $(OUT)/network.o $(OUT)/bluetooth.o $(OUT)/power.o
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
 $(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
 BAR_OBJECTS := $(OUT)/lib/bar-workspaces.o $(OUT)/lib/bar-tray.o $(OUT)/lib/bar-status.o

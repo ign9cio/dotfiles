@@ -9,9 +9,9 @@
 #include <unistd.h>
 
 static const char *usage =
-    "fuji menu | current | select THEME [solid|inlay] | refresh\n"
+    "fuji current | select THEME | refresh\n"
     "     launcher | clipboard | center | dnd | lock | monitor | screenshot [region|full|window]\n"
-    "     audio | network [toggle] | bluetooth [toggle] | power | calendar | media\n"
+    "     settings [PAGE] | audio | network [toggle] | bluetooth [toggle] | power | calendar | media\n"
     "     level DEVICE ACTION | osd DEVICE LEVEL ACTION | weather | miniature\n"
     "     session [menu|start|status|restart SERVICE] | build\n";
 
@@ -193,8 +193,8 @@ static gboolean run(int argc, char **argv, GError **error) {
         g_print("%s %s\n", theme->id, theme->accent);
         return TRUE;
     }
-    if (g_str_equal(cmd, "select") && (n == 1 || n == 2))
-        return fuji_apply_theme(args[0], args[1], FALSE, error);
+    if (g_str_equal(cmd, "select") && n == 1)
+        return fuji_apply_theme(args[0], FALSE, error);
     if (g_str_equal(cmd, "refresh") && !n) {
         /* Hyprpaper's Type=simple unit can start us before IPC is ready. */
         for (int i = 0; i < 30; i++) {
@@ -204,7 +204,7 @@ static gboolean run(int argc, char **argv, GError **error) {
             if (g_subprocess_wait_check(ready, NULL, NULL)) break;
             g_usleep(100000);
         }
-        return fuji_apply_theme(NULL, NULL, FALSE, error);
+        return fuji_apply_theme(NULL, FALSE, error);
     }
     if (g_str_equal(cmd, "lock") && !n) return lock_screen(error);
     if ((g_str_equal(cmd, "weather") || g_str_equal(cmd, "miniature")) && !n)
@@ -220,7 +220,6 @@ static gboolean run(int argc, char **argv, GError **error) {
     }
     if (g_str_equal(cmd, "drun")) cmd = "launcher";
     if (g_str_equal(cmd, "wifi")) cmd = "network";
-    if (g_str_equal(cmd, "menu")) cmd = "selector";
     if (g_str_equal(cmd, "portal")) cmd = "xdg-desktop-portal-fuji";
     if (g_str_equal(cmd, "launcher") || g_str_equal(cmd, "clipboard") || g_str_equal(cmd, "osd")) {
         if (n == 1 && g_str_equal(args[0], "--serve")) return client(cmd, argv + 1, error);
@@ -234,11 +233,14 @@ static gboolean run(int argc, char **argv, GError **error) {
         }
         return client(cmd, argv + 1, error);
     }
-    static const char *clients[] = {"bar", "monitor", "selector", "audio", "power", "calendar", "media",
+    static const char *pages[] = {"audio", "power", "network", "bluetooth", NULL};
+    if (g_str_equal(cmd, "settings") && n <= 1) return client("settings", argv + 1, error);
+    if (g_strv_contains(pages, cmd) && (!n || (n == 1 && g_str_equal(args[0], "toggle") &&
+            (g_str_equal(cmd, "network") || g_str_equal(cmd, "bluetooth")))))
+        return client("settings", argv, error);
+    static const char *clients[] = {"bar", "monitor", "calendar", "media",
         "region", "auth", "notifications", "xdg-desktop-portal-fuji", NULL};
-    if ((!n && g_strv_contains(clients, cmd)) ||
-        ((g_str_equal(cmd, "network") || g_str_equal(cmd, "bluetooth")) &&
-         (!n || (n == 1 && g_str_equal(args[0], "toggle"))))) return client(cmd, argv + 1, error);
+    if (!n && g_strv_contains(clients, cmd)) return client(cmd, argv + 1, error);
     return FALSE;
 }
 

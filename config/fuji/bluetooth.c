@@ -1,4 +1,4 @@
-#include "control.h"
+#include "settings.h"
 
 #define ADAPTER "org.bluez.Adapter1"
 #define DEVICE "org.bluez.Device1"
@@ -29,7 +29,7 @@ static void power_done(GObject *object, GAsyncResult *result, gpointer data) {
     power_pending = FALSE;
     render();
     if (object != G_OBJECT(adapter)) return;
-    if (error) status(error->message);
+    if (error) page_status(BLUETOOTH_PAGE, error->message);
     else fuji_notify(GPOINTER_TO_INT(data));
 }
 
@@ -37,7 +37,7 @@ static void power(GtkSwitch *widget) {
     if (syncing || !adapter || power_pending) return;
     gboolean on = gtk_switch_get_active(widget);
     if (on == powered) return;
-    status("");
+    page_status(BLUETOOTH_PAGE, "");
     power_pending = TRUE;
     gtk_widget_set_sensitive(toggle, FALSE);
     gtk_widget_set_sensitive(pages, FALSE);
@@ -53,12 +53,12 @@ static void discovery_done(GObject *object, GAsyncResult *result, gpointer data)
     if (!window || object != G_OBJECT(adapter) || GPOINTER_TO_UINT(data) != session) return;
     scanning_pending = FALSE;
     if (!error) discovering = !discovering;
-    else if (!power_pending) status(error->message);
+    else if (!power_pending) page_status(BLUETOOTH_PAGE, error->message);
     render();
 }
 
 static void discover(void) {
-    status("");
+    page_status(BLUETOOTH_PAGE, "");
     scanning_pending = TRUE;
     gtk_widget_set_sensitive(scan, FALSE);
     g_dbus_proxy_call(adapter, discovering ? "StopDiscovery" : "StartDiscovery", NULL,
@@ -72,13 +72,13 @@ static void operation_done(GObject *object, GAsyncResult *result, gpointer data)
     if (!window || !powered || power_pending || GPOINTER_TO_UINT(data) != session) return;
     if (error) {
         g_dbus_error_strip_remote_error(error);
-        status(error->message);
+        page_status(BLUETOOTH_PAGE, error->message);
     }
 }
 
 static void operate(GtkButton *button, gpointer method) {
     GDBusProxy *device = g_object_get_data(G_OBJECT(button), "device");
-    status("");
+    page_status(BLUETOOTH_PAGE, "");
     if (g_str_equal(method, "RemoveDevice")) {
         g_dbus_proxy_call(adapter, method, g_variant_new("(o)", g_dbus_proxy_get_object_path(device)),
                           G_DBUS_CALL_FLAGS_NONE, -1, NULL, operation_done, GUINT_TO_POINTER(session));
@@ -133,7 +133,7 @@ static void display(GList *objects) {
         powered = on;
         session++;
         discovering = scanning_pending = FALSE;
-        status("");
+        page_status(BLUETOOTH_PAGE, "");
     }
     if (!power_pending) {
         syncing = TRUE;
@@ -150,6 +150,7 @@ static void display(GList *objects) {
     empty_box(list);
     gtk_stack_set_visible_child_name(GTK_STACK(pages), on ? "devices" : "offline");
     if (!on) {
+        gtk_label_set_text(GTK_LABEL(overview_controls.devices), adapter ? "Off" : "No adapter");
         gtk_label_set_text(GTK_LABEL(offline), adapter ? "Bluetooth is off" : "No Bluetooth adapter found");
         return;
     }
@@ -169,6 +170,9 @@ static void display(GList *objects) {
         if (active) connected++;
         if (saved) known++;
     }
+    g_autofree char *count = g_strdup_printf("%u connected", connected);
+    g_autoptr(GVariant) alias = connected == 1 ? g_dbus_proxy_get_cached_property(devices->pdata[0], "Alias") : NULL;
+    gtk_label_set_text(GTK_LABEL(overview_controls.devices), alias ? g_variant_get_string(alias, NULL) : count);
     if (known) section("My devices", known);
     for (guint i = 0; i < devices->len; i++) {
         if (i == known) section("Nearby", devices->len - known);
@@ -241,7 +245,7 @@ static void agent(GDBusConnection *bus G_GNUC_UNUSED, const char *sender, const 
             guint32 code;
             g_variant_get_child(args, 1, "u", &code);
             g_autofree char *text = g_strdup_printf("Enter %06u on the device", code);
-            status(text);
+            page_status(BLUETOOTH_PAGE, text);
         }
         g_dbus_method_invocation_return_value(invocation, NULL);
     }
@@ -252,11 +256,9 @@ static void init_manager(void) {
                                                             NULL, NULL, NULL, NULL, NULL);
 }
 
-static void build(GtkWidget *panel) {
+void bluetooth_page(GtkWidget *panel) {
     init_manager();
-    if (!manager) { status("Bluetooth service unavailable"); return; }
-    gtk_window_set_default_size(GTK_WINDOW(window), 660, -1);
-    gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
+    if (!manager) { page_status(BLUETOOTH_PAGE, "Bluetooth service unavailable"); return; }
     gtk_widget_set_name(panel, "bluetooth");
     g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
     GtkWidget *title = g_object_ref(children->data);
@@ -269,6 +271,8 @@ static void build(GtkWidget *panel) {
     gtk_container_add(GTK_CONTAINER(header), toggle);
     gtk_widget_set_tooltip_text(toggle, "Toggle Bluetooth");
     g_signal_connect(toggle, "notify::active", G_CALLBACK(power), NULL);
+    g_object_bind_property(toggle, "active", overview_controls.radio, "active", G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+    g_object_bind_property(toggle, "sensitive", overview_controls.radio, "sensitive", G_BINDING_SYNC_CREATE);
     gtk_widget_set_valign(scan, GTK_ALIGN_CENTER);
     gtk_widget_set_valign(toggle, GTK_ALIGN_CENTER);
     gtk_widget_set_size_request(scan, 114, -1);
@@ -323,13 +327,10 @@ static void build(GtkWidget *panel) {
     render();
 }
 
-int main(int argc, char **argv) {
-    if (argc == 2 && g_str_equal(argv[1], "toggle")) {
-        init_manager();
-        if (!manager) return 1;
-        g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(manager);
-        find_adapter(objects);
-        return toggle_radio(adapter, "Powered", BLUETOOTH_ON, BLUETOOTH_OFF);
-    }
-    return control("Bluetooth", "Bluetooth", build);
+int bluetooth_toggle(void) {
+    init_manager();
+    if (!manager) return 1;
+    g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(manager);
+    find_adapter(objects);
+    return toggle_radio(adapter, "Powered", BLUETOOTH_ON, BLUETOOTH_OFF);
 }

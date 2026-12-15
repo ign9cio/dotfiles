@@ -11,4 +11,7 @@ void fuji_keyboard_focus(GtkWidget *window);
 GtkWidget *fuji_panel(GtkWidget *window, int spacing);
 GtkWidget *fuji_label(GtkWidget *box, const char *text, const char *style);
 GdkPixbuf *fuji_icon(GIcon *icon, int size);
+enum { PREVIEW_WIDTH = 160, PREVIEW_HEIGHT = 90 };
+GdkPixbuf *fuji_thumbnail(const char *id);
+void fuji_banner(GtkWidget *image, GdkPixbuf *source, int width, int height);
 void fuji_style(GtkWidget *window, const FujiTheme *theme);

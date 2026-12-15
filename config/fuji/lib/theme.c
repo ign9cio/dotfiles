@@ -22,7 +22,7 @@ static void read_theme(ThemeWatch *watch) {
         colors[i] = g_ascii_strtoull(hex, NULL, 16);
     }
     FujiTheme theme = {
-        .id = fields[0], .highlight = fields[1], .accent = fields[2],
+        .id = fields[0], .accent = fields[2],
         .ink = colors[1], .sky = colors[2], .horizon = colors[3],
         .light = colors[4], .scene = fields[7],
         .crop = g_ascii_strtoull(fields[8], NULL, 10), .title = fields[9],

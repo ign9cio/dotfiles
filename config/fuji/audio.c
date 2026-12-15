@@ -1,4 +1,4 @@
-#include "control.h"
+#include "settings.h"
 #include <pulse/glib-mainloop.h>
 #include <pulse/pulseaudio.h>
 #include <wp/wp.h>
@@ -27,11 +27,11 @@ static void refresh(void);
 
 static void finish(pa_operation *op) {
     if (op) pa_operation_unref(op);
-    else status(pa_strerror(pa_context_errno(context)));
+    else page_status(AUDIO_PAGE, pa_strerror(pa_context_errno(context)));
 }
 
 static void result(pa_context *c, int ok, void *data G_GNUC_UNUSED) {
-    status(ok ? "" : pa_strerror(pa_context_errno(c)));
+    page_status(AUDIO_PAGE, ok ? "" : pa_strerror(pa_context_errno(c)));
     if (!ok && window) refresh();
 }
 
@@ -53,7 +53,7 @@ static void volume(GtkRange *range, Device *d) {
  * explicitly even then. -1 clears WirePlumber's saved target for the stream. */
 static void set_route(Device *stream, Device *destination) {
     if (!metadata || stream->node == PA_INVALID_INDEX) {
-        status("WirePlumber routing is unavailable");
+        page_status(AUDIO_PAGE, "WirePlumber routing is unavailable");
         refresh();
         return;
     }
@@ -571,7 +571,7 @@ static void changed(pa_context *c, pa_subscription_event_type_t type, guint32 in
 
 static void connected(pa_context *c, void *data G_GNUC_UNUSED) {
     if (pa_context_get_state(c) == PA_CONTEXT_READY) {
-        status("");
+        page_status(AUDIO_PAGE, "");
         pa_context_set_subscribe_callback(c, changed, NULL);
         finish(pa_context_subscribe(c, PA_SUBSCRIPTION_MASK_SERVER | PA_SUBSCRIPTION_MASK_SINK |
                                     PA_SUBSCRIPTION_MASK_SOURCE | PA_SUBSCRIPTION_MASK_SINK_INPUT |
@@ -580,7 +580,7 @@ static void connected(pa_context *c, void *data G_GNUC_UNUSED) {
         finish(pa_context_get_card_info_list(c, card, NULL));
         finish(pa_context_get_sink_input_info_list(c, playback, NULL));
         finish(pa_context_get_source_output_info_list(c, recording, NULL));
-    } else if (pa_context_get_state(c) == PA_CONTEXT_FAILED) status("Audio service unavailable");
+    } else if (pa_context_get_state(c) == PA_CONTEXT_FAILED) page_status(AUDIO_PAGE, "Audio service unavailable");
 }
 
 static void overview(GtkWidget *cards, int group) {
@@ -629,12 +629,11 @@ static gboolean clear_focus(GtkWidget *widget, GdkEventButton *event, gpointer d
         if (GTK_IS_BUTTON(target) || GTK_IS_RANGE(target) || GTK_IS_COMBO_BOX(target))
             return GDK_EVENT_PROPAGATE;
     }
-    gtk_window_set_focus(GTK_WINDOW(widget), NULL);
+    gtk_window_set_focus(GTK_WINDOW(window), NULL);
     return GDK_EVENT_PROPAGATE;
 }
 
-static void build(GtkWidget *panel) {
-    gtk_window_set_default_size(GTK_WINDOW(window), 784, -1);
+void audio_page(GtkWidget *panel) {
     gtk_widget_set_name(panel, "mixer");
     g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
     GtkWidget *title = g_object_ref(children->data);
@@ -649,6 +648,16 @@ static void build(GtkWidget *panel) {
     gtk_box_set_homogeneous(GTK_BOX(cards), TRUE);
     overview(cards, OUTPUT);
     overview(cards, INPUT);
+    for (int i = 0; i < 2; i++) {
+        Device *m = &masters[i];
+        gtk_range_set_adjustment(GTK_RANGE(overview_controls.slider[i]),
+                                 gtk_range_get_adjustment(GTK_RANGE(m->scale)));
+        g_object_bind_property(m->level, "label", overview_controls.level[i], "label", G_BINDING_SYNC_CREATE);
+        g_object_bind_property(m->mute, "label", overview_controls.mute[i], "label", G_BINDING_SYNC_CREATE);
+        g_object_bind_property(m->mute, "sensitive", overview_controls.mute[i], "sensitive", G_BINDING_SYNC_CREATE);
+        g_object_bind_property(m->scale, "sensitive", overview_controls.slider[i], "sensitive", G_BINDING_SYNC_CREATE);
+        g_signal_connect_swapped(overview_controls.mute[i], "clicked", G_CALLBACK(gtk_button_clicked), m->mute);
+    }
 
     GtkWidget *bar = row(panel);
     style(bar, "mixer-tabs");
@@ -679,20 +688,15 @@ static void build(GtkWidget *panel) {
     fuji_label(footer, "Esc  Close", "muted");
     gtk_widget_show_all(panel);
     gtk_button_clicked(GTK_BUTTON(tabs[0]));
-    gtk_widget_grab_focus(tabs[0]);
-    gtk_widget_add_events(window, GDK_BUTTON_PRESS_MASK);
-    g_signal_connect(window, "button-press-event", G_CALLBACK(clear_focus), NULL);
-    g_signal_connect(window, "key-press-event", G_CALLBACK(shortcut), NULL);
+    gtk_widget_add_events(panel, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(panel, "button-press-event", G_CALLBACK(clear_focus), NULL);
+    g_signal_connect(panel, "key-press-event", G_CALLBACK(shortcut), NULL);
     refresh();
     watch_routes();
-    status("Connecting…");
+    page_status(AUDIO_PAGE, "Connecting…");
     pa_glib_mainloop *loop = pa_glib_mainloop_new(NULL);
     context = pa_context_new(pa_glib_mainloop_get_api(loop), "Fuji Audio");
     pa_context_set_state_callback(context, connected, NULL);
     if (pa_context_connect(context, NULL, PA_CONTEXT_NOAUTOSPAWN, NULL) < 0)
-        status("Audio service unavailable");
-}
-
-int main(void) {
-    return control("Audio", "Audio & microphone", build);
+        page_status(AUDIO_PAGE, "Audio service unavailable");
 }

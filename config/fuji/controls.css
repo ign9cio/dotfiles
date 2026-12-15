@@ -4,12 +4,9 @@
 button, entry { padding: 8px 12px; background: #232323; }
 button label { color: inherit; }
 button:hover { background: #303030; }
-button:focus, entry:focus, scale:focus { box-shadow: inset 0 -2px @accent; }
+window.keyboard button:focus, window.keyboard entry:focus, window.keyboard scale:focus { box-shadow: inset 0 -2px @accent; }
 button:disabled, button:disabled label { color: #777; }
 button.active { background: @accent; color: #101010; }
-window.inlay button.active {
-    color: @accent; background: #252525; box-shadow: inset 3px 0 @accent;
-}
 scale { padding: 10px; }
 scale trough, progressbar trough { min-height: 6px; background: #333; }
 scale highlight, progressbar progress { min-height: 6px; background: @accent; }
@@ -27,7 +24,7 @@ scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
 #mixer .mixer-tabs label, #network .mixer-tabs label { font-size: 14px; }
 .mixer-tabs button.selected { box-shadow: inset 0 -3px @accent; color: white; }
 .mixer-tabs button.selected label { font-weight: bold; }
-.mixer-tabs button:hover, .mixer-tabs button:focus { background: #242424; color: white; }
+.mixer-tabs button:hover, window.keyboard .mixer-tabs button:focus { background: #242424; color: white; }
 #mixer .mixer-row { padding: 14px 0; border-bottom: 1px solid #252525; }
 #mixer .device-row { padding: 7px 0; }
 #mixer .device-type { color: mix(@accent, white, .28); min-width: 80px; }
@@ -68,7 +65,7 @@ window.popup menuitem:hover { background: #373737; }
 #bluetooth switch slider { min-width: 20px; min-height: 18px; background: #aaa; }
 #bluetooth switch:checked { background: @accent; }
 #bluetooth switch:checked slider { background: #101010; }
-#bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
+window.keyboard #bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
 #bluetooth switch:disabled { opacity: .55; }
 #bluetooth .bt-name { font-size: 14px; font-weight: bold; }
 #bluetooth .bt-section { font-weight: bold; padding: 12px 0 8px; border-bottom: 1px solid #303030; }
@@ -78,7 +75,7 @@ window.popup menuitem:hover { background: #373737; }
 #bluetooth .bt-row { padding: 10px 0; border-bottom: 1px solid #252525; }
 #bluetooth .muted, #bluetooth .bt-on, #bluetooth button label { font-size: 12px; }
 #bluetooth .bt-forget { background: transparent; color: #aaa; }
-#bluetooth .bt-forget:hover, #bluetooth .bt-forget:focus { background: #242424; color: white; }
+#bluetooth .bt-forget:hover, window.keyboard #bluetooth .bt-forget:focus { background: #242424; color: white; }
 #bluetooth .bt-empty { padding: 18px 0; color: #aaa; }
 #bluetooth .bt-footer { padding-top: 13px; border-top: 1px solid #303030; }
 .control-panel { padding: 22px 25px 16px; }
@@ -95,7 +92,6 @@ window.popup menuitem:hover { background: #373737; }
 #dates grid button:hover { background: #292929; }
 #dates grid button.today { box-shadow: inset 0 -2px @accent; }
 #dates grid button.active { background: @accent; color: #101010; box-shadow: none; }
-window.inlay #dates grid button.active { background: #252525; color: @accent; box-shadow: inset 3px 0 @accent; }
 #session stack > box > button, #confirmation { background: #191919; }
 #session #confirmation { padding: 0 20px; }
 #session #confirmation button { background: #292929; }
@@ -103,9 +99,8 @@ window.inlay #dates grid button.active { background: #252525; color: @accent; bo
 #session .session-icon { font-size: 29px; color: mix(@accent, white, .3); }
 #session button box { color: inherit; }
 #session stack button:hover { background: #303030; }
-#session stack button:focus, #session #confirmation button:focus { background: @accent; color: #101010; }
-#session button:focus .session-icon { color: inherit; }
-window.inlay #session stack button:focus, window.inlay #session #confirmation button:focus { background: #252525; color: @accent; box-shadow: inset 3px 0 @accent; }
+window.keyboard #session stack button:focus, window.keyboard #session #confirmation button:focus { background: @accent; color: #101010; }
+window.keyboard #session button:focus .session-icon { color: inherit; }
 .off-icon { color: mix(@accent, #191919, .38); }
 #featured { padding: 16px; background: #191919; }
 #cover { background: #252525; color: @accent; margin-right: 8px; }
@@ -121,3 +116,34 @@ window.inlay #session stack button:focus, window.inlay #session #confirmation bu
 #charge progress { min-height: 8px; background: @accent; }
 #power .metric { font-size: 18px; font-weight: bold; }
 #power .profile-title { padding-top: 16px; border-top: 1px solid #303030; font-weight: bold; }
+#sidebar { background: #161617; }
+#sidebar separator { min-height: 1px; margin: 5px 18px; background: #343234; }
+#shell { padding: 20px 25px 14px; }
+.section-heading separator { min-height: 1px; background: mix(@accent, #101010, .7); }
+#appearance .print { padding: 0; background: #191919; border: 2px solid transparent; }
+#appearance .caption { padding: 4px 9px; }
+#appearance .caption .swatch { font-size: 17px; }
+#appearance .print:hover, window.keyboard #appearance .print:focus { background: #303030; border-color: #777; }
+#appearance .print.current { border-color: @accent; }
+#appearance .current .caption { background: @accent; }
+#appearance .current .caption label { color: #101010; font-weight: bold; }
+#sidebar .brand { font-size: 16px; font-weight: bold; padding: 8px 0; background: alpha(black,.58); }
+#sidebar entry { margin: 10px 12px; }
+button.jump { background: transparent; font-weight: bold; }
+button.jump:hover { background: #303030; }
+#sidebar button { margin: 0 12px; padding: 10px 12px; font-weight: normal; }
+#sidebar button.active { background: @accent; color: #101010; }
+.tile { background: #191919; padding: 15px 18px; }
+.tile .jump { padding: 4px 0; }
+.tile .jump label { font-size: 14px; }
+#overview .tile { padding: 18px; }
+#overview scale indicator { min-height: 5px; min-width: 1px; background: @accent; }
+.tile switch { background: #383739; padding: 3px; color: transparent; margin: 3px 0; }
+.tile switch slider { min-width: 16px; min-height: 14px; background: #aaa; }
+.tile switch:checked { background: @accent; }
+.tile switch:checked slider { background: #101010; }
+.tile switch:disabled { opacity: .45; }
+window.keyboard .tile switch:focus { box-shadow: 0 0 0 1px white; }
+.binding { padding: 10px; border-bottom: 1px solid #303030; }
+.mini { background: #101010; min-height: 24px; font-size: 11px; }
+.control-panel button.toggle:checked { color: @accent; box-shadow: inset 0 -2px @accent; }

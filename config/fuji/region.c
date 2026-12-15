@@ -13,7 +13,7 @@ static Output *outputs, *active;
 static int count, drag, start_x, start_y;
 static GdkRectangle desktop, area, initial, tools;
 static GdkRGBA accent;
-static gboolean captured, inlay;
+static gboolean captured;
 
 static void redraw(void) {
     GdkRectangle b = active->bounds;
@@ -30,7 +30,6 @@ static void redraw(void) {
 static void restyle(const FujiTheme *theme) {
     g_autofree char *hex = g_strconcat("#", theme->accent, NULL);
     gdk_rgba_parse(&accent, hex);
-    inlay = g_str_equal(theme->highlight, "inlay");
     redraw();
 }
 
@@ -93,9 +92,9 @@ static gboolean draw(GtkWidget *widget G_GNUC_UNUSED, cairo_t *cr, Output *out) 
     gdk_cairo_set_source_rgba(cr, &accent);
     g_autofree char *size = g_strdup_printf("%d × %d", w, h);
     label(cr, tools.x + 64, cy, size, TRUE);
-    cairo_rectangle(cr, end - 110, cy - 15, inlay ? 3 : 98, 30);
+    cairo_rectangle(cr, end - 110, cy - 15, 98, 30);
     cairo_fill(cr);
-    if (!inlay) cairo_set_source_rgb(cr, .06, .06, .06);
+    cairo_set_source_rgb(cr, .06, .06, .06);
     label(cr, end - 61, cy, "Capture ↵", TRUE);
     return TRUE;
 }
