@@ -1,6 +1,7 @@
 /* One session notification owner. Expired toasts remain readable in history,
  * but no longer expose actions or send a second NotificationClosed signal. */
 #include "ui.h"
+#include "preferences.h"
 #include <gtk-layer-shell.h>
 #include <gio/gdesktopappinfo.h>
 
@@ -25,7 +26,7 @@ static GQueue history = G_QUEUE_INIT;
 static guint next_id, owner;
 static gboolean failed;
 static GDBusConnection *bus;
-static GtkWidget *center, *popup, *stack, *items, *empty, *quiet;
+static GtkWidget *center, *popup, *stack, *items, *empty, *count;
 static gboolean dnd, fullscreen;
 static char *dnd_file;
 
@@ -148,7 +149,13 @@ static GtkWidget *card(Note *n, gboolean toast) {
     gtk_style_context_add_class(style, "card");
     if (n->urgency == 2) gtk_style_context_add_class(style, "critical");
     if (n->image) {
-        GtkWidget *image = gtk_image_new_from_pixbuf(n->image);
+        g_autoptr(GdkPixbuf) small = NULL;
+        if (!toast) {
+            int w = gdk_pixbuf_get_width(n->image), h = gdk_pixbuf_get_height(n->image);
+            double scale = 26. / MAX(w, h);
+            small = gdk_pixbuf_scale_simple(n->image, MAX(1, w*scale), MAX(1, h*scale), GDK_INTERP_BILINEAR);
+        }
+        GtkWidget *image = gtk_image_new_from_pixbuf(small ? small : n->image);
         gtk_widget_set_valign(image, GTK_ALIGN_START);
         gtk_container_add(GTK_CONTAINER(box), image);
     } else {
@@ -156,7 +163,7 @@ static GtkWidget *card(Note *n, gboolean toast) {
         gtk_widget_set_valign(glyph, GTK_ALIGN_START);
         gtk_label_set_xalign(GTK_LABEL(glyph), .5);
     }
-    GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
+    GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, toast ? 5 : 4);
     gtk_box_pack_start(GTK_BOX(box), content, TRUE, TRUE, 0);
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_container_add(GTK_CONTAINER(content), header);
@@ -218,6 +225,10 @@ static void render(void) {
         } else remove_widget(&n->toast);
         if (!n->timer && n->timeout && (show || n->suppressed))
             n->timer = g_timeout_add(n->timeout, expire, n);
+    }
+    if (open) {
+        g_autofree char *total = g_strdup_printf("%u", history.length);
+        gtk_label_set_text(GTK_LABEL(count), total);
     }
     gtk_widget_set_visible(empty, !history.length);
     gtk_widget_set_visible(popup, visible > 0);
@@ -303,7 +314,7 @@ static guint notify(GVariant *parameters) {
     g_variant_lookup(hints, "value", "i", &n->progress);
     g_variant_lookup(hints, "transient", "b", &n->transient);
     g_variant_lookup(hints, "resident", "b", &n->resident);
-    if (n->timeout < 0) n->timeout = n->urgency ? 5000 : 2000;
+    if (n->timeout < 0) n->timeout = n->urgency ? CLAMP(preference("duration", 5), 1, 60)*1000 : 2000;
     g_autoptr(GDateTime) now = g_date_time_new_now_local();
     n->time = g_date_time_format(now, "%H:%M");
     n->live = TRUE;
@@ -356,15 +367,16 @@ static void clear(GtkButton *button G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) 
     render();
 }
 
-static void toggle_dnd(GtkToggleButton *button, gpointer data G_GNUC_UNUSED) {
-    dnd = gtk_toggle_button_get_active(button);
+static void set_quiet(GSimpleAction *action, GVariant *state, gpointer data G_GNUC_UNUSED) {
+    dnd = g_variant_get_boolean(state);
+    g_simple_action_set_state(action, state);
     g_file_set_contents(dnd_file, dnd ? "on" : "off", -1, NULL);
     render();
 }
 
-static void quiet_action(GSimpleAction *action G_GNUC_UNUSED, GVariant *args G_GNUC_UNUSED,
-                         gpointer data G_GNUC_UNUSED) {
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(quiet), !dnd);
+static void quiet_action(GSimpleAction *action, GVariant *args G_GNUC_UNUSED,
+                          gpointer data G_GNUC_UNUSED) {
+    g_action_change_state(G_ACTION(action), g_variant_new_boolean(!dnd));
 }
 
 static void toggle_center(GSimpleAction *action G_GNUC_UNUSED, GVariant *args G_GNUC_UNUSED,
@@ -385,31 +397,48 @@ static void restyle(const FujiTheme *theme) {
 
 static void build_ui(GtkApplication *app) {
     center = fuji_window(app, "Fuji notifications", "notifications.css");
-    gtk_window_set_default_size(GTK_WINDOW(center), 520, 550);
+    gtk_window_set_default_size(GTK_WINDOW(center), 370, 432);
+    gtk_window_set_resizable(GTK_WINDOW(center), FALSE);
     g_signal_connect(center, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
-    GtkWidget *panel = fuji_panel(center, 18);
+    GtkWidget *panel = fuji_panel(center, 0);
     gtk_widget_set_name(panel, "center");
     GtkWidget *header = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_container_add(GTK_CONTAINER(panel), header);
+    fuji_label(header, "󰂚", "glyph");
+    gtk_widget_set_name(header, "heading");
+    gtk_widget_set_valign(header, GTK_ALIGN_START);
     GtkWidget *title = fuji_label(header, "Notifications", NULL);
     gtk_widget_set_name(title, "title");
-    gtk_widget_set_hexpand(title, TRUE);
-    quiet = gtk_toggle_button_new_with_label("Do not disturb");
+    count = fuji_label(header, "", "source");
+    gtk_widget_set_hexpand(count, TRUE);
+    GtkWidget *close = gtk_button_new_with_label("×");
+    g_signal_connect_swapped(close, "clicked", G_CALLBACK(gtk_widget_hide), center);
+    gtk_container_add(GTK_CONTAINER(header), close);
+    GtkWidget *footer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_widget_set_name(footer, "footer");
+    gtk_box_pack_end(GTK_BOX(panel), footer, FALSE, FALSE, 0);
+    fuji_label(footer, "Do not disturb", NULL);
+    GtkWidget *quiet = gtk_switch_new();
+    gtk_widget_set_valign(quiet, GTK_ALIGN_CENTER);
+    atk_object_set_name(gtk_widget_get_accessible(quiet), "Do not disturb");
     g_autofree char *dir = g_build_filename(g_get_user_state_dir(), "fuji", NULL);
     g_mkdir_with_parents(dir, 0700);
     dnd_file = g_build_filename(dir, "dnd", NULL);
     g_autofree char *saved = NULL;
     dnd = g_file_get_contents(dnd_file, &saved, NULL, NULL) && g_str_equal(saved, "on");
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(quiet), dnd);
-    g_signal_connect(quiet, "toggled", G_CALLBACK(toggle_dnd), NULL);
-    gtk_container_add(GTK_CONTAINER(header), quiet);
+    GSimpleAction *dnd_action = G_SIMPLE_ACTION(g_action_map_lookup_action(G_ACTION_MAP(app), "dnd"));
+    g_simple_action_set_state(dnd_action, g_variant_new_boolean(dnd));
+    gtk_actionable_set_action_name(GTK_ACTIONABLE(quiet), "app.dnd");
+    gtk_container_add(GTK_CONTAINER(footer), quiet);
     GtkWidget *clear_all = gtk_button_new_with_label("Clear all");
     g_signal_connect(clear_all, "clicked", G_CALLBACK(clear), NULL);
-    gtk_container_add(GTK_CONTAINER(header), clear_all);
+    gtk_box_pack_end(GTK_BOX(footer), clear_all, FALSE, FALSE, 0);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_EXTERNAL, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_size_request(scroll, -1, 328);
     gtk_box_pack_start(GTK_BOX(panel), scroll, TRUE, TRUE, 0);
-    items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 9);
+    items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_name(items, "history");
     gtk_container_add(GTK_CONTAINER(scroll), items);
     empty = fuji_label(items, "No notifications", "empty");
     gtk_label_set_xalign(GTK_LABEL(empty), .5);
@@ -441,6 +470,7 @@ static void name_lost(GDBusConnection *connection G_GNUC_UNUSED, const char *nam
 }
 
 static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
+    watch_preferences(G_OBJECT(app), NULL);
     build_ui(app);
     bus = g_application_get_dbus_connection(G_APPLICATION(app));
     g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "notifications.xml", NULL);
@@ -459,7 +489,7 @@ int main(int argc, char **argv) {
     g_autoptr(GtkApplication) app = gtk_application_new("local.fuji.Notifications", G_APPLICATION_IS_SERVICE);
     const GActionEntry actions[] = {
         {.name = "center", .activate = toggle_center},
-        {.name = "dnd", .activate = quiet_action},
+        {.name = "dnd", .activate = quiet_action, .state = "false", .change_state = set_quiet},
         {.name = "fullscreen", .activate = set_fullscreen, .parameter_type = "b"},
     };
     g_action_map_add_action_entries(G_ACTION_MAP(app), actions, G_N_ELEMENTS(actions), NULL);

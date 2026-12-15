@@ -1,5 +1,18 @@
-#center { padding: 20px; }
-#title { font-size: 18px; border-left: 4px solid @accent; padding-left: 12px; }
+#center { border-left: 3px solid @accent; }
+#heading { padding: 0 16px; min-height: 51px; border-bottom: 1px solid #313031; }
+#heading button { background: transparent; font-size: 18px; padding: 0 4px; }
+#title { font-size: 16px; }
+#history { padding: 0 15px; }
+#footer { padding: 0 15px; min-height: 51px; border-top: 1px solid #313031; }
+#footer button { margin: 10px 0; }
+#footer switch { background: #383739; padding: 3px; }
+#footer switch slider { min-width: 15px; min-height: 14px; background: #aaa; }
+#footer switch:checked { background: @accent; }
+#footer switch:checked slider { background: #101010; }
+window.keyboard #footer switch:focus { box-shadow: 0 0 0 1px white; }
+#history .card { padding: 10px 0; min-height: 61px; background: transparent; border: none; border-bottom: 1px solid #313031; }
+#history .critical { border-bottom-color: #bf7777; }
+#history .body, #history .muted { font-size: 12px; }
 #toasts { background: transparent; }
 .card { background: #191919; padding: 13px; border: 1px solid #303030; }
 #toasts .card { background: #101010; border-left: 3px solid @accent; }
@@ -12,9 +25,7 @@
 .body { color: #c7c7c7; }
 .empty { color: #999; padding: 80px 0; }
 button { background: #262626; padding: 6px 10px; }
-button:hover, button:focus { box-shadow: inset 0 -2px @accent; }
-button:checked { background: @accent; color: #0f0f0f; }
-window.inlay button:checked { background: #262626; color: @accent; box-shadow: inset 3px 0 @accent; }
+button:hover, window.keyboard button:focus { box-shadow: inset 0 -2px @accent; }
 button label { color: inherit; }
 button.close { color: #aaa; background: transparent; padding: 0 4px; }
 button.close:hover { color: white; }

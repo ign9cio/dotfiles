@@ -82,11 +82,30 @@ hl.window_rule({
 
 hl.window_rule({
     name = "fuji-windows",
-    match = { class = "^fuji-(themes|monitor|launcher|notifications|controls|portal|clipboard|auth)$" },
+    match = { class = "^fuji-(monitor|launcher|controls|portal|clipboard|auth)$" },
     float = true,
+    pin = true,
     center = true,
     dim_around = true,
 })
+
+hl.window_rule({
+    name = "fuji-inbox",
+    match = { class = "^fuji-notifications$" },
+    float = true,
+    move = "(monitor_w-window_w-15) (monitor_h-window_h-15)",
+    border_size = 0,
+    no_shadow = true,
+    animation = "slide bottom",
+})
+
+-- Focus follows the pointer, so dismiss history on workspace changes instead.
+hl.on("workspace.active", function()
+    local inbox = hl.get_window("class:^fuji-notifications$")
+    if inbox and inbox.mapped then
+        hl.dispatch(hl.dsp.window.close({ window = "address:" .. inbox.address }))
+    end
+end)
 
 hl.layer_rule({
     name = "fuji-capture",
