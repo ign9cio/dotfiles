@@ -114,6 +114,61 @@ hl.on("workspace.active", function()
     end
 end)
 
+-- Observe button presses without swallowing the click or changing focus policy.
+-- A picker or a region selection can be part of an open Settings session.
+local dismissible = {
+    ["fuji-controls"] = true,
+    ["fuji-monitor"] = true,
+    ["fuji-launcher"] = true,
+    ["fuji-clipboard"] = true,
+    ["fuji-notifications"] = true,
+}
+
+local function over_bar(cursor)
+    for _, bar in ipairs(hl.get_layers({ namespace = "fuji-bar" })) do
+        if cursor.x >= bar.x and cursor.x < bar.x + bar.w
+            and cursor.y >= bar.y and cursor.y < bar.y + bar.h then return true end
+    end
+    return false
+end
+
+local function dismiss_panel(w, cursor)
+    local at, size = w.at, w.size
+    local x, y = cursor.x - at.x, cursor.y - at.y
+    if x >= 0 and y >= 0 and x < size.x and y < size.y then return end
+
+    local target = "address:" .. w.address
+    local function close()
+        hl.dispatch(hl.dsp.window.close({ window = target }))
+    end
+    -- The bell and date already toggle history on press. Give them first
+    -- chance to hide it; closing it before the toggle would reopen it.
+    if w.class == "fuji-notifications" and over_bar(cursor) then
+        hl.timer(function()
+            local inbox = hl.get_window(target)
+            if inbox and inbox.mapped and inbox.class == "fuji-notifications" then close() end
+        end, { timeout = 100, type = "oneshot" })
+    else
+        close()
+    end
+end
+
+local function dismiss_outside()
+    local cursor = hl.get_cursor_pos()
+    if not cursor or #hl.get_layers({ namespace = "fuji-region" }) > 0 then return end
+    local windows = hl.get_windows({ floating = true, mapped = true })
+    for _, w in ipairs(windows) do
+        if w.visible and w.class == "fuji-portal" then return end
+    end
+    for _, w in ipairs(windows) do
+        if w.visible and dismissible[w.class] then dismiss_panel(w, cursor) end
+    end
+end
+
+for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
+    hl.bind(button, dismiss_outside, { non_consuming = true })
+end
+
 hl.layer_rule({
     name = "fuji-toast",
     match = { namespace = "^fuji-notifications$" },

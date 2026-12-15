@@ -142,7 +142,7 @@ clipboard capacity, screenshot destination, overlay position and notification
 duration. Shortcuts is a searchable reference.
 
 Run `fuji` with the command below, or use the shortcut.
-Repeat it to close the panel. `Esc` and `Super+Q` close the focused panel.
+Repeat it to close the panel, or click outside it. `Esc` and `Super+Q` close the focused panel.
 Fuji panels, including Settings, the monitor, launcher and clipboard, stay
 visible when you switch workspaces.
 Use Tab and Shift+Tab to navigate, Space to activate buttons, and arrows to
@@ -260,7 +260,7 @@ screen shares are active.
 
 `Super+N` or a right-click on the bar bell toggles the bottom-right
 notification center. Each message has its own icon, time and dismiss button.
-Moving the pointer away leaves the center open. Switch workspaces or press
+Moving the pointer away leaves the center open. Click outside, switch workspaces or press
 `Super+N` again to close it. It keeps the latest 60
 notifications in memory until cleared, logout or daemon restart. Transient
 messages disappear on expiry. Use **×** to remove an item or **Clear all**
