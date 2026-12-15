@@ -7,6 +7,6 @@ ConditionFileIsExecutable=/usr/bin/hypridle
 ConditionPathExists=/etc/pam.d/hyprlock
 
 [Service]
-ExecStart=/usr/bin/hypridle --config %h/.config/fuji/hypridle.conf
+ExecStart=%h/.config/scripts/fuji idle
 Restart=on-failure
 RestartSec=2

@@ -1,5 +1,6 @@
 /* Short-lived command dispatcher. No GTK initialization on the shortcut path. */
 #include "theme.h"
+#include "preferences.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
@@ -157,6 +158,21 @@ static gboolean weather(gboolean miniature, GError **error) {
     return g_file_set_contents(file, summit(), -1, error);
 }
 
+static gboolean idle(GError **error) {
+    g_autofree char *source = g_build_filename(g_get_user_config_dir(), "fuji", "hypridle.conf", NULL);
+    g_autofree char *target = g_build_filename(g_get_user_runtime_dir(), "fuji-idle.conf", NULL);
+    int minutes = preference("idle", 5);
+    g_autofree char *text = NULL;
+    if (minutes >= 1 && minutes <= 60 && minutes != 5 && g_file_get_contents(source, &text, NULL, NULL)) {
+        g_autoptr(GString) config = g_string_new(text);
+        g_autofree char *timeout = g_strdup_printf("timeout = %d", minutes * 60);
+        if (g_string_replace(config, "timeout = 300", timeout, 1) &&
+            g_file_set_contents_full(target, config->str, -1, G_FILE_SET_CONTENTS_CONSISTENT, 0600, NULL))
+            return execute((const char *[]){"hypridle", "--config", target, NULL}, error);
+    }
+    return execute((const char *[]){"hypridle", "--config", source, NULL}, error);
+}
+
 static gboolean run(int argc, char **argv, GError **error) {
     if (argc < 2) return FALSE;
     const char *cmd = argv[1];
@@ -165,6 +181,7 @@ static gboolean run(int argc, char **argv, GError **error) {
     if (g_str_equal(cmd, "--help") || g_str_equal(cmd, "help")) { g_print("%s", usage); return TRUE; }
     if (g_str_equal(cmd, "session")) return session(n, args, error);
     if (g_str_equal(cmd, "init") && !n) return fuji_theme_init(error);
+    if (g_str_equal(cmd, "idle") && !n) return idle(error);
     if (g_str_equal(cmd, "build") && !n) {
         g_autofree char *art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
         return execute((const char *[]){"make", "-s", "-C", art, "build", NULL}, error);

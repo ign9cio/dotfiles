@@ -4,6 +4,7 @@
 #include <gtk-layer-shell.h>
 #include <math.h>
 #include "theme.h"
+#include "preferences.h"
 
 enum control { BRIGHTNESS, VOLUME, MIC };
 static struct scene {
@@ -12,7 +13,6 @@ static struct scene {
 
 static GStrv details;
 static unsigned accent;
-static gboolean inlay;
 static enum control mode;
 static int level;
 static GtkWidget *window;
@@ -422,7 +422,7 @@ static void meter(cairo_t *c) {
 static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {
     gboolean muted = level < 0;
     double light = mode == BRIGHTNESS ? position : muted ? .25 : 1;
-    color(c, inlay ? 0x393939 : mix(0x0f0f0f, accent, .61));
+    color(c, mix(0x0f0f0f, accent, .61));
     cairo_paint(c);
     color(c, 0x0f0f0f);
     cairo_rectangle(c, 1, 1, 286, 116);
@@ -475,9 +475,16 @@ static void restyle(const FujiTheme *theme) {
     g_strfreev(details);
     details = g_strsplit(theme->scene, ",", -1);
     accent = g_ascii_strtoull(theme->accent, NULL, 16);
-    inlay = g_str_equal(theme->highlight, "inlay");
     palette = (struct scene){theme->ink, theme->sky, theme->horizon, theme->light};
     gtk_widget_queue_draw(window);
+}
+
+static void place(void) {
+    int edge = preference("osd", 0);
+    gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_BOTTOM, edge == 0);
+    gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_TOP, edge == 1);
+    gtk_layer_set_margin(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_BOTTOM, edge == 0 ? 60 : 0);
+    gtk_layer_set_margin(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_TOP, edge == 1 ? 60 : 0);
 }
 
 static void show(GApplication *app, const char *kind, int value, const char *action) {
@@ -496,8 +503,7 @@ static void show(GApplication *app, const char *kind, int value, const char *act
         gtk_layer_init_for_window(GTK_WINDOW(window));
         gtk_layer_set_namespace(GTK_WINDOW(window), "fuji-osd");
         gtk_layer_set_layer(GTK_WINDOW(window), GTK_LAYER_SHELL_LAYER_OVERLAY);
-        gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
-        gtk_layer_set_margin(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_BOTTOM, 60);
+        watch_preferences(G_OBJECT(window), place);
         gtk_layer_set_keyboard_mode(GTK_WINDOW(window), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
         gtk_widget_set_size_request(window, 288, 118);
         g_signal_connect(window, "draw", G_CALLBACK(draw), NULL);

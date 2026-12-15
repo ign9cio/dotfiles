@@ -49,7 +49,7 @@ $(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
 	$(AR) rcs $@ $^
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a

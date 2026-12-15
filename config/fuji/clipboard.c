@@ -1,5 +1,6 @@
 #include "clip.h"
 #include "ui.h"
+#include "preferences.h"
 
 enum { ROWS = 5, BYTE_LIMIT = 32 * 1024 * 1024 };
 static GPtrArray *history, *matches;
@@ -67,6 +68,19 @@ static void remove_item(guint index) {
     g_ptr_array_remove_index(history, index);
 }
 
+static void trim_history(void) {
+    for (int i = history->len - 1; i >= 0 && (history->len > limit || total > BYTE_LIMIT); i--)
+        if (!((Clip *)history->pdata[i])->pinned) remove_item(i);
+    if (gtk_widget_get_visible(window)) search();
+}
+
+static void preferences_changed(void) {
+    const char *value = g_getenv("FUJI_CLIPBOARD_LIMIT");
+    int count = preference("clipboard", value ? atoi(value) : 100);
+    limit = CLAMP(count, 1, 500);
+    trim_history();
+}
+
 static void received(const char *mime, GBytes *bytes) {
     Clip *clip = NULL;
     for (guint i = 0; i < history->len; i++) {
@@ -83,9 +97,7 @@ static void received(const char *mime, GBytes *bytes) {
     }
     clip->time = g_get_monotonic_time();
     g_ptr_array_insert(history, 0, clip);
-    for (int i = history->len - 1; i >= 0 && (history->len > limit || total > BYTE_LIMIT); i--)
-        if (!((Clip *)history->pdata[i])->pinned) remove_item(i);
-    if (gtk_widget_get_visible(window)) search();
+    trim_history();
 }
 
 static void copied(GObject *source, GAsyncResult *result, gpointer data G_GNUC_UNUSED) {
@@ -176,14 +188,13 @@ static gboolean focus_out(GtkWidget *widget) {
 }
 
 static void startup(GtkApplication *app) {
-    const char *value = g_getenv("FUJI_CLIPBOARD_LIMIT");
-    if (value) limit = CLAMP(atoi(value), 1, 500);
     history = g_ptr_array_new_with_free_func((GDestroyNotify)clip_free);
     matches = g_ptr_array_new();
     g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "icons", NULL);
     gtk_icon_theme_prepend_search_path(gtk_icon_theme_get_default(), path);
     g_object_set(gtk_settings_get_default(), "gtk-icon-theme-name", "Fuji", NULL);
     window = fuji_window(app, "Fuji clipboard", "clipboard.css");
+    watch_preferences(G_OBJECT(window), preferences_changed);
     gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
     gtk_widget_set_size_request(window, 728, 369);
     layout = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);

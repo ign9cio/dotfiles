@@ -6,6 +6,11 @@
 set -eu
 mode="${1:-region}"
 dir="$HOME/screenshots"
+destination="${XDG_STATE_HOME:-$HOME/.local/state}/fuji/screenshots"
+if [[ -f $destination ]]; then
+    saved=$(<"$destination")
+    [[ $saved == /* ]] && dir=$saved
+fi
 args=()
 case "$mode" in
     region)
@@ -31,7 +36,7 @@ if ! grim "${args[@]}" "$file_path" || [[ ! -s $file_path ]]; then
     exit 1
 fi
 
-message="Saved in ~/screenshots"
+message="Saved in $dir"
 if wl-copy --type image/png < "$file_path"; then
     message="Copied to clipboard"
 fi
