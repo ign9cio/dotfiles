@@ -390,7 +390,8 @@ prepare_core
         self.assertLess(commands.index(packages), build)
         self.assertLess(build, commands.index(removal))
         self.assertEqual((self.home / ".local/bin/fuji").resolve(), ROOT / "config/scripts/fuji")
-        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "fuji-panels", "xdg-desktop-portal-fuji"):
+        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "fuji-modes",
+                     "fuji-panels", "xdg-desktop-portal-fuji"):
             self.assertEqual((self.config / f"systemd/user/{unit}.service").resolve(),
                              ROOT / f"config/systemd/user/{unit}.service")
 

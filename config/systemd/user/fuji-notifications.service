@@ -1,7 +1,8 @@
 [Unit]
 Description=Fuji notifications and history
-PartOf=graphical-session.target
-After=graphical-session.target fuji-build.service
+PartOf=graphical-session.target hyprland-session.target
+Requires=fuji-modes.service
+After=graphical-session.target fuji-build.service fuji-modes.service
 Conflicts=dunst.service
 
 [Service]

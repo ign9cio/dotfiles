@@ -190,7 +190,9 @@ to open the respective panel. Right-click a radio to toggle it. Middle-click
 the speaker for Media, the date for notifications or the clock for Session.
 Click the cup beside the workspaces to toggle Stay Awake. Steam in the theme
 accent means idle locking is paused. Manual and before-sleep
-locking still work. Stay Awake resets when the bar or session restarts.
+locking still work. Stay Awake and Do Not Disturb survive individual service
+restarts and Hyprland configuration reloads. Both reset to off when you restart the full
+Fuji session or log out.
 Click the bell to toggle Do Not Disturb. A crossed-out bell in the theme
 accent means only critical alerts can interrupt you, as in `Super+N`.
 Click the power button at the far right for Suspend, Log out, Restart or
@@ -225,7 +227,7 @@ Previews are local. See [limits and configuration](../config/fuji/README.md#clip
 current wallpaper and accent. Enter your login password to unlock.
 `fuji-idle.service` uses Hypridle to lock after five minutes of inactivity by
 default, on logind lock requests and before sleep. Adjust the timeout in
-**Settings → Shell**. Changing it restarts Hypridle and releases Stay Awake.
+**Settings → Shell**. Changing it restarts Hypridle and restores Stay Awake if enabled.
 On an existing installation,
 install `hyprlock` and `hypridle` with the desktop profile and start
 `fuji-idle.service` or log back in. The unit requires Hyprlock's PAM file.
@@ -265,7 +267,7 @@ Moving the pointer away leaves the center open. Click outside, switch workspaces
 notifications in memory until cleared, logout or daemon restart. Transient
 messages disappear on expiry. Use **×** to remove an item or **Clear all**
 to empty the history. **Do not disturb** silences noncritical popups while
-keeping history. Its setting persists across logins.
+keeping history. It resets at the end of the desktop session.
 
 Click a toast to invoke its default action or dismiss it, middle-click for
 the first action, or right-click to dismiss all popups. Low-urgency toasts

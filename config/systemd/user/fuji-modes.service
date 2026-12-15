@@ -1,0 +1,11 @@
+[Unit]
+Description=Fuji session-only mode state
+PartOf=graphical-session.target hyprland-session.target
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=fuji-modes
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/true

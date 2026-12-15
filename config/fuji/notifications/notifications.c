@@ -29,7 +29,6 @@ static gboolean failed;
 static GDBusConnection *bus;
 static GtkWidget *center, *items, *empty, *count;
 static gboolean dnd, fullscreen;
-static char *dnd_file;
 
 static void render(void);
 
@@ -428,7 +427,7 @@ static void set_quiet(GSimpleAction *action, GVariant *state, gpointer data G_GN
     if (dnd == g_variant_get_boolean(state)) return;
     dnd = g_variant_get_boolean(state);
     g_simple_action_set_state(action, state);
-    g_file_set_contents(dnd_file, dnd ? "on" : "off", -1, NULL);
+    save_mode("dnd", dnd);
     mode_feedback("Do Not Disturb", dnd, dnd ? "󰂛" : "󰂚");
 }
 
@@ -479,11 +478,7 @@ static void build_ui(GtkApplication *app) {
     GtkWidget *quiet = gtk_switch_new();
     gtk_widget_set_valign(quiet, GTK_ALIGN_CENTER);
     atk_object_set_name(gtk_widget_get_accessible(quiet), "Do not disturb");
-    g_autofree char *dir = g_build_filename(g_get_user_state_dir(), "fuji", NULL);
-    g_mkdir_with_parents(dir, 0700);
-    dnd_file = g_build_filename(dir, "dnd", NULL);
-    g_autofree char *saved = NULL;
-    dnd = g_file_get_contents(dnd_file, &saved, NULL, NULL) && g_str_equal(saved, "on");
+    dnd = mode_enabled("dnd");
     GSimpleAction *dnd_action = G_SIMPLE_ACTION(g_action_map_lookup_action(G_ACTION_MAP(app), "dnd"));
     g_simple_action_set_state(dnd_action, g_variant_new_boolean(dnd));
     gtk_actionable_set_action_name(GTK_ACTIONABLE(quiet), "app.dnd");
@@ -538,6 +533,5 @@ int main(int argc, char **argv) {
     g_signal_connect(app, "startup", G_CALLBACK(startup), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);
     if (owner) g_bus_unown_name(owner);
-    g_free(dnd_file);
     return failed ? 1 : status;
 }

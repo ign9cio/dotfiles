@@ -8,6 +8,7 @@ prepare_desktop() {
     run_cmd make -s -C "$CONFIG_DIR/fuji" build
     create_symlink "$DOTFILES_REPO/config/scripts/fuji" "$HOME/.local/bin/fuji"
     link_user_unit fuji-bar.service
+    link_user_unit fuji-modes.service
     link_user_unit hyprland-session.target
     link_user_unit fuji-build.service
     link_user_unit fuji-launcher.service

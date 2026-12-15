@@ -4,6 +4,24 @@ static GKeyFile *prefs;
 static char *path;
 static void (*notify)(void);
 
+/* systemd removes this directory when the desktop session stops. */
+char *mode_path(const char *name) {
+    return g_build_filename(g_get_user_runtime_dir(), "fuji-modes", name, NULL);
+}
+
+gboolean mode_enabled(const char *name) {
+    g_autofree char *path = mode_path(name);
+    g_autofree char *value = NULL;
+    return g_file_get_contents(path, &value, NULL, NULL) && g_str_equal(value, "on");
+}
+
+void save_mode(const char *name, gboolean enabled) {
+    g_autofree char *path = mode_path(name);
+    g_autoptr(GError) error = NULL;
+    if (!g_file_set_contents(path, enabled ? "on" : "off", -1, &error))
+        g_warning("Cannot save %s for this session: %s", name, error->message);
+}
+
 static void reload(void) {
     if (!path) path = g_build_filename(g_get_user_state_dir(), "fuji", "shell.ini", NULL);
     if (prefs) g_key_file_unref(prefs);

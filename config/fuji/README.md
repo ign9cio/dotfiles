@@ -140,7 +140,10 @@ requests and the install policy. Restart the backend with
 The layout in [bar.css](bar/bar.css) imports [mountain.css](bar/mountain.css), with
 the GTK palette, artwork and variable status font under [styles](styles/).
 The cup beside the workspaces inhibits idle locking through Hypridle.
-The bell toggles `fuji dnd` and follows the notification service's saved state.
+The bell toggles `fuji dnd` and follows the notification service's session state.
+`fuji-modes.service` owns `$XDG_RUNTIME_DIR/fuji-modes` until the desktop session
+stops. It runs no background process. Only the two on/off choices are stored;
+the bar requests a new inhibitor from Hypridle after either service restarts.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in

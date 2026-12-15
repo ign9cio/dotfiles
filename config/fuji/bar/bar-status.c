@@ -42,7 +42,8 @@ static void publish(Module module, const char *text, const char *tip, const char
 static GDBusConnection *idle_bus;
 static char *idle_owner;
 static guint idle_cookie;
-static gboolean awake, pending;
+static gboolean awake, pending, restoring;
+static void toggle_coffee(void);
 static GSimpleAction *stay;
 
 static gboolean draw_coffee(GtkWidget *button, cairo_t *cr, gpointer unused G_GNUC_UNUSED) {
@@ -92,6 +93,7 @@ static void idle_gone(GDBusConnection *bus G_GNUC_UNUSED, const char *name G_GNU
     g_clear_pointer(&idle_owner, g_free);
     g_clear_object(&idle_bus);
     awake = FALSE;
+    pending = restoring = FALSE;
     refresh_coffee();
 }
 
@@ -99,6 +101,11 @@ static void idle_ready(GDBusConnection *bus, const char *name G_GNUC_UNUSED,
                        const char *owner, gpointer data G_GNUC_UNUSED) {
     idle_bus = g_object_ref(bus);
     idle_owner = g_strdup(owner);
+    if (mode_enabled("awake")) {
+        restoring = TRUE;
+        toggle_coffee();
+        return;
+    }
     refresh_coffee();
 }
 
@@ -113,8 +120,11 @@ static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
     g_autofree char *owner = data;
     g_autoptr(GError) error = NULL;
     g_autoptr(GVariant) reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(bus), result, &error);
+    if (g_strcmp0(owner, idle_owner)) return;
     pending = FALSE;
-    if (g_strcmp0(owner, idle_owner) || !reply) {
+    gboolean restored = restoring;
+    restoring = FALSE;
+    if (!reply) {
         if (error) g_warning("Stay awake: %s", error->message);
         refresh_coffee();
         return;
@@ -122,7 +132,10 @@ static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
     if (!awake) g_variant_get(reply, "(u)", &idle_cookie);
     awake = !awake;
     refresh_coffee();
-    notification_action("awake-feedback", g_variant_new_boolean(awake));
+    if (!restored) {
+        save_mode("awake", awake);
+        notification_action("awake-feedback", g_variant_new_boolean(awake));
+    }
 }
 
 static void toggle_coffee(void) {
@@ -305,8 +318,8 @@ static void read_status(GFileMonitor *monitor G_GNUC_UNUSED, GFile *file, GFile 
     }
 }
 
-static void watch_status(const char *dir, const char *name) {
-    g_autoptr(GFile) file = g_file_new_build_filename(dir, "fuji", name, NULL);
+static void watch_status(const char *path, const char *name) {
+    g_autoptr(GFile) file = g_file_new_for_path(path);
     GFileMonitor *monitor = g_file_monitor_file(file, 0, NULL, NULL);
     if (monitor) g_signal_connect(monitor, "changed", G_CALLBACK(read_status), (gpointer)name);
     read_status(monitor, file, NULL, 0, (gpointer)name);
@@ -524,8 +537,10 @@ void status_start(void) {
     g_action_map_add_action(G_ACTION_MAP(g_application_get_default()), G_ACTION(stay));
     g_bus_watch_name(G_BUS_TYPE_SESSION, SAVER, 0, idle_ready, idle_gone, NULL, NULL);
     watch_preferences(G_OBJECT(g_application_get_default()), preferences_changed);
-    watch_status(g_get_user_cache_dir(), "weather");
-    watch_status(g_get_user_state_dir(), "dnd");
+    g_autofree char *weather_path = g_build_filename(g_get_user_cache_dir(), "fuji", "weather", NULL);
+    g_autofree char *dnd_path = mode_path("dnd");
+    watch_status(weather_path, "weather");
+    watch_status(dnd_path, "dnd");
     weather(NULL);
     g_timeout_add_seconds(1800, weather, NULL);
     UpClient *upower = up_client_new();
