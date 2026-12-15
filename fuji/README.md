@@ -39,9 +39,11 @@ Mountain ports. Applications, fonts and Ly are only needed on the target.
 ```
 
 The [package recipe](packaging/PKGBUILD) selects runtime files from this
-directory only. The checkout, compiler and test suite are unnecessary on
-the target machine. Install `fuji-desktop.pkg.tar.zst`
+directory only. The checkout, compiler, test suite and [VM lab](lab/README.md)
+are unnecessary on the target machine. Install `fuji-desktop.pkg.tar.zst`
 with `sudo pacman -U`, then run `fuji-setup --activate` as the desktop user.
+The [graphical VM check](lab/README.md#test-the-packaged-desktop) exercises
+this installation without a source checkout in the guest.
 
 ## Development
 

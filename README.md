@@ -31,7 +31,8 @@ The installed desktop runs from Pacman-owned files without the checkout.
 
 For local development, choose `--dev` instead. If you used the old `config/`
 layout, run `./fuji/install --dev --activate` and then the Workstation command
-you need to update your links. See [developing Fuji](fuji/README.md#development).
+you need to update your links. See [developing Fuji](fuji/README.md#development)
+and the [VM lab](fuji/lab/README.md).
 
 ## Add Workstation
 
