@@ -13,7 +13,7 @@ picker can open without decoding the wallpapers. Run `fuji build` after source
 edits, then `fuji session restart SERVICE` for any changed resident service.
 `make -C config/fuji check` runs a build and an isolated theme integration test.
 
-The CLI and selector use [lib/catalog.c](lib/catalog.c) for the catalog,
+The CLI and Settings use [lib/catalog.c](lib/catalog.c) for the catalog,
 saved selection and atomic `active.theme` snapshot in the cache. `lib/theme.c`
 reads it once, then watches for changes while a client is open. No polling
 or background theme process is needed. Open a monitor and select a different
@@ -29,13 +29,22 @@ without GTK and watches UPower's aggregate display device. `lib/events.c`
 defines the notification text, urgency and replacement tags for battery and
 radio changes. It sends standard desktop notifications to the session bus.
 
+`fuji settings [overview|network|bluetooth|audio|power|appearance|shell|shortcuts]`
+opens one GTK window. Hardware pages load on first use; Overview uses their
+same adjustments and live device subscriptions. The bar and notification
+service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
+`lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
+`~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent
+`screenshots` path. `fuji idle` applies the timeout to a runtime copy of
+`hypridle.conf` and replaces itself with Hypridle.
+
 ## Add a Fuji theme
 
 You need a JPEG and one line in [themes](themes). The desktop installer links
 this directory to `~/.config/fuji`, so edits here are picked up directly.
 
 1. Choose a unique lowercase ID with hyphens, such as `blue-hour`. Save the
-   wallpaper as `views/blue-hour.jpg`. A 16:9 image fills the selector preview.
+   wallpaper as `views/blue-hour.jpg`. A 16:9 image fills the theme card.
 2. Insert a line in `themes` in alphabetical order by title. The picker uses
    the file order. Use a single space between fields:
 
@@ -83,7 +92,8 @@ theme, so use `fuji refresh` after editing the catalog.
 Wayland event queue. It reads only the regular clipboard, skips offers with
 sensitive hints, and keeps up to 100 entries and 32 MiB of payloads in RAM.
 Text and URI lists are limited to 1 MiB per entry, PNG and JPEG to 16 MiB.
-Pins survive eviction but not service restarts. To change the item limit, run
+Pins survive eviction but not service restarts. Set the item limit live
+in Settings → Shell. To override the default before choosing a limit, run
 `systemctl --user edit fuji-clipboard.service` and add:
 
 ```ini
@@ -104,7 +114,9 @@ The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
 loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
 The [descriptor](fuji.portal) advertises the seven supported interfaces and
 [Hyprland preferences](hyprland-portals.conf) select the implementation per
-interface. GTK also supplies settings outside Fuji's appearance keys.
+interface. FileChooser is routed exclusively to Fuji. Settings requests a
+directory from the broker's `OpenFile` method for screenshot destinations.
+GTK also supplies settings outside Fuji's appearance keys.
 
 Run `make -C config/fuji check-portal` in a graphical session with Python
 and PyGObject. A private bus tests theme updates, cancellation of concurrent
@@ -117,8 +129,8 @@ requests and the install policy. Restart the backend with
 `fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
 The layout in [bar.css](bar.css) imports [mountain.css](mountain.css), with
 the GTK palette, artwork and variable status font under [styles](styles/).
-The bar updates its quota rails alongside the clock, querying [Codex](codex)
-only every five minutes, at reset or on request.
+The cup beside the workspaces inhibits idle locking through Hypridle.
+The bell toggles `fuji dnd` and follows the notification service's saved state.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in

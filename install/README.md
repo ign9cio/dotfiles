@@ -63,10 +63,6 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - The desktop profile builds Fuji before retiring the old managed links and
   uninstalling packages listed in [desktop/unnecessary_packages.txt](desktop/unnecessary_packages.txt).
   This includes Waybar, Rofi, Dunst, Slurp and the replaced terminal controls.
-- For Fuji Bar's Codex indicator, run `codex login` once and sign in with ChatGPT.
-  The top rail shows weekly quota left; the bottom rail shows time left until
-  reset. Hover for the exact percentage and reset time. Left click opens the
-  usage dashboard; right click refreshes the five-minute sample immediately.
 - Service activation needs both systemd and a user manager. Preparation can run
   without them. Run from your user login session, not a root shell.
 
@@ -84,18 +80,17 @@ it after reboot. Prefer an always-on Linux host if you need continuous remote ac
 
 ## Fuji themes
 
-Press `Super+Shift+T` or click the mountain at the top left of Fuji Bar.
+Press `Super+Shift+T` to open Settings → Appearance.
 Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
 mark shows your current theme. Close the floating window with `Esc` or `Super+Q`.
 
-The selector shows all themes in one alphabetical grid. **First light** is
+The grid lists all themes alphabetically and highlights the current one in its accent. **First light** is
 the default. Your choice stays on every workspace and display until you
 choose another theme.
 
-The wallpaper, Fuji Bar miniature, active tab, clock, Codex icon and quota rail, launcher
+The wallpaper, Fuji Bar miniature, active tab, clock, launcher
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
-follow the same theme. The Codex tooltip marker turns red at 25% weekly
-quota remaining or less.
+follow the same theme.
 Your choice persists in `~/.local/state/fuji/selection`. You can also select
 a theme by ID or print the current ID and accent from a terminal:
 
@@ -104,19 +99,12 @@ fuji select cedar-mist
 fuji current
 ```
 
-Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent
-on charcoal), or press `Tab` in the selector. This changes the focused card,
-Fuji Bar's workspace and clock, the launcher's selected row, focused window borders,
-and the frames of the brightness and audio overlays. The style applies right
-away and persists in `~/.local/state/fuji/highlight` across themes, even if
-you close the selector with `Esc` without changing the theme.
-
 Use `Super+S` or `Ctrl+Space` to toggle Fuji Launcher. Type an app name,
 abbreviation or keyword. Use arrows, Tab, Page Up/Down or scroll to navigate,
 Enter or click to launch, and Esc to cancel. The launcher watches for new apps.
 
-The selector and launcher both use `~/.config/fuji/views/<theme>.jpg`. After
-replacing a wallpaper restart `fuji-launcher` to reload its portrait. The selector
+Settings and the launcher both use `~/.config/fuji/views/<theme>.jpg`. After
+replacing a wallpaper restart `fuji-launcher` to reload its portrait. Settings
 caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../config/fuji/README.md)
 for the catalog format and launcher crop settings.
 
@@ -144,13 +132,25 @@ Contour traces Mount Fuji at 40 m intervals using
 
 ## System controls
 
+Click the mountain at the top left of Fuji Bar or press `Super+,` to open
+Settings → Overview. `Ctrl+K` searches pages by name or keyword;
+Enter opens the first match. Use `Alt+Left` and `Alt+Right` to switch pages.
+Network, Bluetooth, Sound and Battery & power open in this same window.
+Appearance changes the wallpaper and accent. Shell previews the bar, selects
+its visible controls and clock format, and sets hover levels, idle locking,
+clipboard capacity, screenshot destination, overlay position and notification
+duration. Shortcuts is a searchable reference.
+
 Run `fuji` with the command below, or use the shortcut.
 Repeat it to close the panel. `Esc` and `Super+Q` close the focused panel.
+Fuji panels, including Settings, the monitor, launcher and clipboard, stay
+visible when you switch workspaces.
 Use Tab and Shift+Tab to navigate, Space to activate buttons, and arrows to
 adjust levels or move through the calendar.
 
 | Shortcut | Command | Controls |
 | --- | --- | --- |
+| `Super+,` | `settings` | Overview, hardware, appearance, shell and shortcuts |
 | `Super+A` | `audio` | Device ports, defaults, app routing, volume, mute and card profiles |
 | `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles and interfaces |
 | `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
@@ -188,6 +188,11 @@ the percentage. Click audio or microphone to mute, scroll to adjust, or
 right-click for the mixer. Click Network, Bluetooth, battery, date or time
 to open the respective panel. Right-click a radio to toggle it. Middle-click
 the speaker for Media, the date for notifications or the clock for Session.
+Click the cup beside the workspaces to toggle Stay Awake. Steam in the theme
+accent means idle locking is paused. Manual and before-sleep
+locking still work. Stay Awake resets when the bar or session restarts.
+Click the bell to toggle Do Not Disturb. A crossed-out bell in the theme
+accent means only critical alerts can interrupt you, as in `Super+N`.
 Click the power button at the far right for Suspend, Log out, Restart or
 Shut down. Change power profiles in Battery & power (`Super+Shift+P`).
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
@@ -202,8 +207,9 @@ Press `Print` to drag a region. Drag the selection to move it or the handles
 to resize it. Arrows nudge; `Shift` resizes and `Ctrl` changes the step to
 10 pixels. Press `Enter` to capture or hold `Shift` when releasing the
 mouse to skip confirmation. `Esc` or `Super+Q` cancels. `Super+Print` captures
-the desktop and `Shift+Print` the focused window. Captures are saved in
-`~/screenshots` and copied as PNG.
+the desktop and `Shift+Print` the focused window. Captures are copied as PNG
+and saved in `~/screenshots` by default. Choose another destination in
+**Settings → Shell → Save screenshots to**.
 
 `Super+Shift+V` opens clipboard history. Type to search, use arrows to
 select, `Enter` to copy, `Ctrl+P` to pin and `Del` to remove. `Space` expands
@@ -217,9 +223,10 @@ Previews are local. See [limits and configuration](../config/fuji/README.md#clip
 
 `Super+Shift+L` or `fuji lock` starts Hyprlock with the
 current wallpaper and accent. Enter your login password to unlock.
-`fuji-idle.service` uses Hypridle to lock after five minutes of inactivity,
-on logind lock requests and before sleep. Adjust the timeout in
-[`hypridle.conf`](../config/fuji/hypridle.conf). On an existing installation,
+`fuji-idle.service` uses Hypridle to lock after five minutes of inactivity by
+default, on logind lock requests and before sleep. Adjust the timeout in
+**Settings → Shell**. Changing it restarts Hypridle and releases Stay Awake.
+On an existing installation,
 install `hyprlock` and `hypridle` with the desktop profile and start
 `fuji-idle.service` or log back in. The unit requires Hyprlock's PAM file.
 
@@ -229,7 +236,8 @@ choose one before entering the password. `Esc` and `Super+Q` cancel.
 
 ## Desktop dialogs
 
-Fuji handles portal requests for files, Open With, permission prompts, account
+Fuji is the sole FileChooser backend in Hyprland. GTK 3, GTK 4 and Qt are
+configured to request portal dialogs. Fuji also handles Open With, permission prompts, account
 sharing, launcher installation and printing. It publishes dark appearance
 and the theme accent. Hyprland handles capture and global shortcuts. GTK
 provides other settings, notification forwarding, email, inhibition and
@@ -250,7 +258,10 @@ screen shares are active.
 
 ## Notifications
 
-`Super+N` toggles the Fuji notification center. It keeps the latest 60
+`Super+N` or a right-click on the bar bell toggles the bottom-right
+notification center. Each message has its own icon, time and dismiss button.
+Moving the pointer away leaves the center open. Switch workspaces or press
+`Super+N` again to close it. It keeps the latest 60
 notifications in memory until cleared, logout or daemon restart. Transient
 messages disappear on expiry. Use **×** to remove an item or **Clear all**
 to empty the history. **Do not disturb** silences noncritical popups while
