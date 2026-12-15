@@ -1,6 +1,6 @@
 #include "bar.h"
 #include <NetworkManager.h>
-#include <json-glib/json-glib.h>
+#include <stdio.h>
 #include <pulse/glib-mainloop.h>
 #include <pulse/pulseaudio.h>
 #include <upower.h>
@@ -18,6 +18,9 @@ static GDBusObjectManager *bluez;
 static NMClient *network;
 static GPtrArray *batteries;
 static gboolean sampling;
+static gint64 sampled, resets;
+static int used = -1;
+static const char *quota_error = "Usage unavailable";
 static void codex(gboolean force);
 
 static void apply(Bar *bar, Module module, const char *old) {
@@ -155,27 +158,56 @@ void status_attach(Bar *bar, GtkWidget *box) {
     }
 }
 
-static void quota_ready(GObject *object, GAsyncResult *res, gpointer unused G_GNUC_UNUSED) {
-    sampling = FALSE;
-    g_autofree char *output = NULL;
-    if (!g_subprocess_communicate_utf8_finish(G_SUBPROCESS(object), res, &output, NULL, NULL)) return;
-    g_autoptr(JsonParser) parser = json_parser_new();
-    if (!output || !json_parser_load_from_data(parser, output, -1, NULL)) return;
-    JsonObject *quota = json_node_get_object(json_parser_get_root(parser));
-    int percent = json_object_get_int_member(quota, "percentage");
-    const char *week = json_object_get_string_member(quota, "text");
+static void render_quota(gint64 now) {
+    int percent = used < 0 ? 0 : 100 - used;
+    const char *state = used < 0 ? "unavailable" : percent <= 25 ? "warning" : "normal";
+    int seconds = CLAMP(resets - now, 0, 7 * 86400);
+    char week[G_ASCII_DTOSTR_BUF_SIZE];
+    g_ascii_formatd(week, sizeof(week), "%.3f", 100. * seconds / (7 * 86400));
     g_autofree char *markup = g_strdup_printf(
         "<span font='Fuji Status, FiraCode Nerd Font Propo 16px @QUOT=%d,WEEK=%s'>"
         "󰞷<span foreground='#363636'>󰇼</span>󰍴<span foreground='#818181'>󰖰</span></span>", percent, week);
-    publish(CODEX, markup, json_object_get_string_member(quota, "tooltip"),
-            json_object_get_string_member(quota, "class"), NULL);
+    g_autoptr(GString) tip = g_string_new("<b>Codex</b> <span foreground='#a0a0a0'>· Weekly quota</span>\n");
+    if (used < 0) g_string_append(tip, quota_error);
+    else g_string_append_printf(tip, "<span foreground='%s'>━</span> <b>%d%% left</b> "
+        "<span foreground='#a0a0a0'>· %d%% used</span>", percent <= 25 ? "#ac8a8c" : "#f0f0f0", percent, used);
+    if (seconds) {
+        g_autoptr(GDateTime) reset = g_date_time_new_from_unix_local(resets);
+        g_autofree char *date = g_date_time_format(reset, "%a %d %b, %H:%M");
+        g_autofree char *interval = seconds >= 86400 ? g_strdup_printf("%dd %dh", seconds / 86400, seconds / 3600 % 24) :
+            seconds >= 3600 ? g_strdup_printf("%dh %dm", seconds / 3600, seconds / 60 % 60) :
+                              g_strdup_printf("%dm", (seconds + 59) / 60);
+        g_string_append_printf(tip, "\n<span foreground='#818181'>━</span> Resets %s "
+            "<span foreground='#a0a0a0'>· in %s</span>", date, interval);
+    }
+    g_string_append(tip, "\n<span foreground='#a0a0a0' size='small'>Left click: usage page · Right click: refresh</span>");
+    publish(CODEX, markup, tip->str, state, NULL);
+}
+
+static void quota_ready(GObject *object, GAsyncResult *res, gpointer unused G_GNUC_UNUSED) {
+    sampling = FALSE;
+    g_autofree char *output = NULL;
+    g_subprocess_communicate_utf8_finish(G_SUBPROCESS(object), res, &output, NULL, NULL);
+    if (!output || sscanf(g_strstrip(output), "%d %" G_GINT64_FORMAT, &used, &resets) != 2) {
+        used = -1;
+        resets = 0;
+        quota_error = !g_strcmp0(output, "login") ? "Sign in with ChatGPT: <b>codex login</b>" :
+            !g_strcmp0(output, "missing") ? "Install <b>openai-codex</b> to see your quota" :
+            !g_strcmp0(output, "no-weekly") ? "No weekly limit reported" : "Usage unavailable";
+    }
+    render_quota(g_get_real_time() / G_USEC_PER_SEC);
 }
 
 static void codex(gboolean force) {
     if (sampling) return;
-    g_autofree char *script = g_build_filename(g_get_user_config_dir(), "waybar", "scripts", "codex", NULL);
-    g_autoptr(GSubprocess) proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL, script,
-                                                   force ? "resample" : NULL, NULL);
+    gint64 now = g_get_real_time() / G_USEC_PER_SEC;
+    if (!force && now >= sampled && now - sampled < 300 && !(sampled < resets && resets <= now)) {
+        render_quota(now);
+        return;
+    }
+    sampled = now;
+    g_autofree char *script = g_build_filename(g_get_user_config_dir(), "fuji", "codex", NULL);
+    g_autoptr(GSubprocess) proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL, script, NULL);
     if (!proc) return;
     sampling = TRUE;
     g_subprocess_communicate_utf8_async(proc, NULL, NULL, quota_ready, NULL);

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Query only the weekly quota. The bar draws both rails from this sample.
+export PATH="$PATH:$HOME/.local/bin"
+if ! command -v codex >/dev/null; then
+    echo missing
+    exit
+fi
+if ! timeout -k 2 5 codex login status &>/dev/null; then
+    echo login
+    exit
+fi
+
+# Keep stdin open until the reply arrives. Notifications can be interleaved.
+coproc SERVER { exec timeout -k 2 12 codex app-server --stdio 2>/dev/null; }
+reader=${SERVER[0]} writer=${SERVER[1]} pid=$SERVER_PID
+printf '%s\n' '{"id":1,"method":"initialize","params":{"clientInfo":{"name":"fuji-bar","version":"1"}}}' >&"$writer"
+if jq -ne 'first(inputs | select(.id == 1)) | .result' <&"$reader" >/dev/null; then
+    printf '%s\n' '{"method":"initialized"}' '{"id":2,"method":"account/rateLimits/read"}' >&"$writer"
+    jq -nr '
+        def weekly:
+            (.rateLimitsByLimitId.codex // .rateLimits)
+            | select((.limitId // "codex") == "codex")
+            | (.primary, .secondary)
+            | select(.windowDurationMins == 10080 and (.usedPercent | type == "number"))
+            | [(.usedPercent | round | [0, .] | max | [100, .] | min),
+               (.resetsAt | numbers // 0 | floor)] | @tsv;
+        first(inputs | select(.id == 2))
+        | if .error.code == -32600 then "login"
+          elif .result then first(.result | weekly) // "no-weekly"
+          else "unavailable" end
+    ' <&"$reader"
+fi
+exec {writer}>&-
+wait "$pid"
