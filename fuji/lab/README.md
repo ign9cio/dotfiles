@@ -53,3 +53,27 @@ buffers. The graphical check uses VirGL and captures the Wayland output
 inside the guest, so it also works with a headless host.
 On WSL2, if the host Mesa driver crashes on EGL shutdown, prefix the
 graphical check with `GALLIUM_DRIVER=softpipe` to use software rendering.
+
+## Test the installation medium
+
+Use the same graphical KVM host, plus `sfdisk` from `util-linux`. Place
+the [Fuji ISO](../iso/README.md) in a writable directory with space for
+temporary disks. The test does not use the minimal Arch base.
+
+```bash
+python3 fuji/lab/check-iso.py /path/to/fuji.iso \
+    --screenshots "$HOME/fuji-lab/iso-screens"
+```
+
+The first boot uses UEFI, the actual ISO boot menu, a new 24 GiB disk and
+a second, already partitioned disk. The check verifies only the blank disk
+is offered, drives the GTK steps through QEMU keyboard input and checks the
+EFI files and the other disk’s original partition table.
+The second boot uses only the installed disk, fresh UEFI variables
+and VirGL. It tests the new account, selected time zone, sudo, Ly and the
+same desktop checks as `--desktop`. A systemd SMBIOS credential requests a
+serial console for each boot. The guest password is generated for the test.
+If supplied, `--screenshots` must name a new directory. It receives
+`installer.png`, `review.png`, `complete.png`, `desktop.png` and
+`appearance.png` as the test reaches each stage. The disposable disks
+are removed even if a check fails.

@@ -1,0 +1,7 @@
+<gresources>
+  <gresource prefix="/fuji/installer">
+    <file>installer.css</file>
+    <file>views/first-light.jpg</file>
+    <file>styles/fuji/mountain-symbolic.svg</file>
+  </gresource>
+</gresources>

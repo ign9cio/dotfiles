@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Shared by both frontends on the live medium. A disk token includes the
+# kernel's disk sequence number so a reconnected drive requires a new choice.
+set -euo pipefail
+export LC_ALL=C.UTF-8
+payload=/usr/local/share/fuji-iso/fuji-desktop.pkg.tar.zst
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[[ $EUID == 0 && -d /run/archiso && -d /sys/firmware/efi && -s $payload ]] ||
+    fail "Start the Fuji installation medium in UEFI mode."
+
+disks() {
+    local path type ro bytes seq model tree signatures
+    local devices
+    devices=$(lsblk -bdnr -o PATH,TYPE,RO,SIZE,DISK-SEQ)
+    while read -r path type ro bytes seq; do
+        [[ $type == disk && $ro == 0 && $seq =~ ^[0-9]+$ ]] || continue
+        [[ $path =~ ^/dev/((sd|vd|xvd)[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$ ]] || continue
+        (( bytes >= 16 * 1024**3 )) || continue
+        tree=$(lsblk -nr -o TYPE,MOUNTPOINTS "$path") || continue
+        [[ ${tree% } == disk ]] || continue
+        signatures=$(wipefs --noheadings --output TYPE "$path") || continue
+        [[ -z $signatures ]] || continue
+        model=$(lsblk -dn -o MODEL "$path") || continue
+        printf '%s:%s\t%s    ·    %d GiB    %s\n' "$path" "$seq" "$path" "$((bytes / 1024**3))" "$model"
+    done <<<"$devices"
+}
+
+if [[ ${1:-} == --disks ]]; then
+    disks
+    exit
+fi
+[[ $# == 7 && $1 == --install ]] || fail "Run fuji-installer or fuji-install-text."
+token=$2 locale=$3 layout=$4 zone=$5 host=$6 user=$7
+disk=${token%:*}
+[[ $user =~ ^[a-z][a-z0-9_-]{0,31}$ && $user != root ]] || fail "Invalid username."
+if getent passwd "$user" >/dev/null || getent group "$user" >/dev/null; then
+    fail "This account name is reserved."
+fi
+[[ $host =~ ^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$ ]] || fail "Invalid computer name."
+[[ $locale =~ ^[a-zA-Z_]+(\.UTF-8)?$ ]] &&
+    grep -Fxq "$locale UTF-8" /usr/share/i18n/SUPPORTED || fail "Invalid locale."
+[[ $zone =~ ^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$ && -f /usr/share/zoneinfo/$zone ]] ||
+    fail "Invalid time zone."
+[[ $zone == UTC ]] || awk -F '\t' -v id="$zone" '$3 == id && !/^#/ {seen=1} END {exit !seen}' \
+    /usr/share/zoneinfo/zone.tab || fail "Unknown time zone."
+[[ $token =~ ^/dev/[a-z0-9]+:[0-9]+$ ]] || fail "Invalid drive."
+[[ $layout =~ ^[a-z0-9_-]+$ ]] &&
+    awk -v id="$layout" '$1 == "!" {section=$2} section == "layout" && $1 == id {found=1}
+        END {exit !found}' /usr/share/X11/xkb/rules/evdev.lst || fail "Invalid keyboard layout."
+IFS= read -r password
+(( ${#password} >= 8 && ${#password} <= 128 )) || fail "Use 8–128 characters for the password."
+hash=$(printf '%s\n' "$password" | openssl passwd -6 -stdin)
+unset password
+[[ $hash == '$6$'* ]] || fail "Could not prepare the account."
+
+exec 9>/run/fuji-install.lock
+flock -n 9 || fail "An installation is already in progress."
+exec 3>&1
+step() { printf '%s\n' "$*" >&3; }
+umask 077
+exec >/run/fuji-install.log 2>&1
+umask 022
+trap 'step "See /run/fuji-install.log for details (step at line $LINENO)."' ERR
+step "Checking the live system and Arch mirror…"
+systemctl start pacman-init.service
+nm-online -t 30
+curl -fsSL --max-time 30 https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db -o /dev/null
+[[ -d /mnt && ! -L /mnt && -z $(ls -A /mnt) ]]
+if mountpoint -q /mnt; then step "/mnt is already in use."; exit 1; fi
+udevadm settle
+if ! disks | cut -f1 | grep -Fx -- "$token" >/dev/null; then
+    step "The drive changed or is no longer blank. Select a drive again."
+    exit 1
+fi
+
+step "Creating the EFI partition and Linux filesystem on $disk…"
+sfdisk --lock=yes --wipe never --wipe-partitions never "$disk" <<'EOF'
+label: gpt
+size=1GiB, type=U
+type=L
+EOF
+udevadm settle
+prefix=$disk
+[[ $disk != *[0-9] ]] || prefix+=p
+efi=${prefix}1 root=${prefix}2
+[[ -b $efi && -b $root && $(lsblk -dnro DISK-SEQ "$disk") == "${token##*:}" ]]
+mkfs.fat -F32 "$efi"
+mkfs.ext4 -q "$root"
+mount "$root" /mnt
+trap 'umount -R /mnt' EXIT
+mount --mkdir "$efi" /mnt/boot
+
+step "Downloading and installing Arch Linux…"
+pacstrap -K /mnt base linux linux-firmware sudo
+genfstab -U /mnt >/mnt/etc/fstab
+step "Installing Fuji Core, Hyprland, Firefox and fonts…"
+# arch-chroot mounts a private tmpfs over /tmp.
+install -m644 "$payload" /mnt/var/tmp/fuji-desktop.pkg.tar.zst
+arch-chroot /mnt pacman -U --noconfirm --noprogressbar /var/tmp/fuji-desktop.pkg.tar.zst
+rm /mnt/var/tmp/fuji-desktop.pkg.tar.zst
+
+step "Configuring language, keyboard and account…"
+printf '%s\n' "$host" >/mnt/etc/hostname
+printf '%s UTF-8\n' "$locale" >/mnt/etc/locale.gen
+printf 'LANG=%s\n' "$locale" >/mnt/etc/locale.conf
+arch-chroot /mnt locale-gen
+arch-chroot /mnt ln -sf "/usr/share/zoneinfo/$zone" /etc/localtime
+arch-chroot /mnt useradd -m -U -G wheel -s /usr/bin/zsh "$user"
+printf '%s:%s\n' "$user" "$hash" | arch-chroot /mnt chpasswd -e
+unset hash
+echo '%wheel ALL=(ALL:ALL) ALL' >/mnt/etc/sudoers.d/10-wheel
+chmod 440 /mnt/etc/sudoers.d/10-wheel
+arch-chroot /mnt visudo -c
+# There is no user manager during installation. Prepare the new home as
+# its owner and use a private bus to set the same preferences as --activate.
+arch-chroot /mnt runuser -u "$user" -- env -i HOME="/home/$user" USER="$user" PATH=/usr/bin \
+    LANG=C.UTF-8 dbus-run-session -- bash -es -- "$layout" <<'SETTINGS'
+fuji-setup
+source /usr/share/fuji/installer/common.sh
+source /usr/share/fuji/installer/desktop.sh
+DRY_RUN=false
+apply_desktop_preferences
+cd "$HOME/.config"
+mkdir -p fuji-local systemd/user/graphical-session.target.wants
+printf 'hl.config({ input = { kb_layout = "%s" } })\n' "$1" >fuji-local/input.lua
+ln -s ../fuji-bar.service systemd/user/graphical-session.target.wants/fuji-bar.service
+SETTINGS
+systemctl --root=/mnt enable NetworkManager.service bluetooth.service ly@tty1.service
+
+step "Installing systemd-boot and checking the boot files…"
+arch-chroot /mnt bootctl --esp-path=/boot --no-variables install
+printf 'default fuji.conf\ntimeout 0\n' >/mnt/boot/loader/loader.conf
+uuid=$(blkid -s UUID -o value "$root")
+cat >/mnt/boot/loader/entries/fuji.conf <<EOF
+title Arch Linux · Fuji
+linux /vmlinuz-linux
+initrd /initramfs-linux.img
+options root=UUID=$uuid rw
+EOF
+test -s /mnt/boot/vmlinuz-linux
+test -s /mnt/boot/initramfs-linux.img
+test -s /mnt/boot/EFI/BOOT/BOOTX64.EFI
+arch-chroot /mnt gpgconf --homedir /etc/pacman.d/gnupg --kill all
+sync
+umount -R /mnt
+trap - EXIT
+step "Fuji Core installed."

@@ -18,6 +18,9 @@ with a `.bak.<timestamp>` suffix.
 
 ## Start with Fuji
 
+For a new machine with a blank UEFI drive, see the [Fuji Core installation
+medium](fuji/iso/README.md). On an existing Arch installation:
+
 ```bash
 git clone https://github.com/ign9cio/dotfiles.git
 cd dotfiles
