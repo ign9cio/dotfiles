@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar
+CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -23,6 +23,9 @@ $(OUT)/media.o $(OUT)/media: private PACKAGES += playerctl libsoup-3.0
 BAR_OBJECTS := $(OUT)/lib/bar-workspaces.o $(OUT)/lib/bar-tray.o $(OUT)/lib/bar-status.o
 $(OUT)/bar.o $(OUT)/bar $(BAR_OBJECTS): private PACKAGES += gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
 $(OUT)/bar: $(BAR_OBJECTS)
+PORTAL_OBJECTS := $(OUT)/lib/portal-files.o $(OUT)/lib/portal-dialogs.o $(OUT)/lib/portal-print.o
+$(OUT)/xdg-desktop-portal-fuji.o $(OUT)/xdg-desktop-portal-fuji $(PORTAL_OBJECTS): private PACKAGES += gtk+-unix-print-3.0 gio-unix-2.0
+$(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
@@ -30,14 +33,17 @@ $(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/ui.o $(OUT)/lib/control.o $(OUT)
 	$(AR) rcs $@ $^
 
 $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
-	$(CC) $(LDFLAGS) $^ $(shell pkg-config --libs $(PACKAGES)) -lm -o "$@.tmp"
+	$(CC) $(LDFLAGS) $(filter %.o,$^) $(OUT)/libfuji.a $(shell pkg-config --libs $(PACKAGES)) -lm -o "$@.tmp"
 	mv -f "$@.tmp" "$@"
 
 .DELETE_ON_ERROR:
 .SECONDARY:
 -include $(wildcard $(OUT)/*.d $(OUT)/lib/*.d)
 
-.PHONY: check
+.PHONY: check check-portal
+check-portal: $(OUT)/xdg-desktop-portal-fuji
+	dbus-run-session -- python3 tests/portal.py "$(abspath $<)"
+
 check: all $(OUT)/test-theme
 	bash tests/theme.sh "$(abspath $(OUT))/test-theme"
 

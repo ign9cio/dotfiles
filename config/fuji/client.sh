@@ -12,6 +12,7 @@ fuji_client() {
 	shift
 	for source in "$art/Makefile" "$art/$name.c" "$art"/lib/*.[ch]; do
 		[[ $name == bar || $source != "$art"/lib/bar* ]] || continue
+		[[ $name == xdg-desktop-portal-fuji || $source != "$art"/lib/portal* ]] || continue
 		if [[ ! -x $bin || $source -nt $bin ]]; then
 			fuji_build "$name" || return 1
 			break
