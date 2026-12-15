@@ -1,0 +1,21 @@
+#history { min-width: 441px; padding: 0 23px; }
+.heading { font-size: 19px; font-weight: bold; margin: 19px 0 16px; padding-left: 12px; border-left: 4px solid @accent; }
+entry { padding: 0 14px; min-height: 36px; background: #191919; margin-bottom: 10px; caret-color: @accent; }
+entry image { margin-right: 12px; color: #ada6a7; }
+#hint { margin: 0 14px 10px 46px; }
+button { padding: 0 12px; min-height: 41px; }
+button:hover { background: #222; }
+button box, button label { color: inherit; }
+entry selection, button.selected { background: @accent; color: #101010; }
+button.selected label { font-weight: bold; color: inherit; }
+window.inlay button.selected { background: #262626; color: @accent; box-shadow: inset 3px 0 @accent; }
+#preview { background: #191919; }
+#preview textview { font: 12px "FiraCode Nerd Font Mono", monospace; }
+.preview-title { font-size: 14px; font-weight: bold; margin: 0 16px; border-top: 1px solid #333; padding: 14px 0 10px; }
+.meta { margin: 0 16px 19px; }
+.strong { font-size: 17px; font-weight: bold; }
+.meta, .muted { font-size: 12px; color: #ada6a7; }
+.pinned, .symbol { color: @accent; }
+.symbol { font-size: 40px; }
+#help { border-top: 1px solid #333; padding: 16px 0; margin-top: 8px; }
+scrollbar slider { min-width: 3px; background: @accent; }

@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region
+CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -15,6 +15,18 @@ $(OUT)/lib:
 
 $(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
 $(OUT)/region.o $(OUT)/region: private PACKAGES += gtk-layer-shell-0
+CLIP_OBJECTS := $(OUT)/lib/clip-watch.o $(OUT)/lib/clip-preview.o $(OUT)/data-control.o
+$(OUT)/clipboard.o $(OUT)/clipboard $(CLIP_OBJECTS): private PACKAGES += wayland-client
+$(OUT)/clipboard: $(CLIP_OBJECTS)
+DATA_CONTROL := $(shell pkg-config --variable=pkgdatadir wayland-protocols)/staging/ext-data-control/ext-data-control-v1.xml
+$(OUT)/data-control.h: $(DATA_CONTROL) | $(OUT)/lib
+	wayland-scanner client-header "$<" "$@"
+$(OUT)/lib/clip-watch.o: private CPPFLAGS += -I$(OUT)
+$(OUT)/lib/clip-watch.o: $(OUT)/data-control.h
+$(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
+	wayland-scanner private-code "$<" "$@"
+$(OUT)/data-control.o: $(OUT)/data-control.c
+	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
 $(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
 $(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
