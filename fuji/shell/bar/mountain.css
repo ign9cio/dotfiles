@@ -5,7 +5,8 @@
 
 * {
 	all: unset;
-	font-family: "FiraCode Nerd Font Propo", monospace;
+	font-family: "Inter", "Symbols Nerd Font", sans-serif;
+	font-feature-settings: "tnum";
 	font-size: 13px;
 	font-weight: 500;
 }

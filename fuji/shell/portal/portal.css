@@ -1,5 +1,5 @@
 dialog { background: #101010; color: #eee; }
-dialog * { font: 500 13px "FiraCode Nerd Font Propo", monospace; border-radius: 0; text-shadow: none; }
+dialog * { font: 500 13px "Inter", "Symbols Nerd Font", sans-serif; border-radius: 0; text-shadow: none; }
 dialog button, dialog row, dialog treeview.view, dialog entry, dialog filechooser { color: #eee; }
 dialog filechooser box, dialog filechooser stack { background-color: transparent; }
 dialog filechooser .path-bar button:checked { color: mix(@accent, white, .3); background: #302729; }
@@ -32,7 +32,7 @@ dialog placessidebar row:selected { background: #302729; color: mix(@accent, whi
 dialog notebook > header tab:checked { box-shadow: inset 0 -3px @accent; }
 #printer .heading { margin: 20px; }
 #printer notebook, #printer notebook > header { background: #101010; }
-#printer * { font: 500 13px "FiraCode Nerd Font Propo", monospace; border-radius: 0; }
+#printer * { font: 500 13px "Inter", "Symbols Nerd Font", sans-serif; border-radius: 0; }
 #printer .heading { font-size: 19px; font-weight: bold; padding-left: 12px; border-left: 4px solid @accent; }
 #printer notebook stack { background: #101010; }
 #printer notebook > header tab:checked { box-shadow: inset 0 -3px @accent; }

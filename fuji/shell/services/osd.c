@@ -412,11 +412,11 @@ static void meter(cairo_t *c) {
         icon = muted ? "󰝟" : level < 34 ? "󰕿" : level < 67 ? "󰖀" : "󰕾";
     else if (mode == MIC)
         icon = muted ? "󰍭" : "󰍬";
-    label(c, 21, mode == BRIGHTNESS ? "FiraCode Nerd Font Propo 17px" : "Fuji Status 16px", icon, FALSE);
+    label(c, 21, mode == BRIGHTNESS ? "Symbols Nerd Font 17px" : "Fuji Status 16px", icon, FALSE);
     color(c, muted ? 0xd09a9f : 0xf0f0f0);
     char text[16];
     g_snprintf(text, sizeof text, "%d%%", level);
-    label(c, 275, "FiraCode Nerd Font Medium 13px", muted ? "Muted" : text, TRUE);
+    label(c, 275, "Inter Medium 13px", muted ? "Muted" : text, TRUE);
 }
 
 static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {

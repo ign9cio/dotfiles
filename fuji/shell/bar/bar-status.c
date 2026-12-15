@@ -348,7 +348,7 @@ static void battery(UpDevice *device) {
     gboolean drawing = state == UP_DEVICE_STATE_DISCHARGING;
     const char *icons[] = {"󰂎","󰁺","󰁻","󰁼","󰁽","󰁾","󰁿","󰂀","󰂁","󰂂","󰁹"};
     const char *icon = charging ? "󰂄" : n == 100 ? icons[10] : drawing ? icons[MIN(9, (n + 5)/10)] : "";
-    g_autofree char *markup = g_strdup_printf("<span font='Fuji Status, FiraCode Nerd Font Propo 14px @BATT=%d'>%s</span>", n, icon);
+    g_autofree char *markup = g_strdup_printf("<span font='Fuji Status, Symbols Nerd Font 14px @BATT=%d'>%s</span>", n, icon);
     g_autofree char *amount = g_strdup_printf("%d%%", n);
     long minutes = (charging ? full : empty) / 60;
     g_autofree char *eta = minutes > 0 ? g_strdup_printf(" · %ldh %02ldm %s", minutes/60, minutes%60, charging ? "to full" : "left") : NULL;

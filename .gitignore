@@ -1,5 +1,4 @@
-config/nvim/lazy-lock.json
-config/kitty/kitty.conf.bak
-config/btop/btop.log
-config/atuin/atuin-receipt.json
-install/tests/__pycache__/
+fuji/config/kitty/kitty.conf.bak
+workstation/config/nvim/lazy-lock.json
+workstation/config/atuin/atuin-receipt.json
+__pycache__/

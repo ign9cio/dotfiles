@@ -1,0 +1,65 @@
+pkgname=fuji-desktop
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Fuji desktop, native shell and terminal defaults for Hyprland'
+arch=(x86_64)
+license=(custom)
+options=(!debug !strip)
+mapfile -t depends < "$startdir/installer/packages.txt"
+makedepends=(wayland-protocols)
+source "$startdir/config/mountain/source.sh"
+_mountain="mountain-$MOUNTAIN_REVISION.tar.gz"
+source=("$_mountain::$MOUNTAIN_URL")
+sha256sums=("$MOUNTAIN_SHA256")
+noextract=("$_mountain")
+
+build() {
+    make -s -C "$startdir/shell" OUT="$srcdir/build" -j4 all
+}
+
+check() {
+    make -s -C "$startdir/shell" OUT="$srcdir/build" check
+}
+
+package() {
+    cd "$startdir"
+    make -s -C shell OUT="$srcdir/build" DESTDIR="$pkgdir" install
+    # Only the native clients are ELF files. Avoid running readelf on every icon.
+    strip --strip-unneeded "$pkgdir"/usr/lib/fuji/*
+    local data="$pkgdir/usr/share/fuji" file
+    # Only runtime assets and the per-user setup command enter the package.
+    for file in installer/{common.sh,desktop.sh,migrate.sh,unnecessary_packages.txt} \
+        config/{gtk/mountain-widgets.css,gtk-{3,4}.0/{gtk.css,settings.ini},gtk-3.0/thunar.css} \
+        config/{hypr/hyprland.lua,hypr/hyprpaper.conf,kitty/{kitty,mountain}.conf} \
+        config/hypr/modules/{appearance,autostart,env,input,keybinds,monitors,settings,window-rules}.lua \
+        config/{starship/starship.toml,zsh/.zshrc,fontconfig/60-fuji.conf,qtengine/{config.json,mountain.colors}} \
+        config/systemd/user/{fuji-*.service,hyprland-session.target,hyprpaper.service.d/fuji.conf,xdg-desktop-portal-fuji.service} \
+        shell/{themes,alerts/*.svg,icons/Fuji/{index.theme,scalable/*.svg}} \
+        shell/{hypridle.conf,hyprlock.conf,hyprland-portals.conf,fuji.portal,org.freedesktop.*.service} \
+        shell/{panels/local.fuji.Panels.service,notifications/notifications.xml} \
+        shell/{bar,clipboard,lib,notifications,panels,portal,services}/*.css \
+        shell/{styles/themes/mountain.css,styles/fonts/FujiStatus.ttf,styles/fuji/*.svg}; do
+        install -Dm644 "$file" "$data/$file"
+    done
+    local theme
+    while read -r theme _; do
+        [[ $theme =~ ^[a-z0-9-]+$ ]] || return 1
+        install -Dm644 "shell/views/$theme.jpg" "$data/shell/views/$theme.jpg"
+    done < shell/themes
+    install -Dm755 -t "$data/config/scripts" config/scripts/{level,reload,screenshot}
+    ln -s /usr/bin/fuji "$data/config/scripts/fuji"
+    install -Dm755 install "$data/install"
+    ln -s ../share/fuji/install "$pkgdir/usr/bin/fuji-setup"
+
+    # Share one verified copy among users. First login needs no network access.
+    install -Dm644 config/mountain/LICENSE "$data/mountain/LICENSE"
+    bsdtar -xf "$srcdir/$_mountain" -C "$data/mountain" --strip-components 1 \
+        "Mountain-$MOUNTAIN_REVISION/gtk" "Mountain-$MOUNTAIN_REVISION/icons"
+    gtk-update-icon-cache --quiet --index-only "$data/mountain/icons"
+
+    # Packaged sessions initialize theme state without building at login.
+    sed -i -e 's/^Description=.*/Description=Initialize Fuji theme and previews/' \
+           -e 's|^ExecStart=.*|ExecStart=/usr/bin/fuji init\nExecStart=/usr/lib/fuji/panels --cache|' \
+        "$data/config/systemd/user/fuji-build.service"
+    sed -i 's|%C/fuji/build/battery|/usr/lib/fuji/battery|' "$data/config/systemd/user/fuji-battery.service"
+}

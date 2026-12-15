@@ -68,79 +68,53 @@ install_pacman_manifest() {
     install_pacman "${PACKAGES[@]}"
 }
 
-install_aur_manifest() {
-    read_packages "$1"
-    (( ${#PACKAGES[@]} )) || return 0
-    local -a packages=("${PACKAGES[@]}")
-    if ! command -v yay >/dev/null 2>&1; then
-        install_pacman base-devel git
-        local build_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/yay-build"
-        if ! "$DRY_RUN"; then
-            mkdir -p "$(dirname -- "$build_dir")"
-            build_dir=$(mktemp -d "${build_dir}.XXXXXX")
-        fi
-        run_cmd git clone https://aur.archlinux.org/yay-bin.git "$build_dir"
-        if "$DRY_RUN"; then
-            log "Build yay using makepkg -si --needed --noconfirm in $build_dir"
-        else
-            (cd -- "$build_dir" && run_cmd makepkg -si --needed --noconfirm)
-        fi
-    fi
-    run_cmd yay -S --needed --noconfirm "${packages[@]}"
-}
-
-ensure_npm() {
-    command -v npm >/dev/null 2>&1 && return 0
-    export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-    if "$DRY_RUN"; then
-        log "Install NVM v0.40.3 and Node.js 22 if npm is unavailable."
-        return
-    fi
-    if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
-        local installer="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/nvm-install.sh"
-        run_cmd mkdir -p "$(dirname -- "$installer")"
-        run_cmd curl --fail --silent --show-error --location --output "$installer" \
-            https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh
-        run_cmd env PROFILE=/dev/null NVM_DIR="$NVM_DIR" bash "$installer"
-    fi
-    # NVM is an external shell script that does not support nounset everywhere.
-    set +u
-    source "$NVM_DIR/nvm.sh"
-    set -u
-    run_cmd nvm install 22
-    require_command npm
-}
-
-install_npm_manifest() {
-    read_packages "$1"
-    (( ${#PACKAGES[@]} )) || return 0
-    local -a packages=("${PACKAGES[@]}")
-    ensure_npm
-    # Never require sudo npm or assume a system-wide prefix is user-writable.
-    case ":$PATH:" in
-        *":$HOME/.local/bin:"*) ;;
-        *) export PATH="$HOME/.local/bin:$PATH" ;;
-    esac
-    run_cmd npm install --global --prefix "$HOME/.local" "${packages[@]}"
-}
-
 create_symlink() {
-    local src="$1" dest="$2"
+    local src="$1" dest="$2" backup
     if [[ ! -e "$src" ]] && ! "$DRY_RUN"; then
-        warn "Source not found; skipping: $src"
-        return
+        die "Missing configuration: $src"
     fi
-    if [[ -L "$dest" && "$(readlink -f -- "$dest")" == "$(readlink -f -- "$src")" ]]; then
+    if [[ -L "$dest" && "$(readlink -- "$dest")" == "$src" ]]; then
         log "Already linked: $dest"
         return
     fi
     run_cmd mkdir -p "$(dirname -- "$dest")"
-    if [[ -d "$dest" && ! -L "$dest" ]]; then
-        run_cmd rm -rf -- "$dest"
+    if [[ -e "$dest" && ! -L "$dest" ]]; then
+        backup="$dest.bak.$(date +%Y%m%d-%H%M%S)"
+        [[ ! -e "$backup" && ! -L "$backup" ]] || die "Backup already exists: $backup"
+        run_cmd mv -T -- "$dest" "$backup"
     fi
     run_cmd ln -sfnT -- "$src" "$dest"
 }
 
 link_user_unit() {
-    create_symlink "$DOTFILES_REPO/config/systemd/user/$1" "$CONFIG_DIR/systemd/user/$1"
+    local dest="$CONFIG_DIR/systemd/user/$1" enabled target
+    # systemctl can point *.wants/ directly at a checkout or the installed
+    # package. Follow the user unit when switching between those two modes.
+    for enabled in "$CONFIG_DIR"/systemd/user/*.wants/"$1"; do
+        [[ -L "$enabled" ]] || continue
+        target=$(readlink -- "$enabled")
+        if [[ $target == "$REPO/config/systemd/user/$1" ||
+              ( -L $dest && $target == "$(readlink -- "$dest")" ) ]]; then
+            create_symlink "$SOURCE/config/systemd/user/$1" "$enabled"
+        fi
+    done
+    create_symlink "$SOURCE/config/systemd/user/$1" "$dest"
+}
+
+set_login_shell() {
+    local zsh_path
+    zsh_path=$(command -v zsh || printf '/usr/bin/zsh')
+    if [[ -e "$zsh_path" ]]; then
+        zsh_path=$(readlink -f -- "$zsh_path")
+    fi
+    if "$DRY_RUN" || grep -Fxq -- "$zsh_path" /etc/shells; then
+        local login_shell
+        login_shell=$(getent passwd "$(id -un)" | cut -d: -f7)
+        if [[ "$login_shell" != "$zsh_path" ]]; then
+            run_cmd sudo usermod -s "$zsh_path" "$(id -un)"
+            log "Log out and back in to use the new login shell."
+        fi
+    else
+        warn "$zsh_path is not in /etc/shells; login shell unchanged."
+    fi
 }

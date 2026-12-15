@@ -8,7 +8,9 @@ zsh
 fzf
 neovim
 eza
-btop
+htop
+glow
+ripgrep
 zellij
 lazygit
 unzip

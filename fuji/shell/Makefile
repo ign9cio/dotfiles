@@ -7,8 +7,13 @@ CFLAGS ?= -O2
 CPPFLAGS += -Ilib -Ipanels
 WARNINGS := -Wall -Wextra
 
-.PHONY: all build $(CLIENTS)
+.PHONY: all build install $(CLIENTS)
 all: $(CLIENTS)
+install: all
+	install -Dm755 -t "$(DESTDIR)/usr/lib/fuji" $(addprefix $(OUT)/,$(CLIENTS))
+	install -d "$(DESTDIR)/usr/bin"
+	ln -s ../lib/fuji/fuji "$(DESTDIR)/usr/bin/fuji"
+
 build: | $(OUT)/lib
 	flock "$(OUT).lock" $(MAKE) --no-print-directory -j4 all
 	"$(OUT)/fuji" init

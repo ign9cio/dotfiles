@@ -1,10 +1,10 @@
 * {
 	all: unset;
-	font: 500 13px "FiraCode Nerd Font Propo", monospace;
+	font: 500 13px "Inter", "Symbols Nerd Font", sans-serif;
 	color: #f0f0f0;
 }
 
 window { background-color: #0f0f0f; }
 #title { font-weight: bold; }
 .muted { color: #a59fa0; }
-.glyph { font: 19px "FiraCode Nerd Font Propo"; min-width: 24px; color: @accent; }
+.glyph { font: 19px "Symbols Nerd Font"; min-width: 24px; color: @accent; }

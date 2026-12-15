@@ -5,7 +5,7 @@ import unittest
 from urllib.parse import urlsplit
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "config/opencode/skills/tailscale-preview"
 
 
@@ -51,9 +51,9 @@ class PreviewSkillTests(unittest.TestCase):
                 self.assertIn(url, content)
 
     def test_setup_and_usage_are_documented(self):
-        overview = (ROOT / "README.md").read_text()
-        guide = (ROOT / "install/README.md").read_text()
-        self.assertIn("install/README.md#project-preview-skill", overview)
+        overview = (ROOT.parent / "README.md").read_text()
+        guide = (ROOT / "README.md").read_text()
+        self.assertIn("workstation/README.md#project-preview-skill", overview)
         self.assertIn("## Project preview skill", guide)
         self.assertIn("@tailscale-preview", guide)
         self.assertIn("config/opencode/skills/tailscale-preview", guide)
@@ -77,7 +77,7 @@ class PreviewSkillTests(unittest.TestCase):
         self.assertIn("not unresolved placeholders", guide)
 
     def test_documented_bash_examples_parse_without_executing_them(self):
-        for path in [*SKILL.rglob("*.md"), ROOT / "install/README.md"]:
+        for path in [*SKILL.rglob("*.md"), ROOT / "README.md"]:
             examples = re.findall(
                 r"^[ \t]*```bash\n(.*?)^[ \t]*```[ \t]*$",
                 path.read_text(), re.M | re.S,

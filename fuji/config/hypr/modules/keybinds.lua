@@ -18,7 +18,6 @@ local w5         = settings.w5
 
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
 -- Close the focused window without killing the application's process.
 hl.bind(mainMod .. " + Q", function()
     if #hl.get_layers({ namespace = "fuji-region" }) > 0 then
@@ -50,9 +49,6 @@ for key, panel in pairs({
 }) do
     hl.bind(mainMod .. " + " .. key, hl.dsp.exec_cmd("~/.config/scripts/fuji " .. panel))
 end
-
--- ES-DE in a scratchpad
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/scripts/scratch esde \"es-de\""))
 
 -- Move focus with mainMod + hjkl
 hl.bind(mainMod .. " + " .. left, hl.dsp.focus({ direction = "left" }))

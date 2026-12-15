@@ -10,16 +10,14 @@ import shutil
 import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
-INSTALL = ROOT / "install"
+ROOT = Path(__file__).resolve().parents[1]
+FUJI = ROOT.parent / "fuji"
 HOST = "dev.example.ts.net"
 TARGET = "http://127.0.0.1:49374"
-REVISION = "4bd729ea9fc7521f0d3c10725bb12efc67f3334f"
 
 MOCK = r'''
 import json
@@ -89,114 +87,6 @@ elif name == "curl":
 '''
 
 
-GTK_PROBE = r'''
-#include <gtk/gtk.h>
-#include <math.h>
-
-static int errors;
-
-static void parsing_error(GtkCssProvider *provider, GtkCssSection *section, GError *error, void *data) {
-    g_printerr("%s\n", error->message);
-    errors++;
-}
-
-static void check(GtkWidget *widget, GtkStateFlags state, const char *foreground, const char *background) {
-    GtkStyleContext *context = gtk_widget_get_style_context(widget);
-    GdkRGBA fg, bg, expected_fg, expected_bg;
-#if GTK_MAJOR_VERSION == 3
-    gtk_style_context_get_color(context, state, &fg);
-    gtk_style_context_get_background_color(context, state, &bg);
-#else
-    gtk_style_context_save(context);
-    gtk_style_context_set_state(context, state);
-    gtk_style_context_get_color(context, &fg);
-    GtkSnapshot *snapshot = gtk_snapshot_new();
-    gtk_snapshot_render_background(snapshot, context, 0, 0, 40, 40);
-    GskRenderNode *node = gtk_snapshot_free_to_node(snapshot);
-    cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 40, 40);
-    cairo_t *cr = cairo_create(surface);
-    if (node) { gsk_render_node_draw(node, cr); gsk_render_node_unref(node); }
-    cairo_destroy(cr);
-    cairo_surface_flush(surface);
-    guint32 pixel = ((guint32 *)cairo_image_surface_get_data(surface))[20 * 40 + 20];
-    bg.red = ((pixel >> 16) & 255) / 255.0;
-    bg.green = ((pixel >> 8) & 255) / 255.0;
-    bg.blue = (pixel & 255) / 255.0;
-    bg.alpha = (pixel >> 24) / 255.0;
-    cairo_surface_destroy(surface);
-    gtk_style_context_restore(context);
-#endif
-    g_assert_true(gdk_rgba_parse(&expected_fg, foreground));
-    g_assert_true(gdk_rgba_parse(&expected_bg, background));
-    g_assert_cmpfloat_with_epsilon(fg.red, expected_fg.red, 0.001);
-    g_assert_cmpfloat_with_epsilon(fg.green, expected_fg.green, 0.001);
-    g_assert_cmpfloat_with_epsilon(fg.blue, expected_fg.blue, 0.001);
-    g_assert_cmpfloat_with_epsilon(fg.alpha, expected_fg.alpha, 0.001);
-    g_assert_cmpfloat_with_epsilon(bg.red, expected_bg.red, 0.001);
-    g_assert_cmpfloat_with_epsilon(bg.green, expected_bg.green, 0.001);
-    g_assert_cmpfloat_with_epsilon(bg.blue, expected_bg.blue, 0.001);
-    g_assert_cmpfloat_with_epsilon(bg.alpha, expected_bg.alpha, 0.001);
-}
-
-int main(int argc, char **argv) {
-#if GTK_MAJOR_VERSION == 3
-    if (!gtk_init_check(&argc, &argv)) return 77;
-#else
-    if (!gtk_init_check()) return 77;
-#endif
-    g_object_set(gtk_settings_get_default(), "gtk-enable-animations", FALSE, NULL);
-    GtkCssProvider *provider = gtk_css_provider_new();
-    g_signal_connect(provider, "parsing-error", G_CALLBACK(parsing_error), NULL);
-#if GTK_MAJOR_VERSION == 3
-    gtk_css_provider_load_from_path(provider, argv[1], NULL);
-#else
-    gtk_css_provider_load_from_path(provider, argv[1]);
-#endif
-    g_assert_cmpint(errors, ==, 0);
-#if GTK_MAJOR_VERSION == 3
-    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
-        GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-    GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-#else
-    gtk_style_context_add_provider_for_display(gdk_display_get_default(),
-        GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_USER);
-    GtkWidget *window = gtk_window_new();
-#endif
-    check(window, 0, "#f0f0f0", "#0f0f0f");
-    GtkWidget *button = gtk_button_new_with_label("Cancel");
-    check(button, 0, "#f0f0f0", "#262626");
-    check(button, GTK_STATE_FLAG_PRELIGHT, "#f0f0f0", "#393939");
-    check(button, GTK_STATE_FLAG_CHECKED, "#f0f0f0", "#393939");
-    check(button, GTK_STATE_FLAG_ACTIVE, "#f0f0f0", "#4c4c4c");
-    check(button, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#191919");
-    GtkStyleContext *context = gtk_widget_get_style_context(button);
-    gtk_style_context_add_class(context, "suggested-action");
-    check(button, 0, "#f0f0f0", "#262626");
-    check(button, GTK_STATE_FLAG_PRELIGHT, "#f0f0f0", "#393939");
-    check(button, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#191919");
-    gtk_style_context_remove_class(context, "suggested-action");
-    gtk_style_context_add_class(context, "destructive-action");
-    check(button, 0, "#ac8a8c", "#262626");
-    GtkWidget *tree = gtk_tree_view_new(), *row = gtk_list_box_row_new();
-    GtkStateFlags states[] = {GTK_STATE_FLAG_SELECTED,
-        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_FOCUSED,
-        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_BACKDROP,
-        GTK_STATE_FLAG_SELECTED | GTK_STATE_FLAG_PRELIGHT};
-    for (unsigned i = 0; i < G_N_ELEMENTS(states); i++) {
-        check(tree, states[i], "#f0f0f0", "#262626");
-        check(row, states[i], "#f0f0f0", "#262626");
-    }
-    GtkWidget *toggle = gtk_switch_new();
-    check(toggle, GTK_STATE_FLAG_CHECKED, "#8f8aac", "#393939");
-    GtkWidget *entry = gtk_entry_new();
-    check(entry, 0, "#f0f0f0", "#0f0f0f");
-    check(entry, GTK_STATE_FLAG_INSENSITIVE, "#767676", "#0f0f0f");
-    g_print("PASS: GTK %d widget colors, selections, and disabled controls\n", GTK_MAJOR_VERSION);
-    return 0;
-}
-'''
-
-
 class InstallerTests(unittest.TestCase):
     def setUp(self):
         base = "/tmp/opencode" if Path("/tmp/opencode").is_dir() else None
@@ -207,7 +97,6 @@ class InstallerTests(unittest.TestCase):
         self.home.mkdir()
         self.config = self.home / ".config"
         self.data = self.home / ".local/share"
-        self.cache = self.data / "dotfiles/mountain" / REVISION
         self.bin = self.directory / "bin"
         self.bin.mkdir()
         self.log = self.directory / "commands.jsonl"
@@ -241,7 +130,7 @@ class InstallerTests(unittest.TestCase):
 
     def run_installer(self, *args):
         return subprocess.run(
-            ["bash", str(INSTALL / "install"), *args], cwd=self.directory,
+            [ROOT / "install", *args], cwd=self.directory,
             env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
         )
 
@@ -249,54 +138,51 @@ class InstallerTests(unittest.TestCase):
         prelude = '''set -euo pipefail
 DRY_RUN=$3
 INSTALL_DIR=$1
-DOTFILES_REPO=$2
+REPO=$2
+SOURCE=$INSTALL_DIR
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
-source "$INSTALL_DIR/lib/common.sh"
-source "$INSTALL_DIR/core/install.sh"
-source "$INSTALL_DIR/desktop/install.sh"
+source "$REPO/fuji/installer/common.sh"
+source "$INSTALL_DIR/lib/packages.sh"
+source "$INSTALL_DIR/lib/setup.sh"
 '''
         return subprocess.run(
-            ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT), str(dry_run).lower()],
+            ["bash", "-c", prelude + code, "test", str(ROOT), str(ROOT.parent), str(dry_run).lower()],
             cwd=self.directory, env=self.env, stdin=stdin, capture_output=True, text=True, timeout=20,
         )
 
     def assert_success(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def cached_ports(self):
-        for name in ("gtk/gtk-3.0/gtk.gresource", "icons/index.theme", "REVISION"):
-            path = self.cache / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("cached test asset")
-
-    def test_no_arguments_is_full_help_and_has_no_side_effects(self):
-        result = self.run_installer()
+    def test_help_has_no_side_effects(self):
+        result = self.run_installer("-h")
         self.assert_success(result)
         self.assertEqual(result.stdout, self.run_installer("--help").stdout)
-        for option in ("--core", "--desktop", "--service all", "--activate", "--dry-run"):
+        for option in ("--full", "--headless", "--service all", "--activate", "--dry-run"):
             self.assertIn(option, result.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
 
     def test_invalid_options_fail_before_any_actions(self):
         for args in (("--unknown",), ("--service",), ("--service", "../core"),
-                     ("--activate",), ("--core", "--activate"), ("--dry-run",)):
+                     ("--activate",), ("--core", "--activate"), ("--headless", "--full")):
             with self.subTest(args=args):
                 self.assertNotEqual(self.run_installer(*args).returncode, 0)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
 
-    def test_core_dry_run_has_no_desktop_or_service_work(self):
-        result = self.run_installer("--core", "--dry-run")
+    def test_headless_dry_run_has_no_desktop_or_service_work(self):
+        result = self.run_installer("--headless", "--dry-run")
         self.assert_success(result)
         self.assertIn("neovim", result.stdout)
         self.assertIn("@opencode/cli@2.2.7", result.stdout)
         self.assertIn("Linking bundled OpenCode skills.", result.stdout)
         self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
         self.assertIn(".config/opencode/skills", result.stdout)
-        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker", "systemctl"):
+        self.assertIn("htop", result.stdout.split())
+        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker", "systemctl",
+                         "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache"):
             self.assertNotIn(unwanted, result.stdout)
-        # The core skill's name includes tailscale; installing its Markdown is
+        # The bundled skill's name includes tailscale; installing its Markdown is
         # not the same as preparing or activating the optional network service.
         self.assertNotIn("tailscale curl jq", result.stdout)
         self.assertNotIn("tailscale serve", result.stdout)
@@ -305,16 +191,38 @@ source "$INSTALL_DIR/desktop/install.sh"
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_core_setup_and_manifests_live_in_core_directory(self):
-        for name in ("install.sh", "packages_pacman.txt", "packages_yay.txt", "packages_npm.txt"):
-            with self.subTest(name=name):
-                self.assertTrue((INSTALL / "core" / name).is_file())
-        for name in ("core.sh", "packages_pacman.txt", "packages_yay.txt",
-                     "packages_npm.txt", "unnecessary_packages.txt"):
-            with self.subTest(old_name=name):
-                self.assertFalse((INSTALL / name).exists())
+    def test_default_installs_extensions_and_never_manages_htop_settings(self):
+        self.assertEqual(self.run_installer("--dry-run").stdout, self.run_installer("--full", "--dry-run").stdout)
+        htop = self.config / "htop/htoprc"
+        htop.parent.mkdir(parents=True)
+        htop.write_text("keep")
+        self.assert_success(self.run_installer())
+        self.assertEqual(htop.read_text(), "keep")
+        self.assertFalse(htop.is_symlink())
+        for name in ("nvim", "zsh", "atuin", "zellij"):
+            self.assertEqual((self.config / name).resolve(), ROOT / "config" / name)
+        self.assertEqual((self.config / "fuji-workstation").resolve(), ROOT / "config/hypr")
+        self.assertFalse((self.config / "hypr").exists())
+        packages = {arg for cmd in self.commands() if cmd[0] == "pacman" for arg in cmd}
+        self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
+        self.assertFalse({"hyprland", "firefox", "kitty", "ly"} & packages)
 
-    def test_core_links_preview_skill_without_changing_private_opencode_settings(self):
+    def test_headless_preserves_existing_local_skills_and_browser_profiles(self):
+        profile = self.config / "mozilla/firefox/local"
+        profile.mkdir(parents=True)
+        (profile / "prefs.js").touch()
+        skills = self.config / "opencode/skills"
+        skills.mkdir(parents=True)
+        (skills / "private").touch()
+        self.assert_success(self.run_installer("--headless"))
+        self.assertTrue((skills / "private").exists())
+        self.assertTrue((skills / "tailscale-preview/SKILL.md").exists())
+        self.assertFalse((self.config / "htop").exists())
+        self.assertFalse((self.config / "fuji-workstation").exists())
+        self.assertFalse((self.config / "systemd").exists())
+        self.assertEqual(list(profile.iterdir()), [profile / "prefs.js"])
+
+    def test_workstation_links_preview_skill_without_changing_private_opencode_settings(self):
         config = self.home / ".config/opencode"
         config.mkdir(parents=True)
         settings = {
@@ -328,11 +236,10 @@ source "$INSTALL_DIR/desktop/install.sh"
         auth.parent.mkdir(parents=True)
         auth.write_text('{"provider":"fake-test-credential"}')
         code = '''
-source "$INSTALL_DIR/core/install.sh"
 install_pacman_manifest() { :; }
 install_aur_manifest() { :; }
 install_npm_manifest() { :; }
-prepare_core
+prepare_workstation
 '''
         self.assert_success(self.run_bash(code))
         self.assert_success(self.run_bash(code))
@@ -351,73 +258,7 @@ prepare_core
         self.assertFalse(any(command[0] in ("opencode", "tailscale", "systemctl", "loginctl")
                              for command in self.commands()))
 
-    def test_desktop_is_independent_and_not_activated_by_default(self):
-        result = self.run_installer("--desktop", "--dry-run")
-        self.assert_success(result)
-        self.assertIn("hyprland", result.stdout)
-        self.assertIn("firefox", result.stdout)
-        self.assertIn("pacman -R --noconfirm -- network-manager-applet nm-connection-editor pavucontrol", result.stdout)
-        self.assertNotIn("brave", result.stdout)
-        self.assertNotIn("firefox", (INSTALL / "desktop/unnecessary_packages.txt").read_text().splitlines())
-        self.assertRegex(
-            (ROOT / "config/hypr/modules/settings.lua").read_text(), r'\bbrowser\s*=\s*"firefox"',
-        )
-        self.assertIn("firefox-workspace", (ROOT / "config/hypr/modules/window-rules.lua").read_text())
-        self.assertNotIn("neovim", result.stdout)
-        self.assertNotIn("systemctl", result.stdout)
-        self.assertEqual(self.commands(), [])
-        self.assertEqual(list(self.home.iterdir()), [])
-
-    def test_desktop_removes_only_installed_superseded_controls(self):
-        self.cached_ports()
-        (self.bin / "yay").symlink_to(self.bin / "mock.py")
-        self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(
-            ["networkmanager", "wireplumber", "nm-connection-editor", "pavucontrol", "waybar", "slurp"],
-        )
-        self.assert_success(self.run_installer("--desktop"))
-        self.env["MOCK_INSTALLED_PACKAGES"] = "[]"
-        self.assert_success(self.run_installer("--desktop"))
-
-        commands = self.commands()
-        removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol", "waybar", "slurp"]
-        self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
-        packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
-        self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
-                         "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland",
-                          "json-glib", "libdbusmenu-gtk3", "wayland-protocols", "wayland", "polkit",
-                          "hyprlock", "hypridle", "gtk-layer-shell", "gtk3", "libwireplumber"} <= set(packages))
-        build = commands.index(["make", "-s", "-C", str(self.config / "fuji"), "build"])
-        self.assertLess(commands.index(packages), build)
-        self.assertLess(build, commands.index(removal))
-        self.assertEqual((self.home / ".local/bin/fuji").resolve(), ROOT / "config/scripts/fuji")
-        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "fuji-modes",
-                     "fuji-panels", "xdg-desktop-portal-fuji"):
-            self.assertEqual((self.config / f"systemd/user/{unit}.service").resolve(),
-                             ROOT / f"config/systemd/user/{unit}.service")
-
-    def test_retire_only_managed_desktop_links_including_dangling_units(self):
-        units = self.config / "systemd/user"
-        wants = units / "graphical-session.target.wants"
-        wants.mkdir(parents=True)
-        (units / "waybar.service").symlink_to(ROOT / "config/systemd/user/waybar.service")
-        (wants / "waybar.service").symlink_to("../waybar.service")
-        (self.config / "rofi").symlink_to(ROOT / "config/rofi")
-        (self.config / "waybar").symlink_to(self.home / "personal-bar")
-        (self.config / "dunst").mkdir()
-        self.assert_success(self.run_bash("retire_desktop_links\nretire_desktop_links\n"))
-        for old in (units / "waybar.service", wants / "waybar.service", self.config / "rofi"):
-            self.assertFalse(old.is_symlink())
-        self.assertTrue((self.config / "waybar").is_symlink())
-        self.assertTrue((self.config / "dunst").is_dir())
-
-    def test_hyprland_close_keybind_is_graceful(self):
-        keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
-        close = keybinds.split('hl.bind(mainMod .. " + Q",', 1)[1].split("end)", 1)[0]
-        self.assertIn("local.fuji.Panels cancel", close)
-        self.assertIn("hl.dsp.window.close()", close)
-        self.assertNotIn("hl.dsp.window.kill()", close)
-
-    def test_core_symlinks_static_configs_without_touching_opencode_private_data(self):
+    def test_workstation_symlinks_static_configs_without_touching_opencode_private_data(self):
         directory = self.config / "opencode"
         directory.mkdir(parents=True)
         server = directory / "opencode.json"
@@ -425,7 +266,7 @@ prepare_core
         auth = directory / "auth.json"
         auth.write_text("keep local data")
         (directory / "cli.json").write_text('{"theme": {"name": "old"}}')
-        self.assert_success(self.run_bash("link_core_configs\nlink_core_configs\n"))
+        self.assert_success(self.run_bash("link_workstation_configs\nlink_workstation_configs\n"))
         self.assertFalse(directory.is_symlink())
         self.assertEqual((directory / "cli.json").resolve(), ROOT / "config/opencode/cli.json")
         self.assertEqual(
@@ -435,16 +276,10 @@ prepare_core
         self.assertEqual(auth.read_text(), "keep local data")
         for name in ("glow.yml", "mountain.json"):
             self.assertEqual((self.config / "glow" / name).resolve(), ROOT / "config/glow" / name)
-        self.assertEqual(list(self.home.rglob("*.bak.*")), [])
+        backup, = directory.glob("cli.json.bak.*")
+        self.assertEqual(backup.read_text(), '{"theme": {"name": "old"}}')
 
     def test_desktop_symlinks_configs_and_firefox_files_without_merging(self):
-        self.cached_ports()
-        qt = self.config / "qtengine"
-        qt.mkdir(parents=True)
-        legacy_menu = self.config / "menu"
-        legacy_menu.symlink_to(ROOT / "config/menu")
-        (qt / "config.json").write_text('{"local": "replaced by managed configuration"}')
-        (qt / "generated-data").write_text("keep")
         profiles = (
             self.config / "mozilla/firefox/example.default",
             self.home / ".mozilla/firefox/legacy.default",
@@ -456,61 +291,13 @@ prepare_core
             (profile / "user.js").write_text("old managed preferences")
             (profile / "chrome/userChrome.css").write_text("old managed stylesheet")
         legacy_content = profiles[0] / "chrome/mountain-content.css"
-        legacy_content.symlink_to(ROOT / "config/firefox/mountain-content.css")
+        legacy_content.symlink_to(ROOT.parent / "config/firefox/mountain-content.css")
         unmanaged_content = profiles[1] / "chrome/mountain-content.css"
         unmanaged_content.write_text("keep unrelated local stylesheet")
-        self.assert_success(self.run_bash('''
-curl() { printf 'Unexpected download\\n' >&2; return 1; }
-link_desktop_configs
-retire_desktop_links
-link_desktop_configs
-retire_desktop_links
-'''))
-        self.assertEqual((self.config / "fuji").resolve(), ROOT / "config/fuji")
-        self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
-                         ROOT / "config/fuji/hyprland-portals.conf")
-        for link in ("xdg-desktop-portal/portals/fuji.portal",
-                     "dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service"):
-            self.assertEqual((self.home / ".local/share" / link).resolve(), ROOT / "config/fuji" / Path(link).name)
-        wallpaper = (self.config / "hypr/hyprpaper.conf").read_text()
-        startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
-        self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
-        art = self.config / "fuji"
-        for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c", "lib/catalog.c",
-                      "panels/region.c", "clipboard/clipboard.c", "services/auth.c", "hyprlock.conf", "hypridle.conf",
-                      "bar/mountain.css", "styles/fuji/mountain-symbolic.svg",
-                      "services/launcher.c", "services/launcher.css", "notifications/notifications.c",
-                      "notifications/notifications.css", "notifications/notifications.xml",
-                      "panels/settings/settings.c", "panels/settings/settings.h", "lib/preferences.c", "lib/preferences.h",
-                      "panels/controls.css", "panels/control.c", "lib/events.c", "panels/settings/audio.c",
-                      "panels/settings/network.c", "panels/settings/bluetooth.c", "panels/settings/power.c",
-                      "services/battery.c", "panels/media.c", "panels/calendar.c", "panels/session.c",
-                      "bar/bar.c", "bar/bar.css", "bar/bar-workspaces.c", "bar/bar-status.c", "bar/bar-tray.c",
-                      "services/osd.c", "panels/monitor.c", "panels/monitor.css", "panels/panels.c"):
-            self.assertTrue((art / asset).is_file(), asset)
-        self.assertEqual((self.data / "dbus-1/services/local.fuji.Panels.service").resolve(),
-                         art.resolve() / "panels/local.fuji.Panels.service")
-        for theme in (art / "themes").read_text().splitlines():
-            key = theme.split()[0]
-            wallpaper = art / "views" / f"{key}.jpg"
-            self.assertTrue(wallpaper.is_file(), wallpaper)
-        self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "styles/fonts/FujiStatus.ttf")
-        for helper in ("scripts/fuji", "scripts/level", "scripts/screenshot"):
-            self.assertTrue(os.access(self.config / helper, os.X_OK), helper)
-        for version in ("3.0", "4.0"):
-            for name in ("gtk.css", "settings.ini"):
-                self.assertEqual(
-                    (self.config / f"gtk-{version}" / name).resolve(), ROOT / f"config/gtk-{version}" / name,
-                )
-            self.assertEqual(
-                (self.config / f"gtk-{version}/mountain-widgets.css").resolve(),
-                ROOT / "config/gtk/mountain-widgets.css",
-            )
-        self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
-        self.assertEqual((qt / "generated-data").read_text(), "keep")
-        self.assertFalse(legacy_menu.exists())
-        self.assertFalse(legacy_menu.is_symlink())
+        self.assert_success(self.run_bash("prepare_workstation_desktop\nprepare_workstation_desktop\n"))
         for profile in profiles:
+            backup, = profile.glob("user.js.bak.*")
+            self.assertEqual(backup.read_text(), "old managed preferences")
             self.assertEqual((profile / "user.js").resolve(), ROOT / "config/firefox/user.js")
             for name in ("userChrome.css", "userContent.css", "mountain-chrome.css"):
                 self.assertEqual((profile / "chrome" / name).resolve(), ROOT / "config/firefox" / name)
@@ -518,92 +305,6 @@ retire_desktop_links
             self.assertEqual((profile / "extensions.json").read_text(), "browser-owned extension state")
         self.assertFalse(legacy_content.is_symlink())
         self.assertEqual(unmanaged_content.read_text(), "keep unrelated local stylesheet")
-        self.assertEqual((self.data / "themes/Mountain").resolve(), self.cache / "gtk")
-        self.assertEqual((self.data / "icons/Mountain").resolve(), self.cache / "icons")
-        self.assertEqual(list(self.home.rglob("*.bak.*")), [])
-
-    def test_gtk_versions_share_widget_rules_and_readable_selection_colors(self):
-        for version in ("3.0", "4.0"):
-            css = (ROOT / f"config/gtk-{version}/gtk.css").read_text()
-            colors = dict(re.findall(r"@define-color\s+(\w+)\s+(#[0-9a-f]{6});", css))
-            self.assertEqual(colors["accent_color"], "#8f8aac")
-            for name in ("accent_bg_color", "theme_selected_bg_color", "theme_unfocused_selected_bg_color"):
-                self.assertEqual(colors[name], "#262626")
-            for name in ("accent_fg_color", "theme_selected_fg_color", "theme_unfocused_selected_fg_color"):
-                self.assertEqual(colors[name], "#f0f0f0")
-            self.assertIn('@import "mountain-widgets.css";', css)
-            if version == "4.0":
-                self.assertIn("--accent-bg-color: #262626;", css)
-                self.assertIn("--accent-fg-color: #f0f0f0;", css)
-        widgets = (ROOT / "config/gtk/mountain-widgets.css").read_text()
-        widgets = re.sub(r"/\*.*?\*/", "", widgets, flags=re.S)
-        for selector in (".view:selected", "row:selected", "selection", "menuitem:hover",
-                         "modelbutton:hover"):
-            with self.subTest(selector=selector):
-                rule = next(body for selectors, body in re.findall(r"([^{}]+)\{([^{}]+)\}", widgets)
-                            if selector in [item.strip() for item in selectors.split(",")])
-                self.assertIn("background-color: @theme_selected_bg_color;", rule)
-                self.assertIn("color: @theme_selected_fg_color;", rule)
-        colored_fills = {
-            selector.strip()
-            for selectors, rule in re.findall(r"([^{}]+)\{([^{}]+)\}", widgets)
-            if "background-color: @accent_color;" in rule
-            for selector in selectors.split(",")
-        }
-        self.assertEqual(colored_fills, {
-            "switch:checked slider", "progressbar progress", "scale highlight",
-            "scale slider:active", "scrollbar slider:active",
-        })
-        thunar = (ROOT / "config/gtk-3.0/thunar.css").read_text()
-        for selectors, rule in re.findall(r"([^{}]+)\{([^{}]+)\}", thunar):
-            if ":selected" in selectors.replace(":not(:selected)", ""):
-                self.assertIn("@theme_selected_bg_color", rule)
-                self.assertIn("@theme_selected_fg_color", rule)
-
-    def test_gtk_control_icons_follow_icon_theme_defaults(self):
-        widgets = (ROOT / "config/gtk/mountain-widgets.css").read_text()
-        widgets = re.sub(r"/\*.*?\*/", "", widgets, flags=re.S)
-        self.assertNotIn("-gtk-icon-style:", widgets)
-        for version in ("3.0", "4.0"):
-            settings = (ROOT / f"config/gtk-{version}/settings.ini").read_text()
-            self.assertIn("gtk-icon-theme-name=Mountain", settings)
-
-    def test_gtk_widget_colors_render_with_native_toolkits(self):
-        compiler, pkg_config = shutil.which("cc"), shutil.which("pkg-config")
-        if not compiler or not pkg_config:
-            self.skipTest("GTK development tools are not installed")
-        source = self.directory / "gtk-colors.c"
-        source.write_text(GTK_PROBE)
-        tested = []
-        for version, package in (("3.0", "gtk+-3.0"), ("4.0", "gtk4")):
-            if subprocess.run([pkg_config, "--exists", package]).returncode:
-                continue
-            with self.subTest(version=version):
-                config = self.config / f"gtk-{version}"
-                config.mkdir(parents=True)
-                (config / "gtk.css").symlink_to(ROOT / f"config/gtk-{version}/gtk.css")
-                (config / "mountain-widgets.css").symlink_to(ROOT / "config/gtk/mountain-widgets.css")
-                if version == "3.0":
-                    (config / "thunar.css").symlink_to(ROOT / "config/gtk-3.0/thunar.css")
-                flags = shlex.split(subprocess.check_output(
-                    [pkg_config, "--cflags", "--libs", package], text=True,
-                ))
-                executable = self.directory / f"gtk-{version}-colors"
-                self.assert_success(subprocess.run(
-                    [compiler, "-Wno-deprecated-declarations", str(source), "-o", str(executable), *flags],
-                    capture_output=True, text=True, timeout=30,
-                ))
-                result = subprocess.run(
-                    [str(executable), str(config / "gtk.css")],
-                    env={**self.env, "GTK_THEME": "Adwaita:dark"}, cwd=self.directory,
-                    capture_output=True, text=True, timeout=20,
-                )
-                if result.returncode == 77:
-                    continue
-                self.assert_success(result)
-                tested.append(version)
-        if not tested:
-            self.skipTest("No GTK development libraries or graphical display available")
 
     def test_firefox_selection_colors_cover_modern_and_legacy_chrome_widgets(self):
         chrome = (ROOT / "config/firefox/mountain-chrome.css").read_text()
@@ -656,101 +357,10 @@ retire_desktop_links
             self.assertEqual(depth, 0, "Unbalanced internal-page stylesheet")
         self.assertEqual(seen, allowed)
 
-    def test_dry_run_does_not_write_download_or_activate(self):
-        self.assert_success(self.run_bash(
-            "link_core_configs\nlink_desktop_configs\nactivate_desktop\n", dry_run=True,
-        ))
-        self.assertEqual(list(self.home.iterdir()), [])
-        self.assertEqual(self.commands(), [])
-
-    def test_desktop_leaves_excluded_apps_untouched(self):
-        self.cached_ports()
-        names = (
-            "menu/local",
-            "Code - OSS/User/settings.json", "Code/User/settings.json", "VSCodium/User/settings.json",
-            "zed/settings.json", "cava/config", "fuzzel/fuzzel.ini",
-            "BetterDiscord/themes/custom.theme.css", "Vencord/settings/settings.json",
-            "Equicord/settings/settings.json", "vesktop/themes/custom.theme.css",
-            "equibop/themes/custom.theme.css", "legcord/themes/custom.theme.css",
-            "spicetify/config-xpui.ini", "spicetify/Themes/custom/color.ini",
-        )
-        for name in names:
-            path = self.config / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("leave this alone")
-        snapshots = {}
-        for name in {Path(name).parts[0] for name in names}:
-            directory = self.config / name
-            snapshots[directory] = {
-                path.relative_to(directory): path.read_bytes()
-                for path in directory.rglob("*") if path.is_file()
-            }
-        self.assert_success(self.run_bash("link_desktop_configs\n"))
-        for directory, expected in snapshots.items():
-            actual = {
-                path.relative_to(directory): path.read_bytes()
-                for path in directory.rglob("*") if path.is_file()
-            }
-            self.assertEqual(actual, expected, directory)
-            self.assertFalse(any(path.is_symlink() for path in directory.rglob("*")))
-
-    def test_ports_download_extract_only_selected_assets_and_reuse_cache(self):
-        source = self.directory / f"Mountain-{REVISION}"
-        for name in ("gtk/gtk-3.0/gtk.gresource", "icons/index.theme", "other/not-installed"):
-            path = source / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("test asset")
-        archive = self.directory / "upstream.tar.gz"
-        with tarfile.open(archive, "w:gz") as tar:
-            tar.add(source, arcname=source.name)
-        self.env["TEST_ARCHIVE"] = str(archive)
-        self.assert_success(self.run_bash('''
-curl() {
-    while (( $# )); do
-        if [[ "$1" == --output ]]; then
-            cp -- "$TEST_ARCHIVE" "$2"
-            return
-        fi
-        shift
-    done
-    return 1
-}
-install_mountain_ports
-curl() { printf 'Cache was not reused\\n' >&2; return 1; }
-install_mountain_ports
-'''))
-        self.assertTrue((self.cache / "gtk/gtk-3.0/gtk.gresource").is_file())
-        self.assertTrue((self.cache / "icons/index.theme").is_file())
-        self.assertIn(["gtk-update-icon-cache", "--quiet", "--index-only", str(self.cache / "icons")], self.commands())
-        self.assertTrue((self.cache / "LICENSE").is_file())
-        self.assertTrue((self.cache / "REVISION").is_file())
-        self.assertFalse((self.cache / "other").exists())
-
-    def test_failed_download_does_not_mark_ports_installed(self):
-        result = self.run_bash("curl() { return 1; }\ninstall_mountain_ports\n")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse((self.cache / "REVISION").exists())
-        self.assertFalse((self.data / "themes/Mountain").exists())
-
-    def test_activation_calls_native_desktop_commands_without_config_edits(self):
-        log = self.directory / "commands"
-        self.env["TEST_LOG"] = str(log)
-        self.assert_success(self.run_bash('''
-gsettings() { printf 'gsettings %s\\n' "$*" >> "$TEST_LOG"; }
-sudo() { printf 'sudo %s\\n' "$*" >> "$TEST_LOG"; }
-systemctl() { printf 'systemctl %s\\n' "$*" >> "$TEST_LOG"; }
-activate_desktop
-'''))
-        commands = log.read_text().splitlines()
-        for key, value in (("gtk-theme", "Mountain"), ("icon-theme", "Mountain"), ("color-scheme", "prefer-dark")):
-            self.assertIn(f"gsettings set org.gnome.desktop.interface {key} {value}", commands)
-        self.assertFalse(self.config.exists())
-
     def test_profiles_have_no_python_runtime_dependency(self):
-        for profile in ("core", "desktop"):
-            packages = (INSTALL / profile / "packages_pacman.txt").read_text().splitlines()
+        for manifest in (FUJI / "installer/packages.txt", ROOT / "packages/pacman.txt", ROOT / "packages/desktop.txt"):
+            packages = manifest.read_text().splitlines()
             self.assertNotIn("python", packages)
-            self.assertNotIn("mountain.py", (INSTALL / profile / "install.sh").read_text())
 
     def test_neovim_sign_column_matches_editor_background_after_theme_reload(self):
         nvim = shutil.which("nvim")
@@ -842,7 +452,7 @@ vim.cmd("qa!")
         }
         palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (ROOT / "config/fuji/styles/themes/mountain.css").read_text(),
+            (FUJI / "shell/styles/themes/mountain.css").read_text(),
         ))
         lualine = dict(re.findall(
             r'(\w+)\s*=\s*"(#[0-9a-f]{6})"',
@@ -883,7 +493,7 @@ vim.cmd("qa!")
         )
         palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (ROOT / "config/fuji/styles/themes/mountain.css").read_text(),
+            (FUJI / "shell/styles/themes/mountain.css").read_text(),
         ))
         for name in ("surface", "overlay", "blue"):
             self.assertIn(f'color_{name} "{palette[name]}"', config)
@@ -959,12 +569,12 @@ vim.cmd("qa!")
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_combined_dry_run_has_one_upgrade_and_explicit_activation(self):
-        result = self.run_installer("--core", "--desktop", "--service", "all", "--activate", "--dry-run")
+        result = self.run_installer("--full", "--service", "all", "--activate", "--dry-run")
         self.assert_success(result)
         self.assertEqual(result.stdout.count("pacman -Syu"), 1)
         self.assertEqual(result.stdout.count("@opencode/cli@2.2.7"), 1)
         self.assertIn("systemctl --user enable --now ssh-agent.service", result.stdout)
-        self.assertIn("systemctl --user enable fuji-bar.service", result.stdout)
+        self.assertNotIn("fuji-bar.service", result.stdout)
         self.assertNotIn("systemctl --user enable waybar.service", result.stdout)
         self.assertNotIn("gamepad", result.stdout)
         self.assertNotIn("enable --now ssh-add", result.stdout)
@@ -991,7 +601,7 @@ vim.cmd("qa!")
         self.assertFalse(any(command[0] == "npm" for command in self.commands()))
         self.assertFalse(any(command[0] in ("systemctl", "loginctl", "tailscale") for command in self.commands()))
 
-    def test_opencode_service_requires_core_cli_before_preparing_dependencies(self):
+    def test_opencode_service_requires_cli_before_preparing_dependencies(self):
         result = self.run_bash('''
 source "$INSTALL_DIR/services/opencode-tailscale.sh"
 command() {
@@ -1003,11 +613,11 @@ command() {
 opencode_tailscale_prepare
 ''')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("OpenCode is part of --core", result.stderr)
+        self.assertIn("OpenCode is part of Workstation", result.stderr)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_opencode_service_dry_run_allows_core_cli_to_be_installed_later(self):
+    def test_opencode_service_dry_run_allows_cli_to_be_installed_later(self):
         result = self.run_bash('''
 source "$INSTALL_DIR/services/opencode-tailscale.sh"
 DRY_RUN=true
@@ -1045,7 +655,7 @@ opencode_tailscale_prepare
         self.assertIn("Required command not found: tailscaled", result.stderr)
         self.assertFalse((self.home / ".config/systemd/user/opencode.service").exists())
 
-    def test_conflicting_file_is_replaced_without_backups_and_reruns_are_noops(self):
+    def test_conflicting_file_is_backed_up_once_and_reruns_are_noops(self):
         source = self.directory / "source"
         source.write_text("managed settings")
         dest = self.home / ".config/example"
@@ -1058,7 +668,8 @@ opencode_tailscale_prepare
         self.assertEqual(dest.resolve(), source)
         self.assertTrue(dest.is_symlink())
         self.assertEqual(dest.read_text(), "managed settings")
-        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
+        backup, = dest.parent.glob("example.bak.*")
+        self.assertEqual(backup.read_text(), "old settings")
 
     def test_conflicting_symlink_is_replaced_without_changing_its_old_target(self):
         source = self.directory / "source"
@@ -1073,7 +684,7 @@ opencode_tailscale_prepare
         self.assertEqual(original.read_text(), "leave this alone")
         self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
 
-    def test_conflicting_directory_is_replaced_without_backups(self):
+    def test_conflicting_directory_is_preserved_including_external_links(self):
         source = self.directory / "source"
         source.mkdir()
         (source / "managed.txt").write_text("managed settings")
@@ -1091,7 +702,9 @@ opencode_tailscale_prepare
         self.assertEqual((dest / "managed.txt").read_text(), "managed settings")
         self.assertFalse((dest / "old.txt").exists())
         self.assertEqual((outside / "keep.txt").read_text(), "keep this")
-        self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
+        backup, = dest.parent.glob("example.bak.*")
+        self.assertEqual((backup / "old.txt").read_text(), "old settings")
+        self.assertEqual((backup / "external-link").resolve(), outside)
 
     def test_directory_replacement_dry_run_preserves_existing_contents(self):
         source = self.directory / "source"
@@ -1102,7 +715,7 @@ opencode_tailscale_prepare
         self.env.update(TEST_SRC=str(source), TEST_DEST=str(dest))
         result = self.run_bash('create_symlink "$TEST_SRC" "$TEST_DEST"\n', dry_run=True)
         self.assert_success(result)
-        self.assertIn("rm -rf", result.stdout)
+        self.assertIn("mv -T", result.stdout)
         self.assertFalse(dest.is_symlink())
         self.assertEqual((dest / "keep.txt").read_text(), "keep this")
         self.assertEqual(list(dest.parent.glob("example.bak.*")), [])
@@ -1265,13 +878,13 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
         master, slave = pty.openpty()
         code = '''set -euo pipefail
 INSTALL_DIR=$1
-source "$INSTALL_DIR/lib/common.sh"
+source "$INSTALL_DIR/../fuji/installer/common.sh"
 source "$INSTALL_DIR/services/opencode-tailscale.sh"
 password=$(opencode_read_password)
 [[ "$password" == "${EXPECTED_PASSWORD:-}" ]]
 '''
         process = subprocess.Popen(
-            ["bash", "-c", code, "test", str(INSTALL)], cwd=self.directory, env=self.env,
+            ["bash", "-c", code, "test", str(ROOT)], cwd=self.directory, env=self.env,
             stdin=slave, stdout=slave, stderr=slave,
         )
         os.close(slave)
@@ -1412,7 +1025,7 @@ password=$(opencode_read_password)
 
     def test_no_account_specific_paths_or_ssh_key_name_remain(self):
         for path in ("config/systemd/user/ssh-add.service", "config/zsh/modules/package_managers.zsh",
-                     "config/btop/btop.conf", "config/hypr/hyprpaper.conf", "install/install"):
+                     "install", "../fuji/config/hypr/hyprpaper.conf", "../fuji/install"):
             content = (ROOT / path).read_text()
             self.assertNotIn("/home/ign9cio", content)
             self.assertNotIn(".ssh/github", content)

@@ -2,74 +2,70 @@
 
 set -euo pipefail
 
-INSTALL_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-DOTFILES_REPO=$(cd -- "$INSTALL_DIR/.." && pwd)
+INSTALL_DIR=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+REPO=$(dirname -- "$INSTALL_DIR")
+SOURCE=$INSTALL_DIR
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 DRY_RUN=false
 
-source "$INSTALL_DIR/lib/common.sh"
+source "$REPO/fuji/installer/common.sh"
+source "$INSTALL_DIR/lib/packages.sh"
+source "$INSTALL_DIR/lib/setup.sh"
 
 SERVICES=(docker ssh-agent opencode-tailscale)
 
 usage() {
     cat <<'EOF'
-Usage: bash install/install [OPTIONS]
+Usage: ./workstation/install [--full | --headless] [OPTIONS]
 
-No arguments shows this help. Nothing is installed or activated by default.
-Selectors are independent and can be combined; --desktop does not imply --core.
+No arguments installs the full personal workstation. With only service
+selectors, setup prepares just the named services.
 
-Install / prepare:
-  --core                 CLI tools (including OpenCode), shell and editor configs
-  --desktop              Hyprland, graphical apps, desktop configs and wallpapers
-                         Removes packages listed in install/desktop/unnecessary_packages.txt
+  --full                 Shell, editor, CLI tools and personal desktop extensions
+  --headless             Shell, editor and CLI tools only (Arch, WSL or server)
   --service NAME         Prepare an optional service (repeatable)
-  --service all          Prepare every service below; does not imply --desktop
+  --service all          Prepare every service below
 
 Optional services:
   docker                 Docker Engine, Compose and lazydocker
   ssh-agent              User SSH agent; adding private keys stays manual
-  opencode-tailscale     Private Tailscale HTTPS for the core OpenCode V2 server
+  opencode-tailscale     Private Tailscale HTTPS for the OpenCode V2 server
 
 Execution:
-  --activate             Enable/start selected services and desktop integrations
-                         Without this flag, only packages/configs are prepared
+  --activate             Enable/start selected services
   --dry-run              Print the plan without changing files, packages or services
   --help, -h             Show this full help
 
 Examples:
-  bash install/install --core
-  bash install/install --core --desktop
-  bash install/install --service docker --service ssh-agent --activate
-  bash install/install --service all --dry-run
-  bash install/install --core --service all
+  ./workstation/install --dry-run
+  ./workstation/install --headless
+  ./workstation/install --service docker --service ssh-agent --activate
+  ./workstation/install --full --service all
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
-Conflicting managed config files, links, and directories are replaced without backups.
+Conflicting regular files and directories are moved to timestamped backups.
 Git identity is left unchanged.
 OpenCode activation offers a hidden password prompt; Enter keeps its current one.
 Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
 Secrets are stored by OpenCode outside this repository, never printed by setup.
 Activation requires systemd and a user manager (including on WSL).
-The opencode-tailscale service requires --core or an existing OpenCode V2 install.
+The opencode-tailscale service needs --full, --headless or an existing OpenCode V2 CLI.
 OpenCode activation restarts its server; first-time Tailscale sign-in/HTTPS consent
 requires your browser. Interactive activation runs sudo tailscale up when needed.
-See README.md and install/README.md for prerequisites and service lifecycle notes.
+See workstation/README.md for prerequisites and service lifecycle notes.
 EOF
 }
 
 main() {
-    local core=false desktop=false activate=false service
+    local profile="" activate=false service
     local -a requested=() selected=()
-
-    if (( $# == 0 )); then
-        usage
-        return
-    fi
 
     while (( $# )); do
         case "$1" in
-            --core) core=true ;;
-            --desktop) desktop=true ;;
+            --full|--headless)
+                [[ -z $profile || $profile == "$1" ]] || die "Choose --full or --headless."
+                profile=$1
+                ;;
             --service)
                 (( $# >= 2 )) && [[ "$2" != --* ]] || die "--service requires a name or all"
                 requested+=("$2")
@@ -79,7 +75,7 @@ main() {
             --activate) activate=true ;;
             --dry-run) DRY_RUN=true ;;
             --help|-h) usage; return ;;
-            *) die "Unknown option: $1. Run without arguments for help." ;;
+            *) die "Unknown option: $1. See --help." ;;
         esac
         shift
     done
@@ -92,11 +88,9 @@ main() {
         esac
     done
 
-    if ! "$core" && ! "$desktop" && (( ${#selected[@]} == 0 )); then
-        die "Select --core, --desktop or --service NAME. Run without arguments for help."
-    fi
-    if "$activate" && ! "$desktop" && (( ${#selected[@]} == 0 )); then
-        die "--activate requires --desktop or --service NAME"
+    if (( ${#selected[@]} == 0 )); then
+        if "$activate"; then die "--activate requires --service NAME"; fi
+        profile=${profile:---full}
     fi
     if (( EUID == 0 )) && ! "$DRY_RUN"; then
         die "Run as your normal user, not root or sudo. The installer calls sudo when needed."
@@ -115,13 +109,11 @@ main() {
         fi
     done
 
-    if "$core"; then
-        source "$INSTALL_DIR/core/install.sh"
-        prepare_core
-    fi
-    if "$desktop"; then
-        source "$INSTALL_DIR/desktop/install.sh"
-        prepare_desktop
+    if [[ -n $profile ]]; then
+        prepare_workstation
+        if [[ $profile == --full ]]; then
+            prepare_workstation_desktop
+        fi
     fi
     for service in "${ordered[@]}"; do
         source "$INSTALL_DIR/services/$service.sh"
@@ -133,10 +125,7 @@ main() {
         for service in "${ordered[@]}"; do
             "${service//-/_}_activate"
         done
-        if "$desktop"; then
-            activate_desktop
-        fi
-    elif "$desktop" || (( ${#ordered[@]} )); then
+    elif (( ${#ordered[@]} )); then
         log "Prepared only. Re-run with the same selectors and --activate to enable services."
     fi
     log "Done. Unselected components were left untouched."

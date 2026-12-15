@@ -195,6 +195,12 @@ static gboolean run(int argc, char **argv, GError **error) {
     if (g_str_equal(cmd, "idle") && !n) return idle(error);
     if (g_str_equal(cmd, "build") && !n) {
         g_autofree char *art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
+        g_autofree char *makefile = g_build_filename(art, "Makefile", NULL);
+        if (!g_file_test(makefile, G_FILE_TEST_IS_REGULAR)) {
+            g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+                                "Run ./fuji/install --dev from your checkout before building the shell.");
+            return FALSE;
+        }
         return execute((const char *[]){"make", "-s", "-C", art, "build", NULL}, error);
     }
     if (g_str_equal(cmd, "current") && !n) {

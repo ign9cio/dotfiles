@@ -37,7 +37,7 @@ static void restyle(const FujiTheme *theme) {
 static void label(cairo_t *cr, int x, int y, const char *text, gboolean bold) {
     g_autoptr(PangoLayout) layout = pango_cairo_create_layout(cr);
     g_autoptr(PangoFontDescription) font = pango_font_description_from_string(
-        bold ? "FiraCode Nerd Font Propo Bold 13px" : "FiraCode Nerd Font Propo 12px");
+        bold ? "Inter Bold 13px" : "Inter 12px");
     pango_layout_set_font_description(layout, font);
     pango_layout_set_text(layout, text, -1);
     int w, h;

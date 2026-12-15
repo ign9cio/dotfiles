@@ -1,18 +1,19 @@
-# Fuji
+# Fuji Shell
 
 ## Native clients
 
-The desktop profile installs `fuji` in `~/.local/bin`. Run `fuji help` for
+The package installs `fuji` in `/usr/bin`. Run `fuji help` for
 commands or `fuji session status` for individual services. The [compiled
 CLI](fuji.c) uses D-Bus for resident clients and executes other clients
-directly. The [bootstrap](../scripts/fuji) recovers a missing build cache.
+directly. In [development mode](../README.md#development), the linked
+[bootstrap](../config/scripts/fuji) recovers a missing build cache.
 
-Make builds the CLI and clients into `$XDG_CACHE_HOME/fuji/build` at install
+In development mode Make builds the CLI and clients into `$XDG_CACHE_HOME/fuji/build` at install
 and login. It also prepares any missing or outdated theme previews so the
 picker can open without decoding the wallpapers. Run `fuji build` after source
 edits, then `fuji session restart SERVICE` for any changed resident service.
-`make -C config/fuji check` runs a build and an isolated theme integration test.
-Use `make -C config/fuji check-panels` in a graphical session to exercise
+`make -C fuji/shell check` runs a build and an isolated theme integration test.
+Use `make -C fuji/shell check-panels` in a graphical session to exercise
 window reuse and teardown on a private D-Bus session.
 
 The CLI and Settings use [lib/catalog.c](lib/catalog.c) for the catalog,
@@ -25,7 +26,7 @@ catalog, run `fuji refresh` to apply it to open clients.
 `lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD uses just the theme library and its own layer surface.
 
-The [system panels](../../install/README.md#system-controls) share a GTK runtime
+The [system panels](../README.md#system-controls) share a GTK runtime
 in [panels/](panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
 Settings stays ready; Monitor retains its window after first use and stops
 sampling when hidden. Calendar, Media and Session release their windows on
@@ -50,7 +51,7 @@ service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
 
 ## Add a Fuji theme
 
-You need a JPEG and one line in [themes](themes). The desktop installer links
+You need a JPEG and one line in [themes](themes). Development mode links
 this directory to `~/.config/fuji`, so edits here are picked up directly.
 
 1. Choose a unique lowercase ID with hyphens, such as `blue-hour`. Save the
@@ -115,7 +116,7 @@ Restart with `systemctl --user restart fuji-clipboard.service`. Values are
 clamped to 1–500. The picker decodes images when selected and previews the
 first 16,384 characters of long text; copying restores the original bytes.
 
-See [desktop shortcuts](../../install/README.md#screenshots-and-clipboard)
+See [desktop shortcuts](../README.md#screenshots-and-clipboard)
 for capture, clipboard, lock and authentication controls.
 
 ## Desktop portals
@@ -128,7 +129,7 @@ interface. FileChooser is routed exclusively to Fuji. Settings requests a
 directory from the broker's `OpenFile` method for screenshot destinations.
 GTK also supplies settings outside Fuji's appearance keys.
 
-Run `make -C config/fuji check-portal` in a graphical session with Python
+Run `make -C fuji/shell check-portal` in a graphical session with Python
 and PyGObject. A private bus tests theme updates, cancellation of concurrent
 requests and the install policy. Restart the backend with
 `systemctl --user restart xdg-desktop-portal-fuji.service` after code changes.

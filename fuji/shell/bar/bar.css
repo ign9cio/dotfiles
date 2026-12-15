@@ -18,7 +18,7 @@ menu check:checked, menu radio:checked { -gtk-icon-source: -gtk-icontheme("objec
 #charge.warning, #charge.critical { color: @red; }
 #charge.critical .symbol { animation: battery-blink 1s linear infinite; }
 #audio .symbol, #network label, #bluetooth label, #power label, #bell label {
-    font-family: "Fuji Status", "FiraCode Nerd Font Propo";
+    font-family: "Fuji Status", "Symbols Nerd Font";
     font-size: 14px;
 }
 #bell label { font-size: 16px; }

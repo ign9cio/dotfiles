@@ -108,7 +108,7 @@ static gboolean swatch(GtkWidget *widget, cairo_t *cr, gpointer data) {
     double ink = color.red * .299 + color.green * .587 + color.blue * .114 > .53 ? .06 : .97;
     cairo_set_source_rgb(cr, ink, ink, ink);
     g_autoptr(PangoLayout) layout = gtk_widget_create_pango_layout(widget, text);
-    g_autoptr(PangoFontDescription) font = pango_font_description_from_string("FiraCode Nerd Font Propo Bold 23px");
+    g_autoptr(PangoFontDescription) font = pango_font_description_from_string("Inter Bold 23px");
     pango_layout_set_font_description(layout, font);
     int w, h;
     pango_layout_get_pixel_size(layout, &w, &h);

@@ -3,14 +3,14 @@
 OPENCODE_TARGET=http://127.0.0.1:49374
 
 opencode_tailscale_prepare() {
-    # Find the core-installed CLI even before the user's shell config is reloaded.
+    # Find the CLI even before the user's shell config is reloaded.
     if [[ -x "$HOME/.local/bin/opencode" ]]; then
         export PATH="$HOME/.local/bin:$PATH"
     fi
     if ! "$DRY_RUN" && ! command -v opencode >/dev/null 2>&1; then
-        die "OpenCode is part of --core. Install it first, or combine --core --service opencode-tailscale."
+        die "OpenCode is part of Workstation. Install it first, or combine --headless --service opencode-tailscale."
     fi
-    log "Configuring remote serving for the existing core OpenCode CLI."
+    log "Configuring remote serving for the existing OpenCode CLI."
     # Tailscale's official installer uses the distribution package on Arch too.
     install_pacman tailscale curl jq
     if ! "$DRY_RUN"; then

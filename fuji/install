@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+REPO=$(dirname -- "$ROOT")
+INSTALL_DIR="$ROOT/installer"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+DRY_RUN=false
+DEV=false
+activate=false
+migrate=false
+source "$INSTALL_DIR/common.sh"
+source "$INSTALL_DIR/desktop.sh"
+
+for option in "$@"; do
+    case "$option" in
+        --activate) activate=true ;;
+        --dev) DEV=true ;;
+        --migrate) migrate=true ;;
+        --dry-run) DRY_RUN=true ;;
+        --help|-h)
+            cat <<'EOF'
+Usage: ./fuji/install [--dev] [--activate] [--dry-run]
+       ./fuji/install --migrate [--dry-run]
+
+Install the Fuji desktop on Arch Linux as your regular user.
+  --dev        Link to this checkout and compile into the user's cache.
+  --activate   Enable Ly, NetworkManager, Bluetooth and the graphical session.
+  --migrate    Only retire obsolete desktop links and superseded packages.
+  --dry-run    Print actions without installing, building or changing files.
+EOF
+            exit 0 ;;
+        *) die "Unknown option: $option. See --help." ;;
+    esac
+done
+
+if (( EUID == 0 )) && ! "$DRY_RUN"; then
+    die "Run as a normal user. Setup uses sudo where necessary."
+fi
+if "$migrate"; then
+    if "$DEV" || "$activate"; then die "--migrate runs on its own."; fi
+    source "$INSTALL_DIR/migrate.sh"
+    retire_desktop_links
+    remove_unnecessary_desktop_packages
+    exit
+fi
+if "$activate"; then require_systemd; fi
+
+SOURCE=/usr/share/fuji
+if "$DEV"; then
+    [[ $ROOT != "$SOURCE" ]] || die "Run --dev from a source checkout."
+    SOURCE=$ROOT
+    install_pacman_manifest "$INSTALL_DIR/packages.txt"
+    install_pacman gcc binutils make pkgconf wayland-protocols
+elif [[ "$ROOT" != "$SOURCE" ]]; then
+    install_pacman_manifest "$INSTALL_DIR/packages.txt"
+    install_pacman base-devel wayland-protocols
+    build="${XDG_CACHE_HOME:-$HOME/.cache}/fuji/packages"
+    run_cmd "$ROOT/packaging/build" "$build"
+    run_cmd sudo pacman -U --noconfirm "$build/fuji-desktop.pkg.tar.zst"
+fi
+prepare_desktop
+if "$activate"; then
+    run_cmd systemctl --user daemon-reload
+    activate_desktop
+else
+    log "Desktop prepared. Add --activate to enable login and session services."
+fi

@@ -1,46 +1,51 @@
-# Installer
+# Workstation
 
-Run `bash install/install` from the repository root to see the full CLI.
-The script also works from another directory when invoked by its absolute path.
-It never runs a default installation: explicitly select `--core`, `--desktop`,
-or one or more `--service NAME` options.
+My personal tools, dotfiles and optional services for Arch Linux. Keep the
+whole checkout: both profiles use the shared shell defaults and installer
+helpers in `fuji/`. The headless profile works on its own on Arch WSL, a
+server or a remote development machine.
+
+```bash
+git clone https://github.com/ign9cio/dotfiles.git
+cd dotfiles
+./workstation/install --dry-run
+./workstation/install             # full personal setup
+# On a terminal-only machine, use this instead:
+./workstation/install --headless
+```
 
 ## Profiles and phases
 
 | Selector | Packages and configuration |
 | --- | --- |
-| `--core` | CLI development environment, including OpenCode; no GUI packages or service activation |
-| `--desktop` | Desktop packages, graphical configs, wallpapers, and graphical integration units |
+| `--headless` | Zsh, Starship, Neovim, Zellij, Atuin, htop, OpenCode CLI and [development tools](packages/pacman.txt) |
+| `--full` (default) | Everything in headless plus [desktop apps](packages/desktop.txt), personal Hyprland bindings and Firefox preferences |
 | `--service docker` | Docker, Compose, and lazydocker |
 | `--service ssh-agent` | OpenSSH and user agent units |
-| `--service opencode-tailscale` | Tailscale and the shared server unit; uses the core OpenCode CLI |
+| `--service opencode-tailscale` | Tailscale and the shared server unit; requires the OpenCode CLI |
 | `--service all` | All three headless services above, once each, in dependency order |
 
-Selectors are additive and independent. `--service all` does **not** imply `--core`
-or `--desktop`. All installation commands support `--dry-run`, which does not
-install packages, download files, create links, or call service managers.
-
-OpenCode is a core NPM package, not a service dependency to install separately.
-The `opencode-tailscale` module requires an installed OpenCode CLI; on a new
-machine, combine `--core --service opencode-tailscale` or `--core --service all`.
-
-Without `--activate`, service preparation only installs packages and configuration.
-Add `--activate` to enable/start selected services. For the desktop profile, this
-starts Bluetooth, enables NetworkManager at boot and enables Fuji Bar for the
-next graphical session. `--activate` alone is an error.
+With only `--service` selectors, setup prepares **only** those services.
+Choose `--headless` or `--full` explicitly to combine a profile with services.
+Add `--activate` to enable and start the selected services. Use `--dry-run`
+to print a plan without changing the machine.
 
 ```bash
-bash install/install --core --desktop --service all --dry-run
-bash install/install --service docker --activate
+./workstation/install --full --service all --dry-run
+./workstation/install --service docker --activate
 ```
 
-The repository is the source of truth for managed configuration. Correct symlinks
-are left alone; conflicting files, links, and directories are replaced directly,
-without backups or config merging. Replacing a directory removes its existing contents.
-Private and generated application data stays outside the managed file links.
+Managed settings are symlinks into [config/](config/). Rerunning setup
+retargets links and saves conflicting regular files and directories alongside
+them as `.bak.<timestamp>`. OpenCode credentials and server settings, Firefox
+profiles and htop configuration stay local. The installer never writes htop settings.
 No Git identity is set, no SSH keys are generated, and no unselected services are
 stopped or removed. OpenCode activation explicitly restarts its selected server.
 Use `systemctl` directly when you only need to start/stop an already configured service.
+
+Zellij uses the bundled [zjstatus v0.25.0](https://github.com/dj95/zjstatus/releases/tag/v0.25.0)
+plugin for session name, mode and tabs. On first use it requests application
+state and command execution permissions. No command widgets are configured.
 
 ## Requirements and package management
 
@@ -56,13 +61,10 @@ Use `systemctl` directly when you only need to start/stop an already configured 
   nonempty and yay is missing. Build directories remain under the user's cache.
 - Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
   Global CLI packages go into the user's `~/.local` prefix, never a root-owned
-  system prefix. Ensure `~/.local/bin` is on PATH (the core shell config does this).
-- OpenCode is pinned to the tested V2 version in `core/packages_npm.txt`. Arch/AUR
+  system prefix. The shared Zsh defaults add `~/.local/bin` to `PATH`.
+- OpenCode is pinned to the tested V2 version in [packages/npm.txt](packages/npm.txt). Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- The desktop profile builds Fuji before retiring the old managed links and
-  uninstalling packages listed in [desktop/unnecessary_packages.txt](desktop/unnecessary_packages.txt).
-  This includes Waybar, Rofi, Dunst, Slurp and the replaced terminal controls.
 - Service activation needs both systemd and a user manager. Preparation can run
   without them. Run from your user login session, not a root shell.
 
@@ -77,244 +79,6 @@ Restart the distro from Windows with `wsl --shutdown` before attempting activati
 WSL services are unavailable while Windows sleeps or the distro is stopped;
 systemd/lingering does not guarantee that Windows keeps a distro running or starts
 it after reboot. Prefer an always-on Linux host if you need continuous remote access.
-
-## Fuji themes
-
-Press `Super+Shift+T` to open Settings → Appearance.
-Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
-mark shows your current theme. Close the floating window with `Esc` or `Super+Q`.
-
-The grid lists all themes alphabetically and highlights the current one in its accent. **First light** is
-the default. Your choice stays on every workspace and display until you
-choose another theme.
-
-The wallpaper, Fuji Bar miniature, active tab, clock, launcher
-card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
-follow the same theme.
-Your choice persists in `~/.local/state/fuji/selection`. You can also select
-a theme by ID or print the current ID and accent from a terminal:
-
-```bash
-fuji select cedar-mist
-fuji current
-```
-
-Use `Super+S` or `Ctrl+Space` to toggle Fuji Launcher. Type an app name,
-abbreviation or keyword. Use arrows, Tab, Page Up/Down or scroll to navigate,
-Enter or click to launch, and Esc to cancel. The launcher watches for new apps.
-
-Settings and the launcher both use `~/.config/fuji/views/<theme>.jpg`. After
-replacing a wallpaper restart `fuji-launcher` to reload its portrait. Settings
-caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../config/fuji/README.md)
-for the catalog format and launcher crop settings.
-
-Fuji Bar uses the First light silhouette with each print's colors and sky.
-Snowfall, Winter, After hours, and Snow line have a crescent moon;
-Offshore and Undertow have no sun or moon.
-Mist, rain, and snow at Mount Fuji change the mountain's
-shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
-30 minutes. Offline, it uses the clear palette.
-
-The brightness, volume, and microphone overlays use the desktop theme.
-Brightness changes the light over Fuji. Audio levels raise the wave,
-and muting puts out the boat's lantern. Preview an overlay without changing
-a setting with `fuji level volume show`
-(or substitute `brightness` or `mic`).
-The installer links `~/.local/bin/fuji` to the same entry point as the
-shortcuts. Run `fuji help` to see the commands. The compiled GLib CLI and
-clients build at install and login in `~/.cache/fuji/build/`. After editing
-sources, run `fuji build`, then restart the affected resident service.
-Fuji Bar watches `~/.cache/fuji/active.theme` so theme changes apply in place.
-
-Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
-Contour traces Mount Fuji at 40 m intervals using
-[Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
-
-## System controls
-
-Click the mountain at the top left of Fuji Bar or press `Super+,` to open
-Settings → Overview. `Ctrl+K` searches pages by name or keyword;
-Enter opens the first match. Use `Alt+Left` and `Alt+Right` to switch pages.
-Network, Bluetooth, Sound and Battery & power open in this same window.
-Appearance changes the wallpaper and accent. Shell previews the bar, selects
-its visible controls and clock format, and sets hover levels, idle locking,
-clipboard capacity, screenshot destination, overlay position and notification
-duration. Shortcuts is a searchable reference.
-
-Run `fuji` with the command below, or use the shortcut.
-Repeat it to close the panel, or click outside it. `Esc` and `Super+Q` close the focused panel.
-Fuji panels, including Settings, the monitor, launcher and clipboard, stay
-visible when you switch workspaces.
-Use Tab and Shift+Tab to navigate, Space to activate buttons, and arrows to
-adjust levels or move through the calendar.
-
-| Shortcut | Command | Controls |
-| --- | --- | --- |
-| `Super+,` | `settings` | Overview, hardware, appearance, shell and shortcuts |
-| `Super+A` | `audio` | Device ports, defaults, app routing, volume, mute and card profiles |
-| `Super+W` | `network` | Ethernet, Wi-Fi, saved profiles and interfaces |
-| `Super+Shift+B` | `bluetooth` | Power, discovery, pairing, connection and removal |
-| `Super+Shift+P` | `power` | Charge, estimate, health, cycles when available and power profiles |
-| `Super+Shift+C` | `calendar` | Local clock, Monday-first calendar and selected ISO week |
-| `Super+Shift+M` | `media` | Current artwork and controls for each MPRIS player |
-| `Super+Shift+Q` | `session menu` | Confirm suspend, logout, restart or shutdown |
-
-Calendar uses the arrow keys for days and weeks, Page Up/Down for months and
-`T` for today. The selected date's ISO week appears at the bottom right.
-Use Left/Right and Enter to choose a power profile or session action.
-The session confirmation starts on **Cancel**.
-
-In Audio, the **Output** and **Input** cards select the system defaults.
-Use `1`–`4` to switch between **Playback**, **Recording**, **Devices** and
-**Profiles**. An app set to **System default** follows device changes. Choose
-a specific device to keep that stream there, even if it is currently the default.
-**Reset all routing** returns all active playback and recording streams to the
-system defaults. In Recording, select an output monitor to capture desktop audio.
-
-**Devices** changes ports (such as speakers or headphones) for every stream
-using that device. **Profiles** selects a hardware configuration per card.
-Volume sliders support amplification up to 153%.
-
-In Network, click the **IP** or **Gateway** value on either card to copy it.
-Use `1`–`3` for **Nearby**, **Saved** and **Interfaces**. Nearby
-includes hidden network setup. **Manage** lets you change auto-connect,
-priority and personal Wi-Fi passwords, or forget a profile. Interfaces also lists
-externally managed tunnels and bridges. `fuji wifi` remains an alias.
-
-Fuji Bar shows workspaces 1–5 plus additional numbered workspaces in use.
-Click one to focus it, or scroll to cycle through existing workspaces.
-Right-click a tray icon for its menu. Hover over audio or battery to reveal
-the percentage. Click audio or microphone to mute, scroll to adjust, or
-right-click for the mixer. Click Network, Bluetooth, battery, date or time
-to open the respective panel. Right-click a radio to toggle it. Middle-click
-the speaker for Media, the date for notifications or the clock for Session.
-Click the cup beside the workspaces to toggle Stay Awake. Steam in the theme
-accent means idle locking is paused. Manual and before-sleep
-locking still work. Stay Awake and Do Not Disturb survive individual service
-restarts and Hyprland configuration reloads. Both reset to off when you restart the full
-Fuji session or log out.
-Click the bell to toggle Do Not Disturb. A crossed-out bell in the theme
-accent means only critical alerts can interrupt you, as in `Super+N`.
-Click the power button at the far right for Suspend, Log out, Restart or
-Shut down. Change power profiles in Battery & power (`Super+Shift+P`).
-Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
-Enterprise networks need a saved profile. Bluetooth discovery ends on close.
-
-`fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
-25% and 10% trigger critical alerts. Full charge sends a normal notification.
-
-## Screenshots and clipboard
-
-Press `Print` to drag a region. Drag the selection to move it or the handles
-to resize it. Arrows nudge; `Shift` resizes and `Ctrl` changes the step to
-10 pixels. Press `Enter` to capture or hold `Shift` when releasing the
-mouse to skip confirmation. `Esc` or `Super+Q` cancels. `Super+Print` captures
-the desktop and `Shift+Print` the focused window. Captures are copied as PNG
-and saved in `~/screenshots` by default. Choose another destination in
-**Settings → Shell → Save screenshots to**.
-
-`Super+Shift+V` opens clipboard history. Type to search, use arrows to
-select, `Enter` to copy, `Ctrl+P` to pin and `Del` to remove. `Space` expands
-the preview (`Shift+Space` when searching); `Page Up`/`Page Down` scroll it.
-Items and pins stay in memory until logout or `fuji-clipboard` restarts.
-The service ignores the primary selection and password-manager hints marked
-sensitive. Unmarked text, including commands and URLs, is kept like other text.
-Previews are local. See [limits and configuration](../config/fuji/README.md#clipboard).
-
-## Locking and authentication
-
-`Super+Shift+L` or `fuji lock` starts Hyprlock with the
-current wallpaper and accent. Enter your login password to unlock.
-`fuji-idle.service` uses Hypridle to lock after five minutes of inactivity by
-default, on logind lock requests and before sleep. Adjust the timeout in
-**Settings → Shell**. Changing it restarts Hypridle and restores Stay Awake if enabled.
-On an existing installation,
-install `hyprlock` and `hypridle` with the desktop profile and start
-`fuji-idle.service` or log back in. The unit requires Hyprlock's PAM file.
-
-`fuji-auth.service` registers a graphical Polkit agent for the login session.
-Expand **Details** for the action ID. When several accounts are eligible,
-choose one before entering the password. `Esc` and `Super+Q` cancel.
-
-## Desktop dialogs
-
-Fuji is the sole FileChooser backend in Hyprland. GTK 3, GTK 4 and Qt are
-configured to request portal dialogs. Fuji also handles Open With, permission prompts, account
-sharing, launcher installation and printing. It publishes dark appearance
-and the theme accent. Hyprland handles capture and global shortcuts. GTK
-provides other settings, notification forwarding, email, inhibition and
-lockdown policy. Apps that implement their own dialogs can bypass the portal.
-
-Restart Firefox after updating its managed `user.js`. Try a file upload or
-a download that asks for a destination. In the file list, use `Ctrl+L` for
-a path, `Ctrl+F` to search, `Ctrl+H` to show hidden files and `Space` for
-a preview. In Save As, use **Browse folders** to change the destination.
-Press `Esc` or `Super+Q` to cancel. Sharing, installation and replacement
-require explicit confirmation.
-
-After installing, log out and back in so the broker reads the new routes.
-To revert one interface, remove its line from the managed
-`~/.config/xdg-desktop-portal/hyprland-portals.conf` and restart
-`xdg-desktop-portal.service` with `systemctl --user` when no dialogs or
-screen shares are active.
-
-## Notifications
-
-`Super+N` or a right-click on the bar bell toggles the bottom-right
-notification center. Each message has its own icon, time and dismiss button.
-Moving the pointer away leaves the center open. Click outside, switch workspaces or press
-`Super+N` again to close it. It keeps the latest 60
-notifications in memory until cleared, logout or daemon restart. Transient
-messages disappear on expiry. Use **×** to remove an item or **Clear all**
-to empty the history. **Do not disturb** silences noncritical popups while
-keeping history. It resets at the end of the desktop session.
-
-Click a toast to invoke its default action or dismiss it, middle-click for
-the first action, or right-click to dismiss all popups. Low-urgency toasts
-wait while the active workspace is fullscreen. Try `notify-send "Hello" "From Fuji"`.
-
-## Desktop session
-
-Hyprland imports the Wayland session environment into D-Bus and systemd
-before starting `hyprland-session.target`. The target starts Hyprpaper,
-Fuji notifications, the launcher, the level overlay, clipboard history,
-idle locking, the Polkit agent, the battery watcher and a one-shot build.
-The overlay listens for level changes without drawing while hidden.
-Fuji Bar joins the graphical session when
-enabled by `--desktop --activate`. Logging out stops the graphical units.
-Restarting Hyprpaper restores the saved wallpaper.
-
-`Super+Shift+R` restarts Fuji Shell using the latest compiled binaries.
-It closes Fuji panels, clears clipboard and notification history, and turns
-off Stay Awake and Do Not Disturb. Hyprland, open applications, wallpaper,
-portal dialogs and saved preferences stay in place. Run `fuji build` first
-if you edited the source.
-
-```bash
-fuji session status
-fuji session restart           # same restart as Super+Shift+R
-fuji session restart fuji-bar  # or another listed service
-```
-
-After pulling these changes on an older installation, run
-`bash install/install --desktop --activate` to install dependencies and
-retire the previous managed links. Log out and back in to pick up the new
-portal routes, user services and keybindings.
-
-## Performance monitor
-
-Press `Super+P` to open or close the floating Fuji monitor. `Esc` or
-`Super+Q` also closes it. The monitor samples once per second while open.
-CPU and GPU temperatures appear beside their utilization percentages.
-
-The graphs show the last minute of CPU and GPU activity. The GPU card
-appears when the driver exposes `gpu_busy_percent`. Hover over the graphs
-for load averages and VRAM usage, or the bars for swap and available disk
-space. The bottom row shows network and disk rates across physical devices.
-The capacity bars show memory and root filesystem (`/`) usage. As with
-`df`, the disk percentage excludes reserved space.
-
-Run `fuji monitor` to start it from a terminal.
 
 ## Docker
 
@@ -354,11 +118,11 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Install core tools and prepare the service from your regular shell. Omit
-   `--core` if OpenCode V2 is already installed:
+1. Install the CLI tools and prepare the service from your regular shell. Omit
+   `--headless` if OpenCode V2 is already installed:
 
    ```bash
-   bash install/install --core --service opencode-tailscale
+   ./workstation/install --headless --service opencode-tailscale
    ```
 
    This installs the Arch package and checks that both `tailscale` and `tailscaled`
@@ -374,7 +138,7 @@ your OpenCode pairing links as carefully as shell access.
 3. **Outside an active OpenCode agent session**, activate:
 
    ```bash
-   bash install/install --service opencode-tailscale --activate
+   ./workstation/install --service opencode-tailscale --activate
    ```
 
    Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
@@ -462,26 +226,23 @@ its normal shared service again, but removing the Serve endpoint removes tailnet
 
 ## Project preview skill
 
-`config/opencode/skills/tailscale-preview/` is an instruction-only OpenCode skill,
-not another application launcher. During `bash install/install --core`, the
-**Linking bundled OpenCode skills** step creates this directory symlink:
+`config/opencode/skills/tailscale-preview/` is an instruction-only OpenCode skill.
+Both profiles link the bundled skills with this directory symlink on a fresh account:
 
 ```text
-~/.config/opencode/skills -> <checkout>/config/opencode/skills
+~/.config/opencode/skills -> <checkout>/workstation/config/opencode/skills
 ```
 
-No separate manual linking or service activation is required after core setup,
-and installation does not start a preview.
-As with other installer links, an existing conflicting skills directory is
-preserved in a timestamped backup, not merged or deleted.
+If `skills` is already a local directory, the installer links each bundled
+skill inside it so other skills remain available. Installation does not start a preview.
 
-To install only this skill, without rerunning core setup or replacing an existing
+To install only this skill, without rerunning setup or replacing an existing
 skills directory, run from the repository root:
 
 ```bash
 skills_dir="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills"
 mkdir -p -- "$skills_dir"
-ln -sT -- "$PWD/config/opencode/skills/tailscale-preview" "$skills_dir/tailscale-preview"
+ln -sT -- "$PWD/workstation/config/opencode/skills/tailscale-preview" "$skills_dir/tailscale-preview"
 ```
 
 If the destination already exists, inspect it instead of forcing replacement.
@@ -515,11 +276,17 @@ Building/installing the skill does not publish apps or alter any live server.
 
 ## Additional desktop integrations
 
-Mountain configuration is static and symlinked by the selected profile. The desktop
-profile downloads only the pinned official GTK/icon assets when they are not cached.
-Firefox profile discovery and GTK preference activation are handled in Bash.
+Install [Fuji](../fuji/README.md) separately for the graphical desktop.
+The full profile links `~/.config/fuji-workstation` to [config/hypr/](config/hypr/).
+Fuji reads personal shortcuts, the scratchpad and workspace assignments from
+there, then applies `~/.config/fuji-local/` overrides. Only the machine called
+`kipp` loads the [Kipp display and input settings](config/hypr/kipp/).
 
-The desktop profile also links the Docker-notification unit and script without
+Run Firefox once to create a profile before full setup. The installer links
+`user.js` and Mountain stylesheets into existing profiles. Restart Firefox
+to pick up changes. If the profile was created later, rerun full setup.
+
+Full setup also links the Docker-notification unit and script without
 enabling it. Notifications need a graphical session and Docker access.
 Opt in manually when the dependencies are available:
 
@@ -531,7 +298,7 @@ systemctl --user enable --now docker-notify.service
 ## Validation
 
 ```bash
-python3 -m unittest discover -s install/tests -v
+python3 -m unittest discover -s workstation/tests -v
 ```
 
 Tests use dry runs, temporary homes, and mocked external commands. They do not
