@@ -1,6 +1,6 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
-CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard
+CLIENTS := monitor selector osd launcher notifications audio network bluetooth power battery calendar media session bar xdg-desktop-portal-fuji region clipboard auth
 PACKAGES := gtk+-3.0
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib
@@ -27,6 +27,7 @@ $(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
 	wayland-scanner private-code "$<" "$@"
 $(OUT)/data-control.o: $(OUT)/data-control.c
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
+$(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
 $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
 $(OUT)/audio.o $(OUT)/audio: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
 $(OUT)/network.o $(OUT)/network: private PACKAGES += libnm
