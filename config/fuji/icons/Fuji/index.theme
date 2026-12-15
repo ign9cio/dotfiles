@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=Fuji
+Comment=Fuji portal places and file types
+Inherits=Mountain,Adwaita,hicolor
+Directories=scalable
+
+[scalable]
+Size=16
+MinSize=12
+MaxSize=128
+Type=Scalable

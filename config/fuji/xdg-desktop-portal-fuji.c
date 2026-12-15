@@ -240,7 +240,10 @@ static GDBusNodeInfo *load(const char *name) {
 int main(int argc, char **argv) {
     g_set_prgname("fuji-portal");
     gtk_init(&argc, &argv);
-    g_object_set(gtk_settings_get_default(), "gtk-dialogs-use-header", FALSE, NULL);
+    g_autofree char *icons = g_build_filename(g_get_user_config_dir(), "fuji", "icons", NULL);
+    gtk_icon_theme_prepend_search_path(gtk_icon_theme_get_default(), icons);
+    g_object_set(gtk_settings_get_default(), "gtk-dialogs-use-header", FALSE,
+                 "gtk-icon-theme-name", "Fuji", NULL);
     bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
     if (!bus) return 1;
     requests = g_hash_table_new(g_str_hash, g_str_equal);

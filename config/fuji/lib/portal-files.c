@@ -1,10 +1,25 @@
 #include "portal.h"
 
-static void filters(Request *r, GtkFileChooser *chooser) {
+static void choose_filter(GtkComboBox *combo, GtkFileChooser *chooser) {
+    GPtrArray *filters = g_object_get_data(G_OBJECT(combo), "filters");
+    int index = gtk_combo_box_get_active(combo);
+    if (index < 0) return;
+    GtkFileFilter *filter = filters->pdata[index];
+    gtk_file_chooser_set_filter(chooser, filter);
+    gtk_widget_set_tooltip_text(GTK_WIDGET(combo), gtk_file_filter_get_name(filter));
+}
+
+/* Set the active filter directly. Adding filters to GtkFileChooserWidget
+ * would also create a second full-width control below the file list. */
+static GtkWidget *filters(Request *r, GtkFileChooser *chooser, gboolean save) {
     g_autoptr(GVariant) list = g_variant_lookup_value(r->options, "filters", G_VARIANT_TYPE("a(sa(us))"));
     g_autoptr(GVariant) current = g_variant_lookup_value(r->options, "current_filter", G_VARIANT_TYPE("(sa(us))"));
     gsize count = list ? g_variant_n_children(list) : 0;
-    for (gsize i = 0; i < count || (!count && current && i == 0); i++) {
+    if (!count && !current) return NULL;
+    g_autoptr(GPtrArray) choices = g_ptr_array_new_with_free_func(g_object_unref);
+    gboolean unrestricted = FALSE;
+    int active = 0;
+    for (gsize i = 0; i < MAX(count, 1); i++) {
         GVariant *spec = count ? g_variant_get_child_value(list, i) : g_variant_ref(current);
         GtkFileFilter *filter = gtk_file_filter_new();
         g_object_set_data_full(G_OBJECT(filter), "spec", spec, (GDestroyNotify)g_variant_unref);
@@ -14,12 +29,28 @@ static void filters(Request *r, GtkFileChooser *chooser) {
         g_variant_get(spec, "(&sa(us))", &name, &iter);
         gtk_file_filter_set_name(filter, name);
         while (g_variant_iter_next(iter, "(u&s)", &kind, &pattern)) {
+            if (kind == 0 && g_str_equal(pattern, "*")) unrestricted = TRUE;
             if (kind == 0) gtk_file_filter_add_pattern(filter, pattern);
             if (kind == 1) gtk_file_filter_add_mime_type(filter, pattern);
         }
-        gtk_file_chooser_add_filter(chooser, filter);
-        if (current && g_variant_equal(current, spec)) gtk_file_chooser_set_filter(chooser, filter);
+        g_ptr_array_add(choices, g_object_ref_sink(filter));
+        if (current && g_variant_equal(current, spec)) active = i;
     }
+    if (choices->len == 1 && unrestricted) {
+        gtk_file_chooser_set_filter(chooser, choices->pdata[0]);
+        return NULL;
+    }
+    GtkWidget *combo = gtk_combo_box_text_new();
+    gtk_widget_set_name(combo, "file-type");
+    atk_object_set_name(gtk_widget_get_accessible(combo), "File type");
+    for (guint i = 0; i < choices->len; i++)
+        gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), gtk_file_filter_get_name(choices->pdata[i]));
+    g_autoptr(GList) cells = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(combo));
+    g_object_set(cells->data, "ellipsize", PANGO_ELLIPSIZE_END, "max-width-chars", save ? 30 : 16, NULL);
+    g_object_set_data_full(G_OBJECT(combo), "filters", g_steal_pointer(&choices), (GDestroyNotify)g_ptr_array_unref);
+    g_signal_connect_object(combo, "changed", G_CALLBACK(choose_filter), chooser, 0);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(combo), active);
+    return combo;
 }
 
 /* SaveFiles supplies basenames, not paths. Reserve names within the batch too. */
@@ -178,14 +209,7 @@ static void focus_files(GtkWidget *widget, gpointer data) {
     else if (GTK_IS_CONTAINER(widget)) gtk_container_forall(GTK_CONTAINER(widget), focus_files, data);
 }
 
-static void choose_filter(GtkComboBox *combo, GtkFileChooser *chooser) {
-    g_autoptr(GSList) list = gtk_file_chooser_list_filters(chooser);
-    GtkFileFilter *filter = g_slist_nth_data(list, gtk_combo_box_get_active(combo));
-    if (filter) gtk_file_chooser_set_filter(chooser, filter);
-}
-
-static void compact_save(Request *r, GtkWidget *box, const char *name) {
-    GtkFileChooser *chooser = GTK_FILE_CHOOSER(r->chooser);
+static void compact_save(Request *r, GtkWidget *box, const char *name, GtkWidget *combo) {
     r->entry = field(box, "File name", gtk_entry_new());
     gtk_entry_set_activates_default(GTK_ENTRY(r->entry), TRUE);
     gtk_entry_set_text(GTK_ENTRY(r->entry), name ? name : "");
@@ -196,14 +220,7 @@ static void compact_save(Request *r, GtkWidget *box, const char *name) {
     gtk_label_set_ellipsize(GTK_LABEL(r->panel), PANGO_ELLIPSIZE_MIDDLE);
     gtk_label_set_xalign(GTK_LABEL(r->panel), 0);
     gtk_label_set_max_width_chars(GTK_LABEL(r->panel), 38);
-    g_autoptr(GSList) list = gtk_file_chooser_list_filters(chooser);
-    if (list) {
-        GtkWidget *combo = field(box, "File type", gtk_combo_box_text_new());
-        for (GSList *it = list; it; it = it->next)
-            gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(combo), gtk_file_filter_get_name(it->data));
-        gtk_combo_box_set_active(GTK_COMBO_BOX(combo), g_slist_index(list, gtk_file_chooser_get_filter(chooser)));
-        g_signal_connect(combo, "changed", G_CALLBACK(choose_filter), chooser);
-    }
+    if (combo) field(box, "File type", combo);
     GtkWidget *toggle = gtk_toggle_button_new_with_mnemonic("_Browse folders  ›");
     r->browse = toggle;
     gtk_widget_set_halign(toggle, GTK_ALIGN_START);
@@ -296,16 +313,19 @@ void file_dialog(Request *r, const char *title) {
     gtk_file_chooser_set_current_folder(chooser, dir);
     if (!save && parent) gtk_file_chooser_set_filename(chooser, file);
     const char *name = option(r, "current_name", NULL);
-    if (!folder) filters(r, chooser);
-    if (save) compact_save(r, box, name ? name : base);
+    GtkWidget *combo = folder ? NULL : filters(r, chooser, save);
+    if (save) compact_save(r, box, name ? name : base, combo);
     gtk_box_pack_start(GTK_BOX(box), r->chooser, TRUE, TRUE, 0);
     if (!save) {
         GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
         gtk_container_add(GTK_CONTAINER(box), line);
-        GtkWidget *search = gtk_button_new_with_label("  Search   Ctrl F");
+        GtkWidget *search = gtk_button_new_with_label("Search  Ctrl F");
+        gtk_button_set_image(GTK_BUTTON(search), gtk_image_new_from_icon_name("edit-find-symbolic", GTK_ICON_SIZE_MENU));
+        gtk_button_set_always_show_image(GTK_BUTTON(search), TRUE);
         g_signal_connect(search, "clicked", G_CALLBACK(find), r);
         gtk_container_add(GTK_CONTAINER(line), search);
-        fuji_label(line, "Ctrl L  Enter path     Ctrl H  Hidden files     Space  Preview", "muted");
+        fuji_label(line, "Ctrl L  Path   Ctrl H  Hidden   Space  Preview", "muted");
+        if (combo) gtk_box_pack_end(GTK_BOX(line), combo, FALSE, FALSE, 0);
     }
     add_choices(r, box);
     g_signal_connect(chooser, "selection-changed", G_CALLBACK(selection), r);
