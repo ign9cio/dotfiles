@@ -8,7 +8,7 @@ static guint limit = 100, selected, offset;
 static gsize total;
 static GtkWidget *window, *layout, *list, *preview, *entry, *hint, *count, *help;
 static GtkWidget *buttons[ROWS], *icons[ROWS], *names[ROWS], *pins[ROWS], *ages[ROWS];
-static gboolean expanded;
+static gboolean expanded, navigated;
 static char accent[8];
 
 static Clip *current(void) {
@@ -34,7 +34,7 @@ static void display(void) {
         if (!valid) continue;
         Clip *item = matches->pdata[i + offset];
         GtkStyleContext *style = gtk_widget_get_style_context(buttons[i]);
-        if (i + offset == selected) gtk_style_context_add_class(style, "selected");
+        if (navigated && i + offset == selected) gtk_style_context_add_class(style, "selected");
         else gtk_style_context_remove_class(style, "selected");
         gtk_label_set_text(GTK_LABEL(icons[i]), item->icon);
         gtk_label_set_text(GTK_LABEL(names[i]), item->summary);
@@ -59,6 +59,7 @@ static void search(void) {
         if (strstr(clip->search, query)) g_ptr_array_add(matches, clip);
     }
     selected = offset = 0;
+    navigated = FALSE;
     display();
 }
 
@@ -125,8 +126,9 @@ static void clicked(GtkButton *button G_GNUC_UNUSED, gpointer index) {
 static void navigate(int direction) {
     if (!matches->len) return;
     guint next = CLAMP((int)selected + direction, 0, (int)matches->len - 1);
-    if (selected == next) return;
-    selected = next;
+    if (navigated && selected == next) return;
+    selected = navigated ? next : direction > 0 ? 0 : matches->len - 1;
+    navigated = TRUE;
     display();
 }
 
@@ -135,10 +137,10 @@ static gboolean key(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event) {
     gboolean ctrl = event->state & GDK_CONTROL_MASK;
     if (k == GDK_KEY_Up || k == GDK_KEY_Down) navigate(k == GDK_KEY_Up ? -1 : 1);
     else if (k == GDK_KEY_Return || k == GDK_KEY_KP_Enter) copy();
-    else if (ctrl && k == GDK_KEY_p && current()) {
+    else if (ctrl && k == GDK_KEY_p && current() && navigated) {
         current()->pinned = !current()->pinned;
         display();
-    } else if (k == GDK_KEY_Delete && current()) {
+    } else if (k == GDK_KEY_Delete && current() && navigated) {
         guint index;
         if (g_ptr_array_find(history, current(), &index)) remove_item(index);
         g_ptr_array_remove_index(matches, selected);
@@ -180,11 +182,6 @@ static void hidden(void) {
     if (preview) gtk_widget_destroy(preview);
     preview = NULL;
     g_ptr_array_set_size(matches, 0);
-}
-
-static gboolean focus_out(GtkWidget *widget) {
-    gtk_widget_hide(widget);
-    return FALSE;
 }
 
 static void startup(GtkApplication *app) {
@@ -242,7 +239,6 @@ static void startup(GtkApplication *app) {
     fuji_watch_theme(G_OBJECT(window), restyle);
     g_signal_connect(window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
     g_signal_connect(window, "hide", G_CALLBACK(hidden), NULL);
-    g_signal_connect(window, "focus-out-event", G_CALLBACK(focus_out), NULL);
     g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
     g_signal_connect(entry, "changed", G_CALLBACK(search), NULL);
     gtk_widget_add_events(list, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK);

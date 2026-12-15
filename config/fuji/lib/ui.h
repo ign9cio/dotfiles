@@ -7,6 +7,7 @@
 #define FUJI_STYLE_PRIORITY (GTK_STYLE_PROVIDER_PRIORITY_USER + 1)
 
 GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *stylesheet);
+void fuji_keyboard_focus(GtkWidget *window);
 GtkWidget *fuji_panel(GtkWidget *window, int spacing);
 GtkWidget *fuji_label(GtkWidget *box, const char *text, const char *style);
 GdkPixbuf *fuji_icon(GIcon *icon, int size);

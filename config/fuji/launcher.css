@@ -17,9 +17,4 @@ button { padding: 0 18px; min-height: 41px; }
 button:hover { background: #222; }
 button box, button stack, button label { color: inherit; }
 button.selected .glyph { color: inherit; }
-window.inlay button.selected {
-	background: #262626;
-	color: @accent;
-	box-shadow: inset 3px 0 @accent;
-}
 .muted { margin: 16px; }

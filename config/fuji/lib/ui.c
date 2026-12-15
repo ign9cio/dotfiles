@@ -21,8 +21,29 @@ GdkPixbuf *fuji_icon(GIcon *icon, int size) {
     return info ? gtk_icon_info_load_icon(info, NULL) : NULL;
 }
 
+/* GTK gives a newly mapped window a focus target even before navigation. */
+static void reset_focus(GtkWidget *window) {
+    gtk_style_context_remove_class(gtk_widget_get_style_context(window), "keyboard");
+}
+
+static gboolean keyboard(GtkWidget *window, GdkEventKey *event, gpointer unused G_GNUC_UNUSED) {
+    switch (event->keyval) {
+    case GDK_KEY_Tab: case GDK_KEY_ISO_Left_Tab:
+    case GDK_KEY_Down: case GDK_KEY_Up: case GDK_KEY_Left: case GDK_KEY_Right:
+    case GDK_KEY_Home: case GDK_KEY_End: case GDK_KEY_Page_Up: case GDK_KEY_Page_Down:
+        gtk_style_context_add_class(gtk_widget_get_style_context(window), "keyboard");
+    }
+    return FALSE;
+}
+
+void fuji_keyboard_focus(GtkWidget *window) {
+    g_signal_connect(window, "map", G_CALLBACK(reset_focus), NULL);
+    g_signal_connect(window, "key-press-event", G_CALLBACK(keyboard), NULL);
+}
+
 GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *stylesheet) {
     GtkWidget *window = gtk_application_window_new(app);
+    fuji_keyboard_focus(window);
     gtk_window_set_title(GTK_WINDOW(window), title);
     gtk_window_set_decorated(GTK_WINDOW(window), FALSE);
     g_signal_connect(window, "key-press-event", G_CALLBACK(escape), NULL);

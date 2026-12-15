@@ -6,13 +6,12 @@
 .feedback { color: #e4a09f; min-height: 36px; }
 entry { padding: 0 14px; min-height: 40px; background: #252525; caret-color: @accent; }
 entry image { margin-right: 14px; color: @accent; }
-entry:focus, button:focus { box-shadow: inset 0 -2px @accent; }
+window.keyboard entry:focus, window.keyboard button:focus { box-shadow: inset 0 -2px @accent; }
 #actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid #333; }
 button { padding: 0 20px; background: #252525; min-width: 50px; min-height: 30px; }
 button:hover { background: #333; }
 button label { color: inherit; }
 #submit { background: @accent; color: #101010; font-weight: bold; }
-window.inlay #submit { background: #262626; color: @accent; box-shadow: inset 3px 0 @accent; }
 #submit:disabled { opacity: .55; }
 expander title label { color: @accent; }
 expander arrow { min-width: 14px; min-height: 14px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }

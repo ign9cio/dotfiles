@@ -18,7 +18,7 @@ static GPtrArray *apps, *matches;
 static int selected, offset;
 static GdkPixbuf *photo;
 static unsigned crop;
-static gboolean resident, focused;
+static gboolean resident;
 static GAppInfoMonitor *catalog;
 
 static void free_app(gpointer data) {
@@ -72,7 +72,7 @@ static int compare(gconstpointer a, gconstpointer b) {
 
 static void display(void) {
     int count = matches->len;
-    offset = CLAMP(offset, selected - ROWS + 1, selected);
+    offset = selected < 0 ? 0 : CLAMP(offset, selected - ROWS + 1, selected);
     gtk_widget_set_visible(message, !count);
     for (int i = 0; i < ROWS; i++) {
         int n = offset + i;
@@ -106,7 +106,7 @@ static void search(GtkEntry *input, gpointer data G_GNUC_UNUSED) {
         if (app->rank >= 0) g_ptr_array_add(matches, app);
     }
     g_ptr_array_sort(matches, compare);
-    selected = offset = 0;
+    selected = -1;
     display();
 }
 
@@ -119,7 +119,6 @@ static void reindex(GAppInfoMonitor *monitor G_GNUC_UNUSED, gpointer data G_GNUC
 }
 
 static void dismiss(void) {
-    focused = FALSE;
     if (resident) gtk_widget_hide(window);
     else gtk_widget_destroy(window);
 }
@@ -145,13 +144,13 @@ static void clicked(GtkButton *button G_GNUC_UNUSED, gpointer data) {
 static void move(int delta) {
     int count = matches->len;
     if (!count) return;
-    selected = CLAMP(selected + delta, 0, count - 1);
+    selected = selected < 0 ? (delta > 0 ? 0 : count - 1) : CLAMP(selected + delta, 0, count - 1);
     display();
 }
 
 static gboolean key(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
     switch (event->keyval) {
-        case GDK_KEY_Return: case GDK_KEY_KP_Enter: launch(selected); break;
+        case GDK_KEY_Return: case GDK_KEY_KP_Enter: launch(MAX(0, selected)); break;
         case GDK_KEY_Tab: case GDK_KEY_Down: move(1); break;
         case GDK_KEY_ISO_Left_Tab: case GDK_KEY_Up: move(-1); break;
         case GDK_KEY_Page_Down: move(ROWS); break;
@@ -193,13 +192,6 @@ static void restyle(const FujiTheme *theme) {
     g_clear_object(&photo);
     photo = gdk_pixbuf_new_from_file_at_scale(path, -1, 664, TRUE, NULL);
     gtk_widget_queue_draw(portrait);
-}
-
-static gboolean focus_changed(GtkWidget *widget G_GNUC_UNUSED, GdkEventFocus *event,
-                              gpointer data G_GNUC_UNUSED) {
-    if (event->in) focused = TRUE;
-    else if (focused && gtk_widget_get_visible(window)) dismiss();
-    return FALSE;
 }
 
 static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
@@ -245,8 +237,6 @@ static void startup(GtkApplication *app, gpointer data G_GNUC_UNUSED) {
     catalog = g_app_info_monitor_get();
     g_signal_connect(catalog, "changed", G_CALLBACK(reindex), NULL);
     if (resident) g_signal_connect(window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
-    g_signal_connect(window, "focus-in-event", G_CALLBACK(focus_changed), NULL);
-    g_signal_connect(window, "focus-out-event", G_CALLBACK(focus_changed), NULL);
     g_signal_connect(entry, "changed", G_CALLBACK(search), NULL);
     g_signal_connect(window, "key-press-event", G_CALLBACK(key), NULL);
     gtk_widget_add_events(window, GDK_SCROLL_MASK);
@@ -261,8 +251,7 @@ static void activate(GtkApplication *app G_GNUC_UNUSED, gpointer data G_GNUC_UNU
         return;
     }
     gtk_entry_set_text(GTK_ENTRY(entry), "");
-    focused = FALSE;
-    selected = offset = 0;
+    selected = -1;
     display();
     gtk_widget_grab_focus(entry);
     gtk_window_present(GTK_WINDOW(window));

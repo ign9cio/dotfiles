@@ -8,7 +8,6 @@ button:hover { background: #222; }
 button box, button label { color: inherit; }
 entry selection, button.selected { background: @accent; color: #101010; }
 button.selected label { font-weight: bold; color: inherit; }
-window.inlay button.selected { background: #262626; color: @accent; box-shadow: inset 3px 0 @accent; }
 #preview { background: #191919; }
 #preview textview { font: 12px "FiraCode Nerd Font Mono", monospace; }
 .preview-title { font-size: 14px; font-weight: bold; margin: 0 16px; border-top: 1px solid #333; padding: 14px 0 10px; }
