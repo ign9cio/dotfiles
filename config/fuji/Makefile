@@ -42,7 +42,7 @@ $(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
 
 .PHONY: check check-portal
 check-portal: $(OUT)/xdg-desktop-portal-fuji
-	dbus-run-session -- python3 tests/portal.py "$(abspath $<)"
+	dbus-run-session --config-file=tests/session.conf -- python3 tests/portal.py "$(abspath $<)"
 
 check: all $(OUT)/test-theme
 	bash tests/theme.sh "$(abspath $(OUT))/test-theme"
