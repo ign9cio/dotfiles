@@ -1,6 +1,6 @@
 themes {
     mountain {
-        // Mountain (Fuji): match Waybar and lualine's surface and focus accent.
+        // Mountain (Fuji): match Fuji Bar and lualine's surface and focus accent.
         text_unselected {
             base "#f0f0f0"
             background "#191919"
@@ -17,7 +17,7 @@ themes {
             emphasis_2 "#8f8aac"
             emphasis_3 "#ac8aac"
         }
-        // Dark text on lavender, like lualine's normal mode and Waybar's clock.
+        // Dark text on lavender, like lualine's normal mode and Fuji Bar's clock.
         ribbon_selected {
             base "#0f0f0f"
             background "#8f8aac"

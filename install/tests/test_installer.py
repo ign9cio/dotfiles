@@ -797,15 +797,15 @@ vim.cmd("qa!")
         )
         self.assert_success(result)
 
-    def test_zellij_theme_matches_waybar_and_lualine_surfaces_and_accent(self):
+    def test_zellij_theme_matches_fuji_and_lualine_surfaces_and_accent(self):
         theme = (ROOT / "config/zellij/themes/mountain.kdl").read_text()
         components = {
             name: dict(re.findall(r'(\w+)\s+"(#[0-9a-f]{6})"', body))
             for name, body in re.findall(r'(\w+)\s*\{([^{}]*)\}', theme)
         }
-        waybar = dict(re.findall(
+        palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (ROOT / "config/waybar/styles/themes/mountain.css").read_text(),
+            (ROOT / "config/fuji/styles/themes/mountain.css").read_text(),
         ))
         lualine = dict(re.findall(
             r'(\w+)\s*=\s*"(#[0-9a-f]{6})"',
@@ -813,7 +813,7 @@ vim.cmd("qa!")
         ))
         for name in ("text_unselected", "ribbon_unselected"):
             with self.subTest(component=name):
-                self.assertEqual(components[name]["background"], waybar["surface"])
+                self.assertEqual(components[name]["background"], palette["surface"])
                 self.assertEqual(components[name]["background"], lualine["surface"])
         for name, attribute in (
             ("ribbon_selected", "background"),
@@ -821,7 +821,7 @@ vim.cmd("qa!")
             ("frame_selected", "base"),
         ):
             with self.subTest(component=name, attribute=attribute):
-                self.assertEqual(components[name][attribute], waybar["blue"])
+                self.assertEqual(components[name][attribute], palette["blue"])
                 self.assertEqual(components[name][attribute], lualine["blue"])
         self.assertEqual(components["ribbon_selected"]["base"], lualine["bg"])
         self.assertEqual(components["ribbon_hover"]["background"], lualine["overlay"])
@@ -844,13 +844,13 @@ vim.cmd("qa!")
             (ROOT / "config/zellij/layouts/mountain.kdl").read_text(),
             r"\n    tab\n",
         )
-        waybar = dict(re.findall(
+        palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (ROOT / "config/waybar/styles/themes/mountain.css").read_text(),
+            (ROOT / "config/fuji/styles/themes/mountain.css").read_text(),
         ))
         for name in ("surface", "overlay", "blue"):
-            self.assertIn(f'color_{name} "{waybar[name]}"', config)
-        self.assertIn(f'color_fg "{waybar["text"]}"', config)
+            self.assertIn(f'color_{name} "{palette[name]}"', config)
+        self.assertIn(f'color_fg "{palette["text"]}"', config)
         for name in ("mountain.kdl", "mountain.swap.kdl"):
             with self.subTest(layout=name):
                 layout = (ROOT / "config/zellij/layouts" / name).read_text()

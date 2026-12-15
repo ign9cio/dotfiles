@@ -46,7 +46,7 @@ def build(source):
         pen = TTGlyphPen(None)
         parse_path(path.get("d"), TransformPen(Cu2QuPen(pen, 0.4), (1, 0, 0, -1, 0, ascent)))
         glyph = pen.glyph()
-        # Fit the advance to the visible outline so Waybar owns all horizontal spacing.
+        # Fit the advance to the visible outline so the bar owns all horizontal spacing.
         bounds = BoundsPen(None)
         glyph.draw(bounds, None)
         left, _, right, _ = bounds.bounds
@@ -80,7 +80,7 @@ def build(source):
     variations["week-rail"] = [rail_fill(glyphs["week-rail"], "WEEK")]
     font.setupGvar(variations)
 
-    # Replace the file atomically: Waybar can have the current font mapped.
+    # Replace the file atomically: the bar can have the current font mapped.
     output = source.with_suffix(".ttf")
     temp = source.with_suffix(".ttf.tmp")
     font.save(temp)

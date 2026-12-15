@@ -1,4 +1,4 @@
-@import "../waybar/style.css";
+@import "mountain.css";
 
 button label { color: inherit; }
 #tray button { min-width: 34px; }

@@ -88,7 +88,7 @@ void completed(GObject *object, GAsyncResult *result, gpointer data) {
     else if (data) fuji_notify(GPOINTER_TO_INT(data));
 }
 
-/* One-shot Waybar shortcuts have no GTK main loop. Flush the notification
+/* One-shot bar shortcuts have no GTK main loop. Flush the notification
  * before returning to avoid losing it when the process exits. */
 int toggle_radio(GDBusProxy *proxy, const char *property, FujiEvent on, FujiEvent off) {
     if (!proxy) return 1;

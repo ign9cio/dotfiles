@@ -71,7 +71,7 @@ link_desktop_configs() {
     for config in kitty hypr waybar scripts fuji; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
     done
-    create_symlink "$DOTFILES_REPO/config/waybar/styles/fonts/FujiStatus.ttf" \
+    create_symlink "$DOTFILES_REPO/config/fuji/styles/fonts/FujiStatus.ttf" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/FujiStatus.ttf"
     if [[ -L "$legacy_menu" && "$(readlink -- "$legacy_menu")" == "$DOTFILES_REPO/config/menu" ]]; then
         run_cmd rm -- "$legacy_menu"
