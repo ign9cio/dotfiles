@@ -62,7 +62,26 @@ Clip *clip_new(const char *mime, GBytes *bytes) {
     return clip;
 }
 
+/* One screen of thumbnails, including expanded views. Each is at most
+ * 716 × 280 × 4 bytes. Never keep an image after its history entry goes. */
+typedef struct {
+    GBytes *bytes;
+    int width;
+    GdkPixbuf *pixels;
+    char *info;
+} Preview;
+
+static Preview recent[5];
+
+static void forget(Preview *item) {
+    g_clear_pointer(&item->bytes, g_bytes_unref);
+    g_clear_object(&item->pixels);
+    g_clear_pointer(&item->info, g_free);
+}
+
 void clip_free(Clip *clip) {
+    for (guint i = 0; i < G_N_ELEMENTS(recent); i++)
+        if (recent[i].bytes == clip->bytes) forget(&recent[i]);
     g_bytes_unref(clip->bytes);
     g_free(clip->summary);
     g_free(clip->search);
@@ -157,11 +176,25 @@ static void decoded(GObject *source G_GNUC_UNUSED, GAsyncResult *result, gpointe
     g_autofree char *size = g_format_size(g_bytes_get_size(image->bytes));
     g_autofree char *info = g_strdup_printf("%d × %d  ·  %s", image->dimensions[0], image->dimensions[1], size);
     gtk_label_set_text(meta, info);
+    if (gdk_pixbuf_get_byte_length(pixbuf) > 716 * 280 * 4) return;
+    forget(&recent[G_N_ELEMENTS(recent)-1]);
+    memmove(recent + 1, recent, sizeof(recent) - sizeof(Preview));
+    recent[0] = (Preview){g_bytes_ref(image->bytes), image->dimensions[2],
+                          g_steal_pointer(&pixbuf), g_steal_pointer(&info)};
 }
 
 static void show_image(GtkWidget *box, GtkWidget *meta, Clip *clip, int width) {
     GtkWidget *picture = gtk_image_new();
     gtk_container_add(GTK_CONTAINER(box), picture);
+    for (guint i = 0; i < G_N_ELEMENTS(recent); i++) {
+        Preview hit = recent[i];
+        if (hit.bytes != clip->bytes || hit.width != width) continue;
+        memmove(recent + 1, recent, i * sizeof(Preview));
+        recent[0] = hit;
+        gtk_image_set_from_pixbuf(GTK_IMAGE(picture), hit.pixels);
+        gtk_label_set_text(GTK_LABEL(meta), hit.info);
+        return;
+    }
     Image *image = g_new0(Image, 1);
     image->bytes = g_bytes_ref(clip->bytes);
     image->mime = g_strdup(clip->mime);
