@@ -845,10 +845,6 @@ void network_page(GtkWidget *panel) {
     gtk_widget_set_halign(extras, GTK_ALIGN_START);
     style(extras, "net-link");
     g_signal_connect(extras, "toggled", G_CALLBACK(schedule), NULL);
-    GtkWidget *footer = row(panel);
-    style(footer, "net-footer");
-    gtk_widget_set_hexpand(fuji_label(footer, "1–3  Sections     ↑ ↓  Navigate     Enter  Select", "muted"), TRUE);
-    fuji_label(footer, "Esc  Close", "muted");
     g_signal_connect(panel, "key-press-event", G_CALLBACK(keys), NULL);
     const char *signals[] = {"notify::devices", "notify::connections", "notify::active-connections",
         "notify::connectivity", "notify::primary-connection", "notify::wireless-enabled",

@@ -4,7 +4,7 @@
 Overview overview_controls;
 static GtkWidget *stack, *search, *banner, *theme_title, *themes, *active_theme;
 static GtkWidget *nav[PAGE_COUNT], *panels[PAGE_COUNT], *messages[PAGE_COUNT];
-static GtkWidget *preview, *clock_preview, *shortcut_list;
+static GtkWidget *preview, *clock_preview, *shortcut_list, *shortcut_hint;
 static SettingsPage current;
 static char *theme_id;
 
@@ -23,6 +23,17 @@ static const struct {
 };
 
 static void select_page(SettingsPage page);
+
+static const char *const hints[PAGE_COUNT] = {
+    [OVERVIEW] = "Ctrl K  Search     Alt ← →  Pages",
+    [NETWORK_PAGE] = "1–3  Sections     ↑ ↓  Navigate     Enter  Select",
+    [BLUETOOTH_PAGE] = "Tab  Navigate     Enter  Select",
+    [AUDIO_PAGE] = "Tab  Navigate     ← →  Level     1–4  Sections",
+    [POWER_PAGE] = "← →  Choose profile     Enter  Apply",
+    [APPEARANCE] = "← ↑ ↓ →  Navigate     Enter  Apply theme",
+    [SHELL] = "Tab  Navigate     Space  Select",
+    [SHORTCUTS] = "Ctrl K  Search settings     Alt ← →  Pages",
+};
 
 static GtkWidget *column(GtkWidget *parent, int spacing) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, spacing);
@@ -120,7 +131,6 @@ static void overview(GtkWidget *panel) {
     gtk_box_set_homogeneous(GTK_BOX(pair), TRUE);
     mode(pair, "󰅶   Stay awake", "Bar", "service.awake");
     mode(pair, "󰂚   Do not disturb", "Notifications", "service.dnd");
-    panel_footer(panel, "Ctrl K  Search     Alt ← →  Pages");
 }
 
 static void mark_theme(void) {
@@ -343,8 +353,13 @@ static void section_heading(GtkWidget *panel, const char *title) {
     gtk_box_pack_start(GTK_BOX(line), rule, TRUE, TRUE, 0);
 }
 
-static void shell(GtkWidget *panel) {
-    gtk_widget_set_name(panel, "shell");
+static void shell(GtkWidget *page) {
+    gtk_widget_set_name(page, "shell");
+    gtk_box_set_spacing(GTK_BOX(page), 9);
+    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_box_pack_start(GTK_BOX(page), scroll, TRUE, TRUE, 0);
+    GtkWidget *panel = column(scroll, 9);
     section_heading(panel, "Status bar");
     GtkWidget *overlay = gtk_overlay_new();
     gtk_container_add(GTK_CONTAINER(panel), overlay);
@@ -458,6 +473,7 @@ static void select_page(SettingsPage page) {
     gtk_widget_show_all(overview_controls.profiles);
     gtk_style_context_remove_class(gtk_widget_get_style_context(nav[current]), "active");
     current = page;
+    gtk_label_set_text(GTK_LABEL(shortcut_hint), hints[page]);
     style(nav[page], "active");
     gtk_stack_set_visible_child(GTK_STACK(stack), panels[page]);
     gtk_style_context_remove_class(gtk_widget_get_style_context(window), "keyboard");
@@ -531,9 +547,17 @@ static void build(GtkApplication *app) {
     }
     g_signal_connect(search, "changed", G_CALLBACK(filter), NULL);
     g_signal_connect(search, "activate", G_CALLBACK(first_match), NULL);
+    GtkWidget *content = column(layout, 0);
+    gtk_widget_set_hexpand(content, TRUE);
     stack = gtk_stack_new();
     gtk_stack_set_homogeneous(GTK_STACK(stack), FALSE);
-    gtk_box_pack_start(GTK_BOX(layout), stack, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(content), stack, TRUE, TRUE, 0);
+    GtkWidget *footer = row(content);
+    style(footer, "control-footer");
+    gtk_widget_set_name(footer, "settings-footer");
+    shortcut_hint = fuji_label(footer, "", "muted");
+    gtk_widget_set_hexpand(shortcut_hint, TRUE);
+    fuji_label(footer, "Esc  Close", "muted");
     load_page(OVERVIEW);
     load_page(SHELL);
     fuji_watch_theme(G_OBJECT(window), restyle);

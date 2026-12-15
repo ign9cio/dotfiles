@@ -304,10 +304,6 @@ void bluetooth_page(GtkWidget *panel) {
     offline = fuji_label(empty, "", NULL);
     gtk_label_set_xalign(GTK_LABEL(offline), .5);
     gtk_widget_show_all(pages);
-    GtkWidget *footer = row(panel);
-    style(footer, "bt-footer");
-    gtk_widget_set_hexpand(fuji_label(footer, "Tab  Navigate     Enter  Select", "muted"), TRUE);
-    fuji_label(footer, "Esc  Close", "muted");
     g_signal_connect(manager, "object-added", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "object-removed", G_CALLBACK(render), NULL);
     g_signal_connect(manager, "interface-proxy-properties-changed", G_CALLBACK(changed), NULL);

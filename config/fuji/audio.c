@@ -682,10 +682,6 @@ void audio_page(GtkWidget *panel) {
         if (i == 2) gtk_container_add(GTK_CONTAINER(list), devices[INPUT]);
         tabs[i] = button(bar, names[i], G_CALLBACK(switch_page), scroll);
     }
-    GtkWidget *footer = row(panel);
-    style(footer, "mixer-footer");
-    gtk_widget_set_hexpand(fuji_label(footer, "Tab  Navigate      ← →  Level      1–4  Sections", "muted"), TRUE);
-    fuji_label(footer, "Esc  Close", "muted");
     gtk_widget_show_all(panel);
     gtk_button_clicked(GTK_BUTTON(tabs[0]));
     gtk_widget_add_events(panel, GDK_BUTTON_PRESS_MASK);

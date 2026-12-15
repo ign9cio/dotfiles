@@ -140,5 +140,4 @@ void power_page(GtkWidget *panel) {
     }
     g_signal_connect(profiles, "g-properties-changed", G_CALLBACK(highlight), NULL);
     highlight();
-    panel_footer(panel, "← →  Choose profile     Enter  Apply");
 }
