@@ -25,7 +25,23 @@ prepare_desktop() {
     link_user_unit docker-notify.service
     create_symlink "$DOTFILES_REPO/config/systemd/scripts/docker_notify.sh" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"
 
+    retire_desktop_links
     remove_unnecessary_desktop_packages
+}
+
+retire_desktop_links() {
+    # Old sources can already be absent after a pull. Match only our own targets.
+    local name link
+    local wants="$CONFIG_DIR/systemd/user/graphical-session.target.wants/waybar.service"
+    if [[ -L $wants && $(readlink -m -- "$wants") == "$DOTFILES_REPO/config/systemd/user/waybar.service" ]]; then
+        run_cmd rm -- "$wants"
+    fi
+    for name in waybar dunst rofi menu systemd/user/waybar.service; do
+        link="$CONFIG_DIR/$name"
+        if [[ -L $link && $(readlink -m -- "$link") == "$DOTFILES_REPO/config/$name" ]]; then
+            run_cmd rm -- "$link"
+        fi
+    done
 }
 
 remove_unnecessary_desktop_packages() {
@@ -61,6 +77,8 @@ install_mountain_ports() {
         run_cmd cp -- "$DOTFILES_REPO/config/mountain/LICENSE" "$cache/LICENSE"
         run_cmd touch "$cache/REVISION"
     fi
+    # Share an mmap-able icon index instead of scanning the theme in every GTK client.
+    run_cmd gtk-update-icon-cache --quiet --index-only "$cache/icons"
     create_symlink "$cache/gtk" "$data_dir/themes/Mountain"
     create_symlink "$cache/icons" "$data_dir/icons/Mountain"
 }
@@ -72,15 +90,11 @@ link_desktop_configs() {
     create_symlink "$DOTFILES_REPO/config/fuji/hyprland-portals.conf" "$CONFIG_DIR/xdg-desktop-portal/hyprland-portals.conf"
     create_symlink "$DOTFILES_REPO/config/fuji/org.freedesktop.impl.portal.desktop.fuji.service" \
         "$data/dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service"
-    local legacy_menu="$CONFIG_DIR/menu"
-    for config in kitty hypr waybar scripts fuji; do
+    for config in kitty hypr scripts fuji; do
         create_symlink "$DOTFILES_REPO/config/$config" "$CONFIG_DIR/$config"
     done
     create_symlink "$DOTFILES_REPO/config/fuji/styles/fonts/FujiStatus.ttf" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/FujiStatus.ttf"
-    if [[ -L "$legacy_menu" && "$(readlink -- "$legacy_menu")" == "$DOTFILES_REPO/config/menu" ]]; then
-        run_cmd rm -- "$legacy_menu"
-    fi
     install_mountain_ports
     for version in 3.0 4.0; do
         for config in gtk.css settings.ini; do
@@ -114,11 +128,7 @@ activate_desktop() {
         run_cmd gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     fi
     run_cmd sudo systemctl enable --now bluetooth.service
-    # Retire only the previous desktop profile's autostart link.
-    local legacy="$CONFIG_DIR/systemd/user/graphical-session.target.wants/waybar.service"
-    if [[ -L $legacy && $legacy -ef "$DOTFILES_REPO/config/systemd/user/waybar.service" ]]; then
-        run_cmd rm -- "$legacy"
-    fi
+    run_cmd sudo systemctl enable NetworkManager.service
     run_cmd systemctl --user enable fuji-bar.service
     log "Fuji Bar will start with your next Hyprland session."
     log "Docker notifications are prepared but require manual opt-in."

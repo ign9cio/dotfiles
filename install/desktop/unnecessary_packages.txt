@@ -1,3 +1,10 @@
 network-manager-applet
 nm-connection-editor
 pavucontrol
+waybar
+rofi
+dunst
+slurp
+wiremix
+bluetui
+wlctl-bin

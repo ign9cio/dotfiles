@@ -214,7 +214,8 @@ class InstallerTests(unittest.TestCase):
         mock = self.bin / "mock.py"
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
-        for command in ("sudo", "pacman", "make", "npm", "opencode", "tailscale", "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
+        for command in ("sudo", "pacman", "make", "gtk-update-icon-cache", "npm", "opencode", "tailscale",
+                        "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
             (self.bin / command).symlink_to(mock)
         self.env = {
             **os.environ,
@@ -371,20 +372,42 @@ prepare_core
         self.cached_ports()
         (self.bin / "yay").symlink_to(self.bin / "mock.py")
         self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(
-            ["networkmanager", "wireplumber", "nm-connection-editor", "pavucontrol"],
+            ["networkmanager", "wireplumber", "nm-connection-editor", "pavucontrol", "waybar", "slurp"],
         )
         self.assert_success(self.run_installer("--desktop"))
         self.env["MOCK_INSTALLED_PACKAGES"] = "[]"
         self.assert_success(self.run_installer("--desktop"))
 
         commands = self.commands()
-        removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol"]
+        removal = ["pacman", "-R", "--noconfirm", "--", "nm-connection-editor", "pavucontrol", "waybar", "slurp"]
         self.assertEqual([command for command in commands if command[:2] == ["pacman", "-R"]], [removal])
         packages = next(cmd for cmd in commands if cmd[:2] == ["pacman", "-Syu"] and "hyprland" in cmd)
         self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
                          "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland",
-                         "json-glib", "libdbusmenu-gtk3"} <= set(packages))
-        self.assertLess(commands.index(packages), commands.index(removal))
+                          "json-glib", "libdbusmenu-gtk3", "wayland-protocols", "wayland", "polkit",
+                          "hyprlock", "hypridle", "gtk-layer-shell", "gtk3", "libwireplumber"} <= set(packages))
+        build = commands.index(["make", "-s", "-C", str(self.config / "fuji"), "build"])
+        self.assertLess(commands.index(packages), build)
+        self.assertLess(build, commands.index(removal))
+        self.assertEqual((self.home / ".local/bin/fuji").resolve(), ROOT / "config/scripts/fuji")
+        for unit in ("fuji-auth", "fuji-clipboard", "fuji-idle", "fuji-bar", "xdg-desktop-portal-fuji"):
+            self.assertEqual((self.config / f"systemd/user/{unit}.service").resolve(),
+                             ROOT / f"config/systemd/user/{unit}.service")
+
+    def test_retire_only_managed_desktop_links_including_dangling_units(self):
+        units = self.config / "systemd/user"
+        wants = units / "graphical-session.target.wants"
+        wants.mkdir(parents=True)
+        (units / "waybar.service").symlink_to(ROOT / "config/systemd/user/waybar.service")
+        (wants / "waybar.service").symlink_to("../waybar.service")
+        (self.config / "rofi").symlink_to(ROOT / "config/rofi")
+        (self.config / "waybar").symlink_to(self.home / "personal-bar")
+        (self.config / "dunst").mkdir()
+        self.assert_success(self.run_bash("retire_desktop_links\nretire_desktop_links\n"))
+        for old in (units / "waybar.service", wants / "waybar.service", self.config / "rofi"):
+            self.assertFalse(old.is_symlink())
+        self.assertTrue((self.config / "waybar").is_symlink())
+        self.assertTrue((self.config / "dunst").is_dir())
 
     def test_hyprland_close_keybind_is_graceful(self):
         keybinds = (ROOT / "config/hypr/modules/keybinds.lua").read_text()
@@ -438,7 +461,9 @@ prepare_core
         self.assert_success(self.run_bash('''
 curl() { printf 'Unexpected download\\n' >&2; return 1; }
 link_desktop_configs
+retire_desktop_links
 link_desktop_configs
+retire_desktop_links
 '''))
         self.assertEqual((self.config / "fuji").resolve(), ROOT / "config/fuji")
         self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
@@ -450,7 +475,9 @@ link_desktop_configs
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
-        for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c",
+        for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c", "lib/catalog.c",
+                      "region.c", "clipboard.c", "auth.c", "hyprlock.conf", "hypridle.conf",
+                      "codex", "mountain.css", "styles/fuji/mountain-symbolic.svg",
                       "launcher.c", "launcher.css", "notifications.c", "notifications.css", "notifications.xml",
                       "controls.css", "lib/control.c", "lib/events.c", "audio.c", "network.c", "bluetooth.c",
                       "power.c", "battery.c", "media.c", "calendar.c", "session.c",
@@ -461,7 +488,8 @@ link_desktop_configs
             key = theme.split()[0]
             wallpaper = art / "views" / f"{key}.jpg"
             self.assertTrue(wallpaper.is_file(), wallpaper)
-        for helper in ("scripts/fuji", "scripts/level"):
+        self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "styles/fonts/FujiStatus.ttf")
+        for helper in ("scripts/fuji", "scripts/level", "scripts/screenshot", "fuji/codex"):
             self.assertTrue(os.access(self.config / helper, os.X_OK), helper)
         for version in ("3.0", "4.0"):
             for name in ("gtk.css", "settings.ini"):
@@ -687,6 +715,7 @@ install_mountain_ports
 '''))
         self.assertTrue((self.cache / "gtk/gtk-3.0/gtk.gresource").is_file())
         self.assertTrue((self.cache / "icons/index.theme").is_file())
+        self.assertIn(["gtk-update-icon-cache", "--quiet", "--index-only", str(self.cache / "icons")], self.commands())
         self.assertTrue((self.cache / "LICENSE").is_file())
         self.assertTrue((self.cache / "REVISION").is_file())
         self.assertFalse((self.cache / "other").exists())

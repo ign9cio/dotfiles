@@ -26,8 +26,8 @@ machine, combine `--core --service opencode-tailscale` or `--core --service all`
 
 Without `--activate`, service preparation only installs packages and configuration.
 Add `--activate` to enable/start selected services. For the desktop profile, this
-enables Bluetooth and enables Fuji Bar for the next graphical session; it does not
-launch a desktop inside the installer. `--activate` alone is an error.
+starts Bluetooth, enables NetworkManager at boot and enables Fuji Bar for the
+next graphical session. `--activate` alone is an error.
 
 ```bash
 bash install/install --core --desktop --service all --dry-run
@@ -60,9 +60,9 @@ Use `systemctl` directly when you only need to start/stop an already configured 
 - OpenCode is pinned to the tested V2 version in `core/packages_npm.txt`. Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- The desktop profile installs the libraries for Fuji's native system controls.
-  It then removes any installed packages listed
-  in `desktop/unnecessary_packages.txt`.
+- The desktop profile builds Fuji before retiring the old managed links and
+  uninstalling packages listed in [desktop/unnecessary_packages.txt](desktop/unnecessary_packages.txt).
+  This includes Waybar, Rofi, Dunst, Slurp and the replaced terminal controls.
 - For Fuji Bar's Codex indicator, run `codex login` once and sign in with ChatGPT.
   The top rail shows weekly quota left; the bottom rail shows time left until
   reset. Hover for the exact percentage and reset time. Left click opens the
@@ -100,8 +100,8 @@ Your choice persists in `~/.local/state/fuji/selection`. You can also select
 a theme by ID or print the current ID and accent from a terminal:
 
 ```bash
-~/.config/scripts/fuji select cedar-mist
-~/.config/scripts/fuji current
+fuji select cedar-mist
+fuji current
 ```
 
 Click **Solid** (filled accents, the default) or **Inlay** (a narrow accent
@@ -130,11 +130,12 @@ shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
 The brightness, volume, and microphone overlays use the desktop theme.
 Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
-a setting with `~/.config/scripts/level volume show`
+a setting with `fuji level volume show`
 (or substitute `brightness` or `mic`).
-The clients build at login in `~/.cache/fuji/build/` and rebuild on launch
-after source changes. Restart a running service to pick up code changes.
-Run `~/.config/scripts/fuji build` to compile all clients with GNU Make.
+The installer links `~/.local/bin/fuji` to the same entry point as the
+shortcuts. Run `fuji help` to see the commands. The compiled GLib CLI and
+clients build at install and login in `~/.cache/fuji/build/`. After editing
+sources, run `fuji build`, then restart the affected resident service.
 Fuji Bar watches `~/.cache/fuji/active.theme` so theme changes apply in place.
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
@@ -143,7 +144,7 @@ Contour traces Mount Fuji at 40 m intervals using
 
 ## System controls
 
-Run `~/.config/scripts/fuji` with the command below, or use the shortcut.
+Run `fuji` with the command below, or use the shortcut.
 Repeat it to close the panel. `Esc` and `Super+Q` close the focused panel.
 Use Tab and Shift+Tab to navigate, Space to activate buttons, and arrows to
 adjust levels or move through the calendar.
@@ -195,6 +196,37 @@ Enterprise networks need a saved profile. Bluetooth discovery ends on close.
 `fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
 
+## Screenshots and clipboard
+
+Press `Print` to drag a region. Drag the selection to move it or the handles
+to resize it. Arrows nudge; `Shift` resizes and `Ctrl` changes the step to
+10 pixels. Press `Enter` to capture or hold `Shift` when releasing the
+mouse to skip confirmation. `Esc` or `Super+Q` cancels. `Super+Print` captures
+the desktop and `Shift+Print` the focused window. Captures are saved in
+`~/screenshots` and copied as PNG.
+
+`Super+Shift+V` opens clipboard history. Type to search, use arrows to
+select, `Enter` to copy, `Ctrl+P` to pin and `Del` to remove. `Space` expands
+the preview (`Shift+Space` when searching); `Page Up`/`Page Down` scroll it.
+Items and pins stay in memory until logout or `fuji-clipboard` restarts.
+The service ignores the primary selection and password-manager hints marked
+sensitive. Unmarked text, including commands and URLs, is kept like other text.
+Previews are local. See [limits and configuration](../config/fuji/README.md#clipboard).
+
+## Locking and authentication
+
+`Super+Shift+L` or `fuji lock` starts Hyprlock with the
+current wallpaper and accent. Enter your login password to unlock.
+`fuji-idle.service` uses Hypridle to lock after five minutes of inactivity,
+on logind lock requests and before sleep. Adjust the timeout in
+[`hypridle.conf`](../config/fuji/hypridle.conf). On an existing installation,
+install `hyprlock` and `hypridle` with the desktop profile and start
+`fuji-idle.service` or log back in. The unit requires Hyprlock's PAM file.
+
+`fuji-auth.service` registers a graphical Polkit agent for the login session.
+Expand **Details** for the action ID. When several accounts are eligible,
+choose one before entering the password. `Esc` and `Super+Q` cancel.
+
 ## Desktop dialogs
 
 Fuji handles portal requests for files, Open With, permission prompts, account
@@ -232,21 +264,22 @@ wait while the active workspace is fullscreen. Try `notify-send "Hello" "From Fu
 
 Hyprland imports the Wayland session environment into D-Bus and systemd
 before starting `hyprland-session.target`. The target starts Hyprpaper,
-Fuji notifications, the launcher, the level overlay and a one-shot build.
+Fuji notifications, the launcher, the level overlay, clipboard history,
+idle locking, the Polkit agent, the battery watcher and a one-shot build.
 The overlay listens for level changes without drawing while hidden.
 Fuji Bar joins the graphical session when
 enabled by `--desktop --activate`. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
 ```bash
-~/.config/scripts/fuji session status
-~/.config/scripts/fuji session restart fuji-bar  # or hyprpaper, fuji-build, fuji-launcher, fuji-notifications, fuji-osd, fuji-battery
+fuji session status
+fuji session restart fuji-bar  # or another listed service
 ```
 
 After pulling these changes on an older installation, run
 `bash install/install --desktop --activate` to install dependencies and
-replace the previous managed Waybar autostart link. Log out and back in,
-or run `systemctl --user start fuji-bar.service` to switch immediately.
+retire the previous managed links. Log out and back in to pick up the new
+portal routes, user services and keybindings.
 
 ## Performance monitor
 
@@ -261,7 +294,7 @@ space. The bottom row shows network and disk rates across physical devices.
 The capacity bars show memory and root filesystem (`/`) usage. As with
 `df`, the disk percentage excludes reserved space.
 
-Run `~/.config/scripts/fuji monitor` to start it from a terminal.
+Run `fuji monitor` to start it from a terminal.
 
 ## Docker
 

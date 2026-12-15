@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="393" height="41" viewBox="0 0 393 41">
-  <!-- Clip the ends of the workspace-colored row to Waybar's 106° angle. -->
-  <path fill="#0f0f0f" d="M0 0H12L0 41ZM393 0V41H381Z"/>
-  <path fill="none" stroke="#0f0f0f" stroke-width="1.6" d="M374 16v6h-12m4-4-4 4 4 4"/>
-</svg>
