@@ -18,6 +18,7 @@ opencode_tailscale_prepare() {
         require_command tailscaled
     fi
     link_user_unit opencode.service
+    create_symlink "$REPO/config/systemd/user/opencode-supervise.sh" "$CONFIG_DIR/dotfiles/opencode-supervise.sh"
     opencode_write_environment
     log "Activation starts tailscaled and offers sudo tailscale up if sign-in is needed."
     log "For unattended activation, connect with sudo tailscale up beforehand."
@@ -99,6 +100,7 @@ opencode_tailscale_activate() (
         log "Require Tailscale login and a free (or matching) private HTTPS :443 proxy."
         log "Prompt for an optional new password, or read OPENCODE_PASSWORD; never print its value."
         run_cmd sudo loginctl enable-linger "$(id -un)"
+        log "Stop OpenCode only if its configuration needs to change."
         run_cmd systemctl --user stop opencode.service
         run_cmd opencode service stop
         run_cmd opencode service set hostname 127.0.0.1
@@ -143,7 +145,6 @@ opencode_tailscale_activate() (
     password=$(opencode_read_password)
     run_cmd sudo loginctl enable-linger "$(id -un)"
     local restart=false i
-    if ! systemctl --user is-active --quiet opencode.service; then restart=true; fi
     local -a changes=()
     # Use supported service commands; never edit service state, credentials or DBs.
     for key in hostname port remote disabled; do

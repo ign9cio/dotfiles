@@ -69,7 +69,7 @@ your OpenCode pairing links as carefully as shell access.
    Do not put passwords in shell history, Git, or setup logs.
 
    This enables `tailscaled`, enables user lingering for boot/logout startup,
-   transfers the shared OpenCode server to `opencode.service`, disables OpenTunnel
+   enables `opencode.service` to keep the shared server available, disables OpenTunnel
    remote access, verifies HTTP 401 without credentials and HTTP 200 for any newly
    supplied password, and creates a persistent private HTTPS proxy.
    Existing conflicting :443 Serve/Funnel
@@ -91,13 +91,17 @@ your OpenCode pairing links as carefully as shell access.
 The installer captures the preparing shell's PATH in `~/.config/dotfiles/opencode.env`
 (mode 0600), so NVM-installed OpenCode and development tools work under systemd.
 Re-run preparation and restart the unit after changing your NVM/tool installation.
-Use systemd to manage the supervised server, rather than `opencode service restart`.
+Systemd runs a supervisor that checks the local port every five seconds. If the
+port is free, it asks OpenCode to start its shared server with
+`opencode service start`. If a client already started the server, the supervisor
+leaves it running. The unit's status tracks the supervisor; check the backend
+itself with `opencode service status`.
 
 ```bash
 systemctl --user status opencode.service
 journalctl --user -u opencode.service
+opencode service status
 sudo tailscale serve status
-systemctl --user restart opencode.service
 ```
 
 Tailnet access rules still apply. On a shared tailnet, restrict TCP 443 on this

@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenCode shared API and web server (private Tailscale backend)
+Description=Keep the shared OpenCode server available for Tailscale
 Documentation=https://opencode.ai/docs/cli/web/
 StartLimitIntervalSec=0
 
@@ -7,8 +7,8 @@ StartLimitIntervalSec=0
 Type=simple
 WorkingDirectory=%h
 EnvironmentFile=%h/.config/dotfiles/opencode.env
-ExecStart=/usr/bin/env opencode serve --service --hostname 127.0.0.1 --port 49374
-Restart=on-failure
+ExecStart=/usr/bin/bash %E/dotfiles/opencode-supervise.sh 127.0.0.1 49374
+Restart=always
 RestartSec=5
 TimeoutStopSec=30
 UMask=0077
