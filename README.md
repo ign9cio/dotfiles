@@ -6,9 +6,9 @@ development tools on desktop machines, servers and Arch on WSL.
 
 | Sumi Fuji | Last Train |
 | :---: | :---: |
-| [![Fuji bar above Mount Fuji and a rose-colored sun](docs/screenshots/sumi-fuji.png)](docs/screenshots/sumi-fuji.png) | [![Application launcher with a gold accent over a train at dusk](docs/screenshots/last-train.png)](docs/screenshots/last-train.png) |
+| [![Fuji bar above Mount Fuji and a rose-colored sun](docs/screenshots/sumi-fuji.png)](docs/screenshots/sumi-fuji.png) | [![Appearance settings with the Last Train theme selected](docs/screenshots/last-train.png)](docs/screenshots/last-train.png) |
 | **Still Garden** | **Snowfall** |
-| [![Fuji Settings showing the theme gallery and a live preview of Still Garden](docs/screenshots/still-garden.png)](docs/screenshots/still-garden.png) | [![Fuji resource monitor showing CPU and GPU graphs over a snowy garden](docs/screenshots/snowfall.png)](docs/screenshots/snowfall.png) |
+| [![Engawa lock screen with the clock and password field below Still Garden](docs/screenshots/still-garden.png)](docs/screenshots/still-garden.png) | [![Fuji resource monitor showing CPU and GPU graphs over a snowy garden](docs/screenshots/snowfall.png)](docs/screenshots/snowfall.png) |
 
 ## Getting started
 
