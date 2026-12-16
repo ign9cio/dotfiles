@@ -31,7 +31,8 @@ class InstallerTests(InstallerCase):
         self.assertIn("htop", result.stdout.split())
         for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker-notify",
                          "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache",
-                         "bluez", "bluetooth.service"):
+                         "bluez", "bluetooth.service", "pipewire-alsa", "pipewire-pulse",
+                         "alsa-ucm-conf", "wireplumber.service"):
             self.assertNotIn(unwanted, result.stdout)
         transaction, = [line for line in result.stdout.splitlines() if "pacman -S" in line]
         self.assertTrue({"tailscale", "curl", "jq", "docker", "docker-compose",
@@ -65,9 +66,12 @@ class InstallerTests(InstallerCase):
         self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
         self.assertTrue({"firefox", "kitty"} <= packages)
         self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "pipewire"} & packages)
-        self.assertTrue({"docker", "tailscale", "bluez", "bluez-utils"} <= packages)
+        self.assertTrue({"docker", "tailscale", "bluez", "bluez-utils", "alsa-ucm-conf",
+                         "pipewire-alsa", "pipewire-pulse", "wireplumber"} <= packages)
         self.assertNotIn("openssh", packages)
         self.assertIn(["systemctl", "enable", "--now", "bluetooth.service"], self.commands())
+        self.assertIn(["systemctl", "--user", "enable", "--now", "pipewire.socket",
+                       "pipewire-pulse.socket", "wireplumber.service"], self.commands())
         self.assertTrue((self.config / "systemd/user/docker-notify.service").is_file())
 
     def test_headless_preserves_existing_local_skills_and_browser_profiles(self):

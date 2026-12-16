@@ -10,6 +10,10 @@ grim
 brightnessctl
 bluez
 bluez-utils
+alsa-ucm-conf
+pipewire-alsa
+pipewire-pulse
+wireplumber
 power-profiles-daemon
 glib2
 dbus

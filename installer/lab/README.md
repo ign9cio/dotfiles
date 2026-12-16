@@ -30,10 +30,10 @@ git archive -o "$archive" "$(git write-tree)"
 | --- | --- |
 | Both profiles | Two runs with only Tailscale sign-in pending, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent and tailscaled active |
 | Headless | No Hyprland, Fuji or Docker notifier |
-| Full | Graphical packages, BlueZ tools, Bluetooth enablement and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio, Settings, Firefox, file chooser, screenshots and logout |
+| Full | Graphical packages, PipeWire audio, BlueZ tools, Bluetooth enablement and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio, Settings, Firefox, file chooser, screenshots and logout |
 
 Both guests install OpenSSH as a prerequisite for testing SSH-agent activation.
-The full guest also installs Hyprland, Ly, audio and stock desktop apps before
+The full guest also installs Hyprland, Ly and stock desktop apps before
 running the installer. No guest joins a tailnet. Virtual graphics
 cannot confirm that a physical GPU driver works.
 

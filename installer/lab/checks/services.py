@@ -5,7 +5,9 @@ def verify(guest, full):
               "for unit in ssh-agent ssh-add opencode; do test -f ~/.config/systemd/user/$unit.service; done; "
               "test -s ~/.config/dotfiles/opencode.env")
     if full:
-        guest.run("pacman -Q bluez bluez-utils; systemctl is-enabled bluetooth.service; "
+        guest.run("pacman -Q bluez bluez-utils alsa-ucm-conf pipewire-audio pipewire-alsa pipewire-pulse wireplumber; "
+                  "systemctl is-enabled bluetooth.service; "
+                  "systemctl --user is-active pipewire.socket pipewire-pulse.socket wireplumber.service; "
                   "test -f ~/.config/systemd/user/docker-notify.service; "
                   "test -f ~/.config/systemd/user/docker-notify.sh")
     else:
