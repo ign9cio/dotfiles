@@ -6,6 +6,12 @@ mkinitcpio-archiso
 arch-install-scripts
 dosfstools
 e2fsprogs
+python
+btrfs-progs
+cryptsetup
+efibootmgr
+smartmontools
+mtools
 networkmanager
 wpa_supplicant
 curl

@@ -3,5 +3,6 @@
     <file>installer.css</file>
     <file>wallpaper.jpg</file>
     <file>mountain.svg</file>
+    <file>storage.py</file>
   </gresource>
 </gresources>

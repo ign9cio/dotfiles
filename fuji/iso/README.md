@@ -14,7 +14,8 @@ The installed system uses Pacman and systemd-boot.
 | Language, layout, keyboard test, zone | [ui/region.c](ui/region.c) | [searchable picker](ui/picker.c) is shared with disk selection |
 | Boot packages, ISO settings and permissions | [profile/packages.x86_64](profile/packages.x86_64), [profile/profiledef.sh](profile/profiledef.sh) | [build](build) stages the profile, loader entries and installed paths |
 | tty1 startup, Cage, fallback | [live/live.bash](live/live.bash) | [terminal frontend](live/fuji-install-text) |
-| Disk eligibility, partitioning, account and bootloader | [live/install-system](live/install-system) | `scan` and `install` in the GUI, terminal frontend and [UEFI test](../lab/check-iso.py) |
+| Disk inventory, eligibility and GPT plans | [Shared planner](live/storage.py), [GTK controls](ui/storage.c) | [Terminal frontend](live/fuji-install-text), [image tests](tests/test_storage.py) |
+| Formatting, account and bootloader | [live/install-system](live/install-system) | [UEFI test](../lab/check-iso.py) |
 
 For a new step, update `enum Step`, titles, page and focus arrays, review
 summary and navigation together. If a value reaches the backend, update both
@@ -29,7 +30,7 @@ receives two separate inputs: the Core package and the compiled GUI.
 ## Try the interface
 
 Run from the checkout as a regular user on Arch. Building the installer needs
-`base-devel`, `gtk3`, `libnm`, `libxkbcommon`, `icu` and `glib2`. Install
+`base-devel`, `gtk3`, `libnm`, `libxkbcommon`, `icu` and `glib2`. Storage preview needs `python`. Install
 `inter-font`, `ttf-nerd-fonts-symbols` and `ttf-firacode-nerd` for the fonts.
 
 ```bash
@@ -119,7 +120,7 @@ data. Eject the drive before unplugging it.
 
 Boot **Fuji Core**. Use `Tab` and `Shift+Tab` to move, `Enter` to open or
 choose, `Alt+Right` to continue, and `Esc` to close a list or go back.
-`F2` opens a terminal. Type `exit` to return. `Super+Q` exits to the live
+`F2` opens a terminal. Type `exit` to return. `Super+Q` asks before exiting to the live
 shell before installation.
 
 1. **Language & region** — Search the system locales, XKB layouts and time
@@ -127,13 +128,13 @@ shell before installation.
    installer and Ly use the US console layout.
 2. **Network** — Ethernet connects automatically. **Configure network**
    opens NetworkManager’s `nmtui` for Wi-Fi or manual configuration.
-3. **Storage** — Select a blank disk of at least 16 GiB. The installer
-   skips read-only disks, partitions, mounted disks and disks with known
-   signatures. It uses the entire drive: 1 GiB FAT32 EFI partition and
-   the remainder as an unencrypted ext4 root filesystem.
+3. **Storage** — Select an internal disk of at least 16 GiB and a
+   [storage plan](#storage-plans). Check the model, capacity and serial.
 4. **Account** — Set the computer name and a user with `sudo` access.
-5. **Review** — Press `Space` to confirm the destination, then choose **Install Fuji**.
-   The backend rechecks the disk identity and eligibility before partitioning.
+5. **Review** — Read the partition changes, check the confirmation box,
+   then choose **Install Fuji**. Replacing a partition table, deleting a
+   partition or formatting an existing root also requires typing `ERASE`.
+   The backend rechecks the disk identity, eligibility and layout before writing.
 
 After installation, restart without the medium and choose **Hyprland** in
 Ly. The keyboard override is in `~/.config/fuji-local/input.lua`.
@@ -148,5 +149,33 @@ This affects the live installer only.
 For the terminal flow, select **Fuji Core (terminal)** at boot, or run
 `fuji-install-text` from the live console. Both frontends call
 [install-system](live/install-system). The terminal installer requires typing
-`install` at the final prompt. The live logs are `/run/fuji-install.log`
+`install` or `ERASE` as prompted. The live logs are `/run/fuji-install.log`
 and `/run/fuji-cage.log`. The software retry logs to `/run/fuji-cage-pixman.log`.
+
+## Storage plans
+
+USB, removable, read-only, mounted and active stacked devices are unavailable.
+The scanner reports available SMART health and recognizable EFI directories;
+these are hints, not proof that a system boots. Back up important files first.
+Undo resets staged edits only. Once installation starts, changes are not reversible.
+
+- **Entire disk** replaces the partition table with GPT and creates a 1 GiB
+  FAT32 `/boot` and a Linux root. All previous data on the drive is discarded.
+- **Alongside** keeps every existing GPT partition in place. Select the amount
+  of contiguous unallocated space in GiB, or use `0` for the largest gap.
+  Fuji creates its own EFI partition and registers a firmware boot entry.
+  Use the UEFI boot menu to select between systems. Partitions are never shrunk.
+- **Manual** on GPT lets you keep or delete individual partitions, format an
+  existing Linux partition as `/`, reuse an ext4 `/home` without formatting
+  (choose a new username), or add boot files to an existing FAT EFI partition
+  of at least 1 GiB with 768 MiB free and no conflicting loader files.
+  Missing boot and root partitions are created automatically in one gap.
+  New `/home` uses ext4. Terminal edits use partition numbers, e.g.
+  `1=boot,3=home` to reuse both and leave other partitions untouched.
+
+Linux needs about 15 GiB after allocating boot, home and swap. Choose ext4
+or Btrfs (`@`, `@snapshots`, initial read-only root snapshot). Swap options
+are zram, none, a 4 GiB file or a 4 GiB partition. LUKS2 protects root,
+including its swap file, but not `/boot`. Use the US layout for the disk
+passphrase. Separate home and swap partitions are unavailable for encrypted
+layouts to avoid leaving user data or swap unencrypted.

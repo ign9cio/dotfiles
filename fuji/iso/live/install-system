@@ -8,30 +8,15 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ $EUID == 0 && -d /run/archiso && -d /sys/firmware/efi && -s $payload ]] ||
     fail "Start the Fuji installation medium in UEFI mode."
 
-disks() {
-    local path type ro bytes seq model tree signatures
-    local devices
-    devices=$(lsblk -bdnr -o PATH,TYPE,RO,SIZE,DISK-SEQ)
-    while read -r path type ro bytes seq; do
-        [[ $type == disk && $ro == 0 && $seq =~ ^[0-9]+$ ]] || continue
-        [[ $path =~ ^/dev/((sd|vd|xvd)[a-z]+|nvme[0-9]+n[0-9]+|mmcblk[0-9]+)$ ]] || continue
-        (( bytes >= 16 * 1024**3 )) || continue
-        tree=$(lsblk -nr -o TYPE,MOUNTPOINTS "$path") || continue
-        [[ ${tree% } == disk ]] || continue
-        signatures=$(wipefs --noheadings --output TYPE "$path") || continue
-        [[ -z $signatures ]] || continue
-        model=$(lsblk -dn -o MODEL "$path") || continue
-        printf '%s:%s\t%s    ·    %d GiB    %s\n' "$path" "$seq" "$path" "$((bytes / 1024**3))" "$model"
-    done <<<"$devices"
-}
-
-if [[ ${1:-} == --disks ]]; then
-    disks
-    exit
-fi
-[[ $# == 7 && $1 == --install ]] || fail "Run fuji-installer or fuji-install-text."
+planner=/usr/local/lib/fuji/storage.py
+case ${1:-} in
+    --disks|--plan) exec python3 "$planner" "$@" ;;
+esac
+[[ $# == 9 && $1 == --install ]] || fail "Run fuji-installer or fuji-install-text."
 token=$2 locale=$3 layout=$4 zone=$5 host=$6 user=$7
-disk=${token%:*}
+spec=$8 answer=$9
+IFS=: read -r disk seq _ <<<"$token"
+IFS=: read -r mode fs swap encryption _ _ edits <<<"$spec"
 [[ $user =~ ^[a-z][a-z0-9_-]{0,31}$ && $user != root ]] || fail "Invalid username."
 if getent passwd "$user" >/dev/null || getent group "$user" >/dev/null; then
     fail "This account name is reserved."
@@ -43,7 +28,7 @@ fi
     fail "Invalid time zone."
 [[ $zone == UTC ]] || awk -F '\t' -v id="$zone" '$3 == id && !/^#/ {seen=1} END {exit !seen}' \
     /usr/share/zoneinfo/zone.tab || fail "Unknown time zone."
-[[ $token =~ ^/dev/[a-z0-9]+:[0-9]+$ ]] || fail "Invalid drive."
+[[ $token =~ ^/dev/[a-z0-9]+:[0-9]+:[0-9a-f]{64}$ ]] || fail "Invalid drive."
 [[ $layout =~ ^[a-z0-9_-]+$ ]] &&
     awk -v id="$layout" '$1 == "!" {section=$2} section == "layout" && $1 == id {found=1}
         END {exit !found}' /usr/share/X11/xkb/rules/evdev.lst || fail "Invalid keyboard layout."
@@ -51,6 +36,11 @@ IFS= read -r password
 (( ${#password} >= 8 && ${#password} <= 128 )) || fail "Use 8–128 characters for the password."
 hash=$(printf '%s\n' "$password" | openssl passwd -6 -stdin)
 unset password
+if [[ $encryption == luks ]]; then
+    IFS= read -r secret
+    (( ${#secret} >= 8 && ${#secret} <= 128 )) || fail "Invalid disk passphrase."
+    [[ ! -e /dev/mapper/fuji-root ]] || fail "fuji-root already open."
+fi
 [[ $hash == '$6$'* ]] || fail "Could not prepare the account."
 
 exec 9>/run/fuji-install.lock
@@ -68,31 +58,91 @@ curl -fsSL --max-time 30 https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db 
 [[ -d /mnt && ! -L /mnt && -z $(ls -A /mnt) ]]
 if mountpoint -q /mnt; then step "/mnt is already in use."; exit 1; fi
 udevadm settle
-if ! disks | cut -f1 | grep -Fx -- "$token" >/dev/null; then
-    step "The drive changed or is no longer blank. Select a drive again."
+step "Rechecking and applying the storage plan on $disk…"
+if ! devices=$(python3 "$planner" --apply "$token" "$spec" "$answer" "$user"); then
+    step "Storage check or partitioning failed. See /run/fuji-install.log."
     exit 1
 fi
-
-step "Creating the EFI partition and Linux filesystem on $disk…"
-sfdisk --lock=yes --wipe never --wipe-partitions never "$disk" <<'EOF'
-label: gpt
-size=1GiB, type=U
-type=L
-EOF
-udevadm settle
-prefix=$disk
-[[ $disk != *[0-9] ]] || prefix+=p
-efi=${prefix}1 root=${prefix}2
-[[ -b $efi && -b $root && $(lsblk -dnro DISK-SEQ "$disk") == "${token##*:}" ]]
-mkfs.fat -F32 "$efi"
-mkfs.ext4 -q "$root"
-mount "$root" /mnt
-trap 'umount -R /mnt' EXIT
+mapfile -t nodes <<<"$devices"
+efi=${nodes[0]} root=${nodes[1]} home=${nodes[2]} swapdev=${nodes[3]} espnum=${nodes[4]}
+same_drive() {
+    [[ -b $1 && $(lsblk -dnro DISK-SEQ "$1") == "$seq" && $(lsblk -dnro DISK-SEQ "$disk") == "$seq" ]]
+}
+cleanup() {
+    if mountpoint -q /mnt; then umount -R /mnt; fi
+    if [[ ${opened:-} == yes ]]; then cryptsetup close fuji-root; fi
+}
+trap cleanup EXIT
+same_drive "$efi"
+if [[ $edits != *'=boot'* ]]; then
+    wipefs -a "$efi"
+    mkfs.fat -F32 "$efi"
+fi
+same_drive "$root"
+wipefs -a "$root"
+options=
+if [[ $encryption == luks ]]; then
+    printf %s "$secret" | cryptsetup luksFormat --batch-mode --type luks2 --key-file - "$root"
+    printf %s "$secret" | cryptsetup open --key-file - "$root" fuji-root
+    unset secret
+    opened=yes
+    options="rd.luks.name=$(cryptsetup luksUUID "$root")=fuji-root"
+    root=/dev/mapper/fuji-root
+fi
+if [[ $fs == btrfs ]]; then
+    mkfs.btrfs -f "$root"
+    mount "$root" /mnt
+    btrfs subvolume create /mnt/@
+    btrfs subvolume create /mnt/@snapshots
+    umount /mnt
+    mount -o subvol=@,compress=zstd "$root" /mnt
+    mount --mkdir -o subvol=@snapshots "$root" /mnt/.snapshots
+    options+=" rootflags=subvol=@"
+else
+    mkfs.ext4 -q "$root"
+    mount "$root" /mnt
+fi
 mount --mkdir "$efi" /mnt/boot
+if [[ $home != - ]]; then
+    same_drive "$home"
+    if [[ $edits != *'=home'* ]]; then
+        wipefs -a "$home"
+        mkfs.ext4 -q "$home"
+    fi
+    mount --mkdir -t ext4 -o nosuid,nodev "$home" /mnt/home
+    [[ ! -e /mnt/home/$user && ! -L /mnt/home/$user ]] || fail "Home directory already exists."
+fi
 
 step "Downloading and installing Arch Linux…"
-pacstrap -K /mnt base linux linux-firmware sudo
+extra=()
+if [[ $swap == zram ]]; then extra+=(zram-generator); fi
+if [[ $fs == btrfs ]]; then extra+=(btrfs-progs); fi
+if [[ $encryption == luks ]]; then extra+=(cryptsetup); fi
+pacstrap -K /mnt base linux linux-firmware sudo "${extra[@]}"
 genfstab -U /mnt >/mnt/etc/fstab
+case $swap in
+    zram) printf '[zram0]\nzram-size = min(ram / 2, 4096)\n' >/mnt/etc/systemd/zram-generator.conf ;;
+    partition)
+        same_drive "$swapdev"
+        wipefs -a "$swapdev"
+        mkswap "$swapdev"
+        printf 'UUID=%s none swap defaults 0 0\n' "$(blkid -s UUID -o value "$swapdev")" >>/mnt/etc/fstab ;;
+    file)
+        if [[ $fs == btrfs ]]; then
+            btrfs subvolume create /mnt/swap
+            btrfs filesystem mkswapfile --size 4G /mnt/swap/file
+        else
+            mkdir /mnt/swap
+            mkswap --file --size 4G /mnt/swap/file
+        fi
+        echo '/swap/file none swap defaults 0 0' >>/mnt/etc/fstab ;;
+esac
+if [[ $encryption == luks ]]; then
+    mkdir -p /mnt/etc/mkinitcpio.conf.d
+    echo 'HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block sd-encrypt filesystems fsck)' \
+        >/mnt/etc/mkinitcpio.conf.d/fuji.conf
+    arch-chroot /mnt mkinitcpio -P
+fi
 step "Installing Fuji Core, Hyprland, Firefox and fonts…"
 # arch-chroot mounts a private tmpfs over /tmp.
 install -m644 "$payload" /mnt/var/tmp/fuji-desktop.pkg.tar.zst
@@ -128,20 +178,32 @@ SETTINGS
 systemctl --root=/mnt enable NetworkManager.service bluetooth.service ly@tty1.service
 
 step "Installing systemd-boot and checking the boot files…"
-arch-chroot /mnt bootctl --esp-path=/boot --no-variables install
-printf 'default fuji.conf\ntimeout 0\n' >/mnt/boot/loader/loader.conf
+if [[ $edits == *'=boot'* ]]; then
+    install -Dm644 /mnt/usr/lib/systemd/boot/efi/systemd-bootx64.efi /mnt/boot/EFI/Fuji/bootx64.efi
+    mkdir -p /mnt/boot/loader/entries
+    loader='\EFI\Fuji\bootx64.efi'
+else
+    arch-chroot /mnt bootctl --esp-path=/boot --no-variables install
+    loader='\EFI\systemd\systemd-bootx64.efi'
+fi
+printf 'default fuji.conf\ntimeout %s\n' "$([[ $mode == whole ]] && echo 0 || echo 4)" >/mnt/boot/loader/loader.conf
 uuid=$(blkid -s UUID -o value "$root")
 cat >/mnt/boot/loader/entries/fuji.conf <<EOF
 title Arch Linux · Fuji
 linux /vmlinuz-linux
 initrd /initramfs-linux.img
-options root=UUID=$uuid rw
+options root=UUID=$uuid rw $options
 EOF
 test -s /mnt/boot/vmlinuz-linux
 test -s /mnt/boot/initramfs-linux.img
-test -s /mnt/boot/EFI/BOOT/BOOTX64.EFI
+if [[ $mode != whole ]]; then
+    efibootmgr --create --disk "$disk" --part "$espnum" --label 'Fuji' --loader "$loader"
+else
+    test -s /mnt/boot/EFI/BOOT/BOOTX64.EFI
+fi
 arch-chroot /mnt gpgconf --homedir /etc/pacman.d/gnupg --kill all
+if [[ $fs == btrfs ]]; then btrfs subvolume snapshot -r /mnt /mnt/.snapshots/initial; fi
 sync
-umount -R /mnt
+cleanup
 trap - EXIT
 step "Fuji Core installed."

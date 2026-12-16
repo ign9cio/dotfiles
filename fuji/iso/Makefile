@@ -1,7 +1,7 @@
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/iso
 CFLAGS ?= -O2
 PACKAGES := gtk+-3.0 libnm xkbcommon xkbregistry icu-uc
-SOURCES := $(addprefix ui/,installer.c view.c picker.c region.c)
+SOURCES := $(addprefix ui/,installer.c view.c picker.c region.c storage.c)
 THEME := sumi-fuji
 LOGO := ../shell/assets/logos/mountain-symbolic.svg
 DEFAULT_FONT := $(shell awk '/^#define FUJI_DEFAULT_FONT / {print $$3}' ../shell/lib/font.h)
@@ -21,6 +21,7 @@ $(OUT)/resources.c: FORCE
 	echo "$$accent" | grep -Eq '^[[:xdigit:]]{6}$$' || { echo "Unknown installer theme: $$THEME" >&2; exit 1; }; \
 	test -n '$(DEFAULT_FONT)'; \
 	cp "../shell/themes/wallpapers/$$THEME.jpg" "$(OUT)/wallpaper.jpg"; \
+	cp live/storage.py "$(OUT)/storage.py"; \
 	sed "s/#8f8aac/#$$accent/g" $(LOGO) > "$(OUT)/mountain.svg"; \
 	sed -e "s/@THEME_ACCENT@/#$$accent/g" -e 's/@DEFAULT_FONT@/$(DEFAULT_FONT)/g' ui/installer.css > "$(OUT)/installer.css"
 	glib-compile-resources --generate-source --sourcedir="$(OUT)" --target="$(OUT)/resources.new.c" ui/resources.xml

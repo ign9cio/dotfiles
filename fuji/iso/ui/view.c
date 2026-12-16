@@ -222,11 +222,7 @@ void build_pages(Installer *app) {
     app->rescan = button(page, "Scan again", "secondary");
     app->storage = paragraph(page, "");
     style(app->storage, "storage-note");
-    label(page, "Partition layout", "caption");
-    GtkWidget *partitions = box(page, GTK_ORIENTATION_HORIZONTAL, 0);
-    style(partitions, "partitions");
-    label(partitions, "EFI    1 GiB", "efi");
-    label(partitions, "Linux   ·   ext4   ·   Remaining space", "root");
+    storage_init(app);
 
     page = app->pages[ACCOUNT];
     app->focus[ACCOUNT] = app->user = field(page, "Username", FALSE);
@@ -246,7 +242,9 @@ void build_pages(Installer *app) {
         app->summary[i] = paragraph(line, "");
         gtk_widget_set_hexpand(app->summary[i], TRUE);
     }
-    app->confirm = gtk_check_button_new_with_label("Use the entire selected drive for Fuji");
+    app->plan.review = paragraph(page, "");
+    style(app->plan.review, "detail");
+    app->confirm = gtk_check_button_new_with_label("Apply this storage plan and install Fuji");
     style(app->confirm, "confirm");
     gtk_container_add(GTK_CONTAINER(page), app->confirm);
     app->focus[REVIEW] = app->confirm;

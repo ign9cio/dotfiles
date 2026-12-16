@@ -28,12 +28,14 @@ def install(tmp, guest, screenshots):
     guest.run("test -d /run/archiso; test -d /sys/firmware/efi; nm-online -t 45; "
               "timeout 45 bash -c 'until pgrep -x fuji-installer; do sleep 0.2; done'; "
               "test -b /dev/disk/by-id/virtio-fuji-lab-guard-part1; "
-              "candidate=$(/usr/local/lib/fuji/install-system --disks | cut -d: -f1); "
+              "/usr/local/lib/fuji/install-system --disks >/run/lab-disks; "
+              "grep -q 'fuji-lab-guard' /run/lab-disks; "
+              "candidate=$(grep 'fuji-lab-root' /run/lab-disks | cut -d: -f1); "
               "test \"$candidate\" -ef /dev/disk/by-id/virtio-fuji-lab-root")
     # Give GTK a frame to map the window after the process starts.
     time.sleep(1)
     snapshot(tmp, screenshots and screenshots / "installer.png")
-    print("Booted Cage and Fuji Installer. Only the blank disk is eligible.", flush=True)
+    print("Booted Cage and Fuji Installer. Selecting the blank disk by serial.", flush=True)
 
     def keys(*chords):
         desktop.keyboard(tmp, *chords)
@@ -42,19 +44,20 @@ def install(tmp, guest, screenshots):
     keys("tab", "tab", "tab", "ret")
     keys(*"santiago", "ret")
     keys("alt+right", "alt+right")
+    time.sleep(1)
     keys("ret")
-    keys("ret")
+    keys(*"root", "ret")
     keys("alt+right")
     password = guest.password.decode("ascii")
     keys(*"lab", "tab", "tab", *password, "tab", *password, "ret")
     snapshot(tmp, screenshots and screenshots / "review.png")
     keys("spc", "tab", "tab", "tab", "ret")
+    keys("tab", *("shift+" + c for c in "erase"), "tab", "ret")
     guest.run("timeout 15 bash -c 'until test -s /run/fuji-install.log; do sleep 0.2; done'")
     print("Installing Arch and Fuji Core on the disposable disk…", flush=True)
     guest.run("flock -w 1200 /run/fuji-install.lock true; tail -20 /run/fuji-install.log; "
               "test -b /dev/disk/by-id/virtio-fuji-lab-root-part2; "
               "test -b /dev/disk/by-id/virtio-fuji-lab-guard-part1; "
-              "remaining=$(/usr/local/lib/fuji/install-system --disks); test -z \"$remaining\"; "
               "mount -o ro /dev/disk/by-id/virtio-fuji-lab-root-part1 /mnt; "
               "test -s /mnt/EFI/BOOT/BOOTX64.EFI; "
               "test -s /mnt/loader/entries/fuji.conf; umount /mnt", timeout=1240)

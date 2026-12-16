@@ -134,8 +134,26 @@ scrollbar slider { background: #64595c; min-width: 4px; }
 .compact .test { margin: 9px 0; }
 .compact .footer { padding: 16px 0 20px; }
 .compact .footer button { min-height: 38px; }
+.compact .footer .primary { padding: 0 8px; }
 .compact .review { padding: 10px 0; }
 .compact .review .key { min-width: 90px; }
 .exit-scrim { background: rgba(0, 0, 0, .6); }
 .exit-card { padding: 22px; background: #211f21; border-left: 4px solid @accent; }
 .exit-title { font-size: 24px; font-weight: 600; }
+.storage-page .caption { margin: 0 0 6px; }
+.storage-page .secondary { margin: 4px 0; }
+.storage-page .storage-note { margin: 4px 0 10px; }
+.storage-page button, .storage-page entry { min-height: 36px; padding: 0 8px; }
+.storage-page .selected-mode { background: #352b2c; border-bottom-color: @accent; color: @accent; }
+.storage-page spinbutton, .storage-page combobox { color: @fg; background: #202020; }
+.storage-page checkbutton { padding: 6px 0; color: @fg; }
+.storage-page checkbutton check { margin-right: 10px; }
+.storage-page scale { min-height: 16px; padding: 5px 9px; }
+.storage-page scale contents, .storage-page scale trough, .storage-page scale highlight {
+    min-height: 4px; min-width: 4px; padding: 0; margin: 0; border: none;
+}
+.storage-page scale trough { background: #393639; }
+.storage-page scale highlight { background: @accent; }
+.storage-page scale slider { min-width: 14px; min-height: 14px; margin: -5px; background: @accent; }
+.exit-card entry { background: @ink; }
+.exit-card scrolledwindow { padding: 8px; }

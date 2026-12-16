@@ -42,7 +42,8 @@ helper on the physical USB host, not automatically on the build machine.
    is not usable media. Reinspect after reconnection before any retry.
 5. Point to [boot instructions](../../../fuji/iso/README.md#install). Use
    x86-64 UEFI, select Fuji Core or the terminal entry and connect to the
-   network. The separate installation target must be blank and ≥16 GiB.
+   network. The separate installation target must be internal and ≥16 GiB.
+   Review the [storage plan](../../../fuji/iso/README.md#storage-plans) before installation.
    Remove the installer before booting the installed system.
 
 ## Other requests

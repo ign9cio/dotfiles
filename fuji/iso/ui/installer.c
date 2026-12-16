@@ -4,7 +4,7 @@
 static const char *descriptions[] = {
     "Choose the defaults for your new desktop.",
     "Connect to the internet to download Arch Linux.",
-    "Choose a blank drive with at least 16 GiB of space.",
+    "Choose a drive and how Fuji should use it.",
     "Create an administrator account. The installer and Ly use the US keyboard layout.",
     "Check your settings before installing Fuji Core.",
 };
@@ -42,50 +42,6 @@ static void connection(Installer *app) {
     if (app->step == NETWORK && app->live) gtk_widget_set_sensitive(app->next, online);
 }
 
-static void scan_finished(GObject *source, GAsyncResult *result, gpointer data) {
-    Installer *app = data;
-    app->scanning = FALSE;
-    gtk_widget_set_sensitive(app->rescan, TRUE);
-    g_autofree char *out = NULL;
-    GSubprocess *proc = G_SUBPROCESS(source);
-    if (!g_subprocess_communicate_utf8_finish(proc, result, &out, NULL, NULL) || !g_subprocess_get_successful(proc)) {
-        gtk_label_set_text(GTK_LABEL(app->storage), "Could not read drives. Check the terminal with F2.");
-        return;
-    }
-    g_auto(GStrv) lines = g_strsplit(out, "\n", -1);
-    for (int i = 0; lines[i]; i++) {
-        char *tab = strchr(lines[i], '\t');
-        if (!tab) continue;
-        *tab = '\0';
-        picker_add(&app->disk, lines[i], tab + 1);
-    }
-    gtk_widget_set_sensitive(app->disk.button, *out != 0);
-    gtk_label_set_text(GTK_LABEL(app->storage), *out ? "Drives with partitions or filesystems are excluded."
-                                                      : "No blank drives found. Connect a drive and scan again.");
-    if (app->step == STORAGE && gtk_window_get_focus(GTK_WINDOW(app->window)) == app->next)
-        gtk_widget_grab_focus(*out ? app->disk.button : app->rescan);
-}
-
-static void scan(Installer *app) {
-    if (app->scanning) return;
-    picker_clear(&app->disk);
-    if (!app->live) {
-        picker_add(&app->disk, "preview", "Preview drive    ·    24 GiB");
-        gtk_label_set_text(GTK_LABEL(app->storage), "This simulated drive is for preview only.");
-        return;
-    }
-    gtk_widget_set_sensitive(app->disk.button, FALSE);
-    g_autoptr(GSubprocess) proc = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL, BACKEND, "--disks", NULL);
-    if (!proc) {
-        gtk_label_set_text(GTK_LABEL(app->storage), "Could not start the disk scanner.");
-        return;
-    }
-    app->scanning = TRUE;
-    gtk_widget_set_sensitive(app->rescan, FALSE);
-    gtk_label_set_text(GTK_LABEL(app->storage), "Looking for blank drives…");
-    g_subprocess_communicate_utf8_async(proc, NULL, NULL, scan_finished, app);
-}
-
 static const char *input(GtkWidget *entry) {
     return gtk_entry_get_text(GTK_ENTRY(entry));
 }
@@ -100,6 +56,7 @@ static void review(Installer *app) {
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(app->confirm), FALSE);
     gtk_widget_set_visible(app->confirm, app->live);
     gtk_widget_set_sensitive(app->next, !app->live);
+    storage_review(app);
 }
 
 void update_step(Installer *app, enum Step step) {
@@ -167,9 +124,17 @@ static void progress(GObject *source, GAsyncResult *result, gpointer data) {
     g_data_input_stream_read_line_async(stream, G_PRIORITY_DEFAULT, NULL, progress, app);
 }
 
+static void prompt(Installer *app, gboolean erase);
+static void stay_in_installer(Installer *app);
+
 static void install(Installer *app) {
+    if (app->plan.destructive) {
+        if (!app->plan.erase) return prompt(app, TRUE);
+        if (!g_str_equal(input(app->plan.erase), "ERASE")) return;
+        stay_in_installer(app);
+    }
     if (!app->live) {
-        gtk_window_close(GTK_WINDOW(app->window));
+        gtk_widget_destroy(app->window);
         return;
     }
     if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(app->confirm))) return;
@@ -178,7 +143,8 @@ static void install(Installer *app) {
         G_SUBPROCESS_FLAGS_STDERR_MERGE, &error,
         BACKEND, "--install", picker_value(&app->disk), picker_value(&app->region.language),
         picker_value(&app->region.keyboard), picker_value(&app->region.zone),
-        input(app->hostname), input(app->user), NULL);
+        input(app->hostname), input(app->user), app->plan.spec,
+        app->plan.destructive ? "ERASE" : "install", NULL);
     if (!app->job) {
         message(app, error->message);
         return;
@@ -191,9 +157,13 @@ static void install(Installer *app) {
     gtk_stack_set_visible_child(GTK_STACK(app->stack), app->progress);
     GOutputStream *pipe = g_subprocess_get_stdin_pipe(app->job);
     g_output_stream_printf(pipe, NULL, NULL, NULL, "%s\n", input(app->password));
+    if (gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(app->plan.encrypt)))
+        g_output_stream_printf(pipe, NULL, NULL, NULL, "%s\n", input(app->plan.secret));
     g_output_stream_close(pipe, NULL, NULL);
     gtk_entry_set_text(GTK_ENTRY(app->password), "");
     gtk_entry_set_text(GTK_ENTRY(app->repeat), "");
+    gtk_entry_set_text(GTK_ENTRY(app->plan.secret), "");
+    gtk_entry_set_text(GTK_ENTRY(app->plan.repeat), "");
     g_autoptr(GDataInputStream) stream = g_data_input_stream_new(g_subprocess_get_stdout_pipe(app->job));
     g_data_input_stream_read_line_async(stream, G_PRIORITY_DEFAULT, NULL, progress, app);
 }
@@ -213,7 +183,7 @@ static void next(Installer *app) {
         break;
     case STORAGE:
         if (!picker_value(&app->disk)) return message(app, "Select an installation drive first.");
-        break;
+        return storage_validate(app);
     case ACCOUNT:
         if (!g_regex_match_simple("^[a-z][a-z0-9_-]{0,31}$", input(app->user), 0, 0)
             || g_str_equal(input(app->user), "root"))
@@ -246,8 +216,14 @@ static gboolean keyboard(GtkWidget *window, GdkEventKey *event, Installer *app) 
     if (app->exit_prompt) {
         if (event->keyval == GDK_KEY_Escape)
             gtk_button_clicked(GTK_BUTTON(app->stay));
-        else if (event->keyval == GDK_KEY_Tab || event->keyval == GDK_KEY_ISO_Left_Tab)
-            gtk_widget_grab_focus(focus == app->stay ? app->exit_button : app->stay);
+        else if (event->keyval == GDK_KEY_Tab || event->keyval == GDK_KEY_ISO_Left_Tab) {
+            gboolean reverse = event->keyval == GDK_KEY_ISO_Left_Tab;
+            GtkWidget *order[] = {app->stay, app->plan.erase, app->exit_button};
+            int i = focus == app->stay ? 0 : focus == app->plan.erase ? 1 : 2;
+            do i = (i + (reverse ? 2 : 1)) % 3;
+            while (!order[i] || !gtk_widget_is_sensitive(order[i]));
+            gtk_widget_grab_focus(order[i]);
+        }
         else if (event->keyval == GDK_KEY_Return || event->keyval == GDK_KEY_KP_Enter)
             gtk_button_clicked(GTK_BUTTON(GTK_IS_BUTTON(focus) ? focus : app->stay));
         else return FALSE;
@@ -264,7 +240,7 @@ static gboolean keyboard(GtkWidget *window, GdkEventKey *event, Installer *app) 
     else if ((key == GDK_KEY_Return || key == GDK_KEY_KP_Enter) && GTK_IS_BUTTON(focus)) {
         if (gtk_widget_is_sensitive(focus)) gtk_button_clicked(GTK_BUTTON(focus));
     } else if ((key == GDK_KEY_Return || key == GDK_KEY_KP_Enter) && GTK_IS_ENTRY(focus)) {
-        if (app->step == ACCOUNT && focus != app->repeat)
+        if ((app->step == ACCOUNT && focus != app->repeat) || app->step == STORAGE)
             gtk_widget_child_focus(window, GTK_DIR_TAB_FORWARD);
         else next(app);
     } else return FALSE;
@@ -274,16 +250,26 @@ static gboolean keyboard(GtkWidget *window, GdkEventKey *event, Installer *app) 
 static void stay_in_installer(Installer *app) {
     gtk_widget_destroy(app->exit_prompt);
     app->exit_prompt = NULL;
+    app->plan.erase = NULL;
     gtk_widget_set_sensitive(app->layout, TRUE);
     if (app->prior_focus) gtk_widget_grab_focus(app->prior_focus);
     g_clear_object(&app->prior_focus);
 }
 
-static gboolean confirm_close(GtkWidget *window, GdkEvent *event G_GNUC_UNUSED, Installer *app) {
+static gboolean confirm_close(GtkWidget *window G_GNUC_UNUSED, GdkEvent *event G_GNUC_UNUSED, Installer *app) {
     if (app->busy) return TRUE;
     if (app->done) return FALSE;
 
-    if (app->exit_prompt) return TRUE;
+    if (!app->exit_prompt) prompt(app, FALSE);
+    return TRUE;
+}
+
+static void erase_changed(GtkWidget *entry, Installer *app) {
+    gtk_widget_set_sensitive(app->exit_button, g_str_equal(input(entry), "ERASE"));
+}
+
+static void prompt(Installer *app, gboolean erase) {
+    GtkWidget *window = app->window;
     g_set_object(&app->prior_focus, gtk_window_get_focus(GTK_WINDOW(window)));
     gtk_widget_set_sensitive(app->layout, FALSE);
     app->exit_prompt = gtk_event_box_new();
@@ -295,21 +281,42 @@ static gboolean confirm_close(GtkWidget *window, GdkEvent *event G_GNUC_UNUSED, 
     gtk_container_add(GTK_CONTAINER(app->exit_prompt), card);
     style(card, "exit-card");
     atk_object_set_role(gtk_widget_get_accessible(card), ATK_ROLE_DIALOG);
-    atk_object_set_name(gtk_widget_get_accessible(card), "Exit Fuji Installer?");
-    label(card, "Exit Fuji Installer?", "exit-title");
-    label(card, "Your setup choices will be lost.", "muted");
+    const char *title = erase ? (app->live ? "Apply destructive changes?" : "Preview · Erase confirmation")
+                              : "Exit Fuji Installer?";
+    atk_object_set_name(gtk_widget_get_accessible(card), title);
+    label(card, title, "exit-title");
+    if (erase) {
+        GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
+        gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+        gtk_widget_set_size_request(scroll, 484, 214);
+        gtk_container_add(GTK_CONTAINER(card), scroll);
+        g_autofree char *text = g_strdup_printf("%s\n\n%s",
+            gtk_label_get_text(GTK_LABEL(app->summary[3])), app->plan.summary);
+        GtkWidget *details = label(scroll, text, "muted");
+        gtk_label_set_line_wrap(GTK_LABEL(details), TRUE);
+        gtk_label_set_line_wrap_mode(GTK_LABEL(details), PANGO_WRAP_WORD_CHAR);
+        gtk_label_set_max_width_chars(GTK_LABEL(details), 1);
+        label(card, "Type ERASE to confirm. This cannot be undone.", NULL);
+        app->plan.erase = gtk_entry_new();
+        gtk_entry_set_placeholder_text(GTK_ENTRY(app->plan.erase), "ERASE");
+        gtk_container_add(GTK_CONTAINER(card), app->plan.erase);
+    } else label(card, "Your setup choices will be lost.", "muted");
     GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_container_add(GTK_CONTAINER(card), buttons);
-    app->stay = gtk_button_new_with_label("Stay in installer");
+    app->stay = gtk_button_new_with_label(erase ? "Go back" : "Stay in installer");
     style(app->stay, "primary");
-    app->exit_button = gtk_button_new_with_label("Exit to shell");
+    app->exit_button = gtk_button_new_with_label(erase ? (app->live ? "Erase and install Fuji" : "Finish preview")
+                                                      : "Exit to shell");
     gtk_container_add(GTK_CONTAINER(buttons), app->stay);
     gtk_container_add(GTK_CONTAINER(buttons), app->exit_button);
     g_signal_connect_swapped(app->stay, "clicked", G_CALLBACK(stay_in_installer), app);
-    g_signal_connect_swapped(app->exit_button, "clicked", G_CALLBACK(gtk_widget_destroy), window);
+    if (erase) {
+        gtk_widget_set_sensitive(app->exit_button, FALSE);
+        g_signal_connect(app->plan.erase, "changed", G_CALLBACK(erase_changed), app);
+        g_signal_connect_swapped(app->exit_button, "clicked", G_CALLBACK(install), app);
+    } else g_signal_connect_swapped(app->exit_button, "clicked", G_CALLBACK(gtk_widget_destroy), window);
     gtk_widget_show_all(app->exit_prompt);
     gtk_widget_grab_focus(app->stay);
-    return TRUE;
 }
 
 int main(int argc, char **argv) {
@@ -350,6 +357,8 @@ int main(int argc, char **argv) {
     clock_tick(&app);
     update_step(&app, REGION);
     gtk_main();
+    g_free(app.plan.spec);
+    g_free(app.plan.summary);
     g_clear_object(&app.prior_focus);
     g_clear_object(&app.nm);
     g_object_unref(app.wallpaper);

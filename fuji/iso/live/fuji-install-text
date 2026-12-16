@@ -1,20 +1,45 @@
 #!/usr/bin/env bash
 set -euo pipefail
 backend=/usr/local/lib/fuji/install-system
-echo 'Fuji Core · UEFI installation on a blank drive'
+echo 'Fuji Core · UEFI installation'
 read -rp 'Locale [en_US.UTF-8]: ' locale
 read -rp 'Desktop XKB layout [us]: ' layout
 read -rp 'Time zone [UTC]: ' zone
 if ! nm-online -t 5; then nmtui; fi
 drives=$("$backend" --disks)
-[[ -n $drives ]] || { echo 'No blank drives of at least 16 GiB found.'; exit 1; }
+[[ -n $drives ]] || { echo 'No drives found.'; exit 1; }
 printf '%s\n' "$drives" | cut -f2
 read -rp 'Drive path: ' path
 token=
-while IFS=$'\t' read -r id description; do
-    if [[ ${id%:*} == "$path" ]]; then token=$id; break; fi
+while IFS=$'\t' read -r id description bytes gap parts; do
+    if [[ $id != - && ${id%%:*} == "$path" ]]; then token=$id; break; fi
 done <<<"$drives"
 [[ -n $token ]] || { echo 'Choose a listed drive.'; exit 1; }
+printf '%s bytes. Largest GPT gap: %s bytes. Partitions (number:bytes:filesystem:offset): %s\n' "$bytes" "$gap" "${parts:-none}"
+secret=
+while :; do
+    read -rp 'Mode: whole (erase), alongside (free space), manual: ' mode
+    amount=0 edits=
+    if [[ $mode == manual ]]; then
+        read -rp 'Edits e.g. 1=boot,2=delete,3=root,4=home (root formats; boot/home reuse; others kept): ' edits
+    fi
+    if [[ $mode != whole ]]; then read -rp 'New allocation in GiB [0 = largest gap]: ' amount; fi
+    read -rp 'Linux filesystem: ext4 or btrfs [ext4]: ' fs
+    read -rp 'New ext4 /home size GiB [0 = none]: ' home
+    read -rp 'Swap: zram, none, file or partition (4 GiB) [zram]: ' swap
+    read -rp 'Root encryption: plain or luks [plain]: ' encryption
+    spec="$mode:${fs:-ext4}:${swap:-zram}:${encryption:-plain}:${amount:-0}:${home:-0}:$edits"
+    if plan=$("$backend" --plan "$token" "$spec"); then break; fi
+    read -rp 'Change storage choices? [y/N] ' retry
+    [[ $retry == y ]] || exit 1
+done
+if [[ $encryption == luks ]]; then
+    read -rsp 'Disk passphrase (8–128 characters, US keyboard): ' secret
+    echo
+    read -rsp 'Confirm disk passphrase: ' repeat
+    echo
+    [[ $secret == "$repeat" && ${#secret} -ge 8 && ${#secret} -le 128 ]] || exit 1
+fi
 read -rp 'Computer name [fuji]: ' host
 read -rp 'Username: ' user
 read -rsp 'Password (US keyboard): ' password
@@ -23,8 +48,10 @@ read -rsp 'Confirm password: ' repeat
 echo
 [[ $password == "$repeat" ]] || { echo 'Passwords do not match.'; exit 1; }
 printf '%s@%s · %s · %s · %s\n' "$user" "${host:-fuji}" "${locale:-en_US.UTF-8}" "${layout:-us}" "${zone:-UTC}"
-read -rp "Use all of $description for Fuji (1 GiB EFI + ext4)? Type install: " confirm
-[[ $confirm == install ]] || exit 0
-printf '%s\n' "$password" | "$backend" --install "$token" "${locale:-en_US.UTF-8}" \
-    "${layout:-us}" "${zone:-UTC}" "${host:-fuji}" "$user"
+printf '%s\n%s\n' "$description" "${plan#*$'\n'}"
+expected=${plan%%$'\n'*}
+read -rp "Apply these changes? Type $expected: " confirm
+[[ $confirm == "$expected" ]] || exit 0
+printf '%s\n%s\n' "$password" "$secret" | "$backend" --install "$token" "${locale:-en_US.UTF-8}" \
+    "${layout:-us}" "${zone:-UTC}" "${host:-fuji}" "$user" "$spec" "$confirm"
 echo 'Remove the installation medium and reboot.'

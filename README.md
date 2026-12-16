@@ -22,7 +22,7 @@ with a `.bak.<timestamp>` suffix.
 
 ## Start with Fuji
 
-For a new machine with a blank UEFI drive, see the [Fuji Core installation
+For a UEFI installation on an internal drive, see the [Fuji Core installation
 medium](fuji/iso/README.md). On an existing Arch installation:
 
 ```bash
@@ -64,7 +64,7 @@ See [service setup](workstation/README.md#profiles-and-phases) and the
 | [fuji/shell](fuji/shell/README.md) | Native desktop clients, shared GTK code, assets and themes |
 | [fuji/config](fuji/config/) | Hyprland, user units, toolkit and terminal defaults, command wrappers |
 | [fuji/installer](fuji/installer/) · [fuji/packaging](fuji/packaging/) | Existing Arch system: install packages, set up a user, build the Pacman payload |
-| [fuji/iso](fuji/iso/README.md) · [fuji/lab](fuji/lab/README.md) | Blank disk: guided installer, boot image and disposable VM checks |
+| [fuji/iso](fuji/iso/README.md) · [fuji/lab](fuji/lab/README.md) | Guided storage plans, installer, boot image and disposable VM checks |
 | [workstation/config](workstation/docs/development.md#configuration-map) | Personal tools and per-machine extensions |
 | [workstation/lib](workstation/lib/) · [packages](workstation/packages/) · [services](workstation/services/) | Profile setup, package lists and optional service modules |
 

@@ -31,6 +31,16 @@ void style(GtkWidget *widget, const char *name);
 
 enum Step { REGION, NETWORK, STORAGE, ACCOUNT, REVIEW, STEPS };
 typedef struct {
+    GtkWidget *options, *tabs[3], *note, *parts, *map, *undo;
+    GtkWidget *fs, *swap, *amount, *space, *home, *encrypt, *secrets, *secret, *repeat;
+    GtkWidget *review, *erase, *blocked;
+    char *spec, *summary;
+    gboolean destructive;
+    int mode;
+    int total_gib, free_gib;
+} Storage;
+
+typedef struct {
     GtkWidget *window, *art, *pane, *stack, *scroll, *title, *description;
     GtkWidget *layout, *exit_prompt, *stay, *exit_button, *prior_focus;
     GtkWidget *steps[STEPS], *numbers[STEPS], *pages[STEPS], *focus[STEPS];
@@ -42,6 +52,7 @@ typedef struct {
     NMClient *nm;
     Region region;
     Picker disk;
+    Storage plan;
     enum Step step;
     gboolean live, busy, done, installed, scanning;
     guint clock_timer;
@@ -52,3 +63,7 @@ extern const char *titles[STEPS];
 void build_window(Installer *app);
 void build_pages(Installer *app);
 void update_step(Installer *app, enum Step step);
+void storage_init(Installer *app);
+void scan(Installer *app);
+void storage_validate(Installer *app);
+void storage_review(Installer *app);

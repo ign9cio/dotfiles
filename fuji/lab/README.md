@@ -66,8 +66,8 @@ python3 fuji/lab/check-iso.py /path/to/fuji.iso \
 ```
 
 The first boot uses UEFI, the actual ISO boot menu, a new 24 GiB disk and
-a second, already partitioned disk. The check verifies only the blank disk
-is offered, drives the GTK steps through QEMU keyboard input and checks the
+a second, already partitioned disk. The check selects the blank disk by
+serial, drives the GTK confirmation through QEMU keyboard input and checks the
 EFI files and the other disk’s original partition table.
 The second boot uses only the installed disk, fresh UEFI variables
 and VirGL. It tests the new account, selected time zone, sudo, Ly and the
