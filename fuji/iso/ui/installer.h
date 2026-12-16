@@ -32,6 +32,7 @@ void style(GtkWidget *widget, const char *name);
 enum Step { REGION, NETWORK, STORAGE, ACCOUNT, REVIEW, STEPS };
 typedef struct {
     GtkWidget *window, *art, *pane, *stack, *scroll, *title, *description;
+    GtkWidget *layout, *exit_prompt, *stay, *exit_button, *prior_focus;
     GtkWidget *steps[STEPS], *numbers[STEPS], *pages[STEPS], *focus[STEPS];
     GtkWidget *back, *next, *action, *terminal, *message, *clock, *status, *signal;
     GtkWidget *network, *storage, *rescan, *hostname, *user, *password, *repeat;

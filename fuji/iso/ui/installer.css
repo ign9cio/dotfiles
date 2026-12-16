@@ -136,3 +136,6 @@ scrollbar slider { background: #64595c; min-width: 4px; }
 .compact .footer button { min-height: 38px; }
 .compact .review { padding: 10px 0; }
 .compact .review .key { min-width: 90px; }
+.exit-scrim { background: rgba(0, 0, 0, .6); }
+.exit-card { padding: 22px; background: #211f21; border-left: 4px solid @accent; }
+.exit-title { font-size: 24px; font-weight: 600; }

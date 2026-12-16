@@ -243,6 +243,16 @@ static void configure(Installer *app) {
 
 static gboolean keyboard(GtkWidget *window, GdkEventKey *event, Installer *app) {
     GtkWidget *focus = gtk_window_get_focus(GTK_WINDOW(window));
+    if (app->exit_prompt) {
+        if (event->keyval == GDK_KEY_Escape)
+            gtk_button_clicked(GTK_BUTTON(app->stay));
+        else if (event->keyval == GDK_KEY_Tab || event->keyval == GDK_KEY_ISO_Left_Tab)
+            gtk_widget_grab_focus(focus == app->stay ? app->exit_button : app->stay);
+        else if (event->keyval == GDK_KEY_Return || event->keyval == GDK_KEY_KP_Enter)
+            gtk_button_clicked(GTK_BUTTON(GTK_IS_BUTTON(focus) ? focus : app->stay));
+        else return FALSE;
+        return TRUE;
+    }
     if (gtk_grab_get_current() || (focus && gtk_widget_get_ancestor(focus, GTK_TYPE_POPOVER))) return FALSE;
     guint key = event->keyval;
     gboolean alt = event->state & GDK_MOD1_MASK;
@@ -261,8 +271,45 @@ static gboolean keyboard(GtkWidget *window, GdkEventKey *event, Installer *app) 
     return TRUE;
 }
 
-static gboolean prevent_close(GtkWidget *window G_GNUC_UNUSED, GdkEvent *event G_GNUC_UNUSED, Installer *app) {
-    return app->busy;
+static void stay_in_installer(Installer *app) {
+    gtk_widget_destroy(app->exit_prompt);
+    app->exit_prompt = NULL;
+    gtk_widget_set_sensitive(app->layout, TRUE);
+    if (app->prior_focus) gtk_widget_grab_focus(app->prior_focus);
+    g_clear_object(&app->prior_focus);
+}
+
+static gboolean confirm_close(GtkWidget *window, GdkEvent *event G_GNUC_UNUSED, Installer *app) {
+    if (app->busy) return TRUE;
+    if (app->done) return FALSE;
+
+    if (app->exit_prompt) return TRUE;
+    g_set_object(&app->prior_focus, gtk_window_get_focus(GTK_WINDOW(window)));
+    gtk_widget_set_sensitive(app->layout, FALSE);
+    app->exit_prompt = gtk_event_box_new();
+    style(app->exit_prompt, "exit-scrim");
+    gtk_overlay_add_overlay(GTK_OVERLAY(gtk_bin_get_child(GTK_BIN(window))), app->exit_prompt);
+    GtkWidget *card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_widget_set_halign(card, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(card, GTK_ALIGN_CENTER);
+    gtk_container_add(GTK_CONTAINER(app->exit_prompt), card);
+    style(card, "exit-card");
+    atk_object_set_role(gtk_widget_get_accessible(card), ATK_ROLE_DIALOG);
+    atk_object_set_name(gtk_widget_get_accessible(card), "Exit Fuji Installer?");
+    label(card, "Exit Fuji Installer?", "exit-title");
+    label(card, "Your setup choices will be lost.", "muted");
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_container_add(GTK_CONTAINER(card), buttons);
+    app->stay = gtk_button_new_with_label("Stay in installer");
+    style(app->stay, "primary");
+    app->exit_button = gtk_button_new_with_label("Exit to shell");
+    gtk_container_add(GTK_CONTAINER(buttons), app->stay);
+    gtk_container_add(GTK_CONTAINER(buttons), app->exit_button);
+    g_signal_connect_swapped(app->stay, "clicked", G_CALLBACK(stay_in_installer), app);
+    g_signal_connect_swapped(app->exit_button, "clicked", G_CALLBACK(gtk_widget_destroy), window);
+    gtk_widget_show_all(app->exit_prompt);
+    gtk_widget_grab_focus(app->stay);
+    return TRUE;
 }
 
 int main(int argc, char **argv) {
@@ -288,7 +335,7 @@ int main(int argc, char **argv) {
         g_signal_connect_swapped(app.nm, "notify::primary-connection", G_CALLBACK(connection), &app);
     }
     g_signal_connect(app.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
-    g_signal_connect(app.window, "delete-event", G_CALLBACK(prevent_close), &app);
+    g_signal_connect(app.window, "delete-event", G_CALLBACK(confirm_close), &app);
     g_signal_connect(app.window, "key-press-event", G_CALLBACK(keyboard), &app);
     g_signal_connect_swapped(app.back, "clicked", G_CALLBACK(back), &app);
     g_signal_connect_swapped(app.next, "clicked", G_CALLBACK(next), &app);
@@ -303,6 +350,7 @@ int main(int argc, char **argv) {
     clock_tick(&app);
     update_step(&app, REGION);
     gtk_main();
+    g_clear_object(&app.prior_focus);
     g_clear_object(&app.nm);
     g_object_unref(app.wallpaper);
     if (app.art_cache) cairo_surface_destroy(app.art_cache);

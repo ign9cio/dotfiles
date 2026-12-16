@@ -143,7 +143,10 @@ void build_window(Installer *app) {
     gtk_style_context_add_provider_for_screen(gtk_widget_get_screen(app->window),
         GTK_STYLE_PROVIDER(css), GTK_STYLE_PROVIDER_PRIORITY_USER + 1);
     g_object_unref(css);
-    GtkWidget *shell = box(app->window, GTK_ORIENTATION_HORIZONTAL, 0);
+    GtkWidget *overlay = gtk_overlay_new();
+    gtk_container_add(GTK_CONTAINER(app->window), overlay);
+    GtkWidget *shell = box(overlay, GTK_ORIENTATION_HORIZONTAL, 0);
+    app->layout = shell;
     app->art = box(shell, GTK_ORIENTATION_VERTICAL, 0);
     sidebar(app);
     app->pane = box(shell, GTK_ORIENTATION_VERTICAL, 0);
