@@ -1,80 +1,128 @@
-# Fuji
+# Fuji Shell
 
-Fuji is a keyboard-first Hyprland desktop with a native C/GTK shell.
-The desktop includes Ly, Firefox, Kitty, Zsh and Starship, the Mountain
-palette, Inter for the interface and FiraCode Nerd Font for the terminal.
-Symbols Nerd Font and Fuji Status provide icons. Noto, emoji, CJK and
-Liberation fonts cover international text and common web fonts.
+[Architecture](../docs/architecture.md) · [Change recipes](../docs/development.md) · [Themes](../docs/themes.md) · [Checks](../docs/testing.md)
 
-| I want to… | Guide |
-| --- | --- |
-| Use the desktop | [Appearance and controls](docs/desktop.md), [screenshots](docs/desktop.md#screenshots-and-clipboard), [session](docs/desktop.md#desktop-session) |
-| Find the file behind a feature | [Architecture and runtime paths](docs/architecture.md), [native client index](shell/README.md#client-index) |
-| Add a page, shortcut, client or dependency | [Development recipes](docs/development.md) |
-| Create a wallpaper or modify a palette | [Theme authoring](docs/themes.md) |
-| Verify a change | [Test matrix](docs/testing.md), [VM lab](lab/README.md) |
+## Client index
 
-## Install on Arch
+Each row names a binary under `~/.local/lib/fuji/`. Follow a row rather than searching for the
+name shown in the UI. Unit files live in [config/systemd/user](../config/systemd/user/).
 
-Run the following from the repository root as a normal user with `sudo`:
+| Binary | Where to change behavior | Owner or entry |
+| --- | --- | --- |
+| `fuji` | [CLI parsing, action routing, lock, idle, weather](fuji.c) | `~/.local/bin/fuji` |
+| `panels` | [Window registry](panels/panels.c), [Settings](panels/settings/settings.c), [shared controls](panels/control.c), [CSS](panels/controls.css) | `fuji-panels` |
+| `bar` | [Outputs and layout](bar/bar.c), [workspaces](bar/bar-workspaces.c), [devices, modes and clock](bar/bar-status.c), [tray](bar/bar-tray.c) | `fuji-bar` |
+| `notifications` | [Toast queue, center, DND](notifications/notifications.c), [D-Bus API](notifications/notifications.xml), [style](notifications/notifications.css) | `fuji-notifications` |
+| `clipboard` | [Picker](clipboard/clipboard.c), [Wayland offers](clipboard/clip-watch.c), [previews](clipboard/clip-preview.c) | `fuji-clipboard` |
+| `launcher` | [Application discovery and search](services/launcher.c), [style](services/launcher.css) | `fuji-launcher` |
+| `osd` | [Cairo artwork, meter and animation](services/osd.c), [level input](../config/scripts/level) | `fuji-osd` |
+| `auth` | [Polkit agent](services/auth.c), [style](services/auth.css) | `fuji-auth` |
+| `battery` | [UPower thresholds](services/battery.c), [notification messages](lib/events.c) | `fuji-battery` |
+| `xdg-desktop-portal-fuji` | [Request dispatch](portal/xdg-desktop-portal-fuji.c), [files](portal/portal-files.c), [print](portal/portal-print.c), [other dialogs](portal/portal-dialogs.c), [style](portal/portal.css) | `xdg-desktop-portal-fuji` |
 
-```bash
-./fuji/install --dry-run
-./fuji/install --activate
+Within `panels`, [calendar](panels/calendar.c), [media](panels/media.c),
+[session menu](panels/session.c), [monitor](panels/monitor.c) and [region selection](panels/region.c)
+are separate from [Settings pages](../docs/development.md#settings).
+The display name **Observatory** refers to `monitor`. Locking and idling use
+[Hyprlock](session/hyprlock.conf) and [Hypridle](session/hypridle.conf) templates.
+
+## Native clients
+
+Setup installs `fuji` in `~/.local/bin`. Run `fuji help` for
+commands or `fuji session status` for individual services. The [compiled
+CLI](fuji.c) uses D-Bus for resident clients and executes other clients
+directly.
+
+Make stages clients in `$XDG_CACHE_HOME/fuji/build` and publishes them at install
+and login. It also prepares any missing or outdated theme previews so the
+picker can open without decoding the wallpapers. Run `fuji build` after source
+edits, then `fuji session restart SERVICE` for any changed resident service.
+`make -C fuji check` runs a build and an isolated theme integration test.
+Use `make -C fuji check-panels` in a graphical session to exercise
+window reuse and teardown on a private D-Bus session.
+
+The CLI and Settings use [lib/catalog.c](lib/catalog.c) for the catalog,
+saved selection and atomic `active.theme` snapshot in the cache. `lib/theme.c`
+reads it once, then watches for changes while a client is open. No polling
+or background theme process is needed. Open a monitor and select a theme with a different
+accent to see the graphs change without resetting history. After editing the
+catalog, run `fuji refresh` to apply it to open clients.
+
+`lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
+base stylesheet. The OSD draws its own layer surface with Cairo and uses `fuji_face()` for text.
+
+The [system panels](../docs/desktop.md#system-controls) share a GTK runtime
+in [panels/](panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
+Settings stays ready; Monitor retains its window after first use and stops
+sampling when hidden. Calendar, Media and Session release their windows on
+close. Region selection forwards the result to the calling screenshot script.
+Restart this runtime with `fuji session restart fuji-panels`.
+
+`bar/`, `notifications/`, `clipboard/` and `portal/` each contain an independent
+client and its resources. Smaller clients live in `services/`. `services/battery.c` runs
+without GTK and watches UPower's aggregate display device. `lib/events.c`
+defines the notification text, urgency and replacement tags for battery and
+radio changes. It sends standard desktop notifications to the session bus.
+
+`fuji settings [overview|network|bluetooth|audio|power|appearance|shell|shortcuts]`
+opens one GTK window. `panels/settings/assets.c` caches the sidebar, bar strip,
+desktop preview and theme thumbnails, invalidated on image replacement. Overview shares
+adjustments and device subscriptions with the hardware pages. The bar and notification
+service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
+`lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
+`~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent
+`screenshots` path. `fuji idle` applies the timeout to a runtime copy of
+`session/hypridle.conf` and replaces itself with Hypridle.
+
+## Clipboard
+
+`fuji-clipboard.service` listens to Hyprland's `ext-data-control-v1` via GDK's
+Wayland event queue. It reads only the regular clipboard, skips offers with
+sensitive hints, and keeps up to 100 entries and 32 MiB of payloads in RAM.
+Text and URI lists are limited to 1 MiB per entry, PNG and JPEG to 16 MiB.
+Pins survive eviction but not service restarts. Set the item limit live
+in Settings → Shell. To override the default before choosing a limit, run
+`systemctl --user edit fuji-clipboard.service` and add:
+
+```ini
+[Service]
+Environment=FUJI_CLIPBOARD_LIMIT=50
 ```
 
-The installer performs an Arch upgrade, installs the [dependencies](installer/packages.txt)
-and build tools, then builds and installs the local `fuji-desktop` package.
-`--activate` enables Ly on tty1, NetworkManager, Bluetooth and the bar for
-your next session. Reboot and choose **Hyprland** in Ly. Without that flag,
-the installer only prepares the desktop.
+Restart with `systemctl --user restart fuji-clipboard.service`. Values are
+clamped to 1–500. The picker decodes images when selected and previews the
+first 16,384 characters of long text; copying restores the original bytes.
 
-Pacman owns `/usr/bin/fuji`, the clients under `/usr/lib/fuji/` and the
-defaults in `/usr/share/fuji/`. `fuji-setup --activate` links these defaults
-for an additional user. Existing shell and prompt configs take precedence.
-Other conflicting regular files and directories are moved to timestamped
-backups. The package includes a shared, checksum-verified copy of Mountain’s
-GTK and icon themes. User setup works offline.
-Settings, caches and session data stay in the user's home and runtime directory.
+See [desktop shortcuts](../docs/desktop.md#screenshots-and-clipboard)
+for capture, clipboard, lock and authentication controls.
 
-To build a standalone payload, use an Arch build host with `base-devel`,
-`wayland-protocols`, `gtk-update-icon-cache` and the libraries used by the
-[shell Makefile](shell/Makefile). The build downloads and verifies the two
-Mountain ports. Applications, fonts and Ly are only needed on the target.
+## Desktop portals
 
-```bash
-./fuji/packaging/build "$HOME/fuji-packages"
-```
+The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
+loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
+The [descriptor](portal/fuji.portal) advertises the seven supported interfaces and
+[Hyprland preferences](portal/hyprland-portals.conf) select the implementation per
+interface. FileChooser is routed exclusively to Fuji. Settings requests a
+directory from the broker's `OpenFile` method for screenshot destinations.
+GTK also supplies settings outside Fuji's appearance keys.
 
-The [package recipe](packaging/PKGBUILD) selects runtime files from this
-directory only. The checkout, compiler, test suite and [VM lab](lab/README.md)
-are unnecessary on the target machine. Install `fuji-desktop.pkg.tar.zst`
-with `sudo pacman -U`, then run `fuji-setup --activate` as the desktop user.
-The [graphical VM check](lab/README.md#test-the-packaged-desktop) exercises
-this installation without a source checkout in the guest.
+Run `make -C fuji check-portal` in a graphical session with Python
+and PyGObject. A private bus tests theme updates, cancellation of concurrent
+requests and the install policy. Restart the backend with
+`systemctl --user restart xdg-desktop-portal-fuji.service` after code changes.
 
-## Development
+## Fuji Bar
 
-Use this mode to work directly on the running desktop:
+`fuji bar` runs a native GTK layer surface on each display. The user unit
+`fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
+The layout in [bar.css](bar/bar.css) imports [mountain.css](bar/mountain.css), with
+the [GTK palette](themes/styles/mountain.css), [artwork](assets/logos/) and [variable status font](assets/fonts/).
+The cup beside the workspaces inhibits idle locking through Hypridle.
+The bell toggles `fuji dnd` and follows the notification service's session state.
+`fuji-modes.service` owns `$XDG_RUNTIME_DIR/fuji-modes` until the desktop session
+stops. It runs no background process. Only the two on/off choices are stored;
+the bar requests a new inhibitor from Hypridle after either service restarts.
 
-```bash
-./fuji/install --dev --activate
-fuji build
-fuji session restart fuji-bar
-```
-
-`~/.config/fuji` points to [shell/](shell/) and the desktop links point
-into [config/](config/). The build cache lives in `~/.cache/fuji/build`.
-The first development install downloads the same pinned Mountain themes.
-For shared code, press `Super+Ctrl+Shift+R` to build and restart Fuji Shell. See the
-[shell guide](shell/README.md) for client lifetimes and the
-[development recipes](docs/development.md) for targeted rebuilds.
-
-Hyprland detects connected displays. Add optional `monitors.lua`, `input.lua`
-or `keybinds.lua` under `~/.config/fuji-local/` to override the defaults
-after any user extensions. The same directory can contain `environment.zsh`,
-loaded before completion and prompt initialization.
-
-```bash
-make check-fuji check-shell
-```
+The mountain uses the theme accent automatically. To change the sun, moon,
+or silhouette, add a `#custom-fuji.theme-blue-hour` rule in
+[mountain.css](bar/mountain.css). See `theme-snowfall` for a moon.

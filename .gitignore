@@ -1,4 +1,4 @@
-fuji/config/kitty/kitty.conf.bak
-workstation/config/nvim/lazy-lock.json
-workstation/config/atuin/atuin-receipt.json
+config/kitty/kitty.conf.bak
+config/nvim/lazy-lock.json
+config/atuin/atuin-receipt.json
 __pycache__/

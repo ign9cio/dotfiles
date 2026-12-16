@@ -1,0 +1,11 @@
+[Unit]
+Description=Fuji Settings and desktop panels
+PartOf=graphical-session.target
+After=graphical-session.target fuji-build.service
+
+[Service]
+Type=dbus
+BusName=local.fuji.Panels
+ExecStart=%h/.local/bin/fuji panels --serve
+Restart=on-failure
+RestartSec=2

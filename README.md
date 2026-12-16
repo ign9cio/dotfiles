@@ -1,80 +1,36 @@
-# Fuji & Workstation
+# Fuji workstation
 
-One checkout, two entry points. **[Fuji](fuji/README.md)** is a native GTK
-desktop for Arch Linux. **[Workstation](workstation/README.md)** is my
-personal development environment. Only Fuji goes into the desktop package.
-
-**Changing the repository?** Start with the [task → file index](AGENTS.md).
-It maps features to their implementation, extension instructions and checks.
-The [skill index](.agents/README.md) pairs common requests with focused workflows.
-
-| I want to… | Run from the repository root |
-| --- | --- |
-| Install Fuji on Arch and enable graphical login | `./fuji/install --activate` |
-| Develop Fuji directly from this checkout | `./fuji/install --dev --activate` |
-| Add my personal dotfiles and apps | `./workstation/install` |
-| Set up only my terminal and tools on Arch or WSL | `./workstation/install --headless` |
-
-Run as a normal user with `sudo`. Append `--dry-run` to preview a command, or
-`--help` for options. The first Pacman transaction includes a system upgrade.
-Conflicting regular files and directories are saved next to their replacements
-with a `.bak.<timestamp>` suffix.
-
-## Start with Fuji
-
-For a UEFI installation on an internal drive, see the [Fuji Core installation
-medium](fuji/iso/README.md). On an existing Arch installation:
+Start with **minimal Arch Linux**. Use the official Arch image and choose
+[archinstall](docs/installation/archinstall.md) or the [manual UEFI guide](docs/installation/manual.md).
+Both routes end at a networked TTY with Git, sudo and a normal user. Configure
+[graphics through Arch](docs/installation/graphics.md) before desktop setup.
 
 ```bash
 git clone https://github.com/ign9cio/dotfiles.git
 cd dotfiles
-./fuji/install --dry-run
-./fuji/install --activate
+./install
 ```
 
-Reboot and choose **Hyprland** in Ly. `Super+,` opens Settings, `Super+T`
-opens Kitty, `Super+F` launches Firefox and `Super+Shift+T` changes the theme.
-The installed desktop runs from Pacman-owned files without the checkout.
+Run as your normal user. Keep the checkout in place: applications link to
+`config/`, and the [native desktop](fuji/README.md) builds from `fuji/`.
+Setup upgrades Arch, installs Hyprland, Ly, Fuji, apps and development tools,
+sets Zsh as your login shell and enables graphical login for the next boot.
+Reboot and select **Hyprland** in Ly. The default theme is Sumi Fuji.
 
-For local development, choose `--dev` instead. If you used the old `config/`
-layout, run `./fuji/install --dev --activate` and then the Workstation command
-you need to update your links. See [developing Fuji](fuji/README.md#development)
-and the [VM lab](fuji/lab/README.md).
-
-## Add Workstation
-
-Keep the checkout: personal configs are symlinked from `workstation/config/`.
-Both modes include Zsh extensions, a developer prompt, Neovim, Zellij, Atuin,
-htop with upstream defaults, and development tools. The full install also
-adds desktop shortcuts, Discord, OpenCode Desktop and Firefox preferences.
-
-```bash
-./workstation/install
-# Optional services can also be configured independently:
-./workstation/install --service ssh-agent --activate
-```
-
-See [service setup](workstation/README.md#profiles-and-phases) and the
-[project preview skill](workstation/docs/opencode.md#project-preview-skill).
-
-## Repository map
-
-| Location | Responsibility |
+| Task | Command |
 | --- | --- |
-| [fuji/shell](fuji/shell/README.md) | Native desktop clients, shared GTK code, assets and themes |
-| [fuji/config](fuji/config/) | Hyprland, user units, toolkit and terminal defaults, command wrappers |
-| [fuji/installer](fuji/installer/) · [fuji/packaging](fuji/packaging/) | Existing Arch system: install packages, set up a user, build the Pacman payload |
-| [fuji/iso](fuji/iso/README.md) · [fuji/lab](fuji/lab/README.md) | Guided storage plans, installer, boot image and disposable VM checks |
-| [workstation/config](workstation/docs/development.md#configuration-map) | Personal tools and per-machine extensions |
-| [workstation/lib](workstation/lib/) · [packages](workstation/packages/) · [services](workstation/services/) | Profile setup, package lists and optional service modules |
+| Inspect the plan without changes | `./install --dry-run` |
+| Terminal tools only (Arch, WSL or server) | `./install --headless` |
+| Prepare all optional services alongside the desktop | `./install --full --service all` |
+| Prepare and start one service | `./install --service docker --activate` |
+| Show all switches | `./install --help` |
 
-Fuji is self-contained. Workstation reuses Fuji's [installer helpers](fuji/installer/common.sh)
-and [base Zsh configuration](fuji/config/zsh/.zshrc), even on headless systems.
-Keep both directories together. The headless path does not install the desktop.
+Rerun the same command after correcting a failure or moving the checkout.
+Conflicting regular files and directories get timestamped backups. Managed
+symlinks are retargeted. Existing Firefox profiles get preferences during full
+setup; if Firefox creates its first profile later, rerun setup after closing it.
 
-## Verify changes
-
-Run `make check-workstation` for personal setup, `make check-fuji` for desktop
-setup, `make check-shell` for native clients or `make check-media` for simulated
-USB operations. `make check` runs all four. See the [test matrix](fuji/docs/testing.md)
-for graphical sessions, packaging and installation media.
+- [Profiles and prerequisites](docs/profiles.md) · [Docker and SSH](docs/services.md) · [OpenCode](docs/opencode.md) · [Project preview skill](docs/opencode.md#project-preview-skill)
+- [Desktop guide](docs/desktop.md) · [Application integration](docs/apps.md) · [Theme authoring](docs/themes.md) · [Neovim](config/nvim/README.md)
+- [Architecture and migration](docs/architecture.md) · [Development](docs/development.md) · [Configuration map](docs/configuration.md) · [Checks](docs/testing.md) · [VM lab](lab/README.md)
+- [Task index](AGENTS.md) · [Repository skills](.agents/README.md)

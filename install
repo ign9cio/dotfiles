@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+INSTALL_DIR=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+REPO=$INSTALL_DIR
+SOURCE=$INSTALL_DIR
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+DRY_RUN=false
+
+source "$REPO/installer/lib/common.sh"
+source "$INSTALL_DIR/installer/lib/packages.sh"
+source "$INSTALL_DIR/installer/lib/setup.sh"
+source "$INSTALL_DIR/installer/lib/desktop.sh"
+
+SERVICES=(docker ssh-agent opencode-tailscale)
+
+usage() {
+    cat <<'EOF'
+Usage: ./install [--full | --headless] [OPTIONS]
+
+No arguments installs the full personal workstation. With only service
+selectors, setup prepares just the named services.
+
+  --full                 Fuji, graphical login, apps, shell, editor and CLI tools
+  --headless             Shell, editor and CLI tools only (Arch, WSL or server)
+  --service NAME         Prepare an optional service (repeatable)
+  --service all          Prepare every service below
+
+Optional services:
+  docker                 Docker Engine, Compose and lazydocker
+  ssh-agent              User SSH agent; adding private keys stays manual
+  opencode-tailscale     Private Tailscale HTTPS for the OpenCode V2 server
+
+Execution:
+  --activate             Enable/start selected services
+  --dry-run              Print the plan without changing files, packages or services
+  --help, -h             Show this full help
+
+Examples:
+  ./install --dry-run
+  ./install --headless
+  ./install --service docker --service ssh-agent --activate
+  ./install --full --service all
+
+Run as your normal user, not with sudo; privileged commands use sudo themselves.
+Conflicting regular files and directories are moved to timestamped backups.
+Git identity is left unchanged.
+OpenCode activation offers a hidden password prompt; Enter keeps its current one.
+Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
+Secrets are stored by OpenCode outside this repository, never printed by setup.
+Activation requires systemd and a user manager (including on WSL).
+The opencode-tailscale service needs --full, --headless or an existing OpenCode V2 CLI.
+OpenCode activation restarts its server; first-time Tailscale sign-in/HTTPS consent
+requires your browser. Interactive activation runs sudo tailscale up when needed.
+See docs/profiles.md for prerequisites and service lifecycle notes.
+EOF
+}
+
+main() {
+    local profile="" activate=false service
+    local -a requested=() selected=()
+
+    while (( $# )); do
+        case "$1" in
+            --full|--headless)
+                [[ -z $profile || $profile == "$1" ]] || die "Choose --full or --headless."
+                profile=$1
+                ;;
+            --service)
+                (( $# >= 2 )) && [[ "$2" != --* ]] || die "--service requires a name or all"
+                requested+=("$2")
+                shift
+                ;;
+            --service=*) requested+=("${1#*=}") ;;
+            --activate) activate=true ;;
+            --dry-run) DRY_RUN=true ;;
+            --help|-h) usage; return ;;
+            *) die "Unknown option: $1. See --help." ;;
+        esac
+        shift
+    done
+
+    for service in "${requested[@]}"; do
+        case "$service" in
+            all) selected+=("${SERVICES[@]}") ;;
+            docker|ssh-agent|opencode-tailscale) selected+=("$service") ;;
+            *) die "Unknown service: $service. Available: ${SERVICES[*]}, all" ;;
+        esac
+    done
+
+    if (( ${#selected[@]} == 0 )); then
+        if "$activate"; then die "--activate requires --service NAME"; fi
+        profile=${profile:---full}
+    fi
+    if (( EUID == 0 )) && ! "$DRY_RUN"; then
+        die "Run as your normal user, not root or sudo. The installer calls sudo when needed."
+    fi
+
+    require_command pacman
+    if ! "$DRY_RUN"; then require_command sudo; fi
+    if "$activate" || [[ $profile == --full ]]; then
+        require_systemd
+    fi
+
+    # Use a stable dependency order and run each selected module only once.
+    local -a ordered=()
+    for service in "${SERVICES[@]}"; do
+        if contains "$service" "${selected[@]}"; then
+            ordered+=("$service")
+        fi
+    done
+
+    if [[ $profile == --full ]]; then
+        install_pacman_manifest "$INSTALL_DIR/installer/packages/fuji.txt"
+        prepare_desktop
+        run_cmd systemctl --user daemon-reload
+        activate_desktop
+    fi
+    if [[ -n $profile ]]; then
+        prepare_workstation
+        if [[ $profile == --full ]]; then
+            prepare_workstation_desktop
+        fi
+    fi
+    for service in "${ordered[@]}"; do
+        # shellcheck disable=SC1090 # names validated against SERVICES above
+        source "$INSTALL_DIR/services/$service.sh"
+        "${service//-/_}_prepare"
+    done
+
+    if "$activate"; then
+        run_cmd systemctl --user daemon-reload
+        for service in "${ordered[@]}"; do
+            "${service//-/_}_activate"
+        done
+    elif (( ${#ordered[@]} )); then
+        log "Prepared only. Re-run with the same selectors and --activate to enable services."
+    fi
+    log "Done. Unselected components were left untouched."
+}
+
+main "$@"

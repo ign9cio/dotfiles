@@ -17,13 +17,10 @@ def query(*args):
 def inspect():
     config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
     cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache") / "fuji"
-    shell = (config / "fuji").resolve()
-    dev = (shell / "Makefile").is_file()
-    packaged = shell == Path("/usr/share/fuji/shell") and shell.is_dir()
-    mode = "development" if dev else "packaged" if packaged else "unknown or absent"
-    print(f"Installation: {mode} ({shell})")
+    shell = (Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "fuji").resolve()
+    print(f"Fuji resources: {shell}")
     print("Wayland display variable:", "set" if os.getenv("WAYLAND_DISPLAY") else "absent")
-    for entry in ("scripts/fuji", "hypr/hyprland.lua", "xdg-desktop-portal/hyprland-portals.conf"):
+    for entry in ("hypr/hyprland.lua", "xdg-desktop-portal/hyprland-portals.conf"):
         if not (config / entry).is_file():
             print("Missing:", config / entry)
 
@@ -41,9 +38,9 @@ def inspect():
         for family in ("sans-serif", "Symbols Nerd Font", "Fuji Status"):
             print(f"Font {family}: {query('fc-match', '-f', '%{family}', family) or 'unavailable'}")
 
-    binaries = cache / "build" if dev else Path("/usr/lib/fuji")
-    if dev and not (binaries / ".ready").is_file():
-        print("Development cache not ready")
+    binaries = Path.home() / ".local/lib/fuji"
+    if not (binaries / "fuji").is_file():
+        print("Missing installed dispatcher")
     clients = "bar panels launcher notifications clipboard osd auth battery".split()
     units = {f"fuji-{name}.service": name for name in clients}
     units.update({"hyprland-session.target": None, "fuji-build.service": None,
@@ -59,7 +56,7 @@ def inspect():
         if props.get("LoadState") == "not-found":
             state = "not installed"
         pid = props.get("MainPID", "0")
-        if binary and pid != "0" and (dev or packaged):
+        if binary and pid != "0":
             try:
                 if not (binaries / binary).samefile(f"/proc/{pid}/exe"):
                     state += " (running executable differs from installed binary)"

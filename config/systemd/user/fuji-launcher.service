@@ -1,0 +1,11 @@
+[Unit]
+Description=Fuji application launcher
+PartOf=graphical-session.target
+After=graphical-session.target fuji-build.service
+
+[Service]
+Type=dbus
+BusName=local.fuji.Launcher
+ExecStart=%h/.local/bin/fuji launcher --serve
+Restart=on-failure
+RestartSec=2

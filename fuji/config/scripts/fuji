@@ -1,7 +1,0 @@
-#!/bin/sh
-# The cache may have been cleared since installation or login.
-build="${XDG_CACHE_HOME:-$HOME/.cache}/fuji/build"
-if [ ! -f "$build/.ready" ] || [ ! -x "$build/fuji" ]; then
-    make -s -C "${XDG_CONFIG_HOME:-$HOME/.config}/fuji" build || exit 1
-fi
-exec "$build/fuji" "$@"

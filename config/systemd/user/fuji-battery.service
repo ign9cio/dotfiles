@@ -1,0 +1,10 @@
+[Unit]
+Description=Fuji battery alerts
+PartOf=graphical-session.target
+Wants=fuji-build.service
+After=graphical-session.target fuji-build.service fuji-notifications.service
+
+[Service]
+ExecStart=%h/.local/lib/fuji/battery
+Restart=on-failure
+RestartSec=5

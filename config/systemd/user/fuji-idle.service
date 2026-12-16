@@ -1,0 +1,12 @@
+[Unit]
+Description=Fuji idle and pre-suspend locking
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionFileIsExecutable=/usr/bin/hyprlock
+ConditionFileIsExecutable=/usr/bin/hypridle
+ConditionPathExists=/etc/pam.d/hyprlock
+
+[Service]
+ExecStart=%h/.local/bin/fuji idle
+Restart=on-failure
+RestartSec=2

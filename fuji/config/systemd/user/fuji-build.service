@@ -1,9 +1,0 @@
-[Unit]
-Description=Build Fuji desktop clients
-PartOf=graphical-session.target
-After=graphical-session.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/make -s -C %h/.config/fuji build
-RemainAfterExit=yes
