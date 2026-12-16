@@ -31,6 +31,13 @@ hl.bind(control .. " + space", launch_apps)
 hl.bind(mainMod .. " + S", launch_apps)
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
 hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.config/scripts/reload"))
+local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
+local makefile = io.open(config .. "/fuji/Makefile")
+if makefile then
+    makefile:close()
+    hl.bind(mainMod .. " + " .. control .. " + " .. shift .. " + R",
+        hl.dsp.exec_cmd("~/.config/scripts/reload --build"))
+end
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
 -- Screenshots: region (Print), full screen (SUPER+Print), active window (SHIFT+Print)

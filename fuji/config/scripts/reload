@@ -1,3 +1,20 @@
 #!/usr/bin/env bash
-"${XDG_CONFIG_HOME:-$HOME/.config}/scripts/fuji" session restart || exit 1
-notify-send -a System -i ~/.config/fuji/alerts/summit.svg -u low "Fuji Shell restarted"
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+fuji="$config/scripts/fuji"
+notify() {
+    notify-send -a System -i "$config/fuji/alerts/summit.svg" -u "$1" "$2"
+}
+
+message="Fuji Shell restarted"
+if [[ ${1:-} == --build ]]; then
+    if ! "$fuji" build; then
+        notify normal "Fuji build failed. Run fuji build for details."
+        exit 1
+    fi
+    message="Fuji Shell rebuilt and restarted"
+fi
+if ! "$fuji" session restart; then
+    notify normal "Fuji restart failed. Run fuji session status for details."
+    exit 1
+fi
+notify low "$message"

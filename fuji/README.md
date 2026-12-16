@@ -62,7 +62,7 @@ fuji session restart fuji-bar
 `~/.config/fuji` points to [shell/](shell/) and the desktop links point
 into [config/](config/). The build cache lives in `~/.cache/fuji/build`.
 The first development install downloads the same pinned Mountain themes.
-For shared code, run `fuji build` then use `Super+Shift+R`. See the
+For shared code, press `Super+Ctrl+Shift+R` to build and restart Fuji Shell. See the
 [shell guide](shell/README.md) for client lifetimes and theme development.
 
 Hyprland detects connected displays. Add optional `monitors.lua`, `input.lua`
@@ -288,11 +288,11 @@ Fuji Bar joins the graphical session when
 enabled by `--activate`. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
-`Super+Shift+R` restarts Fuji Shell using the latest compiled binaries.
-It closes Fuji panels, clears clipboard and notification history, and turns
+`Super+Ctrl+Shift+R` (development only) runs `fuji build` and restarts Fuji
+Shell only on success. `Super+Shift+R` restarts the existing binaries.
+Restarting closes Fuji panels, clears clipboard and notification history, and turns
 off Stay Awake and Do Not Disturb. Hyprland, open applications, wallpaper,
-portal dialogs and saved preferences stay in place. Run `fuji build` first
-if you edited the source.
+portal dialogs and saved preferences stay in place.
 
 ```bash
 fuji session status
