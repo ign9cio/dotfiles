@@ -62,7 +62,7 @@ its new location before signing back into Hyprland.
 | `~/.cache/fuji/active.theme` | `fuji_theme_init` / `fuji_apply_theme` → [theme.c](../../fuji/src/lib/theme.c) file monitors | Derived snapshot; regenerate with `fuji refresh` |
 | `~/.local/state/fuji/font`, `toolkits/` | [font.c](../../fuji/src/lib/font.c) and [interface-font](../../fuji/scripts/interface-font) → shell subscribers, GTK, Qt and Fontconfig | Persistent; Inter at 100% by default |
 | `~/.local/state/fuji/shell.ini` | [Shell page](../../fuji/src/panels/settings/shell.c) → [preferences.c](../../fuji/src/lib/preferences.c) and each consumer | Integer keys under `[Shell]` |
-| `~/.local/state/fuji/screenshots` | Shell page's portal folder selection → [screenshot](../../fuji/scripts/screenshot) | Absolute directory, defaults to `~/screenshots` |
+| `~/.local/state/fuji/screenshots` | Shell page's portal folder selection → [screenshot](../../fuji/src/cli/screenshot.c) | Absolute directory, defaults to `~/screenshots` |
 | `~/.cache/fuji/*.rgb` | [assets.c](../../fuji/src/panels/settings/assets.c) caches crops, landscape and thumbnails | Derived from wallpaper identity and dimensions |
 | `$XDG_RUNTIME_DIR/fuji-modes/` | [fuji-modes.service](../../fuji/integration/systemd/fuji-modes.service), bar and notifications | Stay Awake / Do Not Disturb, session only |
 | `~/.cache/fuji/hyprlock.conf`, `$XDG_RUNTIME_DIR/fuji-idle.conf` | [CLI](../../fuji/src/main.c) combines [templates](../../fuji/integration/session) and current preferences | Regenerated; edit templates instead |

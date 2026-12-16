@@ -194,8 +194,8 @@ static void session_menu(void) {
 }
 
 static void level(Module module, const char *action) {
-    g_autofree char *script = g_build_filename(g_get_user_data_dir(), "fuji", "scripts", "level", NULL);
-    g_autoptr(GSubprocess) child = g_subprocess_new(0, NULL, script, module == OUTPUT ? "volume" : "mic", action, NULL);
+    g_autofree char *cli = g_build_filename(g_get_home_dir(), ".local/bin/fuji", NULL);
+    g_autoptr(GSubprocess) child = g_subprocess_new(0, NULL, cli, "level", module == OUTPUT ? "volume" : "mic", action, NULL);
 }
 
 static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gpointer data) {

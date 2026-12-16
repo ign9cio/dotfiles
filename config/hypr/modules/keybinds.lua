@@ -30,13 +30,13 @@ local launch_apps = hl.dsp.exec_cmd("~/.local/bin/fuji launcher")
 hl.bind(control .. " + space", launch_apps)
 hl.bind(mainMod .. " + S", launch_apps)
 hl.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
-hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.local/share/fuji/scripts/reload"))
+hl.bind(mainMod .. " + " .. shift .. " + R", hl.dsp.exec_cmd("~/.local/bin/fuji reload"))
 local data = os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")
 local makefile = io.open(data .. "/fuji/Makefile")
 if makefile then
     makefile:close()
     hl.bind(mainMod .. " + " .. control .. " + " .. shift .. " + R",
-        hl.dsp.exec_cmd("~/.local/share/fuji/scripts/reload --build"))
+        hl.dsp.exec_cmd("~/.local/bin/fuji reload --build"))
 end
 hl.bind(mainMod .. " + M", hl.dsp.window.fullscreen())
 
@@ -93,7 +93,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Laptop multimedia keys for volume and LCD brightness
 local function level(key, action, repeats)
-    hl.bind(key, hl.dsp.exec_cmd("~/.local/share/fuji/scripts/level " .. action), { locked = true, repeating = repeats })
+    hl.bind(key, hl.dsp.exec_cmd("~/.local/bin/fuji level " .. action), { locked = true, repeating = repeats })
 end
 level("XF86AudioRaiseVolume", "volume up", true)
 level("XF86AudioLowerVolume", "volume down", true)

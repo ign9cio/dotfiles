@@ -20,7 +20,7 @@ name shown in the UI. Unit files live in [integration/systemd](integration/syste
 | `notifications` | [Toast queue, center, DND](src/notifications/notifications.c), [D-Bus API](integration/dbus/notifications.xml), [style](resources/styles/notifications.css) | `fuji-notifications` |
 | `clipboard` | [Picker](src/clipboard/clipboard.c), [Wayland offers](src/clipboard/clip-watch.c), [previews](src/clipboard/clip-preview.c) | `fuji-clipboard` |
 | `launcher` | [Application discovery and search](src/services/launcher.c), [style](resources/styles/launcher.css) | `fuji-launcher` |
-| `osd` | [Cairo artwork, meter and animation](src/services/osd.c), [level input](scripts/level) | `fuji-osd` |
+| `osd` | [Cairo artwork, meter and animation](src/services/osd.c), [level input](src/cli/level.c) | `fuji-osd` |
 | `auth` | [Polkit agent](src/services/auth.c), [style](resources/styles/auth.css) | `fuji-auth` |
 | `battery` | [UPower thresholds](src/services/battery.c), [notification messages](src/lib/events.c) | `fuji-battery` |
 | `xdg-desktop-portal-fuji` | [Request dispatch](src/portal/xdg-desktop-portal-fuji.c), [files](src/portal/portal-files.c), [print](src/portal/portal-print.c), [other dialogs](src/portal/portal-dialogs.c), [style](resources/styles/portal.css) | `xdg-desktop-portal-fuji` |
@@ -60,7 +60,7 @@ The [system panels](../docs/desktop/overview.md#system-controls) share a GTK run
 in [src/panels/](src/panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
 Settings stays ready; Monitor retains its window after first use and stops
 sampling when hidden. Calendar, Media and Session release their windows on
-close. Region selection forwards the result to the calling screenshot script.
+close. Region selection forwards the result to the calling screenshot command.
 Restart this runtime with `fuji session restart fuji-panels`.
 
 `src/bar/`, `src/notifications/`, `src/clipboard/` and `src/portal/` each contain an independent
@@ -75,7 +75,7 @@ desktop preview and theme thumbnails, invalidated on image replacement. Overview
 adjustments and device subscriptions with the hardware pages. The bar and notification
 service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
 `src/lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
-`~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent
+`~/.local/state/fuji/shell.ini`). The screenshot command reads the adjacent
 `screenshots` path. `fuji idle` applies the timeout to a runtime copy of
 `integration/session/hypridle.conf` and replaces itself with Hypridle.
 

@@ -10,7 +10,7 @@ PANELS := panels control monitor calendar media session region
 
 # Paths are relative to src/, without .c. Mirror them under obj/ so
 # that two clients may have a source file with the same name.
-fuji_SOURCES := main
+fuji_SOURCES := main cli/level cli/reload cli/screenshot
 panels_SOURCES := $(addprefix panels/,$(PANELS)) $(addprefix panels/settings/,$(SETTINGS))
 osd_SOURCES := services/osd
 launcher_SOURCES := services/launcher
@@ -102,6 +102,7 @@ check-portal: $(OUT)/xdg-desktop-portal-fuji
 
 check: all $(OUT)/test-theme
 	bash tests/theme.sh "$(abspath $(OUT))/test-theme"
+	bash tests/actions.sh "$(abspath $(OUT))/fuji"
 
 $(OUT)/test-theme: tests/theme.c $(OUT)/libfuji.a
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(LDFLAGS) $^ $(shell pkg-config --cflags --libs gio-2.0) -o "$@"

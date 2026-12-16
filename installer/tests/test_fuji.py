@@ -134,7 +134,7 @@ link_desktop_configs
         self.assertIn("first-light", themes)
         self.assertCountEqual(themes, [image.stem for image in (art / "resources/wallpapers").glob("*.jpg")])
         self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "resources/fonts/FujiStatus.ttf")
-        for helper in ("scripts/fuji", "scripts/interface-font", "scripts/level", "scripts/reload", "scripts/screenshot"):
+        for helper in ("scripts/doctor", "scripts/interface-font"):
             self.assertTrue(os.access(art / helper, os.X_OK), helper)
         for version in ("3.0", "4.0"):
             for name in ("gtk.css", "settings.ini"):

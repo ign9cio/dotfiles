@@ -1,6 +1,7 @@
 /* Short-lived command dispatcher. No GTK initialization on the shortcut path. */
 #include "theme.h"
 #include "preferences.h"
+#include "cli/actions.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <glib/gstdio.h>
@@ -13,7 +14,7 @@ static const char *usage =
     "     launcher | clipboard | center | dnd | lock | monitor | screenshot [region|full|window]\n"
     "     settings [PAGE] | audio | network [toggle] | bluetooth [toggle] | power | calendar | media\n"
     "     level DEVICE ACTION | osd DEVICE LEVEL ACTION | weather | miniature\n"
-    "     session [menu|start|status|restart [SERVICE]] | build\n";
+    "     session [menu|start|status|restart [SERVICE]] | build | reload [--build]\n";
 
 static gboolean execute(const char *const *args, GError **error) {
     execvp(args[0], (char *const *)args);
@@ -234,11 +235,12 @@ static gboolean run(int argc, char **argv, GError **error) {
         return action("Notifications", cmd, NULL, error);
     if (g_str_equal(cmd, "fullscreen") && n == 1 && (!strcmp(args[0], "true") || !strcmp(args[0], "false")))
         return action("Notifications", cmd, g_variant_new_boolean(g_str_equal(args[0], "true")), error);
-    if (g_str_equal(cmd, "screenshot") || g_str_equal(cmd, "level")) {
-        g_autofree char *script = g_build_filename(g_get_user_data_dir(), "fuji", "scripts", cmd, NULL);
-        argv[1] = script;
-        return execute((const char *const *)(argv + 1), error);
-    }
+    if (g_str_equal(cmd, "screenshot") && n <= 1)
+        return fuji_screenshot(n ? args[0] : "region", error);
+    if (g_str_equal(cmd, "level") && (n == 1 || n == 2))
+        return fuji_level(args[0], n == 2 ? args[1] : "show", error);
+    if (g_str_equal(cmd, "reload") && (!n || (n == 1 && g_str_equal(args[0], "--build"))))
+        return fuji_reload(n == 1, error);
     if (g_str_equal(cmd, "drun")) cmd = "launcher";
     if (g_str_equal(cmd, "wifi")) cmd = "network";
     if (g_str_equal(cmd, "portal")) cmd = "xdg-desktop-portal-fuji";
@@ -273,7 +275,7 @@ static gboolean run(int argc, char **argv, GError **error) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && g_str_equal(argv[1], "region")) {
-        /* Forward stdout and the exit code to the screenshot script. */
+        /* Forward stdout and the exit code to the screenshot command. */
         g_autoptr(GApplication) app = g_application_new("local.fuji.Panels",
             G_APPLICATION_IS_LAUNCHER | G_APPLICATION_HANDLES_COMMAND_LINE);
         return g_application_run(app, argc, argv);
