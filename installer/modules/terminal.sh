@@ -40,6 +40,12 @@ link_shared_configs() {
     log "Linking bundled OpenCode skills."
     local skills="$CONFIG_DIR/opencode/skills"
     if [[ -d $skills && ! -L $skills ]]; then
+        # Older installs linked machine workflows individually into a real directory.
+        for config in app-manager connectivity-help desktop-customize desktop-recovery \
+            device-help dotfiles-config fuji-guide machine-compare monitor-setup \
+            remote-assist sync-setup system-health system-maintenance; do
+            retire_link "$skills/$config" "$defaults/opencode/skills/$config"
+        done
         for config in "$defaults/opencode/skills"/*; do
             create_symlink "$config" "$skills/${config##*/}"
         done

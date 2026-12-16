@@ -22,8 +22,7 @@ configured through Arch.
 Use the relevant [repository skills](.agents/README.md) for investigation,
 development, testing and deployment. Combine them when a task crosses subsystems.
 If discovery is unavailable, read `.agents/skills/<name>/SKILL.md` directly.
-For managed app settings, [dotfiles-config](config/opencode/skills/dotfiles-config/SKILL.md)
-is bundled with OpenCode and can also be read directly before installation.
+For managed app settings start with [dotfiles-config](.agents/skills/dotfiles-config/SKILL.md).
 Follow the linked project documentation for current paths and commands.
 
 ## Editing rules

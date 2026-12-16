@@ -4,6 +4,37 @@ Start with the closest match. Read its `SKILL.md` and only the references
 needed for the task. Run commands from the repository root. These are
 repository workflows; the installer does not install them.
 
+## Everyday help
+
+Use the target machine's checkout, even when the request came from another
+project. Confirm `uname -n`, the active account and the actual linked files.
+Resolve a skill's references relative to its own directory.
+
+| Request | Skill |
+| --- | --- |
+| Configure managed apps, shell, editor, shortcuts or defaults | [dotfiles-config](skills/dotfiles-config/SKILL.md) |
+| Learn the desktop, locate a window or find a file | [fuji-guide](skills/fuji-guide/SKILL.md) |
+| Personalize the desktop | [desktop-customize](skills/desktop-customize/SKILL.md) |
+| Recover a missing panel, bar or broken login | [desktop-recovery](skills/desktop-recovery/SKILL.md) |
+| Arrange screens, dock or change lid behavior | [monitor-setup](skills/monitor-setup/SKILL.md) |
+| Fix audio, Bluetooth, drivers or peripherals | [device-help](skills/device-help/SKILL.md) |
+| Troubleshoot connectivity | [connectivity-help](skills/connectivity-help/SKILL.md) |
+| Install, remove or troubleshoot apps | [app-manager](skills/app-manager/SKILL.md) |
+| Check health, battery drain, performance or recent changes | [system-health](skills/system-health/SKILL.md) |
+| Update Arch, reclaim storage or back up files | [system-maintenance](skills/system-maintenance/SKILL.md) |
+| Set up or update the dotfiles on a machine | [sync-setup](skills/sync-setup/SKILL.md) |
+| Help on another computer or send a file | [remote-assist](skills/remote-assist/SKILL.md) |
+| Compare two installations | [machine-compare](skills/machine-compare/SKILL.md) |
+
+For how-to questions give the shortest working graphical path or shortcut
+in plain language. For requested changes, distinguish session, local, host
+and shared scope. Prefer reversible changes, protect active work and remote
+access, and flag interruptions before causing them. Test one likely cause
+at a time. Verify the original action, explain how to undo the change and
+say what still needs a person at the machine to confirm.
+
+## Development and testing
+
 | Request | Skill |
 | --- | --- |
 | Investigate a failure or check desktop health | [fuji-doctor](skills/fuji-doctor/SKILL.md) |
@@ -14,9 +45,7 @@ repository workflows; the installer does not install them.
 | Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
 
-For application settings or machine overrides use the bundled
-[`dotfiles-config`](../config/opencode/skills/dotfiles-config/SKILL.md) skill.
-On a fresh checkout read that file directly. For installer and service changes
+For installer and service changes
 follow the [configuration guide](../docs/development/configuration.md) and
 [installer checks](skills/fuji-test/SKILL.md).
 

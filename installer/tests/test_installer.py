@@ -81,12 +81,16 @@ class InstallerTests(InstallerCase):
         skills = self.config / "opencode/skills"
         skills.mkdir(parents=True)
         (skills / "private").touch()
+        (skills / "monitor-setup").symlink_to(ROOT / "config/opencode/skills/monitor-setup")
+        (skills / "system-health").symlink_to(skills / "private")
+        (skills / "dotfiles-config").mkdir()
         self.assert_success(self.run_installer("--headless"))
         self.assertTrue((skills / "private").exists())
         for source in (ROOT / "config/opencode/skills").glob("*/SKILL.md"):
             self.assertEqual((skills / source.parent.name / "SKILL.md").resolve(), source)
-        self.assertTrue((skills / "monitor-setup/references/lid.md").is_file())
-        self.assertTrue((skills / "system-health/scripts/summary.sh").is_file())
+        self.assertFalse((skills / "monitor-setup").is_symlink())
+        self.assertTrue((skills / "system-health").samefile(skills / "private"))
+        self.assertTrue((skills / "dotfiles-config").is_dir())
         self.assertFalse((self.config / "htop").exists())
         self.assertFalse((self.config / "fuji-workstation").exists())
         self.assertEqual({unit.name for unit in (self.config / "systemd/user").iterdir()},
@@ -115,6 +119,8 @@ install_headless
         self.assert_success(self.run_bash(code))
         self.assertTrue((config / "skills").is_symlink())
         self.assertEqual((config / "skills").resolve(), ROOT / "config/opencode/skills")
+        self.assertFalse((config / "skills/dotfiles-config").exists())
+        self.assertFalse((config / "skills/monitor-setup").exists())
         skill = config / "skills/tailscale-preview"
         source = ROOT / "config/opencode/skills/tailscale-preview"
         self.assertEqual(skill.resolve(), source)
