@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=fuji-notifications.service
 
 [Service]
-ExecStart=/usr/bin/bash %h/.config/systemd/scripts/docker_notify.sh
+ExecStart=/usr/bin/bash %h/.config/systemd/user/docker-notify.sh
 Restart=always
 RestartSec=5
 

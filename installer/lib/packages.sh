@@ -1,5 +1,35 @@
 #!/usr/bin/env bash
 
+read_packages() {
+    local file="$1" package
+    [[ -f "$file" ]] || die "Package manifest not found: $file"
+    PACKAGES=()
+    while IFS= read -r package || [[ -n "$package" ]]; do
+        package=${package%%#*}
+        package="${package#"${package%%[![:space:]]*}"}"
+        package="${package%"${package##*[![:space:]]}"}"
+        [[ -z "$package" ]] || PACKAGES+=("$package")
+    done < "$file"
+}
+
+
+PACMAN_UPDATED=false
+install_pacman() {
+    (( $# )) || return 0
+    if "$PACMAN_UPDATED"; then
+        run_cmd sudo pacman -S --needed --noconfirm "$@"
+    else
+        # Upgrade with the first install to avoid Arch partial upgrades.
+        run_cmd sudo pacman -Syu --needed --noconfirm "$@"
+        PACMAN_UPDATED=true
+    fi
+}
+
+install_pacman_manifest() {
+    read_packages "$1"
+    install_pacman "${PACKAGES[@]}"
+}
+
 install_aur_manifest() {
     read_packages "$1"
     (( ${#PACKAGES[@]} )) || return 0

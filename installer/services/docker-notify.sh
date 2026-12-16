@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 
 docker_notify_prepare() {
+    local legacy="$CONFIG_DIR/systemd/scripts/docker_notify.sh"
     link_user_unit docker-notify.service
-    create_symlink "$SOURCE/config/systemd/scripts/docker_notify.sh" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"
+    create_symlink "$REPO/config/systemd/user/docker-notify.sh" "$CONFIG_DIR/systemd/user/docker-notify.sh"
+    if [[ $(readlink -- "$legacy" || true) == "$REPO/config/systemd/scripts/docker_notify.sh" ]]; then
+        run_cmd rm -- "$legacy"
+    fi
 }
 
 docker_notify_activate() {

@@ -26,7 +26,7 @@ Reboot and select **Hyprland** in Ly. The default theme is Sumi Fuji.
 | Show all switches | `./install --help` |
 
 Both profiles install Docker, SSH agent and OpenCode over Tailscale. Only the
-graphical profile includes Docker notifications. [Activation](docs/services.md)
+graphical profile includes Docker notifications. [Activation](docs/services/docker.md)
 is explicit: it grants Docker access and can require Tailscale sign-in.
 
 Rerun the same command after correcting a failure or moving the checkout.
@@ -34,7 +34,7 @@ Conflicting regular files and directories get timestamped backups. Managed
 symlinks are retargeted. Existing Firefox profiles get preferences during full
 setup; if Firefox creates its first profile later, rerun setup after closing it.
 
-- [Profiles and prerequisites](docs/profiles.md) · [Docker and SSH](docs/services.md) · [OpenCode](docs/opencode.md) · [Project preview skill](docs/opencode.md#project-preview-skill)
-- [Desktop guide](docs/desktop.md) · [Application integration](docs/apps.md) · [Theme authoring](docs/themes.md) · [Neovim](config/nvim/README.md)
-- [Architecture and migration](docs/architecture.md) · [Development](docs/development.md) · [Configuration map](docs/configuration.md) · [Checks](docs/testing.md) · [VM lab](lab/README.md)
+- [Profiles and prerequisites](docs/installation/profiles.md) · [Docker](docs/services/docker.md) · [SSH](docs/services/ssh.md) · [OpenCode](docs/services/opencode.md) · [Project preview skill](docs/services/opencode.md#project-preview-skill)
+- [Desktop guide](docs/desktop/overview.md) · [Shortcuts](docs/desktop/shortcuts.md) · [Appearance](docs/desktop/appearance.md) · [Application integration](docs/desktop/apps.md) · [Theme authoring](docs/development/themes.md) · [Neovim](config/nvim/README.md)
+- [Architecture and migration](docs/development/architecture.md) · [Development](docs/development/fuji.md) · [Configuration map](docs/development/configuration.md) · [Checks](docs/development/testing.md) · [VM lab](lab/README.md)
 - [Task index](AGENTS.md) · [Repository skills](.agents/README.md)

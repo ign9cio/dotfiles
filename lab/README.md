@@ -5,13 +5,13 @@ Run on an x86-64 KVM host with Bash, Python 3, OpenSSL, `bsdtar`, `qemu-img`,
 are outside `/usr/share/edk2/x64`. Use a verified official Arch ISO.
 
 ```sh
-bash lab/create-base.sh /path/to/archlinux-x86_64.iso "$HOME/fuji-lab/minimal"
-python3 lab/check-base.py "$HOME/fuji-lab/minimal"
+bash lab/base/create.sh /path/to/archlinux-x86_64.iso "$HOME/fuji-lab/minimal"
+./lab/run --base-only
 ```
 
 The first command requires a new output directory. It boots the ISO's kernel
 and initramfs under UEFI, attaches the ISO read-only and passes a guest script
-via QEMU firmware configuration. `install-base.sh` is **guest-only**. It
+via QEMU firmware configuration. `base/provision.sh` is **guest-only**. It
 partitions a new blank 24 GiB virtual disk and installs Arch with `pacstrap`,
 systemd-boot, NetworkManager, Git and sudo. Packages come from current Arch
 mirrors. The ISO determines the installation environment, not package versions.
@@ -31,14 +31,15 @@ any overlays depend on it.
 From the root of the checkout under test, on the KVM host:
 
 ```sh
-lab="$HOME/fuji-lab"
-git archive -o "$lab/checkout.tar" HEAD
-python3 lab/check-base.py "$lab/minimal" --checkout "$lab/checkout.tar" --headless
-python3 lab/check-base.py "$lab/minimal" --checkout "$lab/checkout.tar" --screenshot "$lab/appearance.png"
+./lab/run --headless
+./lab/run --full --screenshot "$HOME/fuji-lab/appearance.png"
+./lab/run --all
 ```
 
-Use a trusted tracked archive. For staged changes replace `HEAD` with
-`"$(git write-tree)"`. The harness attaches the archive read-only, checks
+The default base is `~/fuji-lab/minimal`; override it with `--base DIR`.
+By default the runner archives `HEAD`. To test staged changes, run
+`git archive -o /path/to/checkout.tar "$(git write-tree)"` and pass
+`--checkout /path/to/checkout.tar`. The harness attaches the archive read-only, checks
 its SHA-256 and unpacks it as `lab`. Each run uses a new overlay and invokes
 `./install` twice. It checks that the original `.zshrc` survived, developer
 tools and shared services were installed and headless setup skipped the desktop

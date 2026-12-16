@@ -34,8 +34,7 @@ class Portal(unittest.TestCase):
         cls.theme = Path(cache.name) / "fuji/active.theme"
         cls.theme.parent.mkdir()
         cls.publish("ff0000")
-        (cls.theme.parent / "portal").symlink_to(Path.cwd() / "portal")
-        (cls.theme.parent / "assets").symlink_to(Path.cwd() / "assets")
+        (cls.theme.parent / "resources").symlink_to(Path.cwd() / "resources")
         env = dict(os.environ, XDG_CACHE_HOME=cache.name, XDG_CONFIG_HOME=cache.name, XDG_DATA_HOME=cache.name, XDG_STATE_HOME=cache.name,
                    GTK_USE_PORTAL="0", GSETTINGS_BACKEND="memory", G_DEBUG="fatal-criticals")
         proc = subprocess.Popen([sys.argv[1]], env=env)

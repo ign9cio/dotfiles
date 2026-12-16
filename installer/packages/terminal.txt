@@ -1,0 +1,15 @@
+curl
+jq
+which
+zsh
+fzf
+eza
+htop
+glow
+zellij
+unzip
+pacman-contrib
+tldr
+fastfetch
+atuin
+starship

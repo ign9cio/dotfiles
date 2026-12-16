@@ -2,15 +2,15 @@
 PREFIX ?= $(HOME)/.local
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
 CLIENTS := fuji panels osd launcher notifications battery bar xdg-desktop-portal-fuji clipboard auth
-OBJ := $(OUT)/obj
+OBJ := $(OUT)/obj/src
 GTK := gtk+-3.0
 LIB := $(addprefix lib/,theme catalog font ui events preferences)
 SETTINGS := settings overview network bluetooth audio power appearance preview assets shell shortcuts
 PANELS := panels control monitor calendar media session region
 
-# Paths are relative to this Makefile, without .c. Mirror them under obj/ so
+# Paths are relative to src/, without .c. Mirror them under obj/ so
 # that two clients may have a source file with the same name.
-fuji_SOURCES := fuji
+fuji_SOURCES := main
 panels_SOURCES := $(addprefix panels/,$(PANELS)) $(addprefix panels/settings/,$(SETTINGS))
 osd_SOURCES := services/osd
 launcher_SOURCES := services/launcher
@@ -32,7 +32,7 @@ xdg-desktop-portal-fuji_PACKAGES := gtk+-unix-print-3.0 gio-unix-2.0
 clipboard_PACKAGES := $(GTK) wayland-client
 auth_PACKAGES := $(GTK) polkit-agent-1
 CFLAGS ?= -O2
-CPPFLAGS += -Ilib -Ipanels
+CPPFLAGS += -Isrc/lib -Isrc/panels
 WARNINGS := -Wall -Wextra
 
 .PHONY: all build install $(CLIENTS)
@@ -68,7 +68,7 @@ $(OBJ)/data-control.o: $(OUT)/data-control.c
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
 $(OUT)/clipboard: $(OBJ)/data-control.o
 
-$(OBJ)/%.o: %.c Makefile
+$(OBJ)/%.o: src/%.c Makefile
 	mkdir -p "$(@D)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 

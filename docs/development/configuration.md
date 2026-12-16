@@ -1,0 +1,66 @@
+# Changing Workstation
+
+[Profiles and phases](../installation/profiles.md#profiles-and-phases) · [Desktop](../desktop/overview.md) · [Services](../services/docker.md) · [Tests](testing.md)
+
+[install](../../install) dispatches to the [headless](../../installer/profiles/headless.sh)
+and [full](../../installer/profiles/full.sh) profiles. The latter includes headless.
+Shared [helpers](../../installer/lib) implement package handling, links and systemd checks.
+
+## Add a tool
+
+1. Choose a [manifest](../../installer/packages): `terminal.txt`, `development.txt`,
+   `npm.txt` and `aur.txt` apply to both profiles. `desktop.txt`, `fuji.txt` and
+   `applications.txt` apply only to graphical machines.
+2. Add defaults under `config/` and link them in the owning [module](../../installer/modules).
+   Use individual links when applications also store private data in the directory.
+3. Compare `./install --headless --dry-run` and `./install --full --dry-run`.
+   Cover installation behavior in [installer tests](../../installer/tests/test_installer.py).
+
+## Configuration map
+
+| Change | Source and destination |
+| --- | --- |
+| Shell startup | `~/.zshrc` → [Zsh defaults](../../config/zsh/.zshrc) → [module list](../../config/zsh/fuji.zsh) → local `~/.config/fuji-local/environment.zsh` → completion and Starship |
+| Alias, environment or completion | [aliases.zsh](../../config/zsh/modules/aliases.zsh), [env.zsh](../../config/zsh/modules/env.zsh), [completions.zsh](../../config/zsh/modules/completions.zsh). Register new modules in `fuji.zsh` in dependency order. |
+| Project switching | [Zsh widget](../../config/zsh/modules/sessionizer.zsh) invokes [sessionizer.sh](../../config/zsh/sessionizer.sh) |
+| Prompt, history, Markdown | [Starship](../../config/starship/starship.toml) → `~/.config/starship.toml`, [Atuin](../../config/atuin/config.toml) → `atuin/`, [Glow](../../config/glow) → individual files in `glow/` |
+| Editor | [Neovim map](../../config/nvim/README.md) → `~/.config/nvim/` |
+| Terminal workspace | [Zellij keys and aliases](../../config/zellij/config.kdl), [layouts](../../config/zellij/layouts), [colors](../../config/zellij/themes/mountain.kdl) → `~/.config/zellij/` |
+| CLI preferences | [OpenCode UI](../../config/opencode/cli.json), [theme](../../config/opencode/themes/mountain.json), [instructions](../../config/opencode/AGENTS.md) and [skills](../../config/opencode/skills) are linked selectively. An existing skills directory gets per-skill links. |
+| Personal Hyprland | [apps.lua](../../config/hypr/apps.lua) in `~/.config/hypr/` loads [Kipp monitors](../../config/hypr/kipp/monitors.lua) and [input](../../config/hypr/kipp/input.lua) by hostname. [scratch](../../config/hypr/scratch) handles the scratchpad. |
+| Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../../config/firefox/user.js) sets preferences, [userChrome.css](../../config/firefox/userChrome.css) styles browser UI, [userContent.css](../../config/firefox/userContent.css) scopes content rules. Test in [test_desktop.py](../../installer/tests/test_desktop.py). |
+
+## Add a service
+
+1. In [profiles](../../installer/profiles) choose `SHARED_SERVICES` for both profiles
+   or `GUI_SERVICES` for graphical sessions. Keep dependency order and update `usage`.
+2. Follow [ssh-agent.sh](../../installer/services/ssh-agent.sh). For `example-name`,
+   `installer/services/example-name.sh` defines `example_name_prepare` for packages
+   and links, and `example_name_activate` for enablement and startup.
+   Use `run_cmd` for mutations. Preparation must work without systemd.
+3. Put user units in [config/systemd/user](../../config/systemd/user) and use
+   `link_user_unit`. Activation reloads the user manager once before running
+   the selected activation functions. The [Docker notification unit](../../config/systemd/user/docker-notify.service)
+   belongs to the full profile, separate from [Docker Engine](../../installer/services/docker.sh).
+4. Add mocked commands to [support.py](../../installer/tests/support.py) as needed.
+   Exercise selection alone, repeated selectors, `all`, dry run and activation
+   in [test_services.py](../../installer/tests/test_services.py). Update the profile table
+   and [Docker](../services/docker.md) or [SSH](../services/ssh.md) guide.
+
+## Bundled Zellij plugins
+
+The checkout supplies both binaries for offline startup. [config.kdl](../../config/zellij/config.kdl)
+binds `Ctrl+w` to Room and defines the `zjstatus` alias used by the normal
+and swap layouts.
+
+| File | Provenance | SHA-256 |
+| --- | --- | --- |
+| [room.wasm](../../config/zellij/plugins/room.wasm) | Local rebuild in `b26e8d5` for `zellij-tile 0.45.0`, including a focus API adjustment. The exact upstream revision was not recorded. | `edc6fc7640d75850ab1d74cea58c62966f30ab36c47aced183ec6280e1d2eed1` |
+| [zjstatus.wasm](../../config/zellij/plugins/zjstatus.wasm) | [dj95/zjstatus v0.25.0](https://github.com/dj95/zjstatus/releases/tag/v0.25.0), [MIT notice](../../config/zellij/plugins/zjstatus.LICENSE) | `282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe` |
+
+For an update, record the source tag or commit, any local patches, Zellij
+compatibility and license. Stage the replacement in a copy of the config
+under a disposable home. Start a fresh session, switch layouts, check the
+status line, use Room to switch sessions and test mouse scrolling. Older
+plugins failed on newer mouse events. Replace the verified file, update its
+notice and this table using `sha256sum config/zellij/plugins/*.wasm`.

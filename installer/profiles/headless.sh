@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+# shellcheck disable=SC2034 # consumed by the installer profile selector
+SHARED_SERVICES=(docker ssh-agent opencode-tailscale)
+
+install_headless() {
+    install_terminal
+    install_development
+}

@@ -2,19 +2,23 @@
 
 set -euo pipefail
 
-INSTALL_DIR=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
-REPO=$INSTALL_DIR
-SOURCE=$INSTALL_DIR
+REPO=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 DRY_RUN=false
 
 source "$REPO/installer/lib/common.sh"
-source "$INSTALL_DIR/installer/lib/packages.sh"
-source "$INSTALL_DIR/installer/lib/setup.sh"
-source "$INSTALL_DIR/installer/lib/desktop.sh"
+source "$REPO/installer/lib/links.sh"
+source "$REPO/installer/lib/packages.sh"
+source "$REPO/installer/lib/systemd.sh"
+source "$REPO/installer/modules/terminal.sh"
+source "$REPO/installer/modules/development.sh"
+source "$REPO/installer/modules/applications.sh"
+source "$REPO/installer/modules/appearance.sh"
+source "$REPO/installer/modules/desktop.sh"
+source "$REPO/installer/modules/fuji.sh"
+source "$REPO/installer/profiles/headless.sh"
+source "$REPO/installer/profiles/full.sh"
 
-SHARED_SERVICES=(docker ssh-agent opencode-tailscale)
-GUI_SERVICES=(docker-notify)
 SERVICES=("${SHARED_SERVICES[@]}" "${GUI_SERVICES[@]}")
 
 usage() {
@@ -56,7 +60,7 @@ Activation requires systemd and a user manager (including on WSL).
 The opencode-tailscale service needs --full, --headless or an existing OpenCode V2 CLI.
 OpenCode activation restarts its server; first-time Tailscale sign-in/HTTPS consent
 requires your browser. Interactive activation runs sudo tailscale up when needed.
-See docs/profiles.md for prerequisites and service lifecycle notes.
+See docs/installation/profiles.md for prerequisites and service lifecycle notes.
 EOF
 }
 
@@ -117,21 +121,14 @@ main() {
         require_systemd
     fi
 
-    # Use a stable dependency order and run each selected module only once.
-    if [[ $profile == --full ]]; then
-        install_pacman_manifest "$INSTALL_DIR/installer/packages/fuji.txt"
-        prepare_desktop
-    fi
-    if [[ -n $profile ]]; then
-        prepare_workstation
-        if [[ $profile == --full ]]; then
-            prepare_workstation_desktop
-        fi
-    fi
+    case "$profile" in
+        --full) install_full ;;
+        --headless) install_headless ;;
+    esac
     for service in "${SERVICES[@]}"; do
         contains "$service" "${selected[@]}" || continue
         # shellcheck disable=SC1090 # names validated against SERVICES above
-        source "$INSTALL_DIR/installer/services/$service.sh"
+        source "$REPO/installer/services/$service.sh"
         "${service//-/_}_prepare"
     done
 

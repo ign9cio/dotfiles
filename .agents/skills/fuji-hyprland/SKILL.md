@@ -10,11 +10,11 @@ description: Change or troubleshoot Hyprland Lua bindings, monitor arrangements,
    `hyprctl devices` or `hyprctl clients`. Do not assume a particular
    connector, keyboard or instance. An absent SSH display is inconclusive.
 2. Follow [module order](../../../config/hypr/hyprland.lua) and the
-   [ownership guide](../../../docs/development.md#shortcuts-and-hyprland).
+   [ownership guide](../../../docs/development/fuji.md#shortcuts-and-hyprland).
    Shared defaults belong in Core, personal rules in [apps.lua](../../../config/hypr/apps.lua),
    Kipp settings behind its hostname condition, local overrides last.
 3. For a failed binding, test its underlying action separately. Check modifier
-   and key collisions across layers. For Core update the [shortcut reference](../../../fuji/panels/settings/shortcuts.c)
+   and key collisions across layers. For Core update the [shortcut reference](../../../fuji/src/panels/settings/shortcuts.c)
    and user guide. Keep development-only actions conditional. For startup,
    distinguish [compositor hooks](../../../config/hypr/modules/autostart.lua)
    from units started by the graphical session; avoid duplicate commands.

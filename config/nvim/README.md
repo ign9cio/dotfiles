@@ -1,6 +1,6 @@
 # Neovim
 
-Both [Workstation profiles](../../docs/profiles.md#profiles-and-phases) install
+Both [Workstation profiles](../../docs/installation/profiles.md#profiles-and-phases) install
 Neovim and link this directory to `~/.config/nvim`. From the repository
 root, `./install --headless` includes the editor and CLI tools.
 First launch requires network access for lazy.nvim and plugins.
@@ -9,7 +9,7 @@ First launch requires network access for lazy.nvim and plugins.
 
 [init.lua](init.lua) loads [config.lazy](lua/config/lazy.lua) first. It
 bootstraps lazy.nvim under `stdpath("data")`, sets Space as leader and
-imports [lua/plugins/](lua/plugins/). Then `init.lua` loads the options and
+imports [lua/plugins/](lua/plugins). Then `init.lua` loads the options and
 base maps and registers buffer cleanup, `:Love` and `gf`.
 
 | Change | Edit |
@@ -41,5 +41,3 @@ cp -R config/nvim "$home/.config/nvim"
 HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/data" \
   XDG_STATE_HOME="$home/state" XDG_CACHE_HOME="$home/cache" nvim
 ```
-
-Run `make check-installer` for the [tool regression suite](../../tests/test_tools.py).

@@ -1,66 +1,66 @@
 # Fuji Shell
 
-[Architecture](../docs/architecture.md) · [Change recipes](../docs/development.md) · [Themes](../docs/themes.md) · [Checks](../docs/testing.md)
+[Architecture](../docs/development/architecture.md) · [Change recipes](../docs/development/fuji.md) · [Themes](../docs/development/themes.md) · [Checks](../docs/development/testing.md)
 
 ## Client index
 
 Each row names a binary under `~/.local/lib/fuji/`. Follow a row rather than searching for the
-name shown in the UI. Unit files live in [config/systemd/user](../config/systemd/user/).
+name shown in the UI. Unit files live in [integration/systemd](integration/systemd).
 
 | Binary | Where to change behavior | Owner or entry |
 | --- | --- | --- |
-| `fuji` | [CLI parsing, action routing, lock, idle, weather](fuji.c) | `~/.local/bin/fuji` |
-| `panels` | [Window registry](panels/panels.c), [Settings](panels/settings/settings.c), [shared controls](panels/control.c), [CSS](panels/controls.css) | `fuji-panels` |
-| `bar` | [Outputs and layout](bar/bar.c), [workspaces](bar/bar-workspaces.c), [devices, modes and clock](bar/bar-status.c), [tray](bar/bar-tray.c) | `fuji-bar` |
-| `notifications` | [Toast queue, center, DND](notifications/notifications.c), [D-Bus API](notifications/notifications.xml), [style](notifications/notifications.css) | `fuji-notifications` |
-| `clipboard` | [Picker](clipboard/clipboard.c), [Wayland offers](clipboard/clip-watch.c), [previews](clipboard/clip-preview.c) | `fuji-clipboard` |
-| `launcher` | [Application discovery and search](services/launcher.c), [style](services/launcher.css) | `fuji-launcher` |
-| `osd` | [Cairo artwork, meter and animation](services/osd.c), [level input](../config/scripts/level) | `fuji-osd` |
-| `auth` | [Polkit agent](services/auth.c), [style](services/auth.css) | `fuji-auth` |
-| `battery` | [UPower thresholds](services/battery.c), [notification messages](lib/events.c) | `fuji-battery` |
-| `xdg-desktop-portal-fuji` | [Request dispatch](portal/xdg-desktop-portal-fuji.c), [files](portal/portal-files.c), [print](portal/portal-print.c), [other dialogs](portal/portal-dialogs.c), [style](portal/portal.css) | `xdg-desktop-portal-fuji` |
+| `fuji` | [CLI parsing, action routing, lock, idle, weather](src/main.c) | `~/.local/bin/fuji` |
+| `panels` | [Window registry](src/panels/panels.c), [Settings](src/panels/settings/settings.c), [shared controls](src/panels/control.c), [CSS](resources/styles/controls.css) | `fuji-panels` |
+| `bar` | [Outputs and layout](src/bar/bar.c), [workspaces](src/bar/bar-workspaces.c), [devices, modes and clock](src/bar/bar-status.c), [tray](src/bar/bar-tray.c) | `fuji-bar` |
+| `notifications` | [Toast queue, center, DND](src/notifications/notifications.c), [D-Bus API](integration/dbus/notifications.xml), [style](resources/styles/notifications.css) | `fuji-notifications` |
+| `clipboard` | [Picker](src/clipboard/clipboard.c), [Wayland offers](src/clipboard/clip-watch.c), [previews](src/clipboard/clip-preview.c) | `fuji-clipboard` |
+| `launcher` | [Application discovery and search](src/services/launcher.c), [style](resources/styles/launcher.css) | `fuji-launcher` |
+| `osd` | [Cairo artwork, meter and animation](src/services/osd.c), [level input](scripts/level) | `fuji-osd` |
+| `auth` | [Polkit agent](src/services/auth.c), [style](resources/styles/auth.css) | `fuji-auth` |
+| `battery` | [UPower thresholds](src/services/battery.c), [notification messages](src/lib/events.c) | `fuji-battery` |
+| `xdg-desktop-portal-fuji` | [Request dispatch](src/portal/xdg-desktop-portal-fuji.c), [files](src/portal/portal-files.c), [print](src/portal/portal-print.c), [other dialogs](src/portal/portal-dialogs.c), [style](resources/styles/portal.css) | `xdg-desktop-portal-fuji` |
 
-Within `panels`, [calendar](panels/calendar.c), [media](panels/media.c),
-[session menu](panels/session.c), [monitor](panels/monitor.c) and [region selection](panels/region.c)
-are separate from [Settings pages](../docs/development.md#settings).
+Within `panels`, [calendar](src/panels/calendar.c), [media](src/panels/media.c),
+[session menu](src/panels/session.c), [monitor](src/panels/monitor.c) and [region selection](src/panels/region.c)
+are separate from [Settings pages](../docs/development/fuji.md#settings).
 The display name **Observatory** refers to `monitor`. Locking and idling use
-[Hyprlock](session/hyprlock.conf) and [Hypridle](session/hypridle.conf) templates.
+[Hyprlock](integration/session/hyprlock.conf) and [Hypridle](integration/session/hypridle.conf) templates.
 
 ## Native clients
 
 Setup installs `fuji` in `~/.local/bin`. Run `fuji help` for
 commands or `fuji session status` for individual services. The [compiled
-CLI](fuji.c) uses D-Bus for resident clients and executes other clients
+CLI](src/main.c) uses D-Bus for resident clients and executes other clients
 directly.
 
 Make stages clients in `$XDG_CACHE_HOME/fuji/build` and publishes them at install
 and login. It also prepares any missing or outdated theme previews so the
 picker can open without decoding the wallpapers. Run `fuji build` after source
 edits, then `fuji session restart SERVICE` for any changed resident service.
-`make -C fuji check` runs a build and an isolated theme integration test.
-Use `make -C fuji check-panels` in a graphical session to exercise
+`make -C fuji OUT="$(mktemp -d)" check` runs a build and an isolated theme integration test.
+Use `make -C fuji OUT="$(mktemp -d)" check-panels` in a graphical session to exercise
 window reuse and teardown on a private D-Bus session.
 
-The CLI and Settings use [lib/catalog.c](lib/catalog.c) for the catalog,
-saved selection and atomic `active.theme` snapshot in the cache. `lib/theme.c`
+The CLI and Settings use [src/lib/catalog.c](src/lib/catalog.c) for the catalog,
+saved selection and atomic `active.theme` snapshot in the cache. `src/lib/theme.c`
 reads it once, then watches for changes while a client is open. No polling
 or background theme process is needed. Open a monitor and select a theme with a different
 accent to see the graphs change without resetting history. After editing the
 catalog, run `fuji refresh` to apply it to open clients.
 
-`lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
+`src/lib/ui.c` provides the shared GTK window, panel, labels, Escape handling and
 base stylesheet. The OSD draws its own layer surface with Cairo and uses `fuji_face()` for text.
 
-The [system panels](../docs/desktop.md#system-controls) share a GTK runtime
-in [panels/](panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
+The [system panels](../docs/desktop/overview.md#system-controls) share a GTK runtime
+in [panels/](src/panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
 Settings stays ready; Monitor retains its window after first use and stops
 sampling when hidden. Calendar, Media and Session release their windows on
 close. Region selection forwards the result to the calling screenshot script.
 Restart this runtime with `fuji session restart fuji-panels`.
 
-`bar/`, `notifications/`, `clipboard/` and `portal/` each contain an independent
-client and its resources. Smaller clients live in `services/`. `services/battery.c` runs
-without GTK and watches UPower's aggregate display device. `lib/events.c`
+`src/bar/`, `src/notifications/`, `src/clipboard/` and `src/portal/` each contain an independent
+client and its resources. Smaller clients live in `src/services/`. `src/services/battery.c` runs
+without GTK and watches UPower's aggregate display device. `src/lib/events.c`
 defines the notification text, urgency and replacement tags for battery and
 radio changes. It sends standard desktop notifications to the session bus.
 
@@ -69,7 +69,7 @@ opens one GTK window. `panels/settings/assets.c` caches the sidebar, bar strip,
 desktop preview and theme thumbnails, invalidated on image replacement. Overview shares
 adjustments and device subscriptions with the hardware pages. The bar and notification
 service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
-`lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
+`src/lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
 `~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent
 `screenshots` path. `fuji idle` applies the timeout to a runtime copy of
 `session/hypridle.conf` and replaces itself with Hypridle.
@@ -93,20 +93,20 @@ Restart with `systemctl --user restart fuji-clipboard.service`. Values are
 clamped to 1–500. The picker decodes images when selected and previews the
 first 16,384 characters of long text; copying restores the original bytes.
 
-See [desktop shortcuts](../docs/desktop.md#screenshots-and-clipboard)
+See [desktop shortcuts](../docs/desktop/overview.md#screenshots-and-clipboard)
 for capture, clipboard, lock and authentication controls.
 
 ## Desktop portals
 
 The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
 loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
-The [descriptor](portal/fuji.portal) advertises the seven supported interfaces and
-[Hyprland preferences](portal/hyprland-portals.conf) select the implementation per
+The [descriptor](integration/portal/fuji.portal) advertises the seven supported interfaces and
+[Hyprland preferences](integration/portal/hyprland-portals.conf) select the implementation per
 interface. FileChooser is routed exclusively to Fuji. Settings requests a
 directory from the broker's `OpenFile` method for screenshot destinations.
 GTK also supplies settings outside Fuji's appearance keys.
 
-Run `make -C fuji check-portal` in a graphical session with Python
+Run `make -C fuji OUT="$(mktemp -d)" check-portal` in a graphical session with Python
 and PyGObject. A private bus tests theme updates, cancellation of concurrent
 requests and the install policy. Restart the backend with
 `systemctl --user restart xdg-desktop-portal-fuji.service` after code changes.
@@ -115,8 +115,8 @@ requests and the install policy. Restart the backend with
 
 `fuji bar` runs a native GTK layer surface on each display. The user unit
 `fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
-The layout in [bar.css](bar/bar.css) imports [mountain.css](bar/mountain.css), with
-the [GTK palette](themes/styles/mountain.css), [artwork](assets/logos/) and [variable status font](assets/fonts/).
+The layout in [bar.css](resources/styles/bar.css) imports [bar-mountain.css](resources/styles/bar-mountain.css), with
+the [GTK palette](resources/styles/mountain.css), [artwork](resources/logos) and [variable status font](resources/fonts).
 The cup beside the workspaces inhibits idle locking through Hypridle.
 The bell toggles `fuji dnd` and follows the notification service's session state.
 `fuji-modes.service` owns `$XDG_RUNTIME_DIR/fuji-modes` until the desktop session
@@ -125,4 +125,4 @@ the bar requests a new inhibitor from Hypridle after either service restarts.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in
-[mountain.css](bar/mountain.css). See `theme-snowfall` for a moon.
+[bar-mountain.css](resources/styles/bar-mountain.css). See `theme-snowfall` for a moon.

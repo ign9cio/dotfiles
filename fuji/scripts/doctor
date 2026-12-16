@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Inspect a user's Fuji desktop without bootstrapping, activating or repairing it."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+
+def query(*args):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=4)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def inspect():
+    config = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
+    cache = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache") / "fuji"
+    shell = (Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "fuji").resolve()
+    print(f"Fuji resources: {shell}")
+    print("Wayland display variable:", "set" if os.getenv("WAYLAND_DISPLAY") else "absent")
+    for entry in ("hypr/hyprland.lua", "xdg-desktop-portal/hyprland-portals.conf"):
+        if not (config / entry).is_file():
+            print("Missing:", config / entry)
+
+    catalog = shell / "resources/catalog"
+    if catalog.is_file():
+        ids = {row.split()[0] for row in catalog.read_text().splitlines() if row.strip()}
+        missing = ids - {p.stem for p in (shell / "resources/wallpapers").glob("*.jpg") if p.is_file()}
+        print(f"Catalog: {len(ids)} themes; missing images: {sorted(missing)}")
+        snapshot = cache / "active.theme"
+        fields = snapshot.read_text().split() if snapshot.is_file() else []
+        print("Cached theme:", fields[0] if fields and fields[0] in ids else "missing or unknown")
+    else:
+        print("Missing:", catalog)
+    if shutil.which("fc-match"):
+        for family in ("sans-serif", "Symbols Nerd Font", "Fuji Status"):
+            print(f"Font {family}: {query('fc-match', '-f', '%{family}', family) or 'unavailable'}")
+
+    binaries = Path.home() / ".local/lib/fuji"
+    if not (binaries / "fuji").is_file():
+        print("Missing installed dispatcher")
+    clients = "bar panels launcher notifications clipboard osd auth battery".split()
+    units = {f"fuji-{name}.service": name for name in clients}
+    units.update({"hyprland-session.target": None, "fuji-build.service": None,
+                  "fuji-idle.service": None, "hyprpaper.service": None,
+                  "xdg-desktop-portal-fuji.service": "xdg-desktop-portal-fuji"})
+    if query("systemctl", "--user", "show", "-p", "Version") is None:
+        print("User manager unavailable here; session state unknown.")
+        return
+    for unit, binary in units.items():
+        info = query("systemctl", "--user", "show", "-p", "ActiveState,MainPID,LoadState", unit)
+        props = dict(line.split("=", 1) for line in (info or "").splitlines() if "=" in line)
+        state = props.get("ActiveState", "unknown")
+        if props.get("LoadState") == "not-found":
+            state = "not installed"
+        pid = props.get("MainPID", "0")
+        if binary and pid != "0":
+            try:
+                if not (binaries / binary).samefile(f"/proc/{pid}/exe"):
+                    state += " (running executable differs from installed binary)"
+            except OSError:
+                state += " (executable unavailable for comparison)"
+        print(f"{unit}: {state}")
+
+
+if __name__ == "__main__":
+    inspect()
