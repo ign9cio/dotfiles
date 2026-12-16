@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-prepare_workstation_desktop() {
+install_applications() {
     install_pacman_manifest "$REPO/installer/packages/applications.txt"
     link_firefox_preferences
 }

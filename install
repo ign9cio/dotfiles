@@ -144,7 +144,7 @@ main() {
             "${service//-/_}_activate"
         done
     else
-        log "Workstation services prepared. Add --activate to enable them."
+        log "Services prepared. Add --activate to enable them."
     fi
     log "Done. Unselected components were left untouched."
 }

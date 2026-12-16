@@ -2,7 +2,7 @@
 
 install_terminal() {
     install_pacman_manifest "$REPO/installer/packages/terminal.txt"
-    link_workstation_configs
+    link_shared_configs
     set_login_shell
 }
 
@@ -24,7 +24,7 @@ set_login_shell() {
     fi
 }
 
-link_workstation_configs() {
+link_shared_configs() {
     local config defaults="$REPO/config"
     for config in zsh nvim zellij atuin; do
         create_symlink "$defaults/$config" "$CONFIG_DIR/$config"

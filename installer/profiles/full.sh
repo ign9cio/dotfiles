@@ -8,5 +8,5 @@ install_full() {
     install_pacman_manifest "$REPO/installer/packages/fuji.txt"
     prepare_desktop
     install_headless
-    prepare_workstation_desktop
+    install_applications
 }

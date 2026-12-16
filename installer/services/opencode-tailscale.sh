@@ -8,7 +8,7 @@ opencode_tailscale_prepare() {
         export PATH="$HOME/.local/bin:$PATH"
     fi
     if ! "$DRY_RUN" && ! command -v opencode >/dev/null 2>&1; then
-        die "OpenCode is part of Workstation. Install it first, or run ./install --headless."
+        die "OpenCode V2 CLI required. Install it first, or run ./install --headless."
     fi
     log "Configuring remote serving for the existing OpenCode CLI."
     # Tailscale's official installer uses the distribution package on Arch too.

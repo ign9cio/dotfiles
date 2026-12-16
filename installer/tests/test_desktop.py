@@ -17,7 +17,7 @@ class DesktopTests(InstallerCase):
         legacy_content.symlink_to(ROOT / "config/firefox/mountain-content.css")
         unmanaged_content = profiles[1] / "chrome/mountain-content.css"
         unmanaged_content.write_text("keep unrelated local stylesheet")
-        self.assert_success(self.run_bash("prepare_workstation_desktop\nprepare_workstation_desktop\n"))
+        self.assert_success(self.run_bash("install_applications\ninstall_applications\n"))
         for profile in profiles:
             backup, = profile.glob("user.js.bak.*")
             self.assertEqual(backup.read_text(), "old managed preferences")

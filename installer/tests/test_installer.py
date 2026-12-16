@@ -78,7 +78,7 @@ class InstallerTests(InstallerCase):
                          {"opencode.service", "ssh-agent.service", "ssh-add.service"})
         self.assertEqual(list(profile.iterdir()), [profile / "prefs.js"])
 
-    def test_workstation_links_preview_skill_without_changing_private_opencode_settings(self):
+    def test_installer_links_preview_skill_without_changing_private_opencode_settings(self):
         config = self.home / ".config/opencode"
         config.mkdir(parents=True)
         settings = {
@@ -114,7 +114,7 @@ install_headless
         self.assertFalse(any(command[0] in ("opencode", "tailscale", "systemctl", "loginctl")
                              for command in self.commands()))
 
-    def test_workstation_symlinks_static_configs_without_touching_opencode_private_data(self):
+    def test_shared_configs_leave_opencode_private_data_untouched(self):
         directory = self.config / "opencode"
         directory.mkdir(parents=True)
         server = directory / "opencode.json"
@@ -122,7 +122,7 @@ install_headless
         auth = directory / "auth.json"
         auth.write_text("keep local data")
         (directory / "cli.json").write_text('{"theme": {"name": "old"}}')
-        self.assert_success(self.run_bash("link_workstation_configs\nlink_workstation_configs\n"))
+        self.assert_success(self.run_bash("link_shared_configs\nlink_shared_configs\n"))
         self.assertFalse(directory.is_symlink())
         self.assertEqual((directory / "cli.json").resolve(), ROOT / "config/opencode/cli.json")
         self.assertEqual(

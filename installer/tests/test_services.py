@@ -84,7 +84,7 @@ command() {
 opencode_tailscale_prepare
 ''')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("OpenCode is part of Workstation", result.stderr)
+        self.assertIn("OpenCode V2 CLI required", result.stderr)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
