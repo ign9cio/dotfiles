@@ -1,6 +1,6 @@
 ---
 name: fuji-test
-description: Choose and run Fuji and Workstation regression checks, isolated graphical tests, screenshots, installer checks and QEMU verification.
+description: Run Fuji native and isolated graphical tests, capture screenshots, and verify the installer locally or in QEMU.
 ---
 
 # Verify the changed path

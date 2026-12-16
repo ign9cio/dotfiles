@@ -6,7 +6,6 @@ repository workflows; the installer does not install them.
 
 | Request | Skill |
 | --- | --- |
-| Explain startup or trace a feature to its owner | [fuji-desktop](skills/fuji-desktop/SKILL.md) |
 | Investigate a failure or check desktop health | [fuji-doctor](skills/fuji-doctor/SKILL.md) |
 | Apply changes, recover or restart one client | [fuji-session](skills/fuji-session/SKILL.md) |
 | Change a native client, panel, D-Bus action or shared component | [fuji-shell](skills/fuji-shell/SKILL.md) |
@@ -15,6 +14,9 @@ repository workflows; the installer does not install them.
 | Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
 | Change personal tools, services and host-specific configuration | [workstation](skills/workstation/SKILL.md) |
+
+For startup and feature ownership, follow the [architecture guide](../docs/development/architecture.md)
+and [client index](../fuji/README.md#client-index).
 
 For example, if a shortcut fails, start with `fuji-doctor`. If the CLI works
 but the binding is missing, follow `fuji-hyprland`. If the command reaches a
