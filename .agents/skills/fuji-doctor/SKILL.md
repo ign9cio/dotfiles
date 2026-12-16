@@ -7,7 +7,7 @@ description: Diagnose broken Fuji desktop behavior, startup, missing UI, device 
 
 1. Establish the exact symptom, last working state, host, affected account
    and trigger. A health report is read-only. For a broad check run
-   `python3 fuji/tools/doctor` and `make check-links` as the affected user.
+   `python3 fuji/tools/doctor` as the affected user.
    The [inspector](../../../fuji/tools/doctor) avoids running the development
    bootstrap, which can rebuild a missing cache. For one symptom start with
    its [targeted checks](references/symptoms.md).

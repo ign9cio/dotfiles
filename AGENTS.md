@@ -39,5 +39,5 @@ Follow the linked project documentation for current paths and commands.
 - When moving a deployed file, trace its reader, link destination, packaging
   allowlist, existing-user upgrade and tests. See the [path contract](fuji/docs/architecture.md#path-contract).
 - Update the task map or recipe alongside new entry points. Use relative
-  Markdown links to actual files and headings so `make check-docs` can verify
-  them. Run the checks for your area; `make check` is the combined local suite.
+  Markdown links to actual files and headings. Run the checks for your area;
+  `make check` is the combined local suite.

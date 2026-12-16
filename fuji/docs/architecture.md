@@ -57,7 +57,6 @@ a running program may still have the old data loaded.
 
 ### Moving an existing checkout to this layout
 
-On a development machine run `make check-links` to locate stale links.
 Use `./fuji/install --dev --dry-run` to inspect the
 plan, then `./fuji/install --dev` to relink the three activation descriptors,
 portal descriptor and policy, and status font, and build the new clients.

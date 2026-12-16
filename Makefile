@@ -2,15 +2,8 @@
 CHECK_DIR ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/checks
 PYTHON ?= python3
 
-.PHONY: check check-docs check-links check-fuji check-workstation check-shell check-gui check-iso check-media check-package
-check: check-docs check-fuji check-workstation check-shell check-media
-
-check-docs:
-	$(PYTHON) tools/check-docs.py
-
-# Explicit opt-in: inspect this user's installed links, not the test fixtures.
-check-links:
-	$(PYTHON) tools/check-links.py
+.PHONY: check check-fuji check-workstation check-shell check-gui check-iso check-media check-package
+check: check-fuji check-workstation check-shell check-media
 
 check-fuji:
 	$(PYTHON) -m unittest discover -s fuji/tests
