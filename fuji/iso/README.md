@@ -140,8 +140,13 @@ Ly. The keyboard override is in `~/.config/fuji-local/input.lua`.
 [Workstation](../../workstation/README.md) is optional and requires a
 separate checkout after installation.
 
+If Cage cannot create a graphics renderer, the live session retries with
+Pixman software rendering. On a USB made from an earlier image, try
+`WLR_RENDERER=pixman cage -s -- fuji-installer --live` at the live prompt.
+This affects the live installer only.
+
 For the terminal flow, select **Fuji Core (terminal)** at boot, or run
 `fuji-install-text` from the live console. Both frontends call
 [install-system](live/install-system). The terminal installer requires typing
 `install` at the final prompt. The live logs are `/run/fuji-install.log`
-and `/run/fuji-cage.log`.
+and `/run/fuji-cage.log`. The software retry logs to `/run/fuji-cage-pixman.log`.

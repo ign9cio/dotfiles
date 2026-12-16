@@ -12,6 +12,7 @@ curl
 openssl
 cage
 mesa
+vulkan-nouveau
 foot
 gtk3
 librsvg
