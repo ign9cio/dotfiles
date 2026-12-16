@@ -21,7 +21,7 @@ mkdir -p "$units/multi-user.target.wants" "$loader/entries" "$root/etc/mkinitcpi
 
 # Start with an empty tree. Reuse the current Archiso boot protocol and
 # keyring service, without pulling in a rescue desktop or the checkout.
-cp "$here"/{profiledef.sh,packages.x86_64} "$releng/pacman.conf" "$profile/"
+cp "$here"/profile/{profiledef.sh,packages.x86_64} "$releng/pacman.conf" "$profile/"
 cp "$releng/airootfs/etc/"{shadow,locale.conf} "$root/etc/"
 ln -s /usr/share/zoneinfo/UTC "$root/etc/localtime"
 cp -a "$releng/airootfs/etc/systemd/"{system-generators,logind.conf.d} "$root/etc/systemd/"
@@ -37,10 +37,10 @@ sed 's/^title.*/title Fuji Core/; /^options/s/$/ quiet/' \
     "$releng/efiboot/loader/entries/01-archiso-linux.conf" >"$loader/entries/01-fuji.conf"
 sed 's/^title.*/title Fuji Core (terminal)/; s/^sort-key.*/sort-key 02/; /^options/s/$/ fuji.text/' \
     "$loader/entries/01-fuji.conf" >"$loader/entries/02-fuji-text.conf"
-install -Dm644 "$here/live.bash" "$root/root/.bash_profile"
+install -Dm644 "$here/live/live.bash" "$root/root/.bash_profile"
 install -Dm755 "$binary" "$root/usr/local/bin/fuji-installer"
-install -Dm755 "$here/fuji-install-text" "$root/usr/local/bin/fuji-install-text"
-install -Dm755 "$here/install-system" "$root/usr/local/lib/fuji/install-system"
+install -Dm755 "$here/live/fuji-install-text" "$root/usr/local/bin/fuji-install-text"
+install -Dm755 "$here/live/install-system" "$root/usr/local/lib/fuji/install-system"
 install -Dm644 "$package" "$root/usr/local/share/fuji-iso/fuji-desktop.pkg.tar.zst"
 mkarchiso -v -w "$work/archiso" -o "$out" "$profile"
 rm -rf -- "$work"
