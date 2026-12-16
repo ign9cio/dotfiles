@@ -11,7 +11,7 @@ description: Diagnose broken Fuji desktop behavior, startup, missing UI, device 
    The [inspector](../../../fuji/tools/doctor) avoids running the development
    bootstrap, which can rebuild a missing cache. For one symptom start with
    its [targeted checks](references/symptoms.md).
-2. Compare the observed paths with the [installation contract](../../../fuji/docs/architecture.md#path-contract).
+2. Compare the observed paths with the [installation contract](../../../docs/architecture.md#path-contract).
    Distinguish an absent manager or display in a remote, headless or test
    shell from failure of the actual graphical session. Never assume the
    current checkout is the one running.

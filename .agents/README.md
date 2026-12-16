@@ -2,7 +2,7 @@
 
 Start with the closest match. Read its `SKILL.md` and only the references
 needed for the task. Run commands from the repository root. These are
-repository workflows; the desktop and personal installers do not install them.
+repository workflows; the installer does not install them.
 
 | Request | Skill |
 | --- | --- |
@@ -13,9 +13,6 @@ repository workflows; the desktop and personal installers do not install them.
 | Add a Settings page, preference or system control | [fuji-settings](skills/fuji-settings/SKILL.md) |
 | Design a theme or adjust artwork, CSS and typography | [fuji-appearance](skills/fuji-appearance/SKILL.md) |
 | Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
-| Ship a Core dependency, default, link or Pacman package | [fuji-package](skills/fuji-package/SKILL.md) |
-| Change the live installer or build a boot image | [fuji-iso](skills/fuji-iso/SKILL.md) |
-| Write, verify, eject or restore a physical USB drive | [fuji-usb](skills/fuji-usb/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
 | Change personal tools, services and host-specific configuration | [workstation](skills/workstation/SKILL.md) |
 

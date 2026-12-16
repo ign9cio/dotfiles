@@ -4,29 +4,27 @@
 
 | Change | Source → consumer |
 | --- | --- |
-| Theme choice, accent, wallpaper | [Catalog](../shell/themes/catalog) and [JPEGs](../shell/themes/wallpapers/) → [catalog.c](../shell/lib/catalog.c) → [live subscribers](architecture.md#state-and-events). The accent belongs to the theme. |
-| Preview or crop | [Settings cache](../shell/panels/settings/assets.c), [miniature desktop](../shell/panels/settings/preview.c), [launcher portrait](../shell/services/launcher.c) |
-| Bar mountain and sky | [Logo SVGs](../shell/assets/logos/) and [bar selectors](../shell/bar/mountain.css) import the [shell palette](../shell/themes/styles/mountain.css) |
-| Dialog and notification symbols | [Fuji icon theme](../shell/assets/icons/Fuji/) for clipboard and portal; [alert SVGs](../shell/assets/alerts/) for script notifications |
-| Battery status glyphs | Edit [FujiStatus.svg](../shell/assets/fonts/FujiStatus.svg), run `python3 fuji/shell/assets/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
+| Theme choice, accent, wallpaper | [Catalog](../fuji/themes/catalog) and [JPEGs](../fuji/themes/wallpapers/) → [catalog.c](../fuji/lib/catalog.c) → [live subscribers](architecture.md#state-and-events). The accent belongs to the theme. |
+| Preview or crop | [Settings cache](../fuji/panels/settings/assets.c), [miniature desktop](../fuji/panels/settings/preview.c), [launcher portrait](../fuji/services/launcher.c) |
+| Bar mountain and sky | [Logo SVGs](../fuji/assets/logos/) and [bar selectors](../fuji/bar/mountain.css) import the [shell palette](../fuji/themes/styles/mountain.css) |
+| Dialog and notification symbols | [Fuji icon theme](../fuji/assets/icons/Fuji/) for clipboard and portal; [alert SVGs](../fuji/assets/alerts/) for script notifications |
+| Battery status glyphs | Edit [FujiStatus.svg](../fuji/assets/fonts/FujiStatus.svg), run `python3 fuji/assets/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
 | Toolkit defaults | [Shared GTK rules](../config/gtk/mountain-widgets.css), [GTK 3](../config/gtk-3.0/), [GTK 4](../config/gtk-4.0/), [Qt colors](../config/qtengine/mountain.colors), [Kitty](../config/kitty/mountain.conf) |
-| Upstream Mountain GTK and icons | [Revision and SHA-256](../config/mountain/source.sh) are shared by [development setup](../installer/desktop.sh) and the [package](../packaging/PKGBUILD). Review the [license](../config/mountain/LICENSE) and both archive subtrees when updating the pin. |
-| Live installer artwork | [ISO Makefile](../iso/Makefile) embeds a JPEG, accent, logo and default interface family at build time. See [preview instructions](../iso/README.md#try-the-interface). |
+| Upstream Mountain GTK and icons | [Revision and SHA-256](../config/mountain/source.sh) are checked during [setup](../installer/lib/desktop.sh). Review the [license](../config/mountain/LICENSE) and both archive subtrees when updating the pin. |
 
 Keep the original JPEGs in Git for offline setup. Record attribution alongside
-the [existing artwork credits](desktop.md#fuji-themes). Run `make check-fuji
-check-shell check-iso` and the [package check](testing.md#package-and-vm).
+the [existing artwork credits](desktop.md#fuji-themes). Run `make check`.
 When renaming an ID, check saved selections and legacy paths in `catalog.c`,
-the [startup wallpaper](../config/hypr/hyprpaper.conf) and ISO `THEME`.
+the [startup wallpaper](../config/hypr/hyprpaper.conf).
 
 ## Add a Fuji theme
 
-You need a JPEG and one line in [the catalog](../shell/themes/catalog). Development mode links
-`fuji/shell/` to `~/.config/fuji`, so edits here are picked up directly.
+You need a JPEG and one line in [the catalog](../fuji/themes/catalog). Development mode links
+`fuji/` to `~/.local/share/fuji`, so edits here are picked up directly.
 
 1. Choose a unique lowercase ID with hyphens, such as `blue-hour`. Save the
-   wallpaper as `fuji/shell/themes/wallpapers/blue-hour.jpg`. A 16:9 image fills the theme card.
-2. Insert a line in `fuji/shell/themes/catalog` in alphabetical order by title. The picker uses
+   wallpaper as `fuji/themes/wallpapers/blue-hour.jpg`. A 16:9 image fills the theme card.
+2. Insert a line in `fuji/themes/catalog` in alphabetical order by title. The picker uses
    the file order. Use a single space between fields:
 
    ```text

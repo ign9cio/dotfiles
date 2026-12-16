@@ -2,8 +2,7 @@
 
 ## Additional desktop integrations
 
-Install [Fuji](../../fuji/README.md) separately for the graphical desktop.
-The full profile links `~/.config/fuji-workstation` to [config/hypr/](../config/hypr/).
+The full profile links `~/.config/hypr` to [config/hypr/](../config/hypr/).
 Fuji reads personal shortcuts, the scratchpad and workspace assignments from
 there, then applies `~/.config/fuji-local/` overrides. Only the machine called
 `kipp` loads the [Kipp display and input settings](../config/hypr/kipp/).

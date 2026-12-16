@@ -1,43 +1,43 @@
 # Changing Workstation
 
-[Profiles and phases](../README.md#profiles-and-phases) · [Desktop](desktop.md) · [Services](services.md) · [Tests](../../fuji/docs/testing.md)
+[Profiles and phases](profiles.md#profiles-and-phases) · [Desktop](desktop.md) · [Services](services.md) · [Tests](testing.md)
 
-Start with [install](../install) for selection and order, [setup.sh](../lib/setup.sh)
-for what gets linked, and [packages.sh](../lib/packages.sh) for yay and npm.
-[Fuji's common.sh](../../fuji/installer/common.sh) supplies Pacman, manifest
+Start with [install](../install) for selection and order, [setup.sh](../installer/lib/setup.sh)
+for what gets linked, and [packages.sh](../installer/lib/packages.sh) for yay and npm.
+[Fuji's common.sh](../installer/lib/common.sh) supplies Pacman, manifest
 parsing, dry runs, backups, user unit links and login shell changes. Changes
-there need both installer suites.
+there need the installer suite.
 
 ## Add a tool
 
 1. Choose the narrowest scope. Both profiles call `prepare_workstation`:
-   use [pacman.txt](../packages/pacman.txt) for Arch, [yay.txt](../packages/yay.txt)
-   for AUR or [npm.txt](../packages/npm.txt) for global CLI packages.
-   `prepare_workstation_desktop` adds [desktop.txt](../packages/desktop.txt)
+   use [pacman.txt](../installer/packages/pacman.txt) for Arch, [yay.txt](../installer/packages/yay.txt)
+   for AUR or [npm.txt](../installer/packages/npm.txt) for global CLI packages.
+   `prepare_workstation_desktop` adds [desktop.txt](../installer/packages/desktop.txt)
    only for full setup. A service-only dependency belongs in its module.
    Manifests take one package per line; `read_packages` strips `#` comments.
-2. For a tool that needs defaults, put them under `workstation/config/`.
-   In [setup.sh](../lib/setup.sh) add a `create_symlink` in the owning
+2. For a tool that needs defaults, put them under `config/`.
+   In [setup.sh](../installer/lib/setup.sh) add a `create_symlink` in the owning
    profile. Link individual files when the app stores local data alongside
    settings. Use the directory loop only when the checkout owns that directory.
    A package without defaults needs no link.
-3. Compare `./workstation/install --headless --dry-run` and
-   `./workstation/install --full --dry-run`. Assert profile membership
+3. Compare `./install --headless --dry-run` and
+   `./install --full --dry-run`. Assert profile membership
    in [test_installer.py](../tests/test_installer.py) and tool-specific
-   behavior in [test_tools.py](../tests/test_tools.py). Run `make check-workstation`.
+   behavior in [test_tools.py](../tests/test_tools.py). Run `make check-installer`.
 
 ## Configuration map
 
 | Change | Source and destination |
 | --- | --- |
-| Shell startup | `~/.zshrc` → [Workstation trampoline](../config/zsh/.zshrc) → [Fuji defaults](../../fuji/config/zsh/.zshrc) → [module list](../config/zsh/fuji.zsh) → local `~/.config/fuji-local/environment.zsh` → completion and Starship |
+| Shell startup | `~/.zshrc` → [Zsh defaults](../config/zsh/.zshrc) → [module list](../config/zsh/fuji.zsh) → local `~/.config/fuji-local/environment.zsh` → completion and Starship |
 | Alias, environment or completion | [aliases.zsh](../config/zsh/modules/aliases.zsh), [env.zsh](../config/zsh/modules/env.zsh), [completions.zsh](../config/zsh/modules/completions.zsh). Register new modules in `fuji.zsh` in dependency order. |
 | Project switching | [Zsh widget](../config/zsh/modules/sessionizer.zsh) invokes [sessionizer.sh](../config/zsh/sessionizer.sh) |
 | Prompt, history, Markdown | [Starship](../config/starship/starship.toml) → `~/.config/starship.toml`, [Atuin](../config/atuin/config.toml) → `atuin/`, [Glow](../config/glow/) → individual files in `glow/` |
 | Editor | [Neovim map](../config/nvim/README.md) → `~/.config/nvim/` |
 | Terminal workspace | [Zellij keys and aliases](../config/zellij/config.kdl), [layouts](../config/zellij/layouts/), [colors](../config/zellij/themes/mountain.kdl) → `~/.config/zellij/` |
 | CLI preferences | [OpenCode UI](../config/opencode/cli.json), [theme](../config/opencode/themes/mountain.json), [instructions](../config/opencode/AGENTS.md) and [skills](../config/opencode/skills/) are linked selectively. An existing skills directory gets per-skill links. |
-| Personal Hyprland | [apps.lua](../config/hypr/apps.lua) in `~/.config/fuji-workstation/` loads [Kipp monitors](../config/hypr/kipp/monitors.lua) and [input](../config/hypr/kipp/input.lua) by hostname. [scratch](../config/hypr/scratch) handles the scratchpad. |
+| Personal Hyprland | [apps.lua](../config/hypr/apps.lua) in `~/.config/hypr/` loads [Kipp monitors](../config/hypr/kipp/monitors.lua) and [input](../config/hypr/kipp/input.lua) by hostname. [scratch](../config/hypr/scratch) handles the scratchpad. |
 | Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../config/firefox/user.js) sets preferences, [userChrome.css](../config/firefox/userChrome.css) styles browser UI, [userContent.css](../config/firefox/userContent.css) scopes content rules. Test in [test_desktop.py](../tests/test_desktop.py). |
 
 ## Add an optional service
@@ -73,4 +73,4 @@ compatibility and license. Stage the replacement in a copy of the config
 under a disposable home. Start a fresh session, switch layouts, check the
 status line, use Room to switch sessions and test mouse scrolling. Older
 plugins failed on newer mouse events. Replace the verified file, update its
-notice and this table using `sha256sum workstation/config/zellij/plugins/*.wasm`.
+notice and this table using `sha256sum config/zellij/plugins/*.wasm`.

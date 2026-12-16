@@ -49,7 +49,7 @@ Use `Super+S` or `Ctrl+Space` to toggle Fuji Launcher. Type an app name,
 abbreviation or keyword. Use arrows, Tab, Page Up/Down or scroll to navigate,
 Enter or click to launch, and Esc to cancel. The launcher watches for new apps.
 
-Settings and the launcher both use `~/.config/fuji/themes/wallpapers/<theme>.jpg`. After
+Settings and the launcher both use `~/.local/share/fuji/themes/wallpapers/<theme>.jpg`. After
 replacing a wallpaper restart `fuji-launcher` to reload its portrait. Settings
 caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](themes.md#add-a-fuji-theme)
 for the catalog format and launcher crop settings.
@@ -163,7 +163,7 @@ the preview (`Shift+Space` when searching); `Page Up`/`Page Down` scroll it.
 Items and pins stay in memory until logout or `fuji-clipboard` restarts.
 The service ignores the primary selection and password-manager hints marked
 sensitive. Unmarked text, including commands and URLs, is kept like other text.
-Previews are local. See [limits and configuration](../shell/README.md#clipboard).
+Previews are local. See [limits and configuration](../fuji/README.md#clipboard).
 
 ## Locking and authentication
 

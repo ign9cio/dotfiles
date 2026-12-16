@@ -1,32 +1,11 @@
-# Workstation
-
-My personal tools, dotfiles and optional services for Arch Linux. Keep the
-whole checkout: both profiles use the shared shell defaults and installer
-helpers in `fuji/`. The headless profile works on its own on Arch WSL, a
-server or a remote development machine.
-
-```bash
-git clone https://github.com/ign9cio/dotfiles.git
-cd dotfiles
-./workstation/install --dry-run
-./workstation/install             # full personal setup
-# On a terminal-only machine, use this instead:
-./workstation/install --headless
-```
-
-| Task | Guide |
-| --- | --- |
-| Add a tool, change a link or extend a profile | [Development map](docs/development.md) |
-| Configure the editor or terminal workspace | [Neovim](config/nvim/README.md) · [Zellij plugins](docs/development.md#bundled-zellij-plugins) |
-| Change personal bindings, Kipp or Firefox | [Desktop extensions](docs/desktop.md) |
-| Operate optional services | [Docker and SSH](docs/services.md) · [OpenCode over Tailscale](docs/opencode.md) · [Project previews](docs/opencode.md#project-preview-skill) |
+# Installation profiles
 
 ## Profiles and phases
 
 | Selector | Packages and configuration |
 | --- | --- |
-| `--headless` | Zsh, Starship, Neovim, Zellij, Atuin, htop, OpenCode CLI and [development tools](packages/pacman.txt) |
-| `--full` (default) | Everything in headless plus [desktop apps](packages/desktop.txt), personal Hyprland bindings and Firefox preferences |
+| `--headless` | Zsh, Starship, Neovim, Zellij, Atuin, htop, OpenCode CLI and [development tools](../installer/packages/pacman.txt) |
+| `--full` (default) | Everything in headless plus [Fuji and graphical login](../installer/packages/fuji.txt), [desktop apps](../installer/packages/desktop.txt), personal Hyprland bindings and Firefox preferences |
 | `--service docker` | Docker, Compose, and lazydocker |
 | `--service ssh-agent` | OpenSSH and user agent units |
 | `--service opencode-tailscale` | Tailscale and the shared server unit; requires the OpenCode CLI |
@@ -38,11 +17,11 @@ Add `--activate` to enable and start the selected services. Use `--dry-run`
 to print a plan without changing the machine.
 
 ```bash
-./workstation/install --full --service all --dry-run
-./workstation/install --service docker --activate
+./install --full --service all --dry-run
+./install --service docker --activate
 ```
 
-Managed settings are symlinks into [config/](config/). Rerunning setup
+Managed settings are symlinks into [config/](../config/). Rerunning setup
 retargets links and saves conflicting regular files and directories alongside
 them as `.bak.<timestamp>`. OpenCode credentials and server settings, Firefox
 profiles and htop configuration stay local. The installer never writes htop settings.
@@ -66,13 +45,13 @@ state and command execution permissions. No command widgets are configured.
   `tailscaled` until `--activate`. No downloaded installer script is executed.
 - AUR packages use yay, built as the invoking user only when a selected manifest is
   nonempty and yay is missing. Build directories remain under the user's cache.
-- Existing npm is reused. If absent, setup installs NVM v0.40.3 and Node.js 22.
+- Arch supplies npm and Node.js.
   Global CLI packages go into the user's `~/.local` prefix, never a root-owned
   system prefix. The shared Zsh defaults add `~/.local/bin` to `PATH`.
-- OpenCode is pinned to the tested V2 version in [packages/npm.txt](packages/npm.txt). Arch/AUR
+- OpenCode is pinned to the tested V2 version in [packages/npm.txt](../installer/packages/npm.txt). Arch/AUR
   manifests follow rolling repositories; this reproduces configuration, not a
   byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- Service activation needs both systemd and a user manager. Preparation can run
+- Service activation needs both systemd and a user manager. Service-only preparation can run
   without them. Run from your user login session, not a root shell.
 
 On WSL, enable systemd in `/etc/wsl.conf` if necessary (merge with existing settings):
@@ -90,7 +69,7 @@ it after reboot. Prefer an always-on Linux host if you need continuous remote ac
 ## Validation
 
 ```bash
-python3 -m unittest discover -s workstation/tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 Tests use dry runs, temporary homes, and mocked external commands. They do not
