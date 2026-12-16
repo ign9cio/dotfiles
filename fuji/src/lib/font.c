@@ -1,4 +1,7 @@
 #include "font.h"
+#include <glib/gstdio.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 const char *const fuji_fonts[] = {
     FUJI_DEFAULT_FONT, "Source Sans 3", "IBM Plex Sans", "Noto Sans",
@@ -26,13 +29,59 @@ FujiFont fuji_read_font(void) {
     return (FujiFont){fuji_fonts[0], 100};
 }
 
-static gboolean apply(FujiFont font, GError **error) {
-    g_autofree char *helper = g_build_filename(g_get_user_data_dir(), "fuji", "scripts", "interface-font", NULL);
-    g_autofree char *size = g_strdup_printf("%d", font.scale);
+static gboolean fontconfig(FujiFont font, GError **error) {
+    g_autofree char *target = g_build_filename(g_get_user_config_dir(), "fontconfig/conf.d/60-fuji.conf", NULL);
+    g_autofree char *link = g_file_read_link(target, NULL);
+    if (!link) return TRUE;
+    g_autofree char *shell = g_build_filename(g_get_user_data_dir(), "fuji", NULL);
+    g_autofree char *root = realpath(shell, NULL);
+    if (!root) return TRUE;
+    g_autofree char *original = g_canonicalize_filename("../config/fontconfig/60-fuji.conf", root);
+    g_autofree char *state = g_build_filename(g_get_user_state_dir(), "fuji/toolkits", NULL);
+    g_autofree char *generated = g_build_filename(state, "fontconfig-60-fuji.conf", NULL);
+    if (strcmp(link, original) && strcmp(link, generated)) return TRUE;
     gboolean reset = font.scale == 100 && g_str_equal(font.family, FUJI_DEFAULT_FONT);
-    g_autoptr(GSubprocess) proc = g_subprocess_new(0, error, helper, font.family, size,
-                                                   reset ? "default" : "custom", NULL);
-    return proc && g_subprocess_wait_check(proc, NULL, error);
+    const char *source = reset ? original : generated;
+    if (!reset) {
+        g_autofree char *body = NULL;
+        if (!g_file_get_contents(original, &body, NULL, error)) return FALSE;
+        g_autoptr(GString) xml = g_string_new(body);
+        g_autofree char *family = g_strdup_printf("<family>%s</family>", font.family);
+        g_string_replace(xml, "<family>Inter</family>", family, 1);
+        if (g_mkdir_with_parents(state, 0700)) goto failed;
+        if (!g_file_set_contents_full(generated, xml->str, -1, G_FILE_SET_CONTENTS_CONSISTENT, 0600, error))
+            return FALSE;
+    }
+    if (strcmp(link, source)) {
+        g_autofree char *temp = g_strdup_printf("%s.%d", target, getpid());
+        if (symlink(source, temp)) goto failed;
+        if (g_rename(temp, target)) {
+            int saved = errno;
+            g_unlink(temp);
+            errno = saved;
+            goto failed;
+        }
+    }
+    return TRUE;
+failed:
+    g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "Fontconfig: %s", g_strerror(errno));
+    return FALSE;
+}
+
+static gboolean apply(FujiFont font, GError **error) {
+    if (!fontconfig(font, error)) return FALSE;
+    GSettingsSchemaSource *schemas = g_settings_schema_source_get_default();
+    g_autoptr(GSettingsSchema) schema = schemas ?
+        g_settings_schema_source_lookup(schemas, "org.gnome.desktop.interface", TRUE) : NULL;
+    if (!schema) return TRUE;
+    g_autoptr(GSettings) settings = g_settings_new_full(schema, NULL, NULL);
+    g_autofree char *name = g_strdup_printf("%s %d", font.family, fuji_pixels(font, 11));
+    if (!g_settings_set_string(settings, "font-name", name)) {
+        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_FAILED, "Cannot set interface font");
+        return FALSE;
+    }
+    g_settings_sync();
+    return TRUE;
 }
 
 gboolean fuji_restore_font(GError **error) {

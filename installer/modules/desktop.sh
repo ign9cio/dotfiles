@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 link_desktop_configs() {
-    local config version
+    local config
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
     local shell="$REPO/fuji" defaults="$REPO/config"
     for config in local.fuji.Panels.service org.freedesktop.{Notifications,impl.portal.desktop.fuji}.service; do
@@ -16,16 +16,7 @@ link_desktop_configs() {
     create_symlink "$shell/resources/fonts/FujiStatus.ttf" "$data/fonts/FujiStatus.ttf"
     create_symlink "$defaults/fontconfig/60-fuji.conf" "$CONFIG_DIR/fontconfig/conf.d/60-fuji.conf"
     install_mountain_ports
-    for version in 3.0 4.0; do
-        for config in gtk.css settings.ini; do
-            create_symlink "$defaults/gtk-$version/$config" "$CONFIG_DIR/gtk-$version/$config"
-        done
-        create_symlink "$REPO/installer/resources/mountain/mountain-widgets.css" "$CONFIG_DIR/gtk-$version/mountain-widgets.css"
-    done
-    create_symlink "$defaults/gtk-3.0/thunar.css" "$CONFIG_DIR/gtk-3.0/thunar.css"
-    for config in config.json mountain.colors; do
-        create_symlink "$defaults/qtengine/$config" "$CONFIG_DIR/qtengine/$config"
-    done
+    retire_toolkit_links
 }
 
 activate_desktop() {

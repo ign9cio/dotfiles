@@ -68,10 +68,8 @@ families have their own formats; see [state and events](architecture.md#state-an
 
 Edit `fuji_fonts` in [font.c](../../fuji/src/lib/font.c), the default and scale
 limits in [font.h](../../fuji/src/lib/font.h), and the [official font packages](../../installer/packages/fuji.txt).
-Keep scale validation in [interface-font](../../fuji/scripts/interface-font)
-consistent. The helper produces per-user GTK, Qt and Fontconfig copies only
-for links Fuji owns. If changing the default, align GTK 3/4 `settings.ini`,
-Qt `config.json`, `60-fuji.conf`, `apply_desktop_preferences`, and the
+The native font publisher updates GSettings and managed Fontconfig links.
+If changing the default, align `60-fuji.conf`, `apply_desktop_preferences`, and the
 [VM font assertion](../../installer/lab/checks/installation.py).
 
 `fuji_load_css` and `fuji_face` in [ui.c](../../fuji/src/lib/ui.c) apply text

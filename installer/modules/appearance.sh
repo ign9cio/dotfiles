@@ -42,3 +42,14 @@ apply_desktop_preferences() {
         run_cmd gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     fi
 }
+
+retire_toolkit_links() {
+    local state="${XDG_STATE_HOME:-$HOME/.local/state}/fuji/toolkits" file version
+    for file in gtk-{3,4}.0/{gtk.css,settings.ini} gtk-3.0/thunar.css qtengine/{config.json,mountain.colors}; do
+        retire_link "$CONFIG_DIR/$file" "$REPO/config/$file" "$state/${file//\//-}"
+    done
+    for version in 3.0 4.0; do
+        retire_link "$CONFIG_DIR/gtk-$version/mountain-widgets.css" \
+            "$REPO/installer/resources/mountain/mountain-widgets.css"
+    done
+}

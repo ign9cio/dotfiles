@@ -106,6 +106,11 @@ source "$REPO/installer/modules/fuji.sh"
         self.cached_ports()
         qt = self.config / "qtengine"
         qt.mkdir(parents=True)
+        gtk = self.config / "gtk-3.0"
+        gtk.mkdir()
+        (gtk / "gtk.css").symlink_to(ROOT / "config/gtk-3.0/gtk.css")
+        (gtk / "settings.ini").symlink_to(self.home / ".local/state/fuji/toolkits/gtk-3.0-settings.ini")
+        (gtk / "thunar.css").symlink_to(self.home / "custom.css")
         legacy_menu = self.config / "menu"
         legacy_menu.symlink_to(ROOT / "config/menu")
         (qt / "config.json").write_text('{"local": "replaced by managed configuration"}')
@@ -134,24 +139,17 @@ link_desktop_configs
         self.assertIn("first-light", themes)
         self.assertCountEqual(themes, [image.stem for image in (art / "resources/wallpapers").glob("*.jpg")])
         self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "resources/fonts/FujiStatus.ttf")
-        for helper in ("scripts/doctor", "scripts/interface-font"):
-            self.assertTrue(os.access(art / helper, os.X_OK), helper)
-        for version in ("3.0", "4.0"):
-            for name in ("gtk.css", "settings.ini"):
-                self.assertEqual(
-                    (self.config / f"gtk-{version}" / name).resolve(), ROOT / f"config/gtk-{version}" / name,
-                )
-            self.assertEqual(
-                (self.config / f"gtk-{version}/mountain-widgets.css").resolve(),
-                ROOT / "installer/resources/mountain/mountain-widgets.css",
-            )
-        self.assertEqual((qt / "config.json").resolve(), ROOT / "config/qtengine/config.json")
+        self.assertTrue(os.access(art / "scripts/doctor", os.X_OK))
+        self.assertFalse((gtk / "gtk.css").is_symlink())
+        self.assertFalse((gtk / "settings.ini").is_symlink())
+        self.assertEqual((gtk / "thunar.css").readlink(), self.home / "custom.css")
+        self.assertFalse((self.config / "gtk-4.0").exists())
+        self.assertIn("local", (qt / "config.json").read_text())
         self.assertEqual((qt / "generated-data").read_text(), "keep")
         self.assertEqual(legacy_menu.readlink(), ROOT / "config/menu")
         self.assertEqual((self.data / "themes/Mountain").resolve(), self.cache / "gtk")
         self.assertEqual((self.data / "icons/Mountain").resolve(), self.cache / "icons")
-        backup, = qt.glob("config.json.bak.*")
-        self.assertIn("local", backup.read_text())
+        self.assertFalse(list(qt.glob("config.json.bak.*")))
 
     def test_dry_run_does_not_write_download_or_activate(self):
         self.assert_success(self.run_bash(

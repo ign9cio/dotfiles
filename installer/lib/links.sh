@@ -33,3 +33,11 @@ link_user_unit() {
     done
     create_symlink "$source" "$dest"
 }
+
+retire_link() {
+    local dest=$1
+    shift
+    if [[ -L $dest ]] && contains "$(readlink -- "$dest")" "$@"; then
+        run_cmd rm -- "$dest"
+    fi
+}

@@ -13,9 +13,9 @@ Roboto, Lato or Open Sans with the arrows. `Tab` lets you edit the sample.
 **Reset** restores Inter at 100%. Kitty keeps its own font and size.
 
 Fuji updates live. Other apps may need reopening. The choice is saved in
-`~/.local/state/fuji/font`. For custom typography, Fuji points its managed
-GTK, Qt and Fontconfig links at per-user copies in the adjacent `toolkits/`
-directory. Reset reconnects the original defaults.
+`~/.local/state/fuji/font`. Fuji updates the desktop font through GSettings and
+points its managed Fontconfig link at a per-user copy in `toolkits/`.
+Reset reconnects the original default.
 
 The grid lists all themes alphabetically and highlights the current one in its accent. **Sumi Fuji** is
 the default. Your choice stays on every workspace and display until you

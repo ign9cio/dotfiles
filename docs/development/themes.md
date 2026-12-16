@@ -9,7 +9,7 @@
 | Bar mountain and sky | [Logo SVGs](../../fuji/resources/logos) and [bar selectors](../../fuji/resources/styles/bar-mountain.css) import the [shell palette](../../fuji/resources/styles/mountain.css) |
 | Dialog and notification symbols | [Fuji icon theme](../../fuji/resources/icons/Fuji) for clipboard and portal; [alert SVGs](../../fuji/resources/alerts) for script notifications |
 | Battery status glyphs | Edit [FujiStatus.svg](../../fuji/resources/fonts/FujiStatus.svg), run `python3 fuji/resources/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
-| Toolkit defaults | [Shared GTK rules](../../installer/resources/mountain/mountain-widgets.css), [GTK 3](../../config/gtk-3.0), [GTK 4](../../config/gtk-4.0), [Qt colors](../../config/qtengine/mountain.colors), [Kitty](../../config/kitty/mountain.conf) |
+| Toolkit defaults | [Upstream Mountain GTK theme and icons](../../installer/resources/mountain/source.sh), [Kitty](../../config/kitty/mountain.conf) |
 | Upstream Mountain GTK and icons | [Revision and SHA-256](../../installer/resources/mountain/source.sh) are checked during [setup](../../installer/modules/appearance.sh). Review the [license](../../installer/resources/mountain/LICENSE) and both archive subtrees when updating the pin. |
 
 Keep the original JPEGs in Git. Add [artwork credits](../desktop/appearance.md#artwork-credits)
