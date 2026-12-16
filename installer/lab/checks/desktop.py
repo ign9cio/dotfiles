@@ -27,7 +27,8 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
                 "hyprctl -j activewindow | jq -c '[.class,.title]'; else "
                 "loginctl list-sessions --no-legend; sudo -n tail -5 /var/log/ly.log; "
                 "test ! -f ~/.local/state/ly-session.log || tail -4 ~/.local/state/ly-session.log; "
-                "systemctl --user is-active hyprland-session.target fuji-bar; fi; "
+                "systemctl --user is-active fuji-session.target fuji-bar; "
+                "sudo -n cat /dev/vcs1 | tr -s ' ' | tail -c 450; fi; "
                 "exit 1; fi; sleep 0.25; done")
         except (RuntimeError, TimeoutError) as error:
             raise TimeoutError(f"Guest did not satisfy: {condition}") from error
@@ -38,9 +39,18 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
     if not re.fullmatch(rb"[0-9a-f]{40}", password):
         raise ValueError("Expected a lab-generated hex password")
     wait_for("test \"$(cat /sys/class/tty/tty0/active)\" = tty1 && "
-             "sudo -n env LC_ALL=C grep -aq 'Hyprland.*< *lab *>.*password' /dev/vcs1")
+             "sudo -n env LC_ALL=C grep -aq '< *lab *>.*password' /dev/vcs1")
+    if b"Fuji" not in run("sudo -n cat /dev/vcs1"):
+        keyboard(tmp, "up")
+        for _ in range(5):
+            keyboard(tmp, "right")
+            if b"Fuji" in run("sudo -n cat /dev/vcs1"):
+                break
+        wait_for("sudo -n grep -aq Fuji /dev/vcs1")
+        keyboard(tmp, "down")
     keyboard(tmp, "down", *password.decode("ascii"), "ret")
-    wait_for("systemctl --user is-active --quiet fuji-bar.service")
+    wait_for("systemctl --user is-active --quiet fuji-session.target && "
+             "systemctl --user is-active --quiet fuji-bar.service")
     guest.send(b"export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE)=')")
     guest.expect(guest.prompt)
     wait_for("hyprctl hyprpaper listactive | grep -q /fuji/resources/wallpapers/sumi-fuji.jpg")
@@ -66,5 +76,15 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
     wait_for(window("fuji-portal"))
     keyboard(tmp, "esc")
     wait_for(window("firefox"))
-    run("systemctl --user is-active xdg-desktop-portal-fuji; systemctl --user is-system-running")
-    print("Verified Hyprland, wallpaper, shell, audio, Settings, Firefox and Fuji file chooser.")
+    run("systemctl --user is-active xdg-desktop-portal-fuji; systemctl --user is-system-running || "
+        "{ systemctl --user --failed --no-pager; journalctl --user -b -p err --no-pager -n 8; exit 1; }")
+    run("systemctl --user is-active fuji-session.target; "
+        "shopt -s nullglob; before=(~/screenshots/*.png); ~/.local/bin/fuji screenshot full; "
+        "after=(~/screenshots/*.png); test ${#after[@]} -eq $((${#before[@]} + 1)); "
+        "test -s \"${after[-1]}\"; systemctl --user is-enabled docker-notify; "
+        "systemctl --user is-active docker-notify")
+    keyboard(tmp, "ctrl+shift+q")
+    keyboard(tmp, "meta_l+shift+e")
+    wait_for("! systemctl --user is-active --quiet fuji-session.target fuji-bar.service && "
+             "! systemctl --user show-environment | grep -q '^FUJI_SESSION='")
+    print("Verified Fuji login, wallpaper, shell, audio, Settings, Firefox, chooser, screenshot and logout.")

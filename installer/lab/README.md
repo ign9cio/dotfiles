@@ -28,11 +28,11 @@ git archive -o "$archive" "$(git write-tree)"
 
 | Check | What the guest verifies |
 | --- | --- |
-| Both profiles | Two successful runs, one backup of the original `.zshrc`, linked defaults, developer tools and shared service preparation |
+| Both profiles | Two runs with only Tailscale sign-in pending, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent and tailscaled active |
 | Headless | No Hyprland, Fuji or Docker notifier |
-| Full | Graphical packages and notifier, then a reboot without the source disk, Ly login, Hyprland, wallpaper, audio, Fuji services, Settings, Firefox and the file chooser |
+| Full | Graphical packages and notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio, Settings, Firefox, file chooser, screenshots and logout |
 
-The checks exercise default setup without `--activate`. Virtual graphics
+The full guest installs Hyprland, Ly, audio and stock desktop apps before running the installer. Headless uses the minimal base directly. No guest joins a tailnet. Virtual graphics
 cannot confirm that a physical GPU driver works.
 
 ## Create the base

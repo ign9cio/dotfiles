@@ -61,6 +61,17 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
                   'if pacman -Qq hyprland; then exit 1; fi')
         print("Verified UEFI, disk boot, lab login, sudo, network, HTTPS and healthy systemd.")
         if args.checkout:
+            # The geo mirror can temporarily lack a database during a sync.
+            guest.run("echo 'Server = https://mirror.anquan.cl/archlinux/$repo/os/$arch' | "
+                      "sudo -n tee -a /etc/pacman.d/mirrorlist >/dev/null")
+        if full:
+            # Supply the desktop foundation in the disposable guest, never in ./install.
+            guest.run("sudo -n pacman -Syu --needed --noconfirm hyprland ly kitty dunst wofi "
+                      "dolphin polkit-kde-agent slurp uwsm network-manager-applet bluez bluez-utils "
+                      "pipewire pipewire-pulse wireplumber > ~/desktop.log 2>&1 || "
+                      "{ tail -20 ~/desktop.log; exit 1; }; sudo -n systemctl enable ly@tty1 bluetooth; "
+                      "mkdir -p ~/.config/hypr; cp /usr/share/hypr/hyprland.lua ~/.config/hypr/", timeout=1200)
+        if args.checkout:
             guest.run(f"sudo -n head -c {size} /dev/disk/by-id/virtio-fuji-lab-payload > checkout.tar; "
                       f"echo '{digest}  checkout.tar' | sha256sum -c -; "
                       "mkdir checkout; bsdtar -xf checkout.tar -C checkout; echo original > ~/.zshrc")
@@ -68,8 +79,10 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
             for attempt in (1, 2):
                 print(f"Running ./install {profile} (pass {attempt})", flush=True)
                 guest.authenticate()
-                guest.run(f"cd checkout; ./install {profile} </dev/null > ~/install.log 2>&1 || "
-                          "{ tail -20 ~/install.log; exit 1; }; "
+                guest.run(f"cd checkout; status=0; ./install {profile} <<< y > ~/install.log 2>&1 || status=$?; "
+                          "if [[ $status != 2 || $(grep 'Pending:' ~/install.log) != "
+                          "'[WARN] Pending: ./install --service opencode-tailscale' ]]; then "
+                          "tail -20 ~/install.log; exit 1; fi; "
                           "test -L ~/.zshrc; backups=(~/.zshrc.bak.*); test ${#backups[@]} = 1; "
                           "grep -qx original ~/.zshrc.bak.*; "
                           "test -L ~/.config/nvim; pacman -Q zsh neovim zellij; "
@@ -77,6 +90,8 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
             services.verify(guest, full)
             if full:
                 guest.run("pacman -Q firefox kitty ly hyprland; test ! -L ~/.config/fuji; "
+                          "cmp /usr/share/hypr/hyprland.lua ~/.config/hypr.bak.*/hyprland.lua; "
+                          "test -f /usr/share/wayland-sessions/fuji.desktop; "
                           "test -L ~/.local/share/fuji; systemctl is-enabled ly@tty1; "
                           "test \"$(~/.local/bin/fuji current)\" = 'sumi-fuji ac8a8c'; "
                           "test \"$(fc-match -f '%{family[0]}' sans-serif)\" = Inter")
@@ -96,4 +111,12 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
             guest.shell()
             guest.authenticate()
             desktop.session(tmp, guest, args.screenshot)
+            guest.authenticate()
+            guest.run("cd checkout; ./install --cleanup <<< y > ~/cleanup.log 2>&1 || "
+                      "{ tail -20 ~/cleanup.log; exit 1; }; ./install --cleanup </dev/null; "
+                      "test -f /usr/share/wayland-sessions/fuji.desktop; "
+                      "test ! -e /usr/share/wayland-sessions/hyprland.desktop; "
+                      "test ! -e /usr/share/wayland-sessions/hyprland-uwsm.desktop; "
+                      "pacman -Q hyprland networkmanager; if pacman -Q uwsm; then exit 1; fi")
+            desktop.session(tmp, guest, None)
             guest.send(b"sudo -n systemctl poweroff")
