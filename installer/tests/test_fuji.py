@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -53,6 +54,15 @@ source "$REPO/installer/modules/fuji.sh"
             self.assertNotIn(unwanted, result.stdout)
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_sign_in_pending_does_not_abort_later_services(self):
+        self.cached_ports()
+        self.env["MOCK_TAILSCALE_STATE"] = json.dumps({"BackendState": "NeedsLogin"})
+        result = self.run_installer()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("Pending: opencode-tailscale", result.stderr)
+        self.assertIn("Retry: ./install --full", result.stderr)
+        self.assertIn(["systemctl", "--user", "enable", "docker-notify.service"], self.commands())
 
     def test_full_install_installs_dependencies_before_building(self):
         self.cached_ports()

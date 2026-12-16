@@ -20,56 +20,37 @@ source "$REPO/installer/modules/fuji.sh"
 source "$REPO/installer/profiles/headless.sh"
 source "$REPO/installer/profiles/full.sh"
 
-SERVICES=("${SHARED_SERVICES[@]}" "${GUI_SERVICES[@]}")
-
 usage() {
     cat <<'EOF'
-Usage: ./install [--full | --headless] [OPTIONS]
+Usage: ./install [--full | --headless] [--dry-run]
        ./install --cleanup [--dry-run]
+       ./install --help
 
-Both profiles include Docker, SSH agent and OpenCode over Tailscale.
-The default full profile also includes Docker desktop notifications.
+  --full       Install Fuji, apps and terminal tools on Arch with Hyprland (default)
+  --headless   Install terminal tools on Arch, including WSL and servers
+  --cleanup    Remove listed stock apps and Hyprland logins after confirmation
+  --dry-run    Preview changes without modifying files, packages or services
+  --help, -h   Show this help
 
-  --full                 Fuji and personal apps on an existing Arch Hyprland desktop
-  --headless             Terminal tools and shared services (Arch, WSL or server)
-  --service NAME         Target one service for maintenance or activation (repeatable)
-  --service all          Maintain all shared services without a profile
+Both profiles install Docker Engine, Compose and lazydocker, and activate
+Docker, the SSH agent and OpenCode over Tailscale. Full setup also enables
+Docker desktop notifications. Add SSH keys manually.
 
-Service names:
-  docker                 Docker Engine, Compose and lazydocker
-  ssh-agent              User SSH agent; adding private keys stays manual
-  opencode-tailscale     Private Tailscale HTTPS for the OpenCode V2 server
-  docker-notify          Graphical Docker notifications (requires Docker)
+Run as your normal user. Setup uses sudo when needed, backs up conflicting
+files and directories, and asks before replacing a Hyprland configuration.
 
-Execution:
-  --cleanup              Confirm removal of redundant apps and stock Hyprland logins
-  --dry-run              Print the plan without changing files, packages or services
-  --help, -h             Show this full help
+OpenCode setup may restart the server. Press Enter to keep the current password
+or supply OPENCODE_PASSWORD for unattended setup. Tailscale sign-in and HTTPS
+consent may require a browser. Service activation requires systemd.
 
-Examples:
-  ./install --dry-run
-  ./install --headless
-  ./install --service docker --service ssh-agent
-
-Run as your normal user, not with sudo; privileged commands use sudo themselves.
-Conflicting regular files and directories are moved to timestamped backups.
-Replacing a different Hyprland configuration requires confirmation.
-Cleanup removes the listed packages and stock login entries after one confirmation.
-Exit status 2 indicates pending service activation. Retry with the printed commands.
-Git identity is left unchanged.
-OpenCode activation offers a hidden password prompt; Enter keeps its current one.
-Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
-Secrets are stored by OpenCode outside this repository, never printed by setup.
-Services activate during installation. Missing systemd or sign-in leaves activation pending.
-The opencode-tailscale service needs --full, --headless or an existing OpenCode V2 CLI.
-OpenCode configuration changes may restart the server; first-time Tailscale sign-in/HTTPS consent
-requires your browser. Interactive activation runs sudo tailscale up when needed.
+Exit status 2 means activation is incomplete. Resolve the reported issues and
+rerun the same profile using the printed command.
 EOF
 }
 
 main() {
     local profile="" service cleanup=false
-    local -a requested=() selected=() targets=()
+    local -a services=("${SHARED_SERVICES[@]}")
 
     while (( $# )); do
         case "$1" in
@@ -77,12 +58,6 @@ main() {
                 [[ -z $profile || $profile == "$1" ]] || die "Choose --full or --headless."
                 profile=$1
                 ;;
-            --service)
-                (( $# >= 2 )) && [[ "$2" != --* ]] || die "--service requires a name or all"
-                requested+=("$2")
-                shift
-                ;;
-            --service=*) requested+=("${1#*=}") ;;
             --cleanup) cleanup=true ;;
             --dry-run) DRY_RUN=true ;;
             --help|-h) usage; return ;;
@@ -91,31 +66,10 @@ main() {
         shift
     done
 
-    if "$cleanup" && [[ -n $profile || ${#requested[@]} != 0 ]]; then
-        die "Run --cleanup separately from profiles and services."
+    if "$cleanup" && [[ -n $profile ]]; then
+        die "Run --cleanup separately from installation profiles."
     fi
-    if (( ${#requested[@]} == 0 )); then
-        profile=${profile:---full}
-    fi
-    for service in "${requested[@]}"; do
-        case "$service" in
-            all) targets+=("${SHARED_SERVICES[@]}") ;;
-            *)
-                contains "$service" "${SERVICES[@]}" || die "Unknown service: $service. Available: ${SERVICES[*]}, all"
-                if [[ $profile == --headless ]] && contains "$service" "${GUI_SERVICES[@]}"; then
-                    die "$service requires a graphical desktop."
-                fi
-                targets+=("$service") ;;
-        esac
-    done
-    case "$profile" in
-        --full) selected=("${SERVICES[@]}") ;;
-        --headless) selected=("${SHARED_SERVICES[@]}") ;;
-        *) selected=("${targets[@]}") ;;
-    esac
-    if (( ${#targets[@]} == 0 )); then
-        targets=("${selected[@]}")
-    fi
+    profile=${profile:---full}
 
     if (( EUID == 0 )) && ! "$DRY_RUN"; then
         die "Run as your normal user, not root or sudo. The installer calls sudo when needed."
@@ -129,15 +83,15 @@ main() {
     fi
     if [[ $profile == --full ]]; then
         check_session
+        services+=("${GUI_SERVICES[@]}")
     fi
 
     case "$profile" in
         --full) install_full ;;
         --headless) install_headless ;;
     esac
-    for service in "${SERVICES[@]}"; do
-        contains "$service" "${selected[@]}" || continue
-        # shellcheck disable=SC1090 # names validated against SERVICES above
+    for service in "${services[@]}"; do
+        # shellcheck disable=SC1090 # names come from the profile manifests
         source "$REPO/installer/services/$service.sh"
         "${service//-/_}_prepare"
     done
@@ -145,7 +99,7 @@ main() {
     if [[ $profile == --full ]]; then
         apply_desktop_preferences
     fi
-    activate_services "${targets[@]}"
+    activate_services "$profile" "${services[@]}"
     log "Done."
 }
 

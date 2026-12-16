@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
                 guest.authenticate()
                 guest.run(f"cd checkout; status=0; ./install {profile} <<< y > ~/install.log 2>&1 || status=$?; "
                           "if [[ $status != 2 || $(grep 'Pending:' ~/install.log) != "
-                          "'[WARN] Pending: ./install --service opencode-tailscale' ]]; then "
+                          "'[WARN] Pending: opencode-tailscale' ]]; then "
                           "tail -20 ~/install.log; exit 1; fi; "
                           "test -L ~/.zshrc; backups=(~/.zshrc.bak.*); test ${#backups[@]} = 1; "
                           "grep -qx original ~/.zshrc.bak.*; "

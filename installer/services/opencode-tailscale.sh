@@ -125,7 +125,7 @@ opencode_tailscale_activate() (
     case "$backend" in
         Running) ;;
         NeedsLogin|Stopped)
-            [[ -t 0 ]] || die "Connect from an interactive terminal first: sudo tailscale up. Then rerun with --service opencode-tailscale."
+            [[ -t 0 ]] || die "Connect from an interactive terminal first: sudo tailscale up. Then rerun the same installation profile."
             log "Complete Tailscale sign-in in your browser if prompted. Existing node settings will not be reset."
             run_cmd sudo tailscale up || die "Tailscale sign-in/reconnection failed. OpenCode was not stopped."
             state=$(tailscale status --json) || true

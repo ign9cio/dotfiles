@@ -5,11 +5,11 @@ description: Change the Arch installer, full and headless profiles, application 
 
 # Change dotfiles and installation profiles
 
-1. Choose the [profile or service](../../../installer/profiles/).
+1. Choose the [profile](../../../installer/profiles/).
    Follow [selection](../../../install) into the [profiles](../../../installer/profiles/)
    and their [setup modules](../../../installer/modules/).
-   Full includes headless plus Fuji and desktop apps. A service selector
-   alone prepares and activates only that service. Keep headless independent of the desktop.
+   Full includes headless plus Fuji and desktop apps. Both profiles activate
+   their services automatically. Keep headless independent of the desktop.
 2. Follow the [configuration map](../../../docs/development/configuration.md#configuration-map)
    for the exact package list, source and destination. Use the [editor map](../../../config/nvim/README.md)
    for plugins, [bundled plugin notes](../../../docs/development/configuration.md#bundled-zellij-plugins)
@@ -22,7 +22,7 @@ description: Change the Arch installer, full and headless profiles, application 
    separate preparation from activation. Follow [Docker](../../../docs/services/docker.md),
    [SSH](../../../docs/services/ssh.md)
    or [remote service instructions](../../../docs/services/opencode.md)
-   only for the selected service. Never activate as a side effect of testing.
-5. Compare the two profile dry runs and the affected service-only dry run.
+   for the affected service. Never activate as a side effect of testing.
+5. Compare the two profile dry runs.
    Verify headless avoids display requirements, repeat setup in temporary
    homes and run `python3 -B -m unittest discover -s installer/tests`. Report any necessary user action.

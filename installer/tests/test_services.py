@@ -12,35 +12,19 @@ from support import HOST, ROOT, TARGET, InstallerCase
 
 
 class ServicesTests(InstallerCase):
-    def test_profile_activation_respects_graphical_scope_and_explicit_targets(self):
+    def test_profile_activation_respects_graphical_scope(self):
         full = self.run_installer("--dry-run")
         headless = self.run_installer("--headless", "--dry-run")
-        targeted = self.run_installer("--full", "--service", "docker", "--dry-run")
-        for result in (full, headless, targeted):
+        for result in (full, headless):
             self.assert_success(result)
-            self.assertEqual(result.stdout.count("systemctl --user daemon-reload"), 1)
-            self.assertEqual(result.stdout.count("enable --now docker.service"), 1)
+            for action in ("systemctl --user daemon-reload", "enable --now docker.service",
+                           "enable --now ssh-agent.service", "tailscale serve --bg"):
+                self.assertEqual(result.stdout.count(action), 1, action)
         self.assertIn("enable docker-notify.service", full.stdout)
         self.assertNotIn("docker-notify", headless.stdout)
-        self.assertIn("tailscale serve", headless.stdout)
-        self.assertNotIn("tailscale serve", targeted.stdout)
-        self.assertNotIn("enable --now ssh-agent", targeted.stdout)
 
-    def test_all_services_are_deduplicated_and_do_not_select_profiles(self):
-        result = self.run_installer("--service", "all", "--service=docker", "--service", "all", "--dry-run")
-        self.assert_success(result)
-        self.assertEqual(result.stdout.count("docker docker-compose lazydocker"), 1)
-        self.assertNotIn("@opencode/cli", result.stdout)
-        self.assertIn("openssh", result.stdout)
-        self.assertIn("tailscale curl jq", result.stdout)
-        self.assertNotIn("npm install", result.stdout)
-        for unwanted in ("neovim", "hyprland", "waybar", "pnpm", "tree-sitter-cli"):
-            self.assertNotIn(unwanted, result.stdout)
-        self.assertEqual(self.commands(), [])
-        self.assertEqual(list(self.home.iterdir()), [])
-
-    def test_combined_dry_run_has_one_upgrade_and_explicit_activation(self):
-        result = self.run_installer("--full", "--service", "all", "--dry-run")
+    def test_full_dry_run_has_one_upgrade_and_automatic_activation(self):
+        result = self.run_installer("--full", "--dry-run")
         self.assert_success(result)
         self.assertEqual(result.stdout.count("pacman -Syu"), 1)
         self.assertEqual(result.stdout.count("@opencode/cli@2.2.7"), 1)
@@ -55,9 +39,9 @@ class ServicesTests(InstallerCase):
         self.assertEqual(list(self.home.iterdir()), [])
 
     @unittest.skipIf(os.geteuid() == 0, "Real preparation correctly rejects root")
-    def test_preparation_links_only_selected_units_and_activates(self):
+    def test_headless_links_and_activates_shared_units(self):
         self.env["OPENCODE_PASSWORD"] = "SECRET_MARKER-password"
-        result = self.run_installer("--service", "all")
+        result = self.run_installer("--headless")
         self.assert_success(result)
         self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
         units = self.home / ".config/systemd/user"
@@ -69,22 +53,14 @@ class ServicesTests(InstallerCase):
         self.assertIn(str(self.bin), environment.read_text())
         self.assertNotIn("SECRET_MARKER", environment.read_text())
         self.assertTrue(Path(self.env["MOCK_PASSWORD_FILE"]).exists())
-        self.assertFalse(any(command[0] == "npm" for command in self.commands()))
         self.assertIn(["systemctl", "--user", "enable", "--now", "ssh-agent.service"], self.commands())
-
-    def test_sign_in_pending_does_not_abort_later_services(self):
-        self.env["MOCK_TAILSCALE_STATE"] = json.dumps({"BackendState": "NeedsLogin"})
-        result = self.run_installer("--service", "opencode-tailscale", "--service", "docker-notify")
-        self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertIn("Pending: ./install --service opencode-tailscale", result.stderr)
-        self.assertIn(["systemctl", "--user", "enable", "docker-notify.service"], self.commands())
 
     def test_missing_user_manager_leaves_user_units_pending(self):
         self.env["MOCK_NO_MANAGER"] = "1"
-        result = self.run_installer("--service", "all")
+        result = self.run_installer("--headless")
         self.assertEqual(result.returncode, 2, result.stderr)
-        for service in ("opencode-tailscale", "ssh-agent"):
-            self.assertIn(f"Pending: ./install --service {service}", result.stderr)
+        self.assertIn("Pending: ssh-agent opencode-tailscale", result.stderr)
+        self.assertIn("Retry: ./install --headless", result.stderr)
         self.assertIn(["systemctl", "enable", "--now", "docker.service"], self.commands())
         self.assertFalse(any(cmd[0] == "tailscale" for cmd in self.commands()))
 
@@ -288,7 +264,7 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
 
     def test_password_dry_run_never_reads_or_sets_secret(self):
         self.env["OPENCODE_PASSWORD"] = "SECRET_MARKER-password"
-        result = self.run_installer("--service", "opencode-tailscale", "--dry-run")
+        result = self.run_installer("--headless", "--dry-run")
         self.assert_success(result)
         self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
         self.assertEqual(self.commands(), [])

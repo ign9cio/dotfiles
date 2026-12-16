@@ -1,9 +1,8 @@
 # SSH agent
 
-Both profiles install OpenSSH and enable the agent. To retry or check it:
+Both profiles install OpenSSH and enable the agent. Check it with:
 
 ```sh
-./install --service ssh-agent
 systemctl --user status ssh-agent.service
 ```
 

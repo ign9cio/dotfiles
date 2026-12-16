@@ -10,7 +10,7 @@ Choose **Fuji** at login. `Super+T` opens Kitty, `Super+S` the launcher and
 
 Both profiles activate [Docker](docs/services/docker.md), the [SSH agent](docs/services/ssh.md)
 and [OpenCode over Tailscale](docs/services/opencode.md). Docker notifications are desktop-only.
-See `./install --help` for profiles, service retries, preview and optional cleanup.
+See `./install --help` for profiles, automatic service activation, preview and optional cleanup.
 
 ## Find your way around
 

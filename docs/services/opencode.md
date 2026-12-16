@@ -19,8 +19,7 @@ your OpenCode pairing links as carefully as shell access.
 
 1. Both profiles configure and activate this service.
    If you already ran `./install` or `./install --headless`, continue to step 2.
-   With an existing OpenCode V2 CLI, `./install --service opencode-tailscale`
-   configures just this service. Preparation installs Arch's `tailscale` package
+   Preparation installs Arch's `tailscale` package
    and checks for the client and daemon. Install Tailscale on your other
    devices and join the same tailnet.
 
@@ -29,11 +28,8 @@ your OpenCode pairing links as carefully as shell access.
    consent URL when prerequisites are missing. HTTPS certificates publish the
    machine's DNS name in public certificate-transparency logs, not the service itself.
 
-3. To retry, run outside an active agent session. Configuration changes can restart the server:
-
-   ```bash
-   ./install --service opencode-tailscale
-   ```
+3. To retry, rerun your original profile (`./install` or `./install --headless`)
+   outside an active agent session. Configuration changes can restart the server.
 
    Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
    client needs login or is disconnected, an interactive run then invokes

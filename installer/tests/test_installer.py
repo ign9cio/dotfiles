@@ -6,13 +6,14 @@ class InstallerTests(InstallerCase):
         result = self.run_installer("-h")
         self.assert_success(result)
         self.assertEqual(result.stdout, self.run_installer("--help").stdout)
-        for option in ("--full", "--headless", "--service all", "--dry-run"):
+        self.assertNotIn("--service", result.stdout)
+        for option in ("--full", "--headless", "--cleanup", "--dry-run"):
             self.assertIn(option, result.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
 
     def test_invalid_options_fail_before_any_actions(self):
-        for args in (("--unknown",), ("--service",), ("--service", "../core"),
+        for args in (("--unknown",), ("--service",), ("--service", "all"), ("--service=docker",),
                      ("--headless", "--service", "docker-notify"), ("--core", "--activate"), ("--headless", "--full")):
             with self.subTest(args=args):
                 self.assertNotEqual(self.run_installer(*args).returncode, 0)

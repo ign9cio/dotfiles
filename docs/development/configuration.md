@@ -53,7 +53,7 @@ Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
    the selected activation functions. The [Docker notification unit](../../config/systemd/user/docker-notify.service)
    belongs to the full profile, separate from [Docker Engine](../../installer/services/docker.sh).
 4. Add mocked commands to [support.py](../../installer/tests/support.py) as needed.
-   Exercise selection alone, repeated selectors, `all`, dry run and activation
+   Exercise both profiles, dry runs, activation and pending-service retries
    in [test_services.py](../../installer/tests/test_services.py). Update the [Docker](../services/docker.md) or [SSH](../services/ssh.md) guide.
 
 ## Bundled Zellij plugins
