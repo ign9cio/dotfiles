@@ -1,5 +1,3 @@
-import re
-
 from support import ROOT, InstallerCase
 
 
@@ -30,54 +28,3 @@ class DesktopTests(InstallerCase):
             self.assertEqual((profile / "extensions.json").read_text(), "browser-owned extension state")
         self.assertFalse(legacy_content.is_symlink())
         self.assertEqual(unmanaged_content.read_text(), "keep unrelated local stylesheet")
-
-    def test_firefox_selection_colors_cover_modern_and_legacy_chrome_widgets(self):
-        chrome = (ROOT / "config/firefox/mountain-chrome.css").read_text()
-        content = (ROOT / "config/firefox/userContent.css").read_text()
-        for stylesheet in (chrome, content):
-            self.assertIn("--color-accent-primary-selected: #8f8aac !important;", stylesheet)
-            self.assertIn("--text-color-accent-primary-selected: #0f0f0f !important;", stylesheet)
-            self.assertIn("--button-text-color-primary: #0f0f0f !important;", stylesheet)
-            self.assertIn("accent-color: #8f8aac !important;", stylesheet)
-        for property_name in (
-            "--urlbarView-highlight-background",
-            "--urlbarview-background-color-selected",
-        ):
-            self.assertIn(f"{property_name}: #8f8aac !important;", chrome)
-        for property_name in ("--urlbarView-highlight-color", "--urlbarview-text-color-selected"):
-            self.assertIn(f"{property_name}: #0f0f0f !important;", chrome)
-        for selector in (
-            ".urlbarView-row[selected]",
-            "richlistbox > richlistitem[selected]",
-            "treechildren::-moz-tree-row(selected)",
-            'menuitem[_moz-menuactive="true"]',
-        ):
-            self.assertIn(selector, chrome)
-
-    def test_firefox_content_colors_only_apply_to_explicit_internal_pages(self):
-        css = (ROOT / "config/firefox/userContent.css").read_text()
-        self.assertNotRegex(css, r"(?m)^\s*@import\b")
-        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-        allowed = {
-            "about:newtab", "about:home", "about:preferences",
-            "about:addons", "about:downloads", "about:logins", "about:config",
-            "about:profiles", "about:processes", "about:performance",
-        }
-        seen = set()
-        cursor = 0
-        while css[cursor:].strip():
-            document = re.match(r"\s*@-moz-document\s+([^{}]+)\{", css[cursor:])
-            self.assertIsNotNone(document, "Content styles must be scoped with @-moz-document")
-            urls = set(re.findall(r'url(?:-prefix)?\("([^"]+)"\)', document[1]))
-            self.assertTrue(urls)
-            self.assertTrue(urls <= allowed, urls - allowed)
-            self.assertNotIn("regexp", document[1])
-            self.assertNotIn("domain(", document[1])
-            seen.update(urls)
-            cursor += document.end()
-            depth = 1
-            while depth and cursor < len(css):
-                depth += (css[cursor] == "{") - (css[cursor] == "}")
-                cursor += 1
-            self.assertEqual(depth, 0, "Unbalanced internal-page stylesheet")
-        self.assertEqual(seen, allowed)

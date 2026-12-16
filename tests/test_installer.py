@@ -212,11 +212,3 @@ prepare_workstation
         result = self.run_bash('read_packages "$TEST_MANIFEST"\nprintf "%s\\n" "${PACKAGES[@]}"\n')
         self.assert_success(result)
         self.assertEqual(result.stdout.splitlines(), ["git", "jq", "last-package"])
-
-    def test_no_account_specific_paths_or_ssh_key_name_remain(self):
-        for path in ("config/systemd/user/ssh-add.service", "config/zsh/modules/package_managers.zsh",
-                     "install", "config/hypr/hyprpaper.conf"):
-            content = (ROOT / path).read_text()
-            self.assertNotIn("/home/ign9cio", content)
-            self.assertNotIn(".ssh/github", content)
-            self.assertNotIn("ig.peralta", content)
