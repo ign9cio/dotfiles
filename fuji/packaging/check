@@ -41,7 +41,7 @@ prepare_desktop
 )
 prepare_desktop
 [[ $(readlink "$CONFIG_DIR/fuji") == "$ROOT/shell" ]]
-[[ $("$HOME/.local/bin/fuji" current) == 'first-light ac8a8c' ]]
+[[ $("$HOME/.local/bin/fuji" current) == 'sumi-fuji ac8a8c' ]]
 "$tmp/usr/lib/fuji/panels" --cache
 
 check_tree() {

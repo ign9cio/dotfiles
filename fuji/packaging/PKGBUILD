@@ -1,6 +1,6 @@
 pkgname=fuji-desktop
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc='Fuji desktop, native shell and terminal defaults for Hyprland'
 arch=(x86_64)
 license=(custom)

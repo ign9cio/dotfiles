@@ -11,6 +11,9 @@ ln -s /usr/bin/true "$XDG_CONFIG_HOME/scripts/interface-font"
 ln -s /usr/bin/true "$root/hyprctl"
 PATH="$root:$(dirname "$1"):$PATH"
 export PATH
+[[ $(fuji current) == 'sumi-fuji ac8a8c' ]]
+printf '1\n' > "$XDG_STATE_HOME/fuji/selection"
+[[ $(fuji current) == 'first-light ac8a8c' ]]
 printf '2\n' > "$XDG_STATE_HOME/fuji/selection"
 fuji refresh
 [[ $(fuji current) == 'cedar-mist 8aabac' ]]

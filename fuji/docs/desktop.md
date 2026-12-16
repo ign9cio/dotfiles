@@ -30,7 +30,7 @@ Fuji updates live. Other apps may need reopening. The choice is saved in
 GTK, Qt and Fontconfig links at per-user copies in the adjacent `toolkits/`
 directory. Reset reconnects the original defaults.
 
-The grid lists all themes alphabetically and highlights the current one in its accent. **First light** is
+The grid lists all themes alphabetically and highlights the current one in its accent. **Sumi Fuji** is
 the default. Your choice stays on every workspace and display until you
 choose another theme.
 

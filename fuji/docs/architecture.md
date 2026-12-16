@@ -89,7 +89,7 @@ compatibility links for the six former per-user targets. Re-running
 
 | Location | Writer → reader | Lifetime |
 | --- | --- | --- |
-| `~/.local/state/fuji/selection` | [catalog.c](../shell/lib/catalog.c) saves an ID; `fuji_selected` falls back to `first-light` | Persistent |
+| `~/.local/state/fuji/selection` | [catalog.c](../shell/lib/catalog.c) saves an ID; `fuji_selected` falls back to `sumi-fuji` | Persistent |
 | `~/.cache/fuji/active.theme` | `fuji_theme_init` / `fuji_apply_theme` → [theme.c](../shell/lib/theme.c) file monitors | Derived snapshot; regenerate with `fuji refresh` |
 | `~/.local/state/fuji/font`, `toolkits/` | [font.c](../shell/lib/font.c) and [interface-font](../config/scripts/interface-font) → shell subscribers, GTK, Qt and Fontconfig | Persistent; Inter at 100% by default |
 | `~/.local/state/fuji/shell.ini` | [Shell page](../shell/panels/settings/shell.c) → [preferences.c](../shell/lib/preferences.c) and each consumer | Integer keys under `[Shell]` |

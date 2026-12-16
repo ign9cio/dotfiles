@@ -65,7 +65,7 @@ def check(tmp, guest, package, screenshot):
         "sudo -n nmcli networking off; fuji-setup --activate; fuji-setup --activate; "
         "test \"$(readlink ~/.config/fuji)\" = /usr/share/fuji/shell; "
         "test \"$(fc-match -f '%{family[0]}' sans-serif)\" = Inter; "
-        "test \"$(fuji current)\" = 'first-light ac8a8c'; sudo -n nmcli networking on; "
+        "test \"$(fuji current)\" = 'sumi-fuji ac8a8c'; sudo -n nmcli networking on; "
         "systemctl --user start pipewire.socket pipewire-pulse.socket; "
         "sudo -n systemctl start ly@tty1", timeout=180)
     print("Verified repeat offline setup. Logging in through Ly…", flush=True)
@@ -111,7 +111,7 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
     wait_for("systemctl --user is-active --quiet fuji-bar.service")
     guest.send(b"export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE)=')")
     guest.expect(guest.prompt)
-    wait_for("hyprctl hyprpaper listactive | grep -q /usr/share/fuji/shell/themes/wallpapers/first-light.jpg")
+    wait_for("hyprctl hyprpaper listactive | grep -q /usr/share/fuji/shell/themes/wallpapers/sumi-fuji.jpg")
     # Both audio servers are socket-activated; connect a real client before
     # checking the services, particularly on a VM with no sound card.
     wait_for("pactl info && wpctl status && systemctl --user is-active wireplumber")

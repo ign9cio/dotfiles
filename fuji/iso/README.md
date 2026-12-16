@@ -47,7 +47,7 @@ and matching logo, use `make -C fuji/iso THEME=offshore preview` with an ID
 from the [desktop catalog](../shell/themes/catalog). Pass the same `THEME` when
 building the installer for the ISO. The build embeds the default interface
 font name (Inter) and uses fixed installer sizes. Desktop preferences are
-independent, starting with First light on a new installation.
+independent, starting with Sumi Fuji on a new installation.
 
 ## Build the image
 

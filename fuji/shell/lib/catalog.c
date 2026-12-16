@@ -80,7 +80,7 @@ const FujiTheme *fuji_selected(GPtrArray *catalog) {
     }
     if (id && strlen(id) == 1 && *id >= '1' && *id <= '5') id = legacy[*id - '1'];
     const FujiTheme *theme = lookup(catalog, id);
-    if (!theme) theme = lookup(catalog, "first-light");
+    if (!theme) theme = lookup(catalog, "sumi-fuji");
     return theme ? theme : catalog->pdata[0];
 }
 
