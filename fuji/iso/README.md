@@ -5,6 +5,27 @@ Cage. The image contains the local `fuji-desktop` package. It downloads Arch
 Linux and the package dependencies from Arch mirrors during installation.
 The installed system uses Pacman and systemd-boot.
 
+## File map
+
+| Change | Start here | Also check |
+| --- | --- | --- |
+| Step order, validation, Back/Continue, progress | [ui/installer.c](ui/installer.c): `update_step`, `next`, `install`, `progress` | [ui/installer.h](ui/installer.h): `enum Step`, `Installer`; [ui/view.c](ui/view.c): `build_pages` |
+| Artwork crop, sidebar, compact layout | [ui/view.c](ui/view.c): `draw_art`, `sidebar`, `resize` | [CSS](ui/installer.css), [GResource map](ui/resources.xml), [build-time theme](Makefile) |
+| Language, layout, keyboard test, zone | [ui/region.c](ui/region.c) | [searchable picker](ui/picker.c) is shared with disk selection |
+| Boot packages, ISO settings and permissions | [profile/packages.x86_64](profile/packages.x86_64), [profile/profiledef.sh](profile/profiledef.sh) | [build](build) stages the profile, loader entries and installed paths |
+| tty1 startup, Cage, fallback | [live/live.bash](live/live.bash) | [terminal frontend](live/fuji-install-text) |
+| Disk eligibility, partitioning, account and bootloader | [live/install-system](live/install-system) | `scan` and `install` in the GUI, terminal frontend and [UEFI test](../lab/check-iso.py) |
+
+For a new step, update `enum Step`, titles, page and focus arrays, review
+summary and navigation together. If a value reaches the backend, update both
+frontends and backend validation. Review the VM's keyboard sequence when step
+order or focus changes. The backend runs on the live medium; preview mode uses
+sample data and stops at Review.
+
+The [Core package manifest](../installer/packages.txt) controls the **installed**
+system. The profile package list controls the **live** system. The image builder
+receives two separate inputs: the Core package and the compiled GUI.
+
 ## Try the interface
 
 Run from the checkout as a regular user on Arch. Building the installer needs
@@ -22,7 +43,7 @@ installed shell.
 
 The installer defaults to **Sumi Fuji**. To try another wallpaper, accent
 and matching logo, use `make -C fuji/iso THEME=offshore preview` with an ID
-from the [desktop catalog](../shell/themes). Pass the same `THEME` when
+from the [desktop catalog](../shell/themes/catalog). Pass the same `THEME` when
 building the installer for the ISO. The build embeds the default interface
 font name (Inter) and uses fixed installer sizes. Desktop preferences are
 independent, starting with First light on a new installation.
@@ -49,7 +70,7 @@ sudo ./fuji/iso/build "$HOME/fuji-packages/fuji-desktop.pkg.tar.zst" \
 ```
 
 [build](build) stages a minimal profile using the installed Archiso UEFI
-entry, keyring service and tty1 login. It selects [live packages](packages.x86_64)
+entry, keyring service and tty1 login. It selects [live packages](profile/packages.x86_64)
 and copies the installer, its backend and the Core package. The checkout,
 VM tools and personal configuration stay off the image. As on Arch's
 installation medium, the live console has local root access.
@@ -85,6 +106,6 @@ separate checkout after installation.
 
 For the terminal flow, select **Fuji Core (terminal)** at boot, or run
 `fuji-install-text` from the live console. Both frontends call
-[install-system](install-system). The terminal installer requires typing
+[install-system](live/install-system). The terminal installer requires typing
 `install` at the final prompt. The live logs are `/run/fuji-install.log`
 and `/run/fuji-cage.log`.

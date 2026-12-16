@@ -4,6 +4,9 @@ One checkout, two entry points. **[Fuji](fuji/README.md)** is a native GTK
 desktop for Arch Linux. **[Workstation](workstation/README.md)** is my
 personal development environment. Only Fuji goes into the desktop package.
 
+**Changing the repository?** Start with the [task → file index](AGENTS.md).
+It maps features to their implementation, extension instructions and checks.
+
 | I want to… | Run from the repository root |
 | --- | --- |
 | Install Fuji on Arch and enable graphical login | `./fuji/install --activate` |
@@ -51,4 +54,26 @@ adds desktop shortcuts, Discord, OpenCode Desktop and Firefox preferences.
 ```
 
 See [service setup](workstation/README.md#profiles-and-phases) and the
-[project preview skill](workstation/README.md#project-preview-skill).
+[project preview skill](workstation/docs/opencode.md#project-preview-skill).
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| [fuji/shell](fuji/shell/README.md) | Native desktop clients, shared GTK code, assets and themes |
+| [fuji/config](fuji/config/) | Hyprland, user units, toolkit and terminal defaults, command wrappers |
+| [fuji/installer](fuji/installer/) · [fuji/packaging](fuji/packaging/) | Existing Arch system: install packages, set up a user, build the Pacman payload |
+| [fuji/iso](fuji/iso/README.md) · [fuji/lab](fuji/lab/README.md) | Blank disk: guided installer, boot image and disposable VM checks |
+| [workstation/config](workstation/docs/development.md#configuration-map) | Personal tools and per-machine extensions |
+| [workstation/lib](workstation/lib/) · [packages](workstation/packages/) · [services](workstation/services/) | Profile setup, package lists and optional service modules |
+
+Fuji is self-contained. Workstation reuses Fuji's [installer helpers](fuji/installer/common.sh)
+and [base Zsh configuration](fuji/config/zsh/.zshrc), even on headless systems.
+Keep both directories together. The headless path does not install the desktop.
+
+## Verify changes
+
+Run `make check-docs` for links, `make check-workstation` for personal setup,
+`make check-fuji` for desktop setup, or `make check-shell` for native clients.
+`make check` runs all four. See the [test matrix](fuji/docs/testing.md) for
+graphical sessions, packaging and installation media.

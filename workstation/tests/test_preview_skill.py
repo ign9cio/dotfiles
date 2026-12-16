@@ -52,8 +52,9 @@ class PreviewSkillTests(unittest.TestCase):
 
     def test_setup_and_usage_are_documented(self):
         overview = (ROOT.parent / "README.md").read_text()
-        guide = (ROOT / "README.md").read_text()
-        self.assertIn("workstation/README.md#project-preview-skill", overview)
+        guide = (ROOT / "docs/opencode.md").read_text()
+        self.assertIn("workstation/docs/opencode.md#project-preview-skill", overview)
+        self.assertIn("docs/opencode.md#project-preview-skill", (ROOT / "README.md").read_text())
         self.assertIn("## Project preview skill", guide)
         self.assertIn("@tailscale-preview", guide)
         self.assertIn("config/opencode/skills/tailscale-preview", guide)
@@ -77,7 +78,7 @@ class PreviewSkillTests(unittest.TestCase):
         self.assertIn("not unresolved placeholders", guide)
 
     def test_documented_bash_examples_parse_without_executing_them(self):
-        for path in [*SKILL.rglob("*.md"), ROOT / "README.md"]:
+        for path in [*SKILL.rglob("*.md"), ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
             examples = re.findall(
                 r"^[ \t]*```bash\n(.*?)^[ \t]*```[ \t]*$",
                 path.read_text(), re.M | re.S,
