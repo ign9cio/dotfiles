@@ -60,7 +60,7 @@ class ServicesTests(InstallerCase):
 
     def test_opencode_service_requires_cli_before_preparing_dependencies(self):
         result = self.run_bash('''
-source "$INSTALL_DIR/services/opencode-tailscale.sh"
+source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"
 command() {
     if [[ "$*" == "-v opencode" ]]; then
         return 1
@@ -76,7 +76,7 @@ opencode_tailscale_prepare
 
     def test_opencode_service_dry_run_allows_cli_to_be_installed_later(self):
         result = self.run_bash('''
-source "$INSTALL_DIR/services/opencode-tailscale.sh"
+source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"
 DRY_RUN=true
 command() {
     if [[ "$*" == "-v opencode" ]]; then
@@ -92,14 +92,14 @@ opencode_tailscale_prepare
         self.assertEqual(list(self.home.iterdir()), [])
 
     def test_tailscale_preparation_uses_arch_package_without_starting_or_signing_in(self):
-        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_prepare\n')
+        result = self.run_bash('source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"\nopencode_tailscale_prepare\n')
         self.assert_success(result)
         self.assertIn(["pacman", "-Syu", "--needed", "--noconfirm", "tailscale", "curl", "jq"], self.commands())
         self.assertFalse(any(command[0] in ("curl", "systemctl", "tailscale") for command in self.commands()))
 
     def test_tailscale_preparation_checks_daemon_was_installed(self):
         result = self.run_bash('''
-source "$INSTALL_DIR/services/opencode-tailscale.sh"
+source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"
 command() {
     if [[ "$*" == "-v tailscaled" ]]; then
         return 1
@@ -116,7 +116,7 @@ opencode_tailscale_prepare
         file = self.home / ".config/dotfiles/opencode.env"
         file.parent.mkdir(parents=True)
         file.write_text("keep this local file")
-        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_write_environment\n')
+        result = self.run_bash('source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"\nopencode_write_environment\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(file.read_text(), "keep this local file")
 
@@ -126,13 +126,13 @@ opencode_tailscale_prepare
         file = self.home / ".config/dotfiles/opencode.env"
         file.parent.mkdir(parents=True)
         file.symlink_to(original)
-        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_write_environment\n')
+        result = self.run_bash('source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"\nopencode_write_environment\n')
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(original.read_text(), "# Managed by dotfiles: OpenCode service PATH\nkeep this")
 
     def test_docker_privileges_use_actual_account_not_environment_username(self):
         result = self.run_bash('''
-source "$INSTALL_DIR/services/docker.sh"
+source "$INSTALL_DIR/installer/services/docker.sh"
 id() {
     case "$1" in
         -un) printf 'actual-account\\n' ;;
@@ -148,7 +148,7 @@ docker_activate
     def check_serve_config(self, config):
         self.env["MOCK_SERVE_CONFIG"] = json.dumps(config)
         return self.run_bash(f'''
-source "$INSTALL_DIR/services/opencode-tailscale.sh"
+source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"
 opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
 ''')
 
@@ -183,7 +183,7 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
         self.assertEqual(self.commands(), [])
 
     def activate_opencode(self, stdin=subprocess.DEVNULL):
-        return self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nopencode_tailscale_activate\n', stdin=stdin)
+        return self.run_bash('source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"\nopencode_tailscale_activate\n', stdin=stdin)
 
     def activate_opencode_interactively(self):
         self.env.setdefault("OPENCODE_PASSWORD", "test-server-password")
@@ -197,7 +197,7 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
     def test_password_is_set_verified_and_not_logged_even_with_tracing(self):
         password = 'SECRET_MARKER correct horse \\ battery "staple"'
         self.env["OPENCODE_PASSWORD"] = password
-        result = self.run_bash('source "$INSTALL_DIR/services/opencode-tailscale.sh"\nset -x\nopencode_tailscale_activate\n')
+        result = self.run_bash('source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"\nset -x\nopencode_tailscale_activate\n')
         self.assert_success(result)
         self.assertNotIn("SECRET_MARKER", result.stdout + result.stderr)
         self.assertEqual(Path(self.env["MOCK_PASSWORD_FILE"]).read_text(), password)
@@ -263,7 +263,7 @@ opencode_check_serve_config {shlex.quote(HOST)} "$MOCK_SERVE_CONFIG"
         code = '''set -euo pipefail
 INSTALL_DIR=$1
 source "$INSTALL_DIR/installer/lib/common.sh"
-source "$INSTALL_DIR/services/opencode-tailscale.sh"
+source "$INSTALL_DIR/installer/services/opencode-tailscale.sh"
 password=$(opencode_read_password)
 [[ "$password" == "${EXPECTED_PASSWORD:-}" ]]
 '''

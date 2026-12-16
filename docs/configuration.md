@@ -44,14 +44,14 @@ there need the installer suite.
 
 1. In [install](../install) update `SERVICES` in dependency order, the
    selector `case`, and `usage`. `--service all` and deduplication use that array.
-2. Follow [ssh-agent.sh](../services/ssh-agent.sh). For `example-name`,
-   `services/example-name.sh` defines `example_name_prepare` for packages
+2. Follow [ssh-agent.sh](../installer/services/ssh-agent.sh). For `example-name`,
+   `installer/services/example-name.sh` defines `example_name_prepare` for packages
    and links, and `example_name_activate` for enablement and startup.
    Use `run_cmd` for mutations. Preparation must work without systemd.
 3. Put user units in [config/systemd/user](../config/systemd/user/) and use
    `link_user_unit`. Activation reloads the user manager once before running
    the selected activation functions. The [Docker notification unit](../config/systemd/user/docker-notify.service)
-   is an opt-in desktop integration, separate from [Docker Engine](../services/docker.sh).
+   is an opt-in desktop integration, separate from [Docker Engine](../installer/services/docker.sh).
 4. Add mocked commands to [support.py](../tests/support.py) as needed.
    Exercise selection alone, repeated selectors, `all`, dry run and activation
    in [test_services.py](../tests/test_services.py). Update the profile table
