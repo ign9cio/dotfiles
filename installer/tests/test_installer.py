@@ -6,7 +6,7 @@ class InstallerTests(InstallerCase):
         result = self.run_installer("-h")
         self.assert_success(result)
         self.assertEqual(result.stdout, self.run_installer("--help").stdout)
-        for option in ("--full", "--headless", "--service all", "--activate", "--dry-run"):
+        for option in ("--full", "--headless", "--service all", "--dry-run"):
             self.assertIn(option, result.stdout)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
@@ -19,7 +19,7 @@ class InstallerTests(InstallerCase):
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
 
-    def test_headless_prepares_shared_services_without_desktop_or_activation(self):
+    def test_headless_prepares_shared_services_without_desktop(self):
         result = self.run_installer("--headless", "--dry-run")
         self.assert_success(result)
         self.assertIn("neovim", result.stdout)
@@ -28,13 +28,13 @@ class InstallerTests(InstallerCase):
         self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
         self.assertIn(".config/opencode/skills", result.stdout)
         self.assertIn("htop", result.stdout.split())
-        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker-notify", "systemctl",
+        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker-notify",
                          "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache"):
             self.assertNotIn(unwanted, result.stdout)
         self.assertIn("tailscale curl jq", result.stdout)
         self.assertIn("docker docker-compose lazydocker", result.stdout)
         self.assertIn("openssh", result.stdout)
-        self.assertNotIn("tailscale serve", result.stdout)
+        self.assertIn("tailscale serve", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
         self.assertNotIn("pacman -R ", result.stdout)
         self.assertEqual(self.commands(), [])

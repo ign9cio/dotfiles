@@ -1,77 +1,23 @@
 import hashlib
-import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
 import tarfile
-import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[2]
+from support import ROOT, InstallerCase
+
 INSTALL = ROOT / "installer/lib"
 REVISION = "4bd729ea9fc7521f0d3c10725bb12efc67f3334f"
 
-MOCK = r'''
-import json
-import os
-from pathlib import Path
-import sys
 
-name = Path(sys.argv[0]).name
-args = sys.argv[1:]
-with open(os.environ["MOCK_LOG"], "a") as log:
-    log.write(json.dumps([name, *args]) + "\n")
-if name == "sudo":
-    target = Path(sys.argv[0]).parent / args[0]
-    if not target.is_file():
-        sys.exit("Refusing to execute an unmocked privileged command: " + args[0])
-    os.execv(str(target), args)
-'''
-
-
-class InstallerTests(unittest.TestCase):
+class InstallerTests(InstallerCase):
     def setUp(self):
-        base = "/tmp/opencode" if Path("/tmp/opencode").is_dir() else None
-        self.temp = tempfile.TemporaryDirectory(dir=base)
-        self.addCleanup(self.temp.cleanup)
-        self.directory = Path(self.temp.name)
-        self.home = self.directory / "different user's home"
-        self.home.mkdir()
-        self.config = self.home / ".config"
-        self.data = self.home / ".local/share"
+        super().setUp()
         self.cache = self.data / "dotfiles/mountain" / REVISION
-        self.bin = self.directory / "bin"
-        self.bin.mkdir()
-        self.log = self.directory / "commands.jsonl"
-        mock = self.bin / "mock.py"
-        mock.write_text(f"#!{sys.executable}\n" + MOCK)
-        mock.chmod(0o755)
-        for command in ("sudo", "pacman", "make", "gtk-update-icon-cache", "usermod", "systemctl", "curl",
-                        "gsettings", "npm", "opencode", "tailscale", "tailscaled"):
-            (self.bin / command).symlink_to(mock)
-        self.env = {
-            **os.environ,
-            "HOME": str(self.home),
-            "XDG_CONFIG_HOME": str(self.home / ".config"),
-            "XDG_DATA_HOME": str(self.home / ".local/share"),
-            "XDG_STATE_HOME": str(self.home / ".local/state"),
-            "XDG_CACHE_HOME": str(self.home / ".cache"),
-            "PATH": f"{self.bin}:{os.environ['PATH']}",
-            "MOCK_LOG": str(self.log),
-        }
-
-    def commands(self):
-        return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
-
-    def run_installer(self, *args, root=ROOT):
-        return subprocess.run(
-            [root / "install", *args], cwd=self.directory,
-            env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
-        )
 
     def run_bash(self, code, stdin=subprocess.DEVNULL, *, dry_run=False):
         prelude = '''set -euo pipefail
@@ -90,9 +36,6 @@ source "$REPO/installer/modules/fuji.sh"
             ["bash", "-c", prelude + code, "test", str(INSTALL), str(ROOT), str(dry_run).lower()],
             cwd=self.directory, env=self.env, stdin=stdin, capture_output=True, text=True, timeout=20,
         )
-
-    def assert_success(self, result):
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def cached_ports(self):
         for name in ("gtk/gtk-3.0/gtk.gresource", "icons/index.theme", "REVISION"):

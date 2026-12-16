@@ -40,15 +40,13 @@ Service names:
   docker-notify          Graphical Docker notifications (requires Docker)
 
 Execution:
-  --activate             Enable/start selected services
   --dry-run              Print the plan without changing files, packages or services
   --help, -h             Show this full help
 
 Examples:
   ./install --dry-run
   ./install --headless
-  ./install --service docker --service ssh-agent --activate
-  ./install --headless --activate
+  ./install --service docker --service ssh-agent
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
 Conflicting regular files and directories are moved to timestamped backups.
@@ -56,16 +54,16 @@ Git identity is left unchanged.
 OpenCode activation offers a hidden password prompt; Enter keeps its current one.
 Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
 Secrets are stored by OpenCode outside this repository, never printed by setup.
-Activation requires systemd and a user manager (including on WSL).
+Services activate during installation. Missing systemd or sign-in leaves activation pending.
 The opencode-tailscale service needs --full, --headless or an existing OpenCode V2 CLI.
-OpenCode activation restarts its server; first-time Tailscale sign-in/HTTPS consent
+OpenCode configuration changes may restart the server; first-time Tailscale sign-in/HTTPS consent
 requires your browser. Interactive activation runs sudo tailscale up when needed.
-See docs/installation/profiles.md for prerequisites and service lifecycle notes.
 EOF
 }
 
 main() {
-    local profile="" activate=false service
+    local profile="" service status
+    local -a pending=()
     local -a requested=() selected=() targets=()
 
     while (( $# )); do
@@ -80,7 +78,6 @@ main() {
                 shift
                 ;;
             --service=*) requested+=("${1#*=}") ;;
-            --activate) activate=true ;;
             --dry-run) DRY_RUN=true ;;
             --help|-h) usage; return ;;
             *) die "Unknown option: $1. See --help." ;;
@@ -117,7 +114,7 @@ main() {
 
     require_command pacman
     if ! "$DRY_RUN"; then require_command sudo; fi
-    if "$activate" || [[ $profile == --full ]]; then
+    if [[ $profile == --full ]]; then
         require_systemd
     fi
 
@@ -132,21 +129,34 @@ main() {
         "${service//-/_}_prepare"
     done
 
-    if "$activate" || [[ $profile == --full ]]; then
-        run_cmd systemctl --user daemon-reload
-    fi
     if [[ $profile == --full ]]; then
         activate_desktop
     fi
-    if "$activate"; then
-        for service in "${SERVICES[@]}"; do
-            contains "$service" "${targets[@]}" || continue
-            "${service//-/_}_activate"
-        done
-    else
-        log "Services prepared. Add --activate to enable them."
+    local manager=true
+    if ! run_cmd systemctl --user daemon-reload; then
+        warn "User systemd unavailable. On WSL, enable systemd and restart the distribution."
+        manager=false
     fi
-    log "Done. Unselected components were left untouched."
+    for service in "${SERVICES[@]}"; do
+        contains "$service" "${targets[@]}" || continue
+        if ! "$manager" && [[ $service != docker ]]; then
+            pending+=("$service")
+            continue
+        fi
+        # A conditional around the function itself would suppress errexit inside it.
+        set +e
+        (set -e; "${service//-/_}_activate")
+        status=$?
+        set -e
+        if (( status )); then pending+=("$service"); fi
+    done
+    if (( ${#pending[@]} )); then
+        for service in "${pending[@]}"; do
+            warn "Pending: ./install --service $service"
+        done
+        return 2
+    fi
+    log "Done."
 }
 
 main "$@"

@@ -22,7 +22,7 @@ opencode_tailscale_prepare() {
     log "Activation starts tailscaled and offers sudo tailscale up if sign-in is needed."
     log "For unattended activation, connect with sudo tailscale up beforehand."
     log "Activation offers a hidden password prompt; Enter keeps OpenCode's existing password."
-    log "Activation enables lingering and restarts the shared OpenCode server."
+    log "Activation enables lingering and restarts OpenCode only when necessary."
 }
 
 opencode_write_environment() {
@@ -123,7 +123,7 @@ opencode_tailscale_activate() (
     case "$backend" in
         Running) ;;
         NeedsLogin|Stopped)
-            [[ -t 0 ]] || die "Connect from an interactive terminal first: sudo tailscale up. Then rerun with --service opencode-tailscale --activate."
+            [[ -t 0 ]] || die "Connect from an interactive terminal first: sudo tailscale up. Then rerun with --service opencode-tailscale."
             log "Complete Tailscale sign-in in your browser if prompted. Existing node settings will not be reset."
             run_cmd sudo tailscale up || die "Tailscale sign-in/reconnection failed. OpenCode was not stopped."
             state=$(tailscale status --json) || true
@@ -142,9 +142,9 @@ opencode_tailscale_activate() (
     local password current_password
     password=$(opencode_read_password)
     run_cmd sudo loginctl enable-linger "$(id -un)"
-    warn "Restarting the shared OpenCode server. Run this activation outside an active agent session."
-    run_cmd systemctl --user stop opencode.service
-    run_cmd opencode service stop
+    local restart=false i
+    if ! systemctl --user is-active --quiet opencode.service; then restart=true; fi
+    local -a changes=()
     # Use supported service commands; never edit service state, credentials or DBs.
     for key in hostname port remote disabled; do
         case "$key" in
@@ -153,17 +153,29 @@ opencode_tailscale_activate() (
             remote|disabled) value=false ;;
         esac
         if [[ "$(opencode service get "$key")" != "$value" ]]; then
-            run_cmd opencode service set "$key" "$value"
+            changes+=("$key" "$value")
+            restart=true
         fi
     done
     if [[ -n "$password" ]]; then
         current_password=$(opencode service get password 2>/dev/null) || die "Cannot read OpenCode's current password configuration."
         if [[ "$password" != "$current_password" ]]; then
+            restart=true
+        else
+            log "OpenCode server password is unchanged."
+        fi
+    fi
+    if "$restart"; then
+        warn "Restarting the shared OpenCode server."
+        run_cmd systemctl --user stop opencode.service
+        run_cmd opencode service stop
+        for ((i=0; i<${#changes[@]}; i+=2)); do
+            run_cmd opencode service set "${changes[i]}" "${changes[i+1]}"
+        done
+        if [[ -n "$password" && "$password" != "${current_password:-}" ]]; then
             log "Setting OpenCode server password (value hidden). Existing browser pairings will be invalidated."
             # The supported setter accepts argv only. Do not log its command or output.
             opencode service set password "$password" >/dev/null 2>&1 || die "Failed to set the OpenCode server password."
-        else
-            log "OpenCode server password is unchanged."
         fi
         unset current_password
     fi

@@ -17,10 +17,10 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Both [installation profiles](../installation/profiles.md) prepare this service.
+1. Both profiles configure and activate this service.
    If you already ran `./install` or `./install --headless`, continue to step 2.
    With an existing OpenCode V2 CLI, `./install --service opencode-tailscale`
-   prepares just this service. Preparation installs Arch's `tailscale` package
+   configures just this service. Preparation installs Arch's `tailscale` package
    and checks for the client and daemon. Install Tailscale on your other
    devices and join the same tailnet.
 
@@ -29,10 +29,10 @@ your OpenCode pairing links as carefully as shell access.
    consent URL when prerequisites are missing. HTTPS certificates publish the
    machine's DNS name in public certificate-transparency logs, not the service itself.
 
-3. **Outside an active OpenCode agent session**, activate:
+3. To retry, run outside an active agent session. Configuration changes can restart the server:
 
    ```bash
-   ./install --service opencode-tailscale --activate
+   ./install --service opencode-tailscale
    ```
 
    Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
@@ -59,8 +59,7 @@ your OpenCode pairing links as carefully as shell access.
 
    For unattended runs, supply `OPENCODE_PASSWORD` through your secret manager or
    process environment. An explicitly empty value is rejected. Without a terminal
-   or that variable, setup preserves the generated/existing password. Preparation
-   without `--activate` and dry runs never change the password or prompt for it.
+   or that variable, setup preserves the generated/existing password. Dry runs never change the password or prompt for it.
 
    The password is saved using OpenCode's supported service commands in its private
    configuration, not this repository or the PATH environment file. Setup does not

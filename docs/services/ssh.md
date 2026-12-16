@@ -1,10 +1,9 @@
 # SSH agent
 
-Both profiles install OpenSSH and link the user units. Start the agent and
-enable it for future logins:
+Both profiles install OpenSSH and enable the agent. To retry or check it:
 
 ```sh
-./install --service ssh-agent --activate
+./install --service ssh-agent
 systemctl --user status ssh-agent.service
 ```
 

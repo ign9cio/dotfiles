@@ -95,7 +95,7 @@ class InstallerCase(unittest.TestCase):
         mock = self.bin / "mock.py"
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
-        for command in ("sudo", "pacman", "gsettings", "make", "gtk-update-icon-cache", "npm", "opencode", "tailscale",
+        for command in ("sudo", "pacman", "install", "Hyprland", "start-hyprland", "gsettings", "make", "gtk-update-icon-cache", "npm", "opencode", "tailscale",
                         "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
             (self.bin / command).symlink_to(mock)
         self.env = {
@@ -103,6 +103,7 @@ class InstallerCase(unittest.TestCase):
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / ".config"),
             "XDG_DATA_HOME": str(self.home / ".local/share"),
+            "XDG_STATE_HOME": str(self.home / ".local/state"),
             "XDG_CACHE_HOME": str(self.home / ".cache"),
             "PATH": f"{self.bin}:{os.environ['PATH']}",
             "USER": "not-the-real-user",
@@ -120,10 +121,10 @@ class InstallerCase(unittest.TestCase):
     def commands(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
 
-    def run_installer(self, *args):
+    def run_installer(self, *args, root=ROOT, answer=None):
         return subprocess.run(
-            [ROOT / "install", *args], cwd=self.directory,
-            env=self.env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20,
+            [root / "install", *args], cwd=self.directory,
+            env=self.env, input=answer or "", capture_output=True, text=True, timeout=20,
         )
 
     def run_bash(self, code, stdin=subprocess.DEVNULL, *, dry_run=False):
