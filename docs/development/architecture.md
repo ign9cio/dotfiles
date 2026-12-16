@@ -39,8 +39,9 @@ its new location before signing back into Fuji.
    `/usr/share/wayland-sessions/fuji.desktop`. This machine-wide entry calls
    `/usr/local/bin/start-fuji`, which selects the user's [Fuji config](../../fuji/hypr/hyprland.lua).
    It loads [Personal](../../config/hypr/hyprland.lua), then host and local overrides.
-   Ordinary Hyprland starts at Personal and skips the shell. To unregister the
-   Fuji login, remove `/usr/share/wayland-sessions/fuji.desktop`.
+   The stock Hyprland login is a best-effort fallback. It starts at Personal
+   and skips Fuji's shell and portal routing. [Optional cleanup](configuration.md)
+   removes the stock login entries.
 2. [autostart.lua](../../fuji/hypr/autostart.lua) calls `fuji session start`.
    `session()` in [main.c](../../fuji/src/main.c) publishes the display environment
    to D-Bus/systemd and starts [fuji-session.target](../../fuji/integration/systemd/fuji-session.target).

@@ -5,8 +5,8 @@ names see the [client index](../../../../fuji/README.md#client-index).
 
 | Symptom | First evidence | Next distinction |
 | --- | --- | --- |
-| Login loop or blank screen | `systemctl status ly@tty1.service`, `hyprctl configerrors`, `systemctl --user status fuji-session.target fuji-build.service` | Failed login, compositor config, environment publication or native build? Check [startup order](../../../../docs/development/architecture.md#from-login-to-a-settings-page). |
-| Bar missing | `systemctl --user status fuji-bar.service fuji-modes.service`, `hyprctl monitors` | Check enablement separately from activation; verify outputs and CSS loading. |
+| Login loop or blank screen | Check the configured greeter (e.g. `systemctl status ly@tty1.service` for Ly on tty1), `hyprctl configerrors`, `systemctl --user status fuji-session.target fuji-build.service` | Failed login, compositor config, environment publication or native build? Check [startup order](../../../../docs/development/architecture.md#from-login-to-a-settings-page). |
+| Bar missing | `systemctl --user status fuji-session.target fuji-bar.service fuji-modes.service`, `hyprctl monitors` | The Fuji target starts the bar directly. Check the selected login, outputs and CSS loading. |
 | Settings or panels missing | `busctl --user list --acquired` for `local.fuji.Panels`, unit journal | Test a second page; compare CLI ID, window registry, page builder and activation descriptor. |
 | Old UI after edits | Resolve `~/.local/share/fuji`, inspect unit `MainPID` and `/proc/PID/exe` | Distinguish stale binary, an isolated check build, wrong checkout and cached assets. |
 | Wallpaper or colors | `hyprctl hyprpaper listactive`, compare saved ID, catalog JPEG and cached snapshot | Missing file, invalid selection, publisher or subscriber? Check the Hyprpaper drop-in. |

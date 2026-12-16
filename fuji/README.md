@@ -14,7 +14,7 @@ name shown in the UI. Unit files live in [integration/systemd](integration/syste
 
 | Binary | Where to change behavior | Owner or entry |
 | --- | --- | --- |
-| `fuji` | [CLI parsing, action routing, lock, idle, weather](src/main.c) | `~/.local/bin/fuji` |
+| `fuji` | [CLI parsing, action routing, lock, idle, weather](src/main.c), [screenshots](src/cli/screenshot.c), [reload](src/cli/reload.c) | `~/.local/bin/fuji` |
 | `panels` | [Window registry](src/panels/panels.c), [Settings](src/panels/settings/settings.c), [shared controls](src/panels/control.c), [CSS](resources/styles/controls.css) | `fuji-panels` |
 | `bar` | [Outputs and layout](src/bar/bar.c), [workspaces](src/bar/bar-workspaces.c), [devices, modes and clock](src/bar/bar-status.c), [tray](src/bar/bar-tray.c) | `fuji-bar` |
 | `notifications` | [Toast queue, center, DND](src/notifications/notifications.c), [D-Bus API](integration/dbus/notifications.xml), [style](resources/styles/notifications.css) | `fuji-notifications` |
@@ -106,7 +106,7 @@ for capture, clipboard, lock and authentication controls.
 The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
 loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
 The [descriptor](integration/portal/fuji.portal) advertises the seven supported interfaces and
-[Hyprland preferences](integration/portal/fuji-portals.conf) select the implementation per
+[Fuji session preferences](integration/portal/fuji-portals.conf) select the implementation per
 interface. FileChooser is routed exclusively to Fuji. Settings requests a
 directory from the broker's `OpenFile` method for screenshot destinations.
 GTK also supplies settings outside Fuji's appearance keys.

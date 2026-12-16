@@ -7,7 +7,7 @@
 | Theme choice, accent, wallpaper | [Catalog](../../fuji/resources/catalog) and [JPEGs](../../fuji/resources/wallpapers) → [catalog.c](../../fuji/src/lib/catalog.c) → [live subscribers](architecture.md#state-and-events). The accent belongs to the theme. |
 | Preview or crop | [Settings cache](../../fuji/src/panels/settings/assets.c), [miniature desktop](../../fuji/src/panels/settings/preview.c), [launcher portrait](../../fuji/src/services/launcher.c) |
 | Bar mountain and sky | [Logo SVGs](../../fuji/resources/logos) and [bar selectors](../../fuji/resources/styles/bar-mountain.css) import the [shell palette](../../fuji/resources/styles/mountain.css) |
-| Dialog and notification symbols | [Fuji icon theme](../../fuji/resources/icons/Fuji) for clipboard and portal; [alert SVGs](../../fuji/resources/alerts) for script notifications |
+| Dialog and notification symbols | [Fuji icon theme](../../fuji/resources/icons/Fuji) for clipboard and portal; [alert SVGs](../../fuji/resources/alerts) for CLI notifications |
 | Battery status glyphs | Edit [FujiStatus.svg](../../fuji/resources/fonts/FujiStatus.svg), run `python3 fuji/resources/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
 | Toolkit defaults | [Upstream Mountain GTK theme and icons](../../installer/resources/mountain/source.sh), [Kitty](../../config/kitty/mountain.conf) |
 | Upstream Mountain GTK and icons | [Revision and SHA-256](../../installer/resources/mountain/source.sh) are checked during [setup](../../installer/modules/appearance.sh). Review the [license](../../installer/resources/mountain/LICENSE) and both archive subtrees when updating the pin. |
