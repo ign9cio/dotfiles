@@ -6,10 +6,6 @@ palette, Inter for the interface and FiraCode Nerd Font for the terminal.
 Symbols Nerd Font and Fuji Status provide icons. Noto, emoji, CJK and
 Liberation fonts cover international text and common web fonts.
 
-For UEFI installation, the [Fuji Core ISO](iso/README.md) boots a native
-GTK installer with a terminal fallback. Preview the guided flow with
-`make -C fuji/iso preview` from the repository root.
-
 | I want to… | Guide |
 | --- | --- |
 | Use the desktop | [Appearance and controls](docs/desktop.md), [screenshots](docs/desktop.md#screenshots-and-clipboard), [session](docs/desktop.md#desktop-session) |
