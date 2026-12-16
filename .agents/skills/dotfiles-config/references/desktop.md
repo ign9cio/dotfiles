@@ -1,5 +1,26 @@
 # Desktop configuration
 
+## Personal Hyprland settings
+
+Start at [config/hypr/hyprland.lua](../../../../config/hypr/hyprland.lua).
+Both logins load it. Follow the [hierarchy](../../../../docs/development/hyprland.md)
+to choose one owner:
+
+- **User:** [applications and modifiers](../../../../config/hypr/applications.lua),
+  [keybindings](../../../../config/hypr/keybinds.lua), [input](../../../../config/hypr/input.lua),
+  [appearance](../../../../config/hypr/appearance.lua) or [app rules](../../../../config/hypr/window-rules.lua).
+- **Host:** `config/hypr/hosts/<uname -n>/init.lua` for a tracked exception.
+- **Local:** `${XDG_CONFIG_HOME:-$HOME/.config}/fuji-local/` for untracked
+  `keybinds.lua`, `input.lua` or `monitors.lua`.
+
+Check `hyprctl version` and the effective bindings, devices or clients.
+For personal overrides of Fuji defaults use the shared layer helper with
+the exact chord or rule name. Keep `fuji/hypr/` untouched. Ask before
+replacing an occupied chord. Test the command outside the binding; use
+an executable available to Hyprland, not a shell alias. For app placement
+match the stable class from `hyprctl -j clients` and test a new window.
+Follow [verification and recovery](../../../../docs/development/hyprland.md#verify-and-recover).
+
 ## Fuji, fonts and browsers
 
 - Use `desktop-customize` for a user preference, `monitor-setup` for physical

@@ -13,7 +13,7 @@ Resolve a skill's references relative to its own directory.
 
 | Request | Skill |
 | --- | --- |
-| Edit managed app, shell, editor or installer defaults; trace a key across apps | [dotfiles-config](skills/dotfiles-config/SKILL.md) |
+| Edit [personal Hyprland settings](../config/hypr/), Host or Local overrides, managed apps, shell, editor or installer defaults | [dotfiles-config](skills/dotfiles-config/SKILL.md) |
 | Learn the desktop, locate a window or find a file | [fuji-guide](skills/fuji-guide/SKILL.md) |
 | Change existing Fuji Appearance or Shell preferences | [desktop-customize](skills/desktop-customize/SKILL.md) |
 | Recover a missing panel, bar or broken login | [desktop-recovery](skills/desktop-recovery/SKILL.md) |
@@ -43,7 +43,7 @@ say what still needs a person at the machine to confirm.
 | Change a non-Settings client, D-Bus action or shared component | [fuji-shell](skills/fuji-shell/SKILL.md) |
 | Add a Settings page, preference or system control | [fuji-settings](skills/fuji-settings/SKILL.md) |
 | Design a theme or adjust artwork, CSS and typography | [fuji-appearance](skills/fuji-appearance/SKILL.md) |
-| Edit Hyprland bindings, input, app rules, Lua layers or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
+| Develop [Fuji’s Hyprland integration](../fuji/hypr/), shipped shortcuts, panel rules or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
 
 For installer and service changes
@@ -55,9 +55,10 @@ and [client index](../fuji/README.md#client-index).
 
 ## When two skills sound relevant
 
-- “What key opens Settings?” → `fuji-guide`. “Rebind it” → `fuji-hyprland`.
+- “What key opens Settings?” → `fuji-guide`. “Rebind it for me” →
+  `dotfiles-config`. “Change Fuji’s default Settings shortcut” → `fuji-hyprland`.
   “Ctrl+H only fails in Neovim inside Zellij” → `dotfiles-config`.
-- “Put Firefox on workspace 3” → `fuji-hyprland`. “Put workspace 3 on
+- “Put Firefox on workspace 3” → `dotfiles-config`. “Put workspace 3 on
   HDMI” → `monitor-setup`. “My keyboard isn't detected” → `device-help`.
 - “Why is the bar missing?” → `fuji-doctor`. “Bring it back” →
   `desktop-recovery`. “Restart the bar after my edit” → `fuji-session`.

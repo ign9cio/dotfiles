@@ -26,7 +26,7 @@ Never run a desktop install just because a shell cannot reach the display.
 | Change | Action |
 | --- | --- |
 | Linked files, docs, skills | Check resolved targets. Only global utilities need installation links. Keep `.agents/skills` in the checkout. Preserve unrelated skills. |
-| Hyprland Lua | Follow `fuji-hyprland` for validation and `monitor-setup` for physical layouts. |
+| Hyprland Lua | Use `fuji-hyprland` for `fuji/hypr/`, `dotfiles-config` for `config/hypr/` and local overrides, and `monitor-setup` for physical layouts. |
 | Fuji C, resources, Makefile | Follow [fuji-session](../fuji-session/SKILL.md) for targeted deployment. |
 | User units | Check linked paths and enabled targets. `systemctl --user daemon-reload`, then restart only affected units if needed. Avoid interrupting live dialogs or the current agent. |
 | Routes | Review `tailscale-routes diff` and use `tailscale-routes` for requested changes. A Git pull alone doesn't apply routes. |

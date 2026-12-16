@@ -13,7 +13,8 @@ TTY or an existing remote connection; never start a second compositor.
 
 1. If the cause is unknown use the [targeted checks](../fuji-doctor/references/symptoms.md)
    or [fuji-doctor](../fuji-doctor/SKILL.md) for a broad failure.
-2. If `fuji settings` works but its key does not, use `fuji-hyprland`.
+2. If `fuji settings` works but its key does not, check personal overrides
+   with `dotfiles-config` before tracing the shipped binding with `fuji-hyprland`.
    Settings, Observatory and calendar share `fuji-panels`; the bar is `fuji-bar`.
    For missing notifications check Do Not Disturb and fullscreen first.
    A portal can be idle until a request; never replace it mid-dialog.

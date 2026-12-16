@@ -32,9 +32,11 @@ handles changes to managed settings. For example:
 - “Increase Kitty's text by one point without changing the desktop font.”
 - “My Neovim shortcut works in Kitty but not inside Zellij. Fix it.”
 - “Add a project folder to my Zsh picker on this computer only.”
+- “Make Super+E open my home folder on all my desktops.”
 
-For a desktop-wide shortcut like “Make Super+E open my home folder on all
-my desktops”, use [fuji-hyprland](../../.agents/skills/fuji-hyprland/SKILL.md).
+Personal shortcuts belong to `dotfiles-config`, even when they override
+Fuji defaults. [fuji-hyprland](../../.agents/skills/fuji-hyprland/SKILL.md)
+is for changing [Fuji's own integration](../../fuji/hypr/).
 
 `dotfiles-config` traces the active configuration and checks whether the change
 belongs in a shared default, a host override or a local preference. It covers

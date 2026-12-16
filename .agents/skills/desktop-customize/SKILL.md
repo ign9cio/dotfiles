@@ -17,4 +17,4 @@ and give the exact undo. Do not modify the desktop for a how-to question.
 
 See [Appearance](../../../docs/desktop/appearance.md). If the control does
 not exist, distinguish new artwork (`fuji-appearance`) from a new Settings
-control (`fuji-settings`). Use `fuji-hyprland` for compositor rules.
+control (`fuji-settings`). Use `dotfiles-config` for personal compositor rules.
