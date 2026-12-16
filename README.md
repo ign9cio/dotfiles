@@ -4,13 +4,11 @@ My Arch Linux setup. [Fuji](fuji/README.md) is a native C and GTK desktop
 shell for Hyprland. The same installer sets up my terminal, editor and
 development tools on desktop machines, servers and Arch on WSL.
 
-| Sumi Fuji · Desktop | Last Train · Launcher |
+| Sumi Fuji | Last Train |
 | :---: | :---: |
 | [![Fuji bar above Mount Fuji and a rose-colored sun](docs/screenshots/sumi-fuji.png)](docs/screenshots/sumi-fuji.png) | [![Application launcher with a gold accent over a train at dusk](docs/screenshots/last-train.png)](docs/screenshots/last-train.png) |
-| **Still Garden · Appearance** | **Snowfall · Calendar** |
-| [![Fuji Settings showing the theme gallery and a live preview of Still Garden](docs/screenshots/still-garden.png)](docs/screenshots/still-garden.png) | [![Calendar with lavender accents over a snowy garden](docs/screenshots/snowfall.png)](docs/screenshots/snowfall.png) |
-
-Click a screenshot to see it full size. Press `Super+Shift+T` to [preview themes](docs/desktop/appearance.md).
+| **Still Garden** | **Snowfall** |
+| [![Fuji Settings showing the theme gallery and a live preview of Still Garden](docs/screenshots/still-garden.png)](docs/screenshots/still-garden.png) | [![Fuji resource monitor showing CPU and GPU graphs over a snowy garden](docs/screenshots/snowfall.png)](docs/screenshots/snowfall.png) |
 
 ## Getting started
 
