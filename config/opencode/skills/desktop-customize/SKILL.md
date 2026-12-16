@@ -18,6 +18,8 @@ and give the exact undo. Do not modify the desktop for a how-to question.
 | Always place an app here | Inspect its stable class with `hyprctl -j clients`; avoid broad title matches. Use an application rule, not a global workspace move. |
 
 For persistent edits see `docs/development/fuji.md` and `docs/desktop/appearance.md`.
+Use `dotfiles-config` for the binding recipes, shortcuts intercepted by
+terminal apps, and settings outside the Fuji desktop.
 Local `~/.config/fuji-local/{keybinds,input}.lua` loads last; use the actual
 XDG root. Tracked host changes go through `config/hypr/hosts/<hostname>/init.lua`.
 Use `layer.bind` or `layer.window_rule` with the exact earlier chord or name

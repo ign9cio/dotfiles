@@ -45,6 +45,8 @@ overrides outside Git.
   “do it”, carry out the task and verify the outcome. Explain unfamiliar terms
   when they matter. Do not require someone to know which Linux component failed.
 - Consult the relevant global skill, even outside the dotfiles checkout.
+  Use `dotfiles-config` to trace and change managed settings across apps,
+  the terminal, editor, desktop, services and installation profiles.
   For example, use `fuji-guide` for a missing window, `desktop-recovery` for a
   missing bar, `monitor-setup` for screens or lid behavior, and `device-help`
   for sound or peripherals. Repository skills cover implementation details.
