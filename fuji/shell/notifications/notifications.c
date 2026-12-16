@@ -284,7 +284,7 @@ static GdkPixbuf *image_for(const char *icon, GVariant *hints) {
     const char *sources[] = {path, icon};
     for (guint i = 0; i < G_N_ELEMENTS(sources); i++) {
         const char *name = sources[i];
-        if (!name || !*name || strstr(name, "/fuji/alerts/") ||
+        if (!name || !*name || strstr(name, "/fuji/assets/alerts/") ||
             g_str_has_prefix(name, "dialog-") || g_str_has_prefix(name, "notification-")) continue;
         g_autofree char *file = g_filename_from_uri(name, NULL, NULL);
         GdkPixbuf *image;

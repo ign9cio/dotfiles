@@ -15,6 +15,7 @@ typedef void (*FujiThemeChanged)(const FujiTheme *theme);
 
 /* The catalog owns each entry and its strings. */
 GPtrArray *fuji_catalog(GError **error);
+char *fuji_wallpaper(const char *id);
 const FujiTheme *fuji_selected(GPtrArray *catalog);
 gboolean fuji_theme_init(GError **error);
 gboolean fuji_apply_theme(const char *id, gboolean notify, GError **error);

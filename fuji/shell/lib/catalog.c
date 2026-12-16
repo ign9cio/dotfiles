@@ -21,7 +21,7 @@ static gboolean color(const char *s) {
 }
 
 GPtrArray *fuji_catalog(GError **error) {
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "themes", NULL);
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "themes", "catalog", NULL);
     g_autofree char *text = NULL;
     if (!g_file_get_contents(path, &text, NULL, error)) return NULL;
     g_autoptr(GPtrArray) entries = g_ptr_array_new_with_free_func(free_entry);
@@ -50,6 +50,10 @@ GPtrArray *fuji_catalog(GError **error) {
         return NULL;
     }
     return g_steal_pointer(&entries);
+}
+
+char *fuji_wallpaper(const char *id) {
+    return g_strdup_printf("%s/fuji/themes/wallpapers/%s.jpg", g_get_user_config_dir(), id);
 }
 
 static const FujiTheme *lookup(GPtrArray *entries, const char *id) {
@@ -124,7 +128,7 @@ static gboolean update(const char *id, gboolean apply, gboolean notify, GError *
     g_autofree char *command = g_strdup_printf(
         "function() require('modules/window-rules').apply_theme('%s') end", t->accent);
     if (!hyprctl("dispatch", command, NULL, error)) return FALSE;
-    g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), t->id);
+    g_autofree char *path = fuji_wallpaper(t->id);
     g_autofree char *wallpaper = g_strdup_printf(",%s,cover", path);
     if (!hyprctl("hyprpaper", "wallpaper", wallpaper, error)) return FALSE;
     if (notify) {

@@ -109,14 +109,15 @@ static gboolean configure_lock(GError **error) {
     if (!catalog) return FALSE;
     const FujiTheme *theme = fuji_selected(catalog);
     g_autofree char *art = g_build_filename(g_get_user_config_dir(), "fuji", NULL);
-    g_autofree char *source = g_build_filename(art, "hyprlock.conf", NULL);
+    g_autofree char *source = g_build_filename(art, "session", "hyprlock.conf", NULL);
     g_autofree char *target = g_build_filename(g_get_user_cache_dir(), "fuji", "hyprlock.conf", NULL);
     g_autofree char *body = NULL;
     if (!g_file_get_contents(source, &body, NULL, error)) return FALSE;
     FujiFont font = fuji_read_font();
-    g_autofree char *config = g_strdup_printf("$wallpaper = %s/views/%s.jpg\n$accent_hex = %s\n"
+    g_autofree char *wallpaper = fuji_wallpaper(theme->id);
+    g_autofree char *config = g_strdup_printf("$wallpaper = %s\n$accent_hex = %s\n"
         "$font = %s, Symbols Nerd Font\n$clock_size = %d\n$date_size = %d\n$info_size = %d\n%s",
-        art, theme->id, theme->accent, font.family, fuji_pixels(font, 48), fuji_pixels(font, 14),
+        wallpaper, theme->accent, font.family, fuji_pixels(font, 48), fuji_pixels(font, 14),
         fuji_pixels(font, 11), body);
     if (!g_file_set_contents(target, config, -1, error)) return FALSE;
     return execute((const char *[]){"hyprlock", "--config", target, "--grace", "0", NULL}, error);
@@ -173,7 +174,7 @@ static gboolean weather(gboolean miniature, GError **error) {
 }
 
 static gboolean idle(GError **error) {
-    g_autofree char *source = g_build_filename(g_get_user_config_dir(), "fuji", "hypridle.conf", NULL);
+    g_autofree char *source = g_build_filename(g_get_user_config_dir(), "fuji", "session", "hypridle.conf", NULL);
     g_autofree char *target = g_build_filename(g_get_user_runtime_dir(), "fuji-idle.conf", NULL);
     int minutes = preference("idle", 5);
     g_autofree char *text = NULL;

@@ -188,7 +188,7 @@ static void restyle(const FujiTheme *theme) {
     fuji_style(window, theme);
     gtk_label_set_text(GTK_LABEL(caption), theme->title);
     crop = theme->crop;
-    g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), theme->id);
+    g_autofree char *path = fuji_wallpaper(theme->id);
     g_clear_object(&photo);
     photo = gdk_pixbuf_new_from_file_at_scale(path, -1, 664, TRUE, NULL);
     gtk_widget_queue_draw(portrait);

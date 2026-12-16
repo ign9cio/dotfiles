@@ -98,7 +98,7 @@ vim.cmd("qa!")
         }
         palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (FUJI / "shell/styles/themes/mountain.css").read_text(),
+            (FUJI / "shell/themes/styles/mountain.css").read_text(),
         ))
         lualine = dict(re.findall(
             r'(\w+)\s*=\s*"(#[0-9a-f]{6})"',
@@ -139,7 +139,7 @@ vim.cmd("qa!")
         )
         palette = dict(re.findall(
             r'@define-color\s+(\w+)\s+(#[0-9a-f]{6});',
-            (FUJI / "shell/styles/themes/mountain.css").read_text(),
+            (FUJI / "shell/themes/styles/mountain.css").read_text(),
         ))
         for name in ("surface", "overlay", "blue"):
             self.assertIn(f'color_{name} "{palette[name]}"', config)

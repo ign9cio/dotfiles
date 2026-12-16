@@ -3,7 +3,7 @@ CFLAGS ?= -O2
 PACKAGES := gtk+-3.0 libnm xkbcommon xkbregistry icu-uc
 SOURCES := $(addprefix ui/,installer.c view.c picker.c region.c)
 THEME := sumi-fuji
-LOGO := ../shell/styles/fuji/mountain-symbolic.svg
+LOGO := ../shell/assets/logos/mountain-symbolic.svg
 DEFAULT_FONT := $(shell awk '/^#define FUJI_DEFAULT_FONT / {print $$3}' ../shell/lib/font.h)
 export THEME
 
@@ -17,10 +17,10 @@ preview: all
 $(OUT)/resources.c: FORCE
 	mkdir -p "$(OUT)"
 	@set -eu; \
-	accent=$$(awk '$$1 == ENVIRON["THEME"] && $$1 ~ /^[a-z0-9-]+$$/ {print $$2}' ../shell/themes); \
+	accent=$$(awk '$$1 == ENVIRON["THEME"] && $$1 ~ /^[a-z0-9-]+$$/ {print $$2}' ../shell/themes/catalog); \
 	echo "$$accent" | grep -Eq '^[[:xdigit:]]{6}$$' || { echo "Unknown installer theme: $$THEME" >&2; exit 1; }; \
 	test -n '$(DEFAULT_FONT)'; \
-	cp "../shell/views/$$THEME.jpg" "$(OUT)/wallpaper.jpg"; \
+	cp "../shell/themes/wallpapers/$$THEME.jpg" "$(OUT)/wallpaper.jpg"; \
 	sed "s/#8f8aac/#$$accent/g" $(LOGO) > "$(OUT)/mountain.svg"; \
 	sed -e "s/@THEME_ACCENT@/#$$accent/g" -e 's/@DEFAULT_FONT@/$(DEFAULT_FONT)/g' ui/installer.css > "$(OUT)/installer.css"
 	glib-compile-resources --generate-source --sourcedir="$(OUT)" --target="$(OUT)/resources.new.c" ui/resources.xml

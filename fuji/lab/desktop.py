@@ -111,7 +111,7 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
     wait_for("systemctl --user is-active --quiet fuji-bar.service")
     guest.send(b"export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE)=')")
     guest.expect(guest.prompt)
-    wait_for("hyprctl hyprpaper listactive | grep -q /usr/share/fuji/shell/views/first-light.jpg")
+    wait_for("hyprctl hyprpaper listactive | grep -q /usr/share/fuji/shell/themes/wallpapers/first-light.jpg")
     # Both audio servers are socket-activated; connect a real client before
     # checking the services, particularly on a VM with no sound card.
     wait_for("pactl info && wpctl status && systemctl --user is-active wireplumber")

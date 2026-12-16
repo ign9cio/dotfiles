@@ -1,4 +1,4 @@
-@import "../styles/themes/mountain.css";
+@import "../themes/styles/mountain.css";
 
 @define-color tab-fill currentColor;
 @define-color tab-text @base;
@@ -47,14 +47,14 @@ window#fuji-bar > box {
 
 #custom-fuji {
 	color: @accent;
-	background-image: -gtk-recolor(url("../styles/fuji/sun-symbolic.svg"));
+	background-image: -gtk-recolor(url("../assets/logos/sun-symbolic.svg"));
 	background-size: 16px 16px;
 	background-position: 15px 3px;
 }
 
 #custom-fuji label {
 	color: mix(@accent, @overlay, 0.32);
-	background-image: -gtk-recolor(url("../styles/fuji/mountain-symbolic.svg"));
+	background-image: -gtk-recolor(url("../assets/logos/mountain-symbolic.svg"));
 	background-size: 70px 28px;
 	background-position: center;
 	-gtk-icon-palette: success @text, warning #4c4c4c, error @overlay;
@@ -72,7 +72,7 @@ window#fuji-bar > box {
 #custom-fuji.theme-snow-line,
 #custom-fuji.theme-after-hours,
 #custom-fuji.theme-winter {
-	background-image: -gtk-recolor(url("../styles/fuji/moon-symbolic.svg"));
+	background-image: -gtk-recolor(url("../assets/logos/moon-symbolic.svg"));
 	background-size: 14px 14px;
 }
 #custom-fuji.theme-snowfall { background-position: 14px 0; }

@@ -187,7 +187,7 @@ static void hidden(void) {
 static void startup(GtkApplication *app) {
     history = g_ptr_array_new_with_free_func((GDestroyNotify)clip_free);
     matches = g_ptr_array_new();
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "icons", NULL);
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "assets", "icons", NULL);
     gtk_icon_theme_prepend_search_path(gtk_icon_theme_get_default(), path);
     g_object_set(gtk_settings_get_default(), "gtk-icon-theme-name", "Fuji", NULL);
     window = fuji_window(app, "Fuji clipboard", "clipboard/clipboard.css");

@@ -2,7 +2,7 @@
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 fuji="$config/scripts/fuji"
 notify() {
-    notify-send -a System -i "$config/fuji/alerts/summit.svg" -u "$1" "$2"
+    notify-send -a System -i "$config/fuji/assets/alerts/summit.svg" -u "$1" "$2"
 }
 
 message="Fuji Shell restarted"

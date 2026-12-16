@@ -74,16 +74,16 @@ link_desktop_configs() {
     local config version
     local data="${XDG_DATA_HOME:-$HOME/.local/share}"
     local shell="$SOURCE/shell" defaults="$SOURCE/config"
-    for config in panels/local.fuji.Panels.service org.freedesktop.{Notifications,impl.portal.desktop.fuji}.service; do
-        create_symlink "$shell/$config" "$data/dbus-1/services/${config##*/}"
+    for config in local.fuji.Panels.service org.freedesktop.{Notifications,impl.portal.desktop.fuji}.service; do
+        create_symlink "$shell/dbus/$config" "$data/dbus-1/services/$config"
     done
-    create_symlink "$shell/fuji.portal" "$data/xdg-desktop-portal/portals/fuji.portal"
-    create_symlink "$shell/hyprland-portals.conf" "$CONFIG_DIR/xdg-desktop-portal/hyprland-portals.conf"
+    create_symlink "$shell/portal/fuji.portal" "$data/xdg-desktop-portal/portals/fuji.portal"
+    create_symlink "$shell/portal/hyprland-portals.conf" "$CONFIG_DIR/xdg-desktop-portal/hyprland-portals.conf"
     create_symlink "$shell" "$CONFIG_DIR/fuji"
     for config in kitty hypr scripts; do
         create_symlink "$defaults/$config" "$CONFIG_DIR/$config"
     done
-    create_symlink "$shell/styles/fonts/FujiStatus.ttf" "$data/fonts/FujiStatus.ttf"
+    create_symlink "$shell/assets/fonts/FujiStatus.ttf" "$data/fonts/FujiStatus.ttf"
     create_symlink "$defaults/fontconfig/60-fuji.conf" "$CONFIG_DIR/fontconfig/conf.d/60-fuji.conf"
     install_mountain_ports
     for version in 3.0 4.0; do

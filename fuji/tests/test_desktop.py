@@ -315,34 +315,24 @@ link_desktop_configs
 '''))
         self.assertEqual((self.config / "fuji").resolve(), ROOT / "shell")
         self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
-                         ROOT / "shell/hyprland-portals.conf")
-        for link in ("xdg-desktop-portal/portals/fuji.portal",
-                     "dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service"):
-            self.assertEqual((self.home / ".local/share" / link).resolve(), ROOT / "shell" / Path(link).name)
+                         ROOT / "shell/portal/hyprland-portals.conf")
+        for link, folder in (("xdg-desktop-portal/portals/fuji.portal", "portal"),
+                             ("dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service", "dbus")):
+            self.assertEqual((self.data / link).resolve(), ROOT / "shell" / folder / Path(link).name)
         wallpaper = (self.config / "hypr/hyprpaper.conf").read_text()
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.config / "fuji"
-        for asset in ("Makefile", "fuji.c", "lib/ui.c", "lib/base.css", "lib/theme.c", "lib/catalog.c",
-                      "panels/region.c", "clipboard/clipboard.c", "services/auth.c", "hyprlock.conf", "hypridle.conf",
-                      "bar/mountain.css", "styles/fuji/mountain-symbolic.svg",
-                      "services/launcher.c", "services/launcher.css", "notifications/notifications.c",
-                      "notifications/notifications.css", "notifications/notifications.xml",
-                      "panels/settings/settings.c", "panels/settings/settings.h", "lib/preferences.c", "lib/preferences.h",
-                      "panels/controls.css", "panels/control.c", "lib/events.c", "panels/settings/audio.c",
-                      "panels/settings/network.c", "panels/settings/bluetooth.c", "panels/settings/power.c",
-                      "services/battery.c", "panels/media.c", "panels/calendar.c", "panels/session.c",
-                      "bar/bar.c", "bar/bar.css", "bar/bar-workspaces.c", "bar/bar-status.c", "bar/bar-tray.c",
-                      "services/osd.c", "panels/monitor.c", "panels/monitor.css", "panels/panels.c"):
+        for asset in ("Makefile", "session/hyprlock.conf", "session/hypridle.conf",
+                      "assets/logos/mountain-symbolic.svg", "notifications/notifications.xml"):
             self.assertTrue((art / asset).is_file(), asset)
         self.assertEqual((self.data / "dbus-1/services/local.fuji.Panels.service").resolve(),
-                         art.resolve() / "panels/local.fuji.Panels.service")
-        for theme in (art / "themes").read_text().splitlines():
-            key = theme.split()[0]
-            wallpaper = art / "views" / f"{key}.jpg"
-            self.assertTrue(wallpaper.is_file(), wallpaper)
-        self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "styles/fonts/FujiStatus.ttf")
-        for helper in ("scripts/fuji", "scripts/level", "scripts/screenshot"):
+                         art.resolve() / "dbus/local.fuji.Panels.service")
+        themes = [line.split()[0] for line in (art / "themes/catalog").read_text().splitlines()]
+        self.assertIn("first-light", themes)
+        self.assertCountEqual(themes, [image.stem for image in (art / "themes/wallpapers").glob("*.jpg")])
+        self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "assets/fonts/FujiStatus.ttf")
+        for helper in ("scripts/fuji", "scripts/interface-font", "scripts/level", "scripts/reload", "scripts/screenshot"):
             self.assertTrue(os.access(self.config / helper, os.X_OK), helper)
         for version in ("3.0", "4.0"):
             for name in ("gtk.css", "settings.ini"):

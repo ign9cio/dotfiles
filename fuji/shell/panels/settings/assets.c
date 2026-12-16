@@ -4,7 +4,7 @@
 /* Only decode wallpapers that changed. The inode and change time also catch
  * replacements that preserve the original modification time. */
 static GdkPixbuf *cached(const char *id, const char *kind, int width, int height, GdkPixbuf **source) {
-    g_autofree char *path = g_strdup_printf("%s/fuji/views/%s.jpg", g_get_user_config_dir(), id);
+    g_autofree char *path = fuji_wallpaper(id);
     struct stat info;
     if (stat(path, &info) != 0) return NULL;
     g_autofree char *cache = g_strdup_printf("%s/fuji/%s-%s.rgb", g_get_user_cache_dir(), kind, id);

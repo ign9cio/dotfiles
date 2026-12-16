@@ -115,7 +115,7 @@ GtkWidget *desktop_preview(void) {
     canvas = gtk_drawing_area_new();
     gtk_widget_set_size_request(canvas, -1, 182);
     atk_object_set_name(gtk_widget_get_accessible(canvas), "Desktop preview");
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "styles", "fuji",
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "assets", "logos",
                                             "mountain-symbolic.svg", NULL);
     mountain = gdk_pixbuf_new_from_file_at_size(path, 70, 28, NULL);
     g_signal_connect(canvas, "draw", G_CALLBACK(draw), NULL);
