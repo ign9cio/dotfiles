@@ -1,4 +1,9 @@
-# Fuji Shell
+# Fuji
+
+Fuji provides the bar, launcher, Settings, notifications and other desktop
+controls for Hyprland. The [full profile](../docs/installation/profiles.md)
+builds the native clients and links this directory to `~/.local/share/fuji`.
+For everyday use see the [desktop guide](../docs/desktop/overview.md).
 
 [Architecture](../docs/development/architecture.md) · [Change recipes](../docs/development/fuji.md) · [Themes](../docs/development/themes.md) · [Checks](../docs/development/testing.md)
 
@@ -33,13 +38,13 @@ commands or `fuji session status` for individual services. The [compiled
 CLI](src/main.c) uses D-Bus for resident clients and executes other clients
 directly.
 
-Make stages clients in `$XDG_CACHE_HOME/fuji/build` and publishes them at install
-and login. It also prepares any missing or outdated theme previews so the
-picker can open without decoding the wallpapers. Run `fuji build` after source
-edits, then `fuji session restart SERVICE` for any changed resident service.
-`make -C fuji OUT="$(mktemp -d)" check` runs a build and an isolated theme integration test.
-Use `make -C fuji OUT="$(mktemp -d)" check-panels` in a graphical session to exercise
-window reuse and teardown on a private D-Bus session.
+At setup and login, the [Makefile](Makefile) builds clients under
+`~/.cache/fuji/build`, installs them in `~/.local/lib/fuji/` and prepares
+theme previews. After editing C files, run `fuji build`, then restart the
+affected service, for example `fuji session restart fuji-panels`.
+For an isolated build, run `make -C fuji OUT="$(mktemp -d)" check` from
+the repository root. See [testing](../docs/development/testing.md) for
+graphical checks.
 
 The CLI and Settings use [src/lib/catalog.c](src/lib/catalog.c) for the catalog,
 saved selection and atomic `active.theme` snapshot in the cache. `src/lib/theme.c`
@@ -52,27 +57,27 @@ catalog, run `fuji refresh` to apply it to open clients.
 base stylesheet. The OSD draws its own layer surface with Cairo and uses `fuji_face()` for text.
 
 The [system panels](../docs/desktop/overview.md#system-controls) share a GTK runtime
-in [panels/](src/panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
+in [src/panels/](src/panels/panels.c). `fuji-panels.service` owns `local.fuji.Panels`.
 Settings stays ready; Monitor retains its window after first use and stops
 sampling when hidden. Calendar, Media and Session release their windows on
 close. Region selection forwards the result to the calling screenshot script.
 Restart this runtime with `fuji session restart fuji-panels`.
 
 `src/bar/`, `src/notifications/`, `src/clipboard/` and `src/portal/` each contain an independent
-client and its resources. Smaller clients live in `src/services/`. `src/services/battery.c` runs
+client. Styles and artwork live in [resources/](resources/). Smaller clients live in `src/services/`. `src/services/battery.c` runs
 without GTK and watches UPower's aggregate display device. `src/lib/events.c`
 defines the notification text, urgency and replacement tags for battery and
 radio changes. It sends standard desktop notifications to the session bus.
 
 `fuji settings [overview|network|bluetooth|audio|power|appearance|shell|shortcuts]`
-opens one GTK window. `panels/settings/assets.c` caches the sidebar, bar strip,
+opens one GTK window. `src/panels/settings/assets.c` caches the sidebar, bar strip,
 desktop preview and theme thumbnails, invalidated on image replacement. Overview shares
 adjustments and device subscriptions with the hardware pages. The bar and notification
 service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
 `src/lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
 `~/.local/state/fuji/shell.ini`). The screenshot script reads the adjacent
 `screenshots` path. `fuji idle` applies the timeout to a runtime copy of
-`session/hypridle.conf` and replaces itself with Hypridle.
+`integration/session/hypridle.conf` and replaces itself with Hypridle.
 
 ## Clipboard
 

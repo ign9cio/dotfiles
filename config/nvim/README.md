@@ -1,6 +1,6 @@
 # Neovim
 
-Both [Workstation profiles](../../docs/installation/profiles.md#profiles-and-phases) install
+Both [installation profiles](../../docs/installation/profiles.md#profiles-and-phases) install
 Neovim and link this directory to `~/.config/nvim`. From the repository
 root, `./install --headless` includes the editor and CLI tools.
 First launch requires network access for lazy.nvim and plugins.
@@ -30,9 +30,8 @@ automatically. Use `:Lazy` to inspect loading and `:checkhealth` to diagnose
 missing dependencies. For server changes open a matching file, check `:Mason`
 and `:checkhealth vim.lsp`, and try the mapped action.
 
-The live link means plugin updates can rewrite the tracked
-`lazy-lock.json`. Review its diff and keep only intended
-changes. For an isolated trial, copy the config before launching:
+Plugin updates write `lazy-lock.json` into this linked directory. Git ignores
+that local file. For an isolated trial, copy the config before launching:
 
 ```bash
 home=$(mktemp -d)

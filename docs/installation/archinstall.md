@@ -1,6 +1,6 @@
 # Minimal Arch with archinstall
 
-Boot the [official Arch ISO](https://archlinux.org/download/) in UEFI mode.
+Boot the [official Arch installation medium](https://archlinux.org/download/) in UEFI mode.
 Use Ethernet or [connect with iwctl](https://wiki.archlinux.org/title/Iwd#iwctl).
 Confirm `ping -c 2 archlinux.org` works, then run `archinstall`.
 Menu labels vary between releases.

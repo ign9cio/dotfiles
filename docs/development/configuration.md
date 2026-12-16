@@ -1,10 +1,19 @@
-# Changing Workstation
+# Dotfiles and installer modules
 
-[Profiles and phases](../installation/profiles.md#profiles-and-phases) · [Desktop](../desktop/overview.md) · [Services](../services/docker.md) · [Tests](testing.md)
+[Profiles](../installation/profiles.md) · [Desktop apps](../desktop/apps.md) · [Service activation](../installation/profiles.md#service-activation) · [Tests](testing.md)
 
 [install](../../install) dispatches to the [headless](../../installer/profiles/headless.sh)
 and [full](../../installer/profiles/full.sh) profiles. The latter includes headless.
-Shared [helpers](../../installer/lib) implement package handling, links and systemd checks.
+Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
+
+| Module | Responsibility |
+| --- | --- |
+| [terminal.sh](../../installer/modules/terminal.sh) | Terminal packages, login shell and shared dotfile links |
+| [development.sh](../../installer/modules/development.sh) | Development packages, AUR tools and npm CLIs |
+| [desktop.sh](../../installer/modules/desktop.sh) | Graphical configuration, resource links, D-Bus, portals and login services |
+| [fuji.sh](../../installer/modules/fuji.sh) | Fuji build and user unit links |
+| [appearance.sh](../../installer/modules/appearance.sh) | Mountain GTK and icon files, fonts and desktop preferences |
+| [applications.sh](../../installer/modules/applications.sh) | Graphical apps and Firefox profile links |
 
 ## Add a tool
 
@@ -51,7 +60,8 @@ Shared [helpers](../../installer/lib) implement package handling, links and syst
 
 The checkout supplies both binaries for offline startup. [config.kdl](../../config/zellij/config.kdl)
 binds `Ctrl+w` to Room and defines the `zjstatus` alias used by the normal
-and swap layouts.
+and swap layouts. On first use, `zjstatus` requests application state and
+command execution permissions. The layouts use no command widgets.
 
 | File | Provenance | SHA-256 |
 | --- | --- | --- |

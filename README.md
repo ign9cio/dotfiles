@@ -1,40 +1,55 @@
-# Fuji workstation
+# Fuji dotfiles
 
-Start with **minimal Arch Linux**. Use the official Arch image and choose
-[archinstall](docs/installation/archinstall.md) or the [manual UEFI guide](docs/installation/manual.md).
-Both routes end at a networked TTY with Git, sudo and a normal user. Configure
-[graphics through Arch](docs/installation/graphics.md) before desktop setup.
+My Arch Linux setup. [Fuji](fuji/README.md) is a native C and GTK desktop
+shell for Hyprland. The same installer sets up my terminal, editor and
+development tools on desktop machines, servers and Arch on WSL.
 
-```bash
+## Install
+
+Start from a running Arch system with network access, Git and a regular
+user who can run `sudo`. For a fresh machine, follow [archinstall](docs/installation/archinstall.md)
+or the [manual UEFI guide](docs/installation/manual.md). Set up
+[graphics drivers in Arch](docs/installation/graphics.md) before installing the desktop.
+
+```sh
 git clone https://github.com/ign9cio/dotfiles.git
 cd dotfiles
-./install
 ```
 
-Run as your normal user. Keep the checkout in place: applications link to
-`config/`, and the [native desktop](fuji/README.md) builds from `fuji/`.
-Setup upgrades Arch, installs Hyprland, Ly, Fuji, apps and development tools,
-sets Zsh as your login shell and enables graphical login for the next boot.
-Reboot and select **Hyprland** in Ly. The default theme is Sumi Fuji.
+Choose one command. Run it as your regular user. Add `--dry-run` to see
+the package, link and service changes first.
 
-| Task | Command |
+| Command | Result |
 | --- | --- |
-| Inspect the plan without changes | `./install --dry-run` |
-| Terminal tools only (Arch, WSL or server) | `./install --headless` |
-| Activate included services during setup | `./install --activate` or `./install --headless --activate` |
-| Prepare and start one service | `./install --service docker --activate` |
-| Show all switches | `./install --help` |
+| `./install` | Hyprland, Fuji, Ly, audio, desktop apps and everything in the headless profile |
+| `./install --headless` | Zsh, Starship, Atuin, Neovim, Zellij, OpenCode CLI, development tools and shared services |
 
-Both profiles install Docker, SSH agent and OpenCode over Tailscale. Only the
-graphical profile includes Docker notifications. [Activation](docs/services/docker.md)
-is explicit: it grants Docker access and can require Tailscale sign-in.
+Both profiles upgrade Arch and set Zsh as your login shell. Keep the checkout
+where you cloned it: files in your home directory link back to it.
 
-Rerun the same command after correcting a failure or moving the checkout.
-Conflicting regular files and directories get timestamped backups. Managed
-symlinks are retargeted. Existing Firefox profiles get preferences during full
-setup; if Firefox creates its first profile later, rerun setup after closing it.
+**Desktop:** Reboot, select **Hyprland** in Ly and sign in. Press `Super+T`
+for Kitty, `Super+S` for the launcher or `Super+,` for Settings. The default
+theme is Sumi Fuji. **Headless:** Sign out and back in to start Zsh.
 
-- [Profiles and prerequisites](docs/installation/profiles.md) · [Docker](docs/services/docker.md) · [SSH](docs/services/ssh.md) · [OpenCode](docs/services/opencode.md) · [Project preview skill](docs/services/opencode.md#project-preview-skill)
-- [Desktop guide](docs/desktop/overview.md) · [Shortcuts](docs/desktop/shortcuts.md) · [Appearance](docs/desktop/appearance.md) · [Application integration](docs/desktop/apps.md) · [Theme authoring](docs/development/themes.md) · [Neovim](config/nvim/README.md)
-- [Architecture and migration](docs/development/architecture.md) · [Development](docs/development/fuji.md) · [Configuration map](docs/development/configuration.md) · [Checks](docs/development/testing.md) · [VM lab](lab/README.md)
-- [Task index](AGENTS.md) · [Repository skills](.agents/README.md)
+## Services
+
+Both profiles prepare [Docker](docs/services/docker.md), the [SSH agent](docs/services/ssh.md)
+and [OpenCode over Tailscale](docs/services/opencode.md). The desktop also
+includes container notifications. Activate just what you need, for example:
+
+```sh
+./install --service ssh-agent --activate
+```
+
+See [profiles and activation](docs/installation/profiles.md) before enabling
+everything. Docker activation grants root-equivalent access, and OpenCode
+activation restarts the server and may require Tailscale sign-in.
+
+## Find your way around
+
+| Task | Guides |
+| --- | --- |
+| Use Fuji | [Desktop](docs/desktop/overview.md) · [Shortcuts](docs/desktop/shortcuts.md) · [Appearance](docs/desktop/appearance.md) · [Applications](docs/desktop/apps.md) |
+| Change dotfiles | [Configuration map](docs/development/configuration.md) · [Neovim](config/nvim/README.md) · [Project previews](docs/services/opencode.md#project-preview-skill) |
+| Develop Fuji | [Startup and state](docs/development/architecture.md) · [Native clients](fuji/README.md#client-index) · [Development](docs/development/fuji.md) · [Themes](docs/development/themes.md) |
+| Maintain setup | [Installer profiles](installer/profiles/) · [Package lists](installer/packages/) · [Tests](docs/development/testing.md) · [VM lab](lab/README.md) |

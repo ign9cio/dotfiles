@@ -1,8 +1,10 @@
 # Using the Fuji desktop
 
-[Install Fuji](../../README.md) · [Theme authoring](../development/themes.md) · [Developer guide](../development/fuji.md)
+[Install](../../README.md#install) · [Shortcuts](shortcuts.md) · [Appearance](appearance.md) · [Applications](apps.md)
 
-[Appearance and themes](appearance.md) · [All shortcuts](shortcuts.md)
+Press `Super+S` or `Ctrl+Space` to open the launcher. Type an app name,
+abbreviation or keyword. Navigate with the arrows, Tab, Page Up/Down or
+the scroll wheel. Press Enter to launch or Escape to cancel.
 
 ## System controls
 
@@ -152,12 +154,12 @@ before starting `hyprland-session.target`. The target starts Hyprpaper,
 Fuji notifications, the launcher, the level overlay, clipboard history,
 idle locking, the Polkit agent, the battery watcher and theme initialization.
 The overlay listens for level changes without drawing while hidden.
-Fuji Bar joins the graphical session when
-enabled by `--activate`. Logging out stops the graphical units.
+Full setup enables Fuji Bar at login. The optional [Docker notifier](../services/docker.md#container-notifications)
+joins the session after activation. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
-`Super+Ctrl+Shift+R` (development only) runs `fuji build` and restarts Fuji
-Shell only on success. `Super+Shift+R` restarts the existing binaries.
+`Super+Ctrl+Shift+R` runs `fuji build` and restarts the shell only on
+success. `Super+Shift+R` restarts the existing binaries.
 Restarting closes Fuji panels, clears clipboard and notification history, and turns
 off Stay Awake and Do Not Disturb. Hyprland, open applications, wallpaper,
 portal dialogs and saved preferences stay in place.

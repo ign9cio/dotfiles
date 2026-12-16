@@ -2,10 +2,18 @@
 
 [Client index](../../fuji/README.md#client-index) · [Development](fuji.md) · [Checks](testing.md)
 
-[install](../../install) selects a profile and its services. Full setup calls
-[desktop.sh](../../installer/modules/desktop.sh) for the native desktop and
-[terminal.sh](../../installer/modules/terminal.sh) for terminal tools and applications.
-The headless profile needs neither a display nor a desktop build.
+Fuji runs as a set of native clients in a Hyprland session. The `fuji`
+command routes actions to those clients over D-Bus. The user systemd
+manager starts and stops them with the graphical session.
+
+| Directory | Contents |
+| --- | --- |
+| [fuji/src](../../fuji/src/) | CLI, GTK clients and shared C code |
+| [fuji/resources](../../fuji/resources/) | Stylesheets, fonts, icons, theme catalog and wallpapers |
+| [fuji/integration](../../fuji/integration/) | Session templates, systemd units, D-Bus and portal definitions |
+| [fuji/scripts](../../fuji/scripts/) | Screenshots, level controls, font application, reload and diagnostics |
+| [config](../../config/) | Hyprland configuration, application defaults and service files |
+| [installer](../../installer/) | [Profiles](../installation/profiles.md), package lists, setup modules and service activation |
 
 ## Path contract
 
@@ -14,26 +22,21 @@ The headless profile needs neither a display nor a desktop build.
 | `~/.local/bin/fuji` | Dispatcher in `~/.local/lib/fuji/` alongside its clients |
 | `$XDG_DATA_HOME/fuji` (default `~/.local/share/fuji`) | [Fuji](../../fuji) resources and Makefile, linked to the checkout |
 | `~/.cache/fuji/build` | Object files and staging binaries; `fuji build` publishes clients and primes previews |
-| `~/.config/hypr`, `kitty` | Application directories under [config](../../config) |
-| `~/.config/systemd/user` | [Fuji units](../../fuji/integration/systemd) and [shared service units](../../config/systemd/user) and Hyprpaper drop-in |
+| `~/.config/hypr`, `~/.config/kitty` | Application directories under [config](../../config) |
+| `~/.config/systemd/user` | [Fuji units and Hyprpaper drop-in](../../fuji/integration/systemd) plus [profile service files](../../config/systemd/user) |
 | `~/.local/share/dbus-1/services` | [D-Bus descriptors](../../fuji/integration/dbus) for systemd activation |
 | `~/.local/share/xdg-desktop-portal/portals` | [Fuji portal](../../fuji/integration/portal/fuji.portal); broker routing in `~/.config/xdg-desktop-portal` |
 | `~/.local/share/themes/Mountain`, `icons/Mountain` | [Pinned GTK and icon files](../../installer/resources/mountain/source.sh) cached under `dotfiles/mountain/` in the data directory |
 
-### Migrating an existing checkout
-
-Log out to a TTY before updating a linked desktop. If you use a local
-`workstation/config/nvim/lazy-lock.json`, move it to `config/nvim/` after
-updating, keeping a backup if both exist. Run `./install` from the
-updated checkout as your normal user, then reboot. The installer retargets
-managed links, including directly enabled user units. Keep your saved state
-and `~/.config/fuji-local` overrides. Old system packages are not uninstalled.
-Use `python3 fuji/scripts/doctor` to inspect paths and active services.
+Run `python3 fuji/scripts/doctor` to check the linked checkout, theme assets,
+fonts and active services. If you move the checkout, rerun `./install` from
+its new location before signing back into Hyprland.
 
 ## From login to a Settings page
 
 1. Ly launches Hyprland. [hyprland.lua](../../config/hypr/hyprland.lua) loads
-   Core modules, then optional personal and machine overrides.
+   [Hyprland modules](../../config/hypr/modules/), [application rules](../../config/hypr/apps.lua)
+   and any [local overrides](../desktop/apps.md#machine-specific-settings), in that order.
 2. [autostart.lua](../../config/hypr/modules/autostart.lua) calls `fuji session start`.
    `session()` in [main.c](../../fuji/src/main.c) publishes the display environment
    to D-Bus/systemd and starts [hyprland-session.target](../../fuji/integration/systemd/hyprland-session.target).

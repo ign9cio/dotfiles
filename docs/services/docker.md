@@ -1,14 +1,26 @@
-# Workstation services
+# Docker and desktop notifications
 
-Both profiles install these dependencies and prepare the units. Use `--activate`
-to enable them. See [profiles](../installation/profiles.md) for targeted activation and
-[OpenCode](opencode.md) for Tailscale sign-in and server setup.
+Both [profiles](../installation/profiles.md) install Docker Engine, Compose
+and lazydocker. To enable Docker on either profile:
 
-## Docker
+```sh
+./install --service docker --activate
+```
 
-Activation enables the **system** Docker service and adds the actual invoking user
-(`id -un`, not a hardcoded name or `$USER`) to the Docker group. That group gives
-root-equivalent privileges. Log out and back in to use the new membership.
-No Docker group changes are made during preparation alone.
+This starts the system `docker.service`, enables it at boot and adds your
+account to the `docker` group. Membership grants **root-equivalent access**.
+Sign out and back in, then run `docker ps` to check access.
 
-Docker is available on both profiles. Only the full profile adds the [notification unit](../../config/systemd/user/docker-notify.service). See also [SSH agent](../services/ssh.md).
+## Container notifications
+
+Full setup also links the [notification service](../../config/systemd/user/docker-notify.service).
+If Docker is already running and your account has access, enable it with:
+
+```sh
+./install --service docker-notify --activate
+```
+
+The notifier starts at the next graphical login. It reports container starts,
+clean exits and failures through Fuji notifications. Check it with
+`systemctl --user status docker-notify.service` or disable it with
+`systemctl --user disable --now docker-notify.service`. Docker keeps running.

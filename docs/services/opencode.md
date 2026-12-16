@@ -17,17 +17,12 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Install the CLI tools and prepare the service from your regular shell. For an
-   existing CLI, use `./install --service opencode-tailscale` instead:
-
-   ```bash
-   ./install --headless
-   ```
-
-   This installs the Arch package and checks that both `tailscale` and `tailscaled`
-   are available. It does not start services or authenticate the node.
-   Install Tailscale on your client devices and join the same tailnet. No auth keys
-   or credentials belong in this repo.
+1. Both [installation profiles](../installation/profiles.md) prepare this service.
+   If you already ran `./install` or `./install --headless`, continue to step 2.
+   With an existing OpenCode V2 CLI, `./install --service opencode-tailscale`
+   prepares just this service. Preparation installs Arch's `tailscale` package
+   and checks for the client and daemon. Install Tailscale on your other
+   devices and join the same tailnet.
 
 2. Enable **MagicDNS** and **HTTPS Certificates** in the tailnet's
    [DNS settings](https://console.tailscale.com/admin/dns). Serve can also print a
@@ -55,10 +50,7 @@ your OpenCode pairing links as carefully as shell access.
    tailscale status
    ```
 
-   Setup will not start a blocking login flow without a terminal. The package
-   installation, daemon startup, browser sign-in, and connectivity verification
-   follow [Tailscale's Linux installation flow](https://tailscale.com/docs/install/linux),
-   with service startup kept behind our explicit activation flag.
+   Without a terminal, the installer requires an authenticated Tailscale client.
 
    After the Tailscale preflight, setup prompts for a new server password with hidden
    input and confirmation. Use at least 8 characters. Press Enter to keep OpenCode's
@@ -95,7 +87,9 @@ your OpenCode pairing links as carefully as shell access.
    `opencode --server https://your-host.your-tailnet.ts.net` with `OPENCODE_PASSWORD`
    set securely to your server password. Do not use the V1 password variable names.
 
-The unit captures the preparing shell's PATH in `~/.config/dotfiles/opencode.env`
+## Manage the server
+
+The installer captures the preparing shell's PATH in `~/.config/dotfiles/opencode.env`
 (mode 0600), so NVM-installed OpenCode and development tools work under systemd.
 Re-run preparation and restart the unit after changing your NVM/tool installation.
 Use systemd to manage the supervised server, rather than `opencode service restart`.

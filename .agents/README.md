@@ -1,4 +1,4 @@
-# Fuji and Workstation skills
+# Repository skills
 
 Start with the closest match. Read its `SKILL.md` and only the references
 needed for the task. Run commands from the repository root. These are
@@ -13,7 +13,7 @@ repository workflows; the installer does not install them.
 | Design a theme or adjust artwork, CSS and typography | [fuji-appearance](skills/fuji-appearance/SKILL.md) |
 | Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
-| Change personal tools, services and host-specific configuration | [workstation](skills/workstation/SKILL.md) |
+| Change the installer, application settings, services or machine overrides | [dotfiles](skills/dotfiles/SKILL.md) |
 
 For startup and feature ownership, follow the [architecture guide](../docs/development/architecture.md)
 and [client index](../fuji/README.md#client-index).

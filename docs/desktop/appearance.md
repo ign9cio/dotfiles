@@ -32,9 +32,7 @@ fuji select cedar-mist
 fuji current
 ```
 
-Use `Super+S` or `Ctrl+Space` to toggle Fuji Launcher. Type an app name,
-abbreviation or keyword. Use arrows, Tab, Page Up/Down or scroll to navigate,
-Enter or click to launch, and Esc to cancel. The launcher watches for new apps.
+## Wallpaper and bar artwork
 
 Settings and the launcher both use `~/.local/share/fuji/resources/wallpapers/<theme>.jpg`. After
 replacing a wallpaper restart `fuji-launcher` to reload its portrait. Settings
@@ -53,9 +51,8 @@ Brightness changes the light over Fuji. Audio levels raise the wave,
 and muting puts out the boat's lantern. Preview an overlay without changing
 a setting with `fuji level volume show`
 (or substitute `brightness` or `mic`).
-The installer links `~/.local/bin/fuji` to the same entry point as the
-shortcuts. Run `fuji help` to see the commands.
-Fuji Bar watches `~/.cache/fuji/active.theme` so theme changes apply in place.
+
+## Artwork credits
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
 Contour traces Mount Fuji at 40 m intervals using

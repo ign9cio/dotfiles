@@ -10,17 +10,17 @@
 | Dialog and notification symbols | [Fuji icon theme](../../fuji/resources/icons/Fuji) for clipboard and portal; [alert SVGs](../../fuji/resources/alerts) for script notifications |
 | Battery status glyphs | Edit [FujiStatus.svg](../../fuji/resources/fonts/FujiStatus.svg), run `python3 fuji/resources/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
 | Toolkit defaults | [Shared GTK rules](../../installer/resources/mountain/mountain-widgets.css), [GTK 3](../../config/gtk-3.0), [GTK 4](../../config/gtk-4.0), [Qt colors](../../config/qtengine/mountain.colors), [Kitty](../../config/kitty/mountain.conf) |
-| Upstream Mountain GTK and icons | [Revision and SHA-256](../../installer/resources/mountain/source.sh) are checked during [setup](../../installer/modules/desktop.sh). Review the [license](../../installer/resources/mountain/LICENSE) and both archive subtrees when updating the pin. |
+| Upstream Mountain GTK and icons | [Revision and SHA-256](../../installer/resources/mountain/source.sh) are checked during [setup](../../installer/modules/appearance.sh). Review the [license](../../installer/resources/mountain/LICENSE) and both archive subtrees when updating the pin. |
 
-Keep the original JPEGs in Git for offline setup. Record attribution alongside
-the [existing artwork credits](../desktop/appearance.md#fuji-themes). Run `make -C fuji OUT="$(mktemp -d)" check`.
-When renaming an ID, check saved selections and legacy paths in `catalog.c`,
-the [startup wallpaper](../../config/hypr/hyprpaper.conf).
+Keep the original JPEGs in Git. Add [artwork credits](../desktop/appearance.md#artwork-credits)
+and run `make -C fuji OUT="$(mktemp -d)" check`. Keep IDs stable so saved
+selections work. If changing the default, update both `catalog.c` and the
+[startup wallpaper](../../config/hypr/hyprpaper.conf).
 
 ## Add a Fuji theme
 
-You need a JPEG and one line in [the catalog](../../fuji/resources/catalog). Development mode links
-`fuji/` to `~/.local/share/fuji`, so edits here are picked up directly.
+You need a JPEG and one line in [the catalog](../../fuji/resources/catalog).
+Full setup links `~/.local/share/fuji` to the checkout's `fuji/` directory.
 
 1. Choose a unique lowercase ID with hyphens, such as `blue-hour`. Save the
    wallpaper as `fuji/resources/wallpapers/blue-hour.jpg`. A 16:9 image fills the theme card.

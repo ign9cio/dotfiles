@@ -4,7 +4,7 @@
 
 ## Which changes go live?
 
-| Edit | How to load it in development |
+| Edit | How to load it |
 | --- | --- |
 | C or headers | `fuji build`, then `fuji session restart SERVICE` using the [client index](../../fuji/README.md#client-index) |
 | Shared native code | `Super+Ctrl+Shift+R` builds and restarts the shell on success. `Super+Shift+R` only restarts. Neither restarts the portal backend. |
@@ -12,7 +12,7 @@
 | Theme selection or changed catalog values | `fuji select ID` or `fuji refresh`; see [theme authoring](themes.md) |
 | Hyprland modules | Check `hyprctl configerrors` after reload. A compositor reload is different from a shell restart. |
 | Linked user unit | `systemctl --user daemon-reload`, then restart the affected unit |
-| New home link, package resource or dependency | Follow [shipping a file](#shipping-a-file); a native rebuild alone cannot install it |
+| New link or dependency | Update the [installer](#shipping-a-file) and rerun `./install` |
 
 `make -C fuji OUT="$(mktemp -d)" check` uses a separate build tree. For an isolated single-client
 compile, run `make -C fuji OUT="$HOME/.cache/fuji/checks/shell" panels`.
@@ -21,7 +21,7 @@ initialization and reads the active user's linked configuration.
 
 ## Settings
 
-All pages are in [panels/settings/](../../fuji/src/panels/settings). The page ID
+All pages are in [fuji/src/panels/settings/](../../fuji/src/panels/settings). The page ID
 is the argument to `fuji settings PAGE`. The display name can differ.
 
 | ID | Builder and related code |
@@ -52,7 +52,7 @@ is the argument to `fuji settings PAGE`. The display name can differ.
    direct command only if the page also needs a CLI alias.
 4. Extend the page loop in [panels.py](../../fuji/tests/panels.py). Run
    `make -C fuji OUT="$(mktemp -d)" check-panels check-portal`. Check search, Tab order, keyboard hints, repeated
-   opening and Escape. Document user-visible behavior in [desktop.md](../desktop/overview.md).
+   opening and Escape. Document user-visible behavior in the [desktop guide](../desktop/overview.md).
 
 ### Add a preference
 
@@ -81,23 +81,23 @@ international text and largest size. Kitty uses its own fixed-width font.
 
 ## Shortcuts and Hyprland
 
-1. Choose the owner: [Core shortcuts](../../config/hypr/modules/keybinds.lua),
-   [personal apps](../../config/hypr/apps.lua), or local
+1. Choose the owner: [desktop shortcuts](../../config/hypr/modules/keybinds.lua),
+   [application shortcuts](../../config/hypr/apps.lua), or local
    `~/.config/fuji-local/keybinds.lua`. [hyprland.lua](../../config/hypr/hyprland.lua)
    applies them in that order. [settings.lua](../../config/hypr/modules/settings.lua)
    supplies the modifier and app names. Check existing bindings with `hyprctl binds`.
 2. A native action normally calls `~/.local/bin/fuji COMMAND`. Extend
    `usage` and `run()` in [main.c](../../fuji/src/main.c) if needed. The action
    name, D-Bus owner and argument type must match the client's registration.
-3. For a discoverable Core binding update [shortcuts.c](../../fuji/src/panels/settings/shortcuts.c)
-   and [desktop.md](../desktop/overview.md). Test both the CLI and the key. Development-only
-   entries should check for the shell Makefile in both the binding and the list.
+3. Update the [Settings reference](../../fuji/src/panels/settings/shortcuts.c)
+   and [shortcut guide](../desktop/shortcuts.md). Test the command and the key.
+   The rebuild shortcut is available when `~/.local/share/fuji/Makefile` exists.
 
 Other modules: [input](../../config/hypr/modules/input.lua), [monitors](../../config/hypr/modules/monitors.lua),
 [appearance](../../config/hypr/modules/appearance.lua), [environment](../../config/hypr/modules/env.lua),
 [window rules and border accents](../../config/hypr/modules/window-rules.lua),
-[session hooks](../../config/hypr/modules/autostart.lua). Kipp overrides belong
-to [Workstation](../desktop/apps.md).
+[session hooks](../../config/hypr/modules/autostart.lua). Keep [Kipp overrides](../../config/hypr/kipp/)
+behind the hostname check in `apps.lua`.
 
 ## Add a panel or client
 
@@ -110,7 +110,7 @@ to [Workstation](../desktop/apps.md).
   or give a multi-file client a feature directory. In the Makefile add its name
   to `CLIENTS`, define `NAME_SOURCES` (relative stems, no `.c`) and
   `NAME_PACKAGES` (pkg-config modules). `LIB` holds shared objects. Objects
-  and `.d` files mirror source paths under `OUT/obj/`; executables stay flat.
+  and `.d` files mirror source paths under `OUT/obj/src/`; executables stay flat.
 - For a resident process add a [user unit](../../fuji/integration/systemd), link it
   in `prepare_desktop`, and decide between [session startup](../../fuji/integration/systemd/hyprland-session.target)
   and [D-Bus activation](../../fuji/integration/dbus). Add the service to the appropriate
@@ -119,9 +119,11 @@ to [Workstation](../desktop/apps.md).
 
 ## Shipping a file
 
-Add desktop requirements to [fuji.txt](../../installer/packages/fuji.txt).
-Keep native clients and resources in [fuji/](../../fuji); add clients to the
-[Makefile](../../fuji/Makefile). Link new application defaults, D-Bus descriptors
-and user units in [desktop.sh](../../installer/modules/desktop.sh). See the
-[configuration map](configuration.md) for tools and services. Test both fresh
-setup and migration in temporary homes, then use the [VM lab](../../lab/README.md).
+Add Fuji dependencies to [fuji.txt](../../installer/packages/fuji.txt) and
+desktop packages to [desktop.txt](../../installer/packages/desktop.txt).
+Register native clients in the [Makefile](../../fuji/Makefile). Files under
+[resources](../../fuji/resources/) are available through the linked Fuji directory.
+Link application defaults, D-Bus descriptors and portal files in
+[desktop.sh](../../installer/modules/desktop.sh), and Fuji user units in
+[fuji.sh](../../installer/modules/fuji.sh). Test fresh setup and reruns in
+temporary homes, then use the [VM lab](../../lab/README.md).

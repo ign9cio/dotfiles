@@ -1,76 +1,78 @@
-# Installation profiles
+# Running the installer
+
+Run [`./install`](../../install) from the checkout in a normal Arch login
+session. You need Bash, Pacman, Git, network access and `sudo`. Full setup
+and service activation also need systemd and a running user manager.
 
 ## Profiles and phases
 
-| Selector | Packages and configuration |
+| What gets installed | `--headless` | `--full` (default) |
+| --- | :---: | :---: |
+| [Terminal tools](../../installer/packages/terminal.txt), Zsh defaults and prompt | Yes | Yes |
+| [Development tools](../../installer/packages/development.txt), Neovim and [npm CLIs](../../installer/packages/npm.txt) | Yes | Yes |
+| Docker Engine, Compose and lazydocker | Yes | Yes |
+| OpenSSH, SSH agent and OpenCode over Tailscale | Yes | Yes |
+| [Hyprland, Ly, audio, Firefox and Kitty](../../installer/packages/desktop.txt) | — | Yes |
+| [Fuji](../../fuji/README.md), [fonts and libraries](../../installer/packages/fuji.txt) | — | Yes |
+| [Discord and OpenCode Desktop](../../installer/packages/applications.txt) | — | Yes |
+| Docker desktop notifications | — | Yes |
+
+The [full profile](../../installer/profiles/full.sh) builds Fuji, runs the
+[headless profile](../../installer/profiles/headless.sh) and adds graphical
+apps. Full setup enables NetworkManager, Bluetooth, Ly on tty1 and Fuji Bar
+for the next login. Reboot and select Hyprland in Ly.
+
+## Service activation
+
+Preparation installs packages and links service files. `--activate` also
+runs the selected services' activation steps. It is independent of desktop
+login setup.
+
+| Command | Effect |
 | --- | --- |
-| `--headless` | Zsh, Starship, Neovim, Zellij, Atuin, htop, OpenCode CLI and [development tools](../../installer/packages/development.txt) |
-| `--full` (default) | Everything in headless plus [Fuji and graphical login](../../installer/packages/fuji.txt), [desktop apps](../../installer/packages/applications.txt), personal Hyprland bindings and Firefox preferences |
+| `./install --headless --dry-run` | Print the headless plan without making changes |
+| `./install --service docker` | Prepare Docker alone |
+| `./install --service docker --service ssh-agent --activate` | Prepare and activate those two services only |
+| `./install --full --service ssh-agent --activate` | Install the full profile and activate only the SSH agent among its services |
+| `./install --headless --activate` | Install headless and activate all shared services |
+| `./install --activate` | Install the full profile and activate all four services |
 
-Both profiles prepare Docker Engine, Compose, lazydocker, OpenSSH, the SSH agent
-and OpenCode over Tailscale. Full setup adds Docker notifications for graphical
-sessions. Headless setup needs no user manager unless activating services.
+`--service all` selects the three shared services, even with `--full`.
+`docker-notify` requires a graphical session and cannot be combined with
+`--headless`. A service-only command skips profile setup, so
+`opencode-tailscale` needs an existing OpenCode V2 CLI.
 
-`--activate` enables the profile's services. `--service NAME` alone maintains
-only the named service; with a profile it limits activation to the named services.
-Names are `docker`, `ssh-agent`, `opencode-tailscale` and `docker-notify` (GUI).
-`--service all` keeps its original meaning of all shared services.
+Read the activation steps for [Docker and notifications](../services/docker.md),
+[SSH](../services/ssh.md) and [OpenCode](../services/opencode.md). Use
+`systemctl` for routine starts and stops after setup.
 
-```bash
-./install --headless --dry-run
-./install --service docker --activate
-```
+## Packages and local files
 
-Managed settings are symlinks into [config/](../../config). Rerunning setup
-retargets links and saves conflicting regular files and directories alongside
-them as `.bak.<timestamp>`. OpenCode credentials and server settings, Firefox
-profiles and htop configuration stay local. The installer never writes htop settings.
-No Git identity is set, no SSH keys are generated, and no unselected services are
-stopped or removed. OpenCode activation explicitly restarts its selected server.
-Use `systemctl` directly when you only need to start/stop an already configured service.
+The first Pacman transaction runs a system upgrade. Later transactions in
+the same run install missing packages with `--needed`. The installer builds
+`yay` as your user only if the [AUR list](../../installer/packages/aur.txt)
+has entries and `yay` is missing. npm installs into `~/.local`; Zsh adds
+`~/.local/bin` to `PATH`.
 
-Zellij uses the bundled [zjstatus v0.25.0](https://github.com/dj95/zjstatus/releases/tag/v0.25.0)
-plugin for session name, mode and tabs. On first use it requests application
-state and command execution permissions. No command widgets are configured.
+Rerun the same profile after moving the checkout, changing dependencies or
+fixing a failed step. The installer retargets managed symlinks and moves
+conflicting files or directories to `<name>.bak.<timestamp>` beside the
+original. It leaves Git identity, SSH keys and unselected services alone.
+Running headless on a desktop does not uninstall graphical packages.
 
-## Requirements and package management
+See the [configuration map](../development/configuration.md) for linked
+files and [application setup](../desktop/apps.md) for Firefox profiles.
 
-- Arch Linux, Bash, Pacman, and a normal user with `sudo` access.
-- The first Pacman operation upgrades the system and installs selected dependencies
-  with `--needed`. Later operations in the same run do not repeat the upgrade.
-- Tailscale uses Arch's `tailscale` package, which provides the CLI, daemon, and
-  systemd unit. This is the same package selected by Tailscale's official
-  `https://tailscale.com/install.sh` on Arch; it is not a separate upstream binary.
-  Unlike the upstream script, our preparation phase deliberately defers starting
-  `tailscaled` until `--activate`. No downloaded installer script is executed.
-- AUR packages use yay, built as the invoking user only when a selected manifest is
-  nonempty and yay is missing. Build directories remain under the user's cache.
-- Arch supplies npm and Node.js.
-  Global CLI packages go into the user's `~/.local` prefix, never a root-owned
-  system prefix. The shared Zsh defaults add `~/.local/bin` to `PATH`.
-- OpenCode is pinned to the tested V2 version in [packages/npm.txt](../../installer/packages/npm.txt). Arch/AUR
-  manifests follow rolling repositories; this reproduces configuration, not a
-  byte-for-byte OS image. Node/NPM dependency versions other than OpenCode are not locked.
-- Service activation needs both systemd and a user manager. Service-only preparation can run
-  without them. Run from your user login session, not a root shell.
+## Arch on WSL
 
-On WSL, enable systemd in `/etc/wsl.conf` if necessary (merge with existing settings):
+`./install --headless` works without a graphical session or user manager.
+To activate services, enable systemd in `/etc/wsl.conf` if needed:
 
 ```ini
 [boot]
 systemd=true
 ```
 
-Restart the distro from Windows with `wsl --shutdown` before attempting activation.
-WSL services are unavailable while Windows sleeps or the distro is stopped;
-systemd/lingering does not guarantee that Windows keeps a distro running or starts
-it after reboot. Prefer an always-on Linux host if you need continuous remote access.
-
-## Validation
-
-```bash
-python3 -m unittest discover -s installer/tests -v
-```
-
-Tests use dry runs, temporary homes, and mocked external commands. They do not
-install packages, start services, authenticate devices, or restart your server.
+Run `wsl --shutdown` from Windows, reopen Arch and check that
+`systemctl --user status` can reach the user manager. Services are
+unavailable while the distro is stopped or Windows is asleep.

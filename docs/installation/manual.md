@@ -3,10 +3,9 @@
 This example uses an **empty dedicated disk** and systemd-boot. For an
 existing OS, encryption or a different filesystem, follow the relevant
 [Arch installation guide](https://wiki.archlinux.org/title/Installation_guide)
-sections or use [archinstall](archinstall.md). The repository installer never
-partitions disks or configures boot.
+sections or use [archinstall](archinstall.md).
 
-Boot the [official Arch ISO](https://archlinux.org/download/) in UEFI mode.
+Boot the [official Arch installation medium](https://archlinux.org/download/) in UEFI mode.
 Connect Ethernet or use `iwctl` for Wi-Fi. Check the clock and identify devices:
 
 ```sh
@@ -68,6 +67,6 @@ bootctl list
 
 Check the root UUID against `lsblk -f`. Confirm the kernel and initramfs are
 on `/boot`. Exit the chroot with `exit`, run `umount -R /mnt`, then `reboot`.
-Remove the ISO. Log in as your user, connect using `nmtui` if needed, check
+Remove the installation medium. Log in as your user, connect using `nmtui` if needed, check
 `sudo -v` and `curl -I https://archlinux.org`, then follow the [graphics checks](graphics.md)
 and [run setup](../../README.md).

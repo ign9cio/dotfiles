@@ -1,15 +1,15 @@
 ---
-name: workstation
-description: Manage personal Arch and WSL profiles, developer tools, Zsh, Neovim, Zellij, Firefox, Kipp settings, managed links and profile services.
+name: dotfiles
+description: Change the Arch installer, full and headless profiles, application dotfiles, managed links, machine overrides and service setup.
 ---
 
-# Change the personal environment
+# Change dotfiles and installation profiles
 
 1. Choose the [profile or service](../../../docs/installation/profiles.md#profiles-and-phases).
    Follow [selection](../../../install) into the [profiles](../../../installer/profiles/)
    and their [setup modules](../../../installer/modules/).
-   Full adds desktop extensions to headless; a service selector alone
-   prepares only that service. Keep headless independent of the desktop.
+   Full includes headless plus Fuji and desktop apps. A service selector
+   alone prepares only that service. Keep headless independent of the desktop.
 2. Follow the [configuration map](../../../docs/development/configuration.md#configuration-map)
    for the exact package list, source and destination. Use the [editor map](../../../config/nvim/README.md)
    for plugins, [bundled plugin notes](../../../docs/development/configuration.md#bundled-zellij-plugins)

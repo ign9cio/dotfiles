@@ -1,16 +1,20 @@
-# Personal desktop extensions
+# Desktop applications
 
-## Additional desktop integrations
+The full profile installs Kitty, Firefox, OpenCode Desktop and Discord.
+[Hyprland rules](../../config/hypr/apps.lua) place Firefox on workspace 1,
+Kitty on 2, OpenCode on 3, chat windows on 4 and YouTube windows on 5.
+See [shortcuts](shortcuts.md) for workspace keys.
 
-The full profile links `~/.config/hypr` to [config/hypr/](../../config/hypr).
-Fuji reads personal shortcuts, the scratchpad and workspace assignments from
-there, then applies `~/.config/fuji-local/` overrides. Only the machine called
-`kipp` loads the [Kipp display and input settings](../../config/hypr/kipp).
+## Firefox
 
-Run Firefox once to create a profile before full setup. The installer links
-`user.js` and Mountain stylesheets into existing profiles. Restart Firefox
-to pick up changes. If the profile was created later, rerun full setup.
+Setup finds profiles containing `prefs.js` under `~/.config/mozilla/firefox/`
+or `~/.mozilla/firefox/`. It links [preferences and styles](../../config/firefox)
+into each profile. On a fresh desktop, open Firefox once, close it, then
+rerun `./install` to apply the defaults. Restart Firefox after changes.
 
-Full setup includes Docker notifications. `./install --activate` enables them
-for the next graphical login. With Docker already configured, use
-`./install --service docker-notify --activate` to enable just the notifier.
+## Machine-specific settings
+
+Hyprland loads [shared settings](../../config/hypr/modules/), then application
+rules. Only the host named `kipp` loads [these display and input settings](../../config/hypr/kipp/).
+For local changes, create `monitors.lua`, `input.lua` or `keybinds.lua` in
+`~/.config/fuji-local/`. Hyprland loads those files last.

@@ -11,7 +11,7 @@ description: Design or troubleshoot Fuji themes, wallpaper crops, Mountain styli
 2. For artwork follow the [catalog recipe](../../../docs/development/themes.md#add-a-fuji-theme).
    Keep one stable ID per JPEG, attribution, automatic accent and valid scene
    fields. Check both wide and portrait crops. Test a replacement with a warm
-   preview cache as well as a fresh home. Preserve legacy saved selections.
+   preview cache as well as a fresh home. Preserve saved theme selections.
 3. For fonts follow the [typography recipe](../../../docs/development/fuji.md#change-interface-typography).
    Keep the eight approved choices, icon faces and Kitty's separate fixed
    font. Never write generated preferences through checkout links. Check
