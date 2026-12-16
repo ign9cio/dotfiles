@@ -1,10 +1,10 @@
-@define-color accent #d3a8ad;
+@define-color accent @THEME_ACCENT@;
 @define-color ink #101010;
 @define-color fg #f0f0f0;
 @define-color muted #aaa6a7;
 
 * {
-    font-family: Inter, sans-serif;
+    font-family: @DEFAULT_FONT@, sans-serif;
     font-size: 16px;
     font-weight: 500;
     border-radius: 0;
@@ -32,7 +32,7 @@ box, label, image { background: transparent; color: inherit; }
 .number {
     min-width: 29px;
     min-height: 29px;
-    color: #c5bdca;
+    color: #bfbabb;
     font: 600 14px "FiraCode Nerd Font", monospace;
 }
 .connector {
@@ -41,7 +41,7 @@ box, label, image { background: transparent; color: inherit; }
     margin-left: 14px;
     background: alpha(@fg, .3);
 }
-.step { color: #c5bdca; font-weight: 400; font-size: 18px; }
+.step { color: #bfbabb; font-weight: 400; font-size: 18px; }
 .current .number { background: @accent; color: @ink; }
 .current .step { color: @fg; font-weight: 600; }
 .complete .number { color: @accent; font-family: "Symbols Nerd Font", sans-serif; }

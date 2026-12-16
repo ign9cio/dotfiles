@@ -20,6 +20,13 @@ The native executable and embedded resources are built in
 `${XDG_CACHE_HOME:-$HOME/.cache}/fuji/iso/`. They are separate from the
 installed shell.
 
+The installer defaults to **Sumi Fuji**. To try another wallpaper, accent
+and matching logo, use `make -C fuji/iso THEME=offshore preview` with an ID
+from the [desktop catalog](../shell/themes). Pass the same `THEME` when
+building the installer for the ISO. The build embeds the default interface
+font name (Inter) and uses fixed installer sizes. Desktop preferences are
+independent, starting with First light on a new installation.
+
 ## Build the image
 
 On an Arch build machine, install Archiso and the build dependencies for

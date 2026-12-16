@@ -166,6 +166,7 @@ class InstallerTests(unittest.TestCase):
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / ".config"),
             "XDG_DATA_HOME": str(self.home / ".local/share"),
+            "XDG_STATE_HOME": str(self.home / ".local/state"),
             "XDG_CACHE_HOME": str(self.home / ".cache"),
             "PATH": f"{self.bin}:{os.environ['PATH']}",
             "MOCK_LOG": str(self.log),
@@ -534,6 +535,13 @@ install_mountain_ports
         self.assertIn("checksum mismatch", result.stderr)
         self.assertFalse((self.cache / "REVISION").exists())
         self.assertFalse((self.data / "icons/Mountain").is_symlink())
+
+    def test_activation_preserves_restored_interface_font(self):
+        font = self.home / ".local/state/fuji/font"
+        font.parent.mkdir(parents=True)
+        font.write_text("120 Open Sans\n")
+        self.assert_success(self.run_bash("apply_desktop_preferences"))
+        self.assertFalse(any("font-name" in args for args in self.commands()))
 
     def test_activation_calls_native_desktop_commands_without_config_edits(self):
         log = self.directory / "commands"

@@ -38,12 +38,23 @@ static GtkWidget *button(GtkWidget *parent, const char *text, const char *css) {
 static gboolean draw_art(GtkWidget *widget, cairo_t *cr, Installer *app) {
     double w = gtk_widget_get_allocated_width(widget), h = gtk_widget_get_allocated_height(widget);
     double iw = gdk_pixbuf_get_width(app->wallpaper), ih = gdk_pixbuf_get_height(app->wallpaper);
-    double scale = MAX(w / iw, h / ih);
+    /* Anchor the summit above the steps. Fade into the panel on tall displays
+     * rather than zooming in until the sun is cropped away. */
+    double scale = (w / 555.) * (1080. / iw);
+    cairo_set_source_rgb(cr, .06, .06, .06);
+    cairo_paint(cr);
     cairo_save(cr);
-    cairo_translate(cr, (w - iw * scale) * .46, (h - ih * scale) * .5);
+    cairo_translate(cr, w * .5 - iw * scale * .524, h * .315 - ih * scale * .41);
     cairo_scale(cr, scale, scale);
     gdk_cairo_set_source_pixbuf(cr, app->wallpaper, 0, 0);
-    cairo_paint(cr);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_BEST);
+    cairo_pattern_t *fade = cairo_pattern_create_linear(0, 0, 0, ih);
+    cairo_pattern_add_color_stop_rgba(fade, 0, 1, 1, 1, 0);
+    cairo_pattern_add_color_stop_rgba(fade, .19, 1, 1, 1, 1);
+    cairo_pattern_add_color_stop_rgba(fade, .8, 1, 1, 1, 1);
+    cairo_pattern_add_color_stop_rgba(fade, 1, 1, 1, 1, 0);
+    cairo_mask(cr, fade);
+    cairo_pattern_destroy(fade);
     cairo_restore(cr);
     cairo_pattern_t *shade = cairo_pattern_create_linear(0, 0, 0, h);
     double start = CLAMP(1 - 285 / h, .32, .72);
@@ -59,12 +70,12 @@ static gboolean draw_art(GtkWidget *widget, cairo_t *cr, Installer *app) {
 }
 
 static void sidebar(Installer *app) {
-    app->wallpaper = gdk_pixbuf_new_from_resource(RESOURCE "views/first-light.jpg", NULL);
+    app->wallpaper = gdk_pixbuf_new_from_resource(RESOURCE "wallpaper.jpg", NULL);
     g_signal_connect(app->art, "draw", G_CALLBACK(draw_art), app);
     GtkWidget *brand = box(app->art, GTK_ORIENTATION_HORIZONTAL, 16);
     style(brand, "brand");
     g_autoptr(GdkPixbuf) icon = gdk_pixbuf_new_from_resource_at_scale(
-        RESOURCE "styles/fuji/mountain-symbolic.svg", 160, 64, TRUE, NULL);
+        RESOURCE "mountain.svg", 160, 64, TRUE, NULL);
     cairo_surface_t *logo = gdk_cairo_surface_create_from_pixbuf(icon, 2, NULL);
     gtk_container_add(GTK_CONTAINER(brand), gtk_image_new_from_surface(logo));
     cairo_surface_destroy(logo);
