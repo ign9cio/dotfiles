@@ -5,11 +5,11 @@ description: Change the Arch installer, full and headless profiles, application 
 
 # Change dotfiles and installation profiles
 
-1. Choose the [profile or service](../../../docs/installation/profiles.md#profiles-and-phases).
+1. Choose the [profile or service](../../../installer/profiles/).
    Follow [selection](../../../install) into the [profiles](../../../installer/profiles/)
    and their [setup modules](../../../installer/modules/).
    Full includes headless plus Fuji and desktop apps. A service selector
-   alone prepares only that service. Keep headless independent of the desktop.
+   alone prepares and activates only that service. Keep headless independent of the desktop.
 2. Follow the [configuration map](../../../docs/development/configuration.md#configuration-map)
    for the exact package list, source and destination. Use the [editor map](../../../config/nvim/README.md)
    for plugins, [bundled plugin notes](../../../docs/development/configuration.md#bundled-zellij-plugins)

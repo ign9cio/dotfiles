@@ -10,10 +10,11 @@ manager starts and stops them with the graphical session.
 | --- | --- |
 | [fuji/src](../../fuji/src/) | CLI, GTK clients and shared C code |
 | [fuji/resources](../../fuji/resources/) | Stylesheets, fonts, icons, theme catalog and wallpapers |
-| [fuji/integration](../../fuji/integration/) | Session templates, systemd units, D-Bus and portal definitions |
-| [fuji/scripts](../../fuji/scripts/) | Screenshots, level controls, font application, reload and diagnostics |
+| [fuji/integration](../../fuji/integration/) | Login registration, systemd units, D-Bus and portal definitions |
+| [fuji/scripts](../../fuji/scripts/) | Standalone diagnostics |
+| [fuji/hypr](../../fuji/hypr/) | Shell hooks, rules, Hyprpaper, Hyprlock and Hypridle |
 | [config](../../config/) | Hyprland configuration, application defaults and service files |
-| [installer](../../installer/) | [Profiles](../installation/profiles.md), package lists, setup modules and service activation |
+| [installer](../../installer/) | [Profiles](../../installer/profiles/), package lists, setup modules and service activation |
 
 ## Path contract
 
@@ -30,22 +31,25 @@ manager starts and stops them with the graphical session.
 
 Run `python3 fuji/scripts/doctor` to check the linked checkout, theme assets,
 fonts and active services. If you move the checkout, rerun `./install` from
-its new location before signing back into Hyprland.
+its new location before signing back into Fuji.
 
 ## From login to a Settings page
 
-1. Ly launches Hyprland. [hyprland.lua](../../config/hypr/hyprland.lua) loads
-   [Hyprland modules](../../config/hypr/modules/), [application rules](../../config/hypr/apps.lua)
-   and any [local overrides](../desktop/apps.md#machine-specific-settings), in that order.
-2. [autostart.lua](../../config/hypr/modules/autostart.lua) calls `fuji session start`.
+1. The greeter runs [start-fuji](../../fuji/integration/session/start-fuji) via
+   `/usr/share/wayland-sessions/fuji.desktop`. This machine-wide entry calls
+   `/usr/local/bin/start-fuji`, which selects the user's [Fuji config](../../fuji/hypr/hyprland.lua).
+   It loads [Personal](../../config/hypr/hyprland.lua), then host and local overrides.
+   Ordinary Hyprland starts at Personal and skips the shell. To unregister the
+   Fuji login, remove `/usr/share/wayland-sessions/fuji.desktop`.
+2. [autostart.lua](../../fuji/hypr/autostart.lua) calls `fuji session start`.
    `session()` in [main.c](../../fuji/src/main.c) publishes the display environment
-   to D-Bus/systemd and starts [hyprland-session.target](../../fuji/integration/systemd/hyprland-session.target).
+   to D-Bus/systemd and starts [fuji-session.target](../../fuji/integration/systemd/fuji-session.target).
 3. [fuji-build.service](../../fuji/integration/systemd/fuji-build.service) runs `fuji build`
    to update clients and prime previews.
    [Hyprpaper's drop-in](../../fuji/integration/systemd/hyprpaper.service.d/fuji.conf)
-   calls `fuji refresh` once wallpaper IPC is ready. The bar is enabled on
-   `graphical-session.target` separately from the target's `Wants=`.
-4. Example: `Super+Shift+T` → [keybinds.lua](../../config/hypr/modules/keybinds.lua)
+   calls `fuji refresh` once wallpaper IPC is ready. Fuji units require the launcher’s
+   session marker and stop with `fuji-session.target`.
+4. Example: `Super+Shift+T` → [keybinds.lua](../../fuji/hypr/keybinds.lua)
    → `fuji settings appearance` → `run()` and `action()` in the CLI →
    `local.fuji.Panels` action `open` → [open_panel](../../fuji/src/panels/panels.c)
    → [settings_open, select_page, load_page](../../fuji/src/panels/settings/settings.c)
@@ -65,7 +69,7 @@ its new location before signing back into Hyprland.
 | `~/.local/state/fuji/screenshots` | Shell page's portal folder selection → [screenshot](../../fuji/src/cli/screenshot.c) | Absolute directory, defaults to `~/screenshots` |
 | `~/.cache/fuji/*.rgb` | [assets.c](../../fuji/src/panels/settings/assets.c) caches crops, landscape and thumbnails | Derived from wallpaper identity and dimensions |
 | `$XDG_RUNTIME_DIR/fuji-modes/` | [fuji-modes.service](../../fuji/integration/systemd/fuji-modes.service), bar and notifications | Stay Awake / Do Not Disturb, session only |
-| `~/.cache/fuji/hyprlock.conf`, `$XDG_RUNTIME_DIR/fuji-idle.conf` | [CLI](../../fuji/src/main.c) combines [templates](../../fuji/integration/session) and current preferences | Regenerated; edit templates instead |
+| `~/.cache/fuji/hyprlock.conf`, `$XDG_RUNTIME_DIR/fuji-idle.conf` | [CLI](../../fuji/src/main.c) combines [templates](../../fuji/hypr) and current preferences | Regenerated; edit templates instead |
 
 `fuji_watch_theme` synchronously delivers the first theme and watches the
 snapshot and font state. Strings in a delivered `FujiTheme` are borrowed;

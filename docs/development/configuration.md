@@ -1,6 +1,6 @@
 # Dotfiles and installer modules
 
-[Profiles](../installation/profiles.md) · [Desktop apps](../desktop/apps.md) · [Service activation](../installation/profiles.md#service-activation) · [Tests](testing.md)
+[Profiles](../../installer/profiles/) · [Desktop apps](../desktop/apps.md) · [Service activation](../../installer/services/) · [Tests](testing.md)
 
 [install](../../install) dispatches to the [headless](../../installer/profiles/headless.sh)
 and [full](../../installer/profiles/full.sh) profiles. The latter includes headless.
@@ -8,17 +8,18 @@ Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
 
 | Module | Responsibility |
 | --- | --- |
+| [cleanup.sh](../../installer/modules/cleanup.sh) | Explicit one-confirmation package and stock login cleanup |
 | [terminal.sh](../../installer/modules/terminal.sh) | Terminal packages, login shell and shared dotfile links |
 | [development.sh](../../installer/modules/development.sh) | Development packages, AUR tools and npm CLIs |
-| [desktop.sh](../../installer/modules/desktop.sh) | Graphical configuration, resource links, D-Bus, portals and login services |
-| [fuji.sh](../../installer/modules/fuji.sh) | Fuji build and user unit links |
+| [session.sh](../../installer/modules/session.sh) | Hyprland approval, login entry, units, D-Bus and portals |
+| [fuji.sh](../../installer/modules/fuji.sh) | Fuji build, fonts and resources |
 | [appearance.sh](../../installer/modules/appearance.sh) | Mountain GTK and icon files, fonts and desktop preferences |
 | [applications.sh](../../installer/modules/applications.sh) | Graphical apps and Firefox profile links |
 
 ## Add a tool
 
 1. Choose a [manifest](../../installer/packages): `terminal.txt`, `development.txt`,
-   `npm.txt` and `aur.txt` apply to both profiles. `desktop.txt`, `fuji.txt` and
+   `npm.txt` and `aur.txt` apply to both profiles. `fuji.txt` and
    `applications.txt` apply only to graphical machines.
 2. Add defaults under `config/` and link them in the owning [module](../../installer/modules).
    Use individual links when applications also store private data in the directory.
@@ -36,8 +37,8 @@ Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
 | Editor | [Neovim map](../../config/nvim/README.md) → `~/.config/nvim/` |
 | Terminal workspace | [Zellij keys and aliases](../../config/zellij/config.kdl), [layouts](../../config/zellij/layouts), [colors](../../config/zellij/themes/mountain.kdl) → `~/.config/zellij/` |
 | CLI preferences | [OpenCode UI](../../config/opencode/cli.json), [theme](../../config/opencode/themes/mountain.json), [instructions](../../config/opencode/AGENTS.md) and [skills](../../config/opencode/skills) are linked selectively. An existing skills directory gets per-skill links. |
-| Personal Hyprland | [apps.lua](../../config/hypr/apps.lua) in `~/.config/hypr/` loads [Kipp monitors](../../config/hypr/kipp/monitors.lua) and [input](../../config/hypr/kipp/input.lua) by hostname. [scratch](../../config/hypr/scratch) handles the scratchpad. |
-| Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../../config/firefox/user.js) sets preferences, [userChrome.css](../../config/firefox/userChrome.css) styles browser UI, [userContent.css](../../config/firefox/userContent.css) scopes content rules. Test in [test_desktop.py](../../installer/tests/test_desktop.py). |
+| Personal Hyprland | [hyprland.lua](../../config/hypr/hyprland.lua) in `~/.config/hypr/` loads [Kipp monitors](../../config/hypr/hosts/kipp/monitors.lua) and [input](../../config/hypr/hosts/kipp/input.lua) by hostname. [scratch](../../config/hypr/scratch) handles the scratchpad. |
+| Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../../config/firefox/user.js) sets preferences, [userChrome.css](../../config/firefox/userChrome.css) styles browser UI, [userContent.css](../../config/firefox/userContent.css) scopes content rules. Test in [test_applications.py](../../installer/tests/test_applications.py). |
 
 ## Add a service
 
@@ -53,8 +54,7 @@ Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
    belongs to the full profile, separate from [Docker Engine](../../installer/services/docker.sh).
 4. Add mocked commands to [support.py](../../installer/tests/support.py) as needed.
    Exercise selection alone, repeated selectors, `all`, dry run and activation
-   in [test_services.py](../../installer/tests/test_services.py). Update the profile table
-   and [Docker](../services/docker.md) or [SSH](../services/ssh.md) guide.
+   in [test_services.py](../../installer/tests/test_services.py). Update the [Docker](../services/docker.md) or [SSH](../services/ssh.md) guide.
 
 ## Bundled Zellij plugins
 

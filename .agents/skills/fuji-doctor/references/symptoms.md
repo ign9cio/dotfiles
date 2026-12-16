@@ -5,7 +5,7 @@ names see the [client index](../../../../fuji/README.md#client-index).
 
 | Symptom | First evidence | Next distinction |
 | --- | --- | --- |
-| Login loop or blank screen | `systemctl status ly@tty1.service`, `hyprctl configerrors`, `systemctl --user status hyprland-session.target fuji-build.service` | Failed login, compositor config, environment publication or native build? Check [startup order](../../../../docs/development/architecture.md#from-login-to-a-settings-page). |
+| Login loop or blank screen | `systemctl status ly@tty1.service`, `hyprctl configerrors`, `systemctl --user status fuji-session.target fuji-build.service` | Failed login, compositor config, environment publication or native build? Check [startup order](../../../../docs/development/architecture.md#from-login-to-a-settings-page). |
 | Bar missing | `systemctl --user status fuji-bar.service fuji-modes.service`, `hyprctl monitors` | Check enablement separately from activation; verify outputs and CSS loading. |
 | Settings or panels missing | `busctl --user list --acquired` for `local.fuji.Panels`, unit journal | Test a second page; compare CLI ID, window registry, page builder and activation descriptor. |
 | Old UI after edits | Resolve `~/.local/share/fuji`, inspect unit `MainPID` and `/proc/PID/exe` | Distinguish stale binary, an isolated check build, wrong checkout and cached assets. |

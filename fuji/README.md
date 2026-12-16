@@ -1,7 +1,7 @@
 # Fuji
 
 Fuji provides the bar, launcher, Settings, notifications and other desktop
-controls for Hyprland. The [full profile](../docs/installation/profiles.md)
+controls for Hyprland. The [full profile](../installer/profiles/)
 builds the native clients and links this directory to `~/.local/share/fuji`.
 For everyday use see the [desktop guide](../docs/desktop/overview.md).
 
@@ -29,7 +29,7 @@ Within `panels`, [calendar](src/panels/calendar.c), [media](src/panels/media.c),
 [session menu](src/panels/session.c), [monitor](src/panels/monitor.c) and [region selection](src/panels/region.c)
 are separate from [Settings pages](../docs/development/fuji.md#settings).
 The display name **Observatory** refers to `monitor`. Locking and idling use
-[Hyprlock](integration/session/hyprlock.conf) and [Hypridle](integration/session/hypridle.conf) templates.
+[Hyprlock](hypr/hyprlock.conf) and [Hypridle](hypr/hypridle.conf) templates.
 
 ## Native clients
 
@@ -77,7 +77,7 @@ service expose Stay Awake and Do Not Disturb as stateful D-Bus actions.
 `src/lib/preferences.c` watches `$XDG_STATE_HOME/fuji/shell.ini` (default
 `~/.local/state/fuji/shell.ini`). The screenshot command reads the adjacent
 `screenshots` path. `fuji idle` applies the timeout to a runtime copy of
-`integration/session/hypridle.conf` and replaces itself with Hypridle.
+`hypr/hypridle.conf` and replaces itself with Hypridle.
 
 ## Clipboard
 
@@ -106,7 +106,7 @@ for capture, clipboard, lock and authentication controls.
 The broker activates `xdg-desktop-portal-fuji.service` over D-Bus. The client
 loads the installed interface definitions from `/usr/share/dbus-1/interfaces`.
 The [descriptor](integration/portal/fuji.portal) advertises the seven supported interfaces and
-[Hyprland preferences](integration/portal/hyprland-portals.conf) select the implementation per
+[Hyprland preferences](integration/portal/fuji-portals.conf) select the implementation per
 interface. FileChooser is routed exclusively to Fuji. Settings requests a
 directory from the broker's `OpenFile` method for screenshot destinations.
 GTK also supplies settings outside Fuji's appearance keys.

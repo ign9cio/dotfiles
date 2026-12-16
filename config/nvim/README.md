@@ -1,6 +1,6 @@
 # Neovim
 
-Both [installation profiles](../../docs/installation/profiles.md#profiles-and-phases) install
+Both [installation profiles](../../installer/profiles/) install
 Neovim and link this directory to `~/.config/nvim`. From the repository
 root, `./install --headless` includes the editor and CLI tools.
 First launch requires network access for lazy.nvim and plugins.

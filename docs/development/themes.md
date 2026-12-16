@@ -15,7 +15,7 @@
 Keep the original JPEGs in Git. Add [artwork credits](../desktop/appearance.md#artwork-credits)
 and run `make -C fuji OUT="$(mktemp -d)" check`. Keep IDs stable so saved
 selections work. If changing the default, update both `catalog.c` and the
-[startup wallpaper](../../config/hypr/hyprpaper.conf).
+[startup wallpaper](../../fuji/hypr/hyprpaper.conf).
 
 ## Add a Fuji theme
 

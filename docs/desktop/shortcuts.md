@@ -1,8 +1,8 @@
 # Desktop shortcuts
 
 `Super` is the Windows or Command key. Open **Settings → Shortcuts** for
-the searchable reference. These are the [default bindings](../../config/hypr/modules/keybinds.lua)
-with the [standard keys](../../config/hypr/modules/settings.lua).
+the searchable reference. These are the [default bindings](../../fuji/hypr/keybinds.lua)
+and [Personal bindings](../../config/hypr/keybinds.lua) with the [standard keys](../../config/hypr/applications.lua).
 
 ## Apps and windows
 

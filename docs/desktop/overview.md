@@ -1,6 +1,6 @@
 # Using the Fuji desktop
 
-[Install](../../README.md#install) · [Shortcuts](shortcuts.md) · [Appearance](appearance.md) · [Applications](apps.md)
+[Overview](../../README.md) · [Shortcuts](shortcuts.md) · [Appearance](appearance.md) · [Applications](apps.md)
 
 Press `Super+S` or `Ctrl+Space` to open the launcher. Type an app name,
 abbreviation or keyword. Navigate with the arrows, Tab, Page Up/Down or
@@ -127,7 +127,7 @@ Press `Esc` or `Super+Q` to cancel. Sharing, installation and replacement
 require explicit confirmation.
 
 After installing, log out and back in so the broker reads the new routes.
-To revert one interface, replace the `~/.config/xdg-desktop-portal/hyprland-portals.conf`
+To revert one interface, replace the `~/.config/xdg-desktop-portal/fuji-portals.conf`
 symlink with a local copy, remove the relevant line and restart
 `xdg-desktop-portal.service` with `systemctl --user` when no dialogs or
 screen shares are active.
@@ -149,13 +149,13 @@ wait while the active workspace is fullscreen. Try `notify-send "Hello" "From Fu
 
 ## Desktop session
 
-Hyprland imports the Wayland session environment into D-Bus and systemd
-before starting `hyprland-session.target`. The target starts Hyprpaper,
+The Fuji login imports the Wayland session environment into D-Bus and systemd
+before starting `fuji-session.target`. The target starts Hyprpaper,
 Fuji notifications, the launcher, the level overlay, clipboard history,
 idle locking, the Polkit agent, the battery watcher and theme initialization.
 The overlay listens for level changes without drawing while hidden.
-Full setup enables Fuji Bar at login. The optional [Docker notifier](../services/docker.md#container-notifications)
-joins the session after activation. Logging out stops the graphical units.
+The Fuji target starts the bar. The [Docker notifier](../services/docker.md#container-notifications)
+starts at graphical login. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
 `Super+Ctrl+Shift+R` runs `fuji build` and restarts the shell only on

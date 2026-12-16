@@ -79,10 +79,10 @@ international text and largest size. Kitty uses its own fixed-width font.
 
 ## Shortcuts and Hyprland
 
-1. Choose the owner: [desktop shortcuts](../../config/hypr/modules/keybinds.lua),
-   [application shortcuts](../../config/hypr/apps.lua), or local
-   `~/.config/fuji-local/keybinds.lua`. [hyprland.lua](../../config/hypr/hyprland.lua)
-   applies them in that order. [settings.lua](../../config/hypr/modules/settings.lua)
+1. Choose the owner: [desktop shortcuts](../../fuji/hypr/keybinds.lua),
+   [application shortcuts](../../config/hypr/keybinds.lua), or local
+   `~/.config/fuji-local/keybinds.lua`. [Fuji’s entry point](../../fuji/hypr/hyprland.lua)
+   applies them in that order. [applications.lua](../../config/hypr/applications.lua)
    supplies the modifier and app names. Check existing bindings with `hyprctl binds`.
 2. A native action normally calls `~/.local/bin/fuji COMMAND`. Extend
    `usage` and `run()` in [main.c](../../fuji/src/main.c) if needed. The action
@@ -91,11 +91,13 @@ international text and largest size. Kitty uses its own fixed-width font.
    and [shortcut guide](../desktop/shortcuts.md). Test the command and the key.
    The rebuild shortcut is available when `~/.local/share/fuji/Makefile` exists.
 
-Other modules: [input](../../config/hypr/modules/input.lua), [monitors](../../config/hypr/modules/monitors.lua),
-[appearance](../../config/hypr/modules/appearance.lua), [environment](../../config/hypr/modules/env.lua),
-[window rules and border accents](../../config/hypr/modules/window-rules.lua),
-[session hooks](../../config/hypr/modules/autostart.lua). Keep [Kipp overrides](../../config/hypr/kipp/)
-behind the hostname check in `apps.lua`.
+Other modules: [input](../../config/hypr/input.lua), [monitors](../../config/hypr/monitors.lua),
+[appearance](../../config/hypr/appearance.lua), [environment](../../config/hypr/environment.lua),
+[Fuji window rules](../../fuji/hypr/window-rules.lua),
+[session hooks](../../fuji/hypr/autostart.lua). Keep [Kipp overrides](../../config/hypr/hosts/kipp/)
+behind the hostname check in `config/hypr/hyprland.lua`. A host's `init.lua`
+receives `local dir, layer = ...`. Use [layer.bind and layer.window_rule](../../config/hypr/layers.lua)
+with the same chord string or rule name to replace an earlier definition.
 
 ## Add a panel or client
 
@@ -110,7 +112,7 @@ behind the hostname check in `apps.lua`.
   `NAME_PACKAGES` (pkg-config modules). `LIB` holds shared objects. Objects
   and `.d` files mirror source paths under `OUT/obj/src/`; executables stay flat.
 - For a resident process add a [user unit](../../fuji/integration/systemd), link it
-  in `prepare_desktop`, and decide between [session startup](../../fuji/integration/systemd/hyprland-session.target)
+  in `install_session`, and decide between [session startup](../../fuji/integration/systemd/fuji-session.target)
   and [D-Bus activation](../../fuji/integration/dbus). Add the service to the appropriate
   restart list in `session()` and register the CLI route. Check the build,
   login ordering, service restart and session teardown.
@@ -118,10 +120,9 @@ behind the hostname check in `apps.lua`.
 ## Shipping a file
 
 Add Fuji dependencies to [fuji.txt](../../installer/packages/fuji.txt) and
-desktop packages to [desktop.txt](../../installer/packages/desktop.txt).
+desktop packages to [applications.txt](../../installer/packages/applications.txt).
 Register native clients in the [Makefile](../../fuji/Makefile). Files under
 [resources](../../fuji/resources/) are available through the linked Fuji directory.
-Link application defaults, D-Bus descriptors and portal files in
-[desktop.sh](../../installer/modules/desktop.sh), and Fuji user units in
-[fuji.sh](../../installer/modules/fuji.sh). Test fresh setup and reruns in
+Link app defaults in [applications.sh](../../installer/modules/applications.sh)
+and D-Bus descriptors, portal files and units in [session.sh](../../installer/modules/session.sh). Test fresh setup and reruns in
 temporary homes, then use the [VM lab](../../installer/lab/README.md).
