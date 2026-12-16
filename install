@@ -14,7 +14,7 @@ source "$REPO/installer/modules/terminal.sh"
 source "$REPO/installer/modules/development.sh"
 source "$REPO/installer/modules/applications.sh"
 source "$REPO/installer/modules/appearance.sh"
-source "$REPO/installer/modules/desktop.sh"
+source "$REPO/installer/modules/session.sh"
 source "$REPO/installer/modules/fuji.sh"
 source "$REPO/installer/profiles/headless.sh"
 source "$REPO/installer/profiles/full.sh"
@@ -28,7 +28,7 @@ Usage: ./install [--full | --headless] [OPTIONS]
 Both profiles include Docker, SSH agent and OpenCode over Tailscale.
 The default full profile also includes Docker desktop notifications.
 
-  --full                 Fuji, graphical login, apps, shell, editor and CLI tools
+  --full                 Fuji and personal apps on an existing Arch Hyprland desktop
   --headless             Terminal tools and shared services (Arch, WSL or server)
   --service NAME         Target one service for maintenance or activation (repeatable)
   --service all          Maintain all shared services without a profile
@@ -50,6 +50,8 @@ Examples:
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
 Conflicting regular files and directories are moved to timestamped backups.
+Replacing a different Hyprland configuration requires confirmation.
+Exit status 2 indicates pending service activation. Retry with the printed commands.
 Git identity is left unchanged.
 OpenCode activation offers a hidden password prompt; Enter keeps its current one.
 Set OPENCODE_PASSWORD via a secret manager/environment for noninteractive setup.
@@ -62,8 +64,7 @@ EOF
 }
 
 main() {
-    local profile="" service status
-    local -a pending=()
+    local profile="" service
     local -a requested=() selected=() targets=()
 
     while (( $# )); do
@@ -115,7 +116,7 @@ main() {
     require_command pacman
     if ! "$DRY_RUN"; then require_command sudo; fi
     if [[ $profile == --full ]]; then
-        require_systemd
+        check_session
     fi
 
     case "$profile" in
@@ -130,32 +131,9 @@ main() {
     done
 
     if [[ $profile == --full ]]; then
-        activate_desktop
+        apply_desktop_preferences
     fi
-    local manager=true
-    if ! run_cmd systemctl --user daemon-reload; then
-        warn "User systemd unavailable. On WSL, enable systemd and restart the distribution."
-        manager=false
-    fi
-    for service in "${SERVICES[@]}"; do
-        contains "$service" "${targets[@]}" || continue
-        if ! "$manager" && [[ $service != docker ]]; then
-            pending+=("$service")
-            continue
-        fi
-        # A conditional around the function itself would suppress errexit inside it.
-        set +e
-        (set -e; "${service//-/_}_activate")
-        status=$?
-        set -e
-        if (( status )); then pending+=("$service"); fi
-    done
-    if (( ${#pending[@]} )); then
-        for service in "${pending[@]}"; do
-            warn "Pending: ./install --service $service"
-        done
-        return 2
-    fi
+    activate_services "${targets[@]}"
     log "Done."
 }
 

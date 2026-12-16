@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+config=${XDG_DATA_HOME:-$HOME/.local/share}/fuji/hypr/hyprland.lua
+if [ ! -r "$config" ] || [ ! -x "$HOME/.local/bin/fuji" ]; then
+    echo "Fuji is not installed for this account. Run ./install as this user." >&2
+    exit 1
+fi
+export XDG_CURRENT_DESKTOP=Fuji:Hyprland XDG_SESSION_DESKTOP=Fuji XDG_SESSION_TYPE=wayland
+export FUJI_SESSION=1
+# The watchdog can outlive a compositor crash. Clean up even on abnormal exit.
+finish() {
+    systemctl --user stop fuji-session.target || :
+    systemctl --user unset-environment FUJI_SESSION GTK_USE_PORTAL GDK_DEBUG QT_QPA_PLATFORMTHEME \
+        XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY || :
+}
+trap finish EXIT
+/usr/bin/start-hyprland -- --config "$config"

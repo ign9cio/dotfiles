@@ -32,6 +32,8 @@ if name == "sudo":
 elif name == "pacman" and args[:2] == ["-Q", "--"]:
     installed = json.loads(os.environ.get("MOCK_INSTALLED_PACKAGES", "[]"))
     sys.exit(0 if args[2] in installed else 1)
+elif name == "systemctl" and args == ["--user", "daemon-reload"]:
+    sys.exit(int(os.environ.get("MOCK_NO_MANAGER", "0")))
 elif name == "opencode":
     if args == ["--version"]:
         print("opencode v2.2.7")

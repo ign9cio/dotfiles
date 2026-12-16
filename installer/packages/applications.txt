@@ -1,2 +1,4 @@
+firefox
+kitty
 discord
 opencode-desktop

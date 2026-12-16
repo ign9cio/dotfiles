@@ -126,7 +126,7 @@ static gboolean update(const char *id, gboolean apply, gboolean notify, GError *
     if (!publish(cache, "active.theme", snapshot, error)) return FALSE;
     if (!apply) return TRUE;
     g_autofree char *command = g_strdup_printf(
-        "function() require('modules/window-rules').apply_theme('%s') end", t->accent);
+        "function() fuji_apply_theme('%s') end", t->accent);
     if (!hyprctl("dispatch", command, NULL, error)) return FALSE;
     g_autofree char *path = fuji_wallpaper(t->id);
     g_autofree char *wallpaper = g_strdup_printf(",%s,cover", path);

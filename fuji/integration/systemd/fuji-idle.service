@@ -1,6 +1,7 @@
 [Unit]
 Description=Fuji idle and pre-suspend locking
-PartOf=graphical-session.target
+PartOf=fuji-session.target
+ConditionEnvironment=FUJI_SESSION=1
 After=graphical-session.target
 ConditionFileIsExecutable=/usr/bin/hyprlock
 ConditionFileIsExecutable=/usr/bin/hypridle

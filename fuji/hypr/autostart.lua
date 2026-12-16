@@ -22,5 +22,5 @@ hl.on("monitor.focused", notification_mode)
 
 -- Queue teardown without blocking the compositor on Wayland clients.
 hl.on("hyprland.shutdown", function()
-    os.execute("systemctl --user --no-block stop hyprland-session.target")
+    os.execute("systemctl --user --no-block stop fuji-session.target")
 end)

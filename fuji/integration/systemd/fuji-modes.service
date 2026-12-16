@@ -1,6 +1,7 @@
 [Unit]
 Description=Fuji session-only mode state
-PartOf=graphical-session.target hyprland-session.target
+PartOf=fuji-session.target
+ConditionEnvironment=FUJI_SESSION=1
 After=graphical-session.target
 
 [Service]

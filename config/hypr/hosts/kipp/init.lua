@@ -1,0 +1,3 @@
+local dir = ...
+dofile(dir .. "/monitors.lua")
+dofile(dir .. "/input.lua")

@@ -28,7 +28,7 @@ REPO=$ROOT
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 source "$INSTALL_DIR/common.sh"
 source "$INSTALL_DIR/links.sh"
-source "$REPO/installer/modules/desktop.sh"
+source "$REPO/installer/modules/session.sh"
 source "$REPO/installer/modules/appearance.sh"
 source "$REPO/installer/modules/fuji.sh"
 '''
@@ -46,7 +46,7 @@ source "$REPO/installer/modules/fuji.sh"
     def test_full_plan_leaves_hardware_and_os_installation_to_arch(self):
         result = self.run_installer("--dry-run")
         self.assert_success(result)
-        for required in ("hyprland", "ly", "firefox", "inter-font", "ttf-firacode-nerd",
+        for required in ("firefox", "inter-font", "ttf-firacode-nerd",
                          "noto-fonts-cjk", "noto-fonts-emoji", "ttf-liberation", "kitty", "starship", "zsh"):
             self.assertIn(required, result.stdout.split())
         for unwanted in ("nvidia", "nouveau", "vulkan-", "pacstrap", "mkinitcpio", "bootctl", "pacman -U"):
@@ -61,7 +61,7 @@ source "$REPO/installer/modules/fuji.sh"
         self.assertFalse(any(command[:2] == ["pacman", "-R"] for command in commands))
         build = commands.index(["make", "-s", "-C", str(ROOT / "fuji"), "build"])
         packages = {arg for cmd in commands[:build] if cmd[0] == "pacman" for arg in cmd}
-        self.assertTrue({"networkmanager", "libnm", "libpulse", "upower", "playerctl",
+        self.assertTrue({"libnm", "libpulse", "upower", "playerctl",
                          "xdg-desktop-portal", "xdg-desktop-portal-gtk", "xdg-desktop-portal-hyprland",
                           "json-glib", "libdbusmenu-gtk3", "wayland", "polkit",
                           "hyprlock", "hypridle", "gtk-layer-shell", "gtk3", "libwireplumber"} <= packages)
@@ -81,12 +81,15 @@ source "$REPO/installer/modules/fuji.sh"
         (enabled / "fuji-idle.service").symlink_to("../fuji-idle.service")
         alternate = self.directory / "new checkout"
         shutil.copytree(ROOT, alternate, ignore=shutil.ignore_patterns(".git"))
-        self.assert_success(self.run_installer(root=alternate))
-        self.assertEqual((enabled / unit).resolve(), alternate / "fuji/integration/systemd" / unit)
+        self.assertNotEqual(self.run_installer(root=alternate).returncode, 0)
+        self.assertEqual((self.config / "hypr").readlink(), ROOT / "config/hypr")
+        self.assert_success(self.run_installer(root=alternate, answer="y\n"))
+        self.assertFalse((enabled / unit).is_symlink())
         self.assertEqual((enabled / "fuji-idle.service").readlink(), Path("../fuji-idle.service"))
         self.assertEqual((self.home / ".zshrc").resolve(), alternate / "config/zsh/.zshrc")
         self.assertEqual((self.config / "starship.toml").resolve(), alternate / "config/starship/starship.toml")
-        self.assertFalse(list(self.home.rglob("*.bak.*")))
+        backup, = self.home.rglob("*.bak.*")
+        self.assertEqual(backup.readlink(), ROOT / "config/hypr")
 
     def test_only_known_legacy_desktop_links_are_retired(self):
         self.cached_ports()
@@ -117,20 +120,22 @@ source "$REPO/installer/modules/fuji.sh"
         (qt / "generated-data").write_text("keep")
         self.assert_success(self.run_bash('''
 curl() { printf 'Unexpected download\\n' >&2; return 1; }
-link_desktop_configs
-link_desktop_configs
+prepare_desktop
+install_session
+prepare_desktop
+install_session
 '''))
         self.assertEqual((self.data / "fuji").resolve(), ROOT / "fuji")
-        self.assertEqual((self.config / "xdg-desktop-portal/hyprland-portals.conf").resolve(),
-                         ROOT / "fuji/integration/portal/hyprland-portals.conf")
+        self.assertEqual((self.config / "xdg-desktop-portal/fuji-portals.conf").resolve(),
+                         ROOT / "fuji/integration/portal/fuji-portals.conf")
         for link, folder in (("xdg-desktop-portal/portals/fuji.portal", "portal"),
                              ("dbus-1/services/org.freedesktop.impl.portal.desktop.fuji.service", "dbus")):
             self.assertEqual((self.data / link).resolve(), ROOT / "fuji/integration" / folder / Path(link).name)
-        wallpaper = (self.config / "hypr/hyprpaper.conf").read_text()
+        wallpaper = (self.data / "fuji/hypr/hyprpaper.conf").read_text()
         startup_print = re.search(r"^\s*path = (.+)$", wallpaper, re.M).group(1)
         self.assertTrue((self.home / startup_print.removeprefix("~/")).is_file())
         art = self.data / "fuji"
-        for asset in ("Makefile", "integration/session/hyprlock.conf", "integration/session/hypridle.conf",
+        for asset in ("Makefile", "hypr/hyprlock.conf", "hypr/hypridle.conf",
                       "resources/logos/mountain-symbolic.svg", "integration/dbus/notifications.xml"):
             self.assertTrue((art / asset).is_file(), asset)
         self.assertEqual((self.data / "dbus-1/services/local.fuji.Panels.service").resolve(),
@@ -153,7 +158,7 @@ link_desktop_configs
 
     def test_dry_run_does_not_write_download_or_activate(self):
         self.assert_success(self.run_bash(
-            "prepare_desktop\nactivate_desktop\n", dry_run=True,
+            "prepare_desktop\napply_desktop_preferences\n", dry_run=True,
         ))
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
@@ -180,7 +185,7 @@ link_desktop_configs
                 path.relative_to(directory): path.read_bytes()
                 for path in directory.rglob("*") if path.is_file()
             }
-        self.assert_success(self.run_bash("link_desktop_configs\n"))
+        self.assert_success(self.run_bash("prepare_desktop\n"))
         for directory, expected in snapshots.items():
             actual = {
                 path.relative_to(directory): path.read_bytes()
@@ -257,11 +262,9 @@ install_mountain_ports
 gsettings() { printf 'gsettings %s\\n' "$*" >> "$TEST_LOG"; }
 sudo() { printf 'sudo %s\\n' "$*" >> "$TEST_LOG"; }
 systemctl() { printf 'systemctl %s\\n' "$*" >> "$TEST_LOG"; }
-activate_desktop
+apply_desktop_preferences
 '''))
         commands = log.read_text().splitlines()
-        self.assertIn("sudo systemctl enable NetworkManager.service bluetooth.service ly@tty1.service", commands)
-        self.assertIn("systemctl --user enable fuji-bar.service", commands)
         self.assertIn("gsettings set org.gnome.desktop.interface font-name Inter 11", commands)
         for key, value in (("gtk-theme", "Mountain"), ("icon-theme", "Mountain"), ("color-scheme", "prefer-dark")):
             self.assertIn(f"gsettings set org.gnome.desktop.interface {key} {value}", commands)

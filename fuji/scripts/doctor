@@ -20,7 +20,7 @@ def inspect():
     shell = (Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "fuji").resolve()
     print(f"Fuji resources: {shell}")
     print("Wayland display variable:", "set" if os.getenv("WAYLAND_DISPLAY") else "absent")
-    for entry in ("hypr/hyprland.lua", "xdg-desktop-portal/hyprland-portals.conf"):
+    for entry in ("hypr/hyprland.lua", "xdg-desktop-portal/fuji-portals.conf"):
         if not (config / entry).is_file():
             print("Missing:", config / entry)
 
@@ -43,7 +43,7 @@ def inspect():
         print("Missing installed dispatcher")
     clients = "bar panels launcher notifications clipboard osd auth battery".split()
     units = {f"fuji-{name}.service": name for name in clients}
-    units.update({"hyprland-session.target": None, "fuji-build.service": None,
+    units.update({"fuji-session.target": None, "fuji-build.service": None,
                   "fuji-idle.service": None, "hyprpaper.service": None,
                   "xdg-desktop-portal-fuji.service": "xdg-desktop-portal-fuji"})
     if query("systemctl", "--user", "show", "-p", "Version") is None:

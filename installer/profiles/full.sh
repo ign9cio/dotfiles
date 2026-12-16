@@ -4,9 +4,9 @@
 GUI_SERVICES=(docker-notify)
 
 install_full() {
-    install_pacman_manifest "$REPO/installer/packages/desktop.txt"
-    install_pacman_manifest "$REPO/installer/packages/fuji.txt"
-    prepare_desktop
     install_headless
     install_applications
+    install_pacman_manifest "$REPO/installer/packages/fuji.txt"
+    prepare_desktop
+    install_session
 }

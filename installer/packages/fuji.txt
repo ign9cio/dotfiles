@@ -1,3 +1,14 @@
+hyprpaper
+hyprlock
+hypridle
+polkit
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+wl-clipboard
+grim
+brightnessctl
+power-profiles-daemon
 glib2
 dbus
 util-linux

@@ -58,7 +58,8 @@ class InstallerTests(InstallerCase):
         self.assertFalse((self.config / "fuji").is_symlink())
         packages = {arg for cmd in self.commands() if cmd[0] == "pacman" for arg in cmd}
         self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
-        self.assertTrue({"hyprland", "firefox", "kitty", "ly"} <= packages)
+        self.assertTrue({"firefox", "kitty"} <= packages)
+        self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "pipewire", "bluez"} & packages)
         self.assertTrue({"docker", "openssh", "tailscale"} <= packages)
         self.assertTrue((self.config / "systemd/user/docker-notify.service").is_file())
 

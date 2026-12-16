@@ -2,6 +2,7 @@
 
 install_applications() {
     install_pacman_manifest "$REPO/installer/packages/applications.txt"
+    create_symlink "$REPO/config/kitty" "$CONFIG_DIR/kitty"
     link_firefox_preferences
 }
 

@@ -56,17 +56,17 @@ static gboolean session(int count, char **args, GError **error) {
     };
     if (!count || (count == 1 && g_str_equal(args[0], "status"))) {
         const char *cmd[6 + G_N_ELEMENTS(shell) + G_N_ELEMENTS(extras)] = {"systemctl", "--user", "--no-pager",
-            "list-units", "--all", "hyprland-session.target"};
+            "list-units", "--all", "fuji-session.target"};
         memcpy(cmd + 6, shell, sizeof(shell));
         memcpy(cmd + 6 + G_N_ELEMENTS(shell) - 1, extras, sizeof(extras));
         return execute(cmd, error);
     }
     if (count == 1 && g_str_equal(args[0], "start")) {
         g_autoptr(GSubprocess) env = g_subprocess_new(0, error, "dbus-update-activation-environment",
-            "--systemd", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "XDG_CURRENT_DESKTOP",
+            "--systemd", "FUJI_SESSION", "WAYLAND_DISPLAY", "HYPRLAND_INSTANCE_SIGNATURE", "XDG_CURRENT_DESKTOP",
             "XDG_SESSION_TYPE", "GTK_USE_PORTAL", "GDK_DEBUG", "QT_QPA_PLATFORMTHEME", NULL);
         if (!env || !g_subprocess_wait_check(env, NULL, error)) return FALSE;
-        return execute((const char *[]){"systemctl", "--user", "start", "hyprland-session.target", NULL}, error);
+        return execute((const char *[]){"systemctl", "--user", "start", "fuji-session.target", NULL}, error);
     }
     if (count == 1 && g_str_equal(args[0], "restart")) {
         /* One transaction stops both mode users before systemd clears their state. */
@@ -110,7 +110,7 @@ static gboolean configure_lock(GError **error) {
     if (!catalog) return FALSE;
     const FujiTheme *theme = fuji_selected(catalog);
     g_autofree char *art = g_build_filename(g_get_user_data_dir(), "fuji", NULL);
-    g_autofree char *source = g_build_filename(art, "integration", "session", "hyprlock.conf", NULL);
+    g_autofree char *source = g_build_filename(art, "hypr", "hyprlock.conf", NULL);
     g_autofree char *target = g_build_filename(g_get_user_cache_dir(), "fuji", "hyprlock.conf", NULL);
     g_autofree char *body = NULL;
     if (!g_file_get_contents(source, &body, NULL, error)) return FALSE;
@@ -175,7 +175,7 @@ static gboolean weather(gboolean miniature, GError **error) {
 }
 
 static gboolean idle(GError **error) {
-    g_autofree char *source = g_build_filename(g_get_user_data_dir(), "fuji", "integration", "session", "hypridle.conf", NULL);
+    g_autofree char *source = g_build_filename(g_get_user_data_dir(), "fuji", "hypr", "hypridle.conf", NULL);
     g_autofree char *target = g_build_filename(g_get_user_runtime_dir(), "fuji-idle.conf", NULL);
     int minutes = preference("idle", 5);
     g_autofree char *text = NULL;
@@ -197,6 +197,10 @@ static gboolean run(int argc, char **argv, GError **error) {
     if (g_str_equal(cmd, "--help") || g_str_equal(cmd, "help")) { g_print("%s", usage); return TRUE; }
     if (g_str_equal(cmd, "session")) return session(n, args, error);
     if (g_str_equal(cmd, "init") && !n) return fuji_theme_init(error) && fuji_restore_font(error);
+    if (g_str_equal(cmd, "wallpaper") && !n) {
+        g_autofree char *path = g_build_filename(g_get_user_data_dir(), "fuji/hypr/hyprpaper.conf", NULL);
+        return execute((const char *[]){"hyprpaper", "--config", path, NULL}, error);
+    }
     if (g_str_equal(cmd, "idle") && !n) return idle(error);
     if (g_str_equal(cmd, "build") && !n) {
         g_autofree char *art = g_build_filename(g_get_user_data_dir(), "fuji", NULL);

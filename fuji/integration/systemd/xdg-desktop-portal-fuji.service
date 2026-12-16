@@ -1,6 +1,7 @@
 [Unit]
 Description=Fuji desktop dialogs and appearance
-PartOf=graphical-session.target
+PartOf=fuji-session.target
+ConditionEnvironment=FUJI_SESSION=1
 After=graphical-session.target fuji-build.service
 
 [Service]

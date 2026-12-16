@@ -1,26 +1,30 @@
--- Hyprland config entry point.
--- Split into modules under modules/ and loaded with require().
--- See https://wiki.hypr.land/Configuring/
-
-require("modules/monitors")
-require("modules/autostart")
-require("modules/env")
-require("modules/appearance")
-require("modules/input")
-require("modules/keybinds")
-require("modules/window-rules")
-
-require("apps")
-
--- Layer user extensions and machine-local overrides over the shipped defaults.
+-- Personal defaults are shared by the regular and Fuji logins.
 local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-for _, name in ipairs({ "fuji-local/monitors", "fuji-local/input", "fuji-local/keybinds" }) do
-    local path = config .. "/" .. name .. ".lua"
+local dir = config .. "/hypr"
+local layer = ... or dofile(dir .. "/layers.lua")
+local function optional(path, ...)
     local file, message, code = io.open(path)
     if file then
         file:close()
-        dofile(path)
+        assert(loadfile(path))(...)
     elseif code ~= 2 then
         error(message)
     end
+end
+
+for _, module in ipairs({ "monitors", "environment", "appearance", "input" }) do
+    dofile(dir .. "/" .. module .. ".lua")
+end
+assert(loadfile(dir .. "/keybinds.lua"))(dofile(dir .. "/applications.lua"), layer)
+assert(loadfile(dir .. "/window-rules.lua"))(layer)
+
+local host = assert(io.open("/proc/sys/kernel/hostname"))
+local name = host:read("l")
+host:close()
+if name and name:match("^[%w_-][%w_.-]*$") then
+    local overrides = dir .. "/hosts/" .. name
+    optional(overrides .. "/init.lua", overrides, layer)
+end
+for _, module in ipairs({ "monitors", "input", "keybinds" }) do
+    optional(config .. "/fuji-local/" .. module .. ".lua", layer)
 end

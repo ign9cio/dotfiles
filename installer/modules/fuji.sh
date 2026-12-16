@@ -2,7 +2,12 @@
 
 prepare_desktop() {
     log "Configuring Fuji from $REPO."
-    link_desktop_configs
+    local data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    create_symlink "$REPO/fuji" "$data/fuji"
+    create_symlink "$REPO/fuji/resources/fonts/FujiStatus.ttf" "$data/fonts/FujiStatus.ttf"
+    create_symlink "$REPO/config/fontconfig/60-fuji.conf" "$CONFIG_DIR/fontconfig/conf.d/60-fuji.conf"
+    install_mountain_ports
+    retire_toolkit_links
     run_cmd make -s -C "$REPO/fuji" build
     # Retire known checkout links, including temporarily retargeted live sessions.
     local legacy="$CONFIG_DIR/fuji"
@@ -17,9 +22,4 @@ prepare_desktop() {
     if [[ $(readlink -- "$legacy" || true) == "$REPO/config/scripts" ]]; then
         run_cmd rm -- "$legacy"
     fi
-    local unit
-    for unit in fuji-{bar,modes,build,launcher,panels,clipboard,auth,idle,notifications,osd,battery}.service \
-                hyprland-session.target xdg-desktop-portal-fuji.service hyprpaper.service.d/fuji.conf; do
-        link_user_unit "$unit" "$REPO/fuji/integration/systemd"
-    done
 }

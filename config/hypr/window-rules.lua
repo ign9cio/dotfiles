@@ -1,67 +1,86 @@
-local mainMod = require("modules/settings").mainMod
-local config = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
-local host = assert(io.open("/proc/sys/kernel/hostname"))
-if host:read("l") == "kipp" then
-    dofile(config .. "/hypr/kipp/monitors.lua")
-    dofile(config .. "/hypr/kipp/input.lua")
-end
-host:close()
+local layer = ...
+-- Window rules and workspace assignment
+-- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
-hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
-hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scratch esde es-de"))
+-- Ignore maximize requests from apps. You'll probably like this.
+layer.window_rule({
+    name = "suppress-maximize",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
 
-hl.window_rule({
+-- Fix some dragging issues with XWayland
+layer.window_rule({
+    name = "xwayland-dragging",
+    match = {
+        class = "^$",
+        title = "^$",
+        xwayland = true,
+        float = true,
+        fullscreen = false,
+        pin = false,
+    },
+    no_focus = true,
+})
+
+layer.window_rule({
+    name = "scratchpad-anim",
+    match = { workspace = "s[true]" },
+    animation = "slide top",
+})
+
+layer.window_rule({
     name = "discord-popout-float",
     match = { class = "^(discord)$", initial_title = "^(Discord Popout)$" },
     float = true,
 })
-hl.window_rule({
+layer.window_rule({
     name = "discord-popout-pin",
     match = { class = "^(discord)$", initial_title = "^(Discord Popout)$" },
     pin = true,
 })
-hl.window_rule({
+layer.window_rule({
     name = "discord-popout-move",
     match = { class = "^(discord)$", initial_title = "^(Discord Popout)$" },
     move = "55% 59%",
 })
-hl.window_rule({
+layer.window_rule({
     name = "discord-popout-size",
     match = { class = "^(discord)$", initial_title = "^(Discord Popout)$" },
     size = "640 360",
 })
 
-hl.window_rule({
+layer.window_rule({
     name = "firefox-workspace",
     match = { class = "^(firefox)$" },
     workspace = "1",
 })
-hl.window_rule({
+layer.window_rule({
     name = "kitty-workspace",
     match = { class = "^(kitty)$" },
     workspace = "2",
 })
-hl.window_rule({
+layer.window_rule({
     name = "opencode-desktop-workspace",
     match = { class = "^ai[.]opencode[.]desktop$" },
     workspace = "3",
 })
-hl.window_rule({
+layer.window_rule({
     name = "discord-workspace",
     match = { class = "^(discord)$" },
     workspace = "4",
 })
-hl.window_rule({
+layer.window_rule({
     name = "whatsapp-workspace",
     match = { initial_title = "^(WhatsApp.*)$" },
     workspace = "4",
 })
-hl.window_rule({
+layer.window_rule({
     name = "youtube-music-workspace",
     match = { initial_title = "^(YouTube Music)$" },
     workspace = "5",
 })
-hl.window_rule({
+layer.window_rule({
     name = "youtube-workspace",
     match = { initial_title = "^(YouTube.*)$" },
     workspace = "5",

@@ -1,6 +1,7 @@
 [Unit]
 Description=Fuji status bar
-PartOf=graphical-session.target hyprland-session.target
+PartOf=fuji-session.target
+ConditionEnvironment=FUJI_SESSION=1
 Requires=fuji-modes.service
 Wants=fuji-build.service
 After=graphical-session.target fuji-build.service fuji-modes.service
@@ -9,6 +10,3 @@ After=graphical-session.target fuji-build.service fuji-modes.service
 ExecStart=%h/.local/bin/fuji bar
 Restart=on-failure
 RestartSec=2
-
-[Install]
-WantedBy=graphical-session.target

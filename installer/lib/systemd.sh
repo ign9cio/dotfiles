@@ -1,10 +1,30 @@
 #!/usr/bin/env bash
 
-require_systemd() {
-    if "$DRY_RUN"; then
-        log "Activation will require systemd and a running user manager."
-        return
+activate_services() {
+    local service status
+    local -a pending=()
+    local manager=true
+    if ! run_cmd systemctl --user daemon-reload; then
+        warn "User systemd unavailable. On WSL, enable systemd and restart the distribution."
+        manager=false
     fi
-    [[ -d /run/systemd/system ]] || die "Activation requires systemd. On WSL, enable systemd in /etc/wsl.conf and restart the distro first."
-    systemctl --user show-environment >/dev/null || die "No user systemd manager. Run from a normal login session, not sudo."
+    for service in "${SERVICES[@]}"; do
+        contains "$service" "$@" || continue
+        if ! "$manager" && [[ $service != docker ]]; then
+            pending+=("$service")
+            continue
+        fi
+        # A conditional around the function itself would suppress errexit inside it.
+        set +e
+        (set -e; "${service//-/_}_activate")
+        status=$?
+        set -e
+        if (( status )); then pending+=("$service"); fi
+    done
+    if (( ${#pending[@]} )); then
+        for service in "${pending[@]}"; do
+            warn "Pending: ./install --service $service"
+        done
+        return 2
+    fi
 }

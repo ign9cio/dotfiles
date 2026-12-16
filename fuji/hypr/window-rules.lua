@@ -1,28 +1,5 @@
--- Window rules and workspace assignment
--- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
-
--- Ignore maximize requests from apps. You'll probably like this.
-hl.window_rule({
-    name = "suppress-maximize",
-    match = { class = ".*" },
-    suppress_event = "maximize",
-})
-
--- Fix some dragging issues with XWayland
-hl.window_rule({
-    name = "xwayland-dragging",
-    match = {
-        class = "^$",
-        title = "^$",
-        xwayland = true,
-        float = true,
-        fullscreen = false,
-        pin = false,
-    },
-    no_focus = true,
-})
-
-hl.window_rule({
+local layer = ...
+layer.window_rule({
     name = "fuji-windows",
     match = { class = "^fuji-(monitor|launcher|controls|portal|clipboard|auth)$" },
     float = true,
@@ -32,13 +9,13 @@ hl.window_rule({
     animation = "popin 96%",
 })
 
-hl.window_rule({
+layer.window_rule({
     name = "fuji-calendar",
     match = { class = "^fuji-controls$", initial_title = "^Calendar$" },
     animation = "slide top",
 })
 
-hl.window_rule({
+layer.window_rule({
     name = "fuji-inbox",
     match = { class = "^fuji-notifications$" },
     float = true,
@@ -108,7 +85,7 @@ local function dismiss_outside()
 end
 
 for _, button in ipairs({ "mouse:272", "mouse:273", "mouse:274" }) do
-    hl.bind(button, dismiss_outside, { non_consuming = true })
+    layer.bind(button, dismiss_outside, { non_consuming = true })
 end
 
 hl.layer_rule({
@@ -128,15 +105,3 @@ hl.layer_rule({
     match = { namespace = "^fuji-region$" },
     no_anim = true,
 })
-
-hl.window_rule({
-    name = "scratchpad-anim",
-    match = { workspace = "s[true]" },
-    animation = "slide top",
-})
-
-local function apply_theme(accent)
-    hl.config({ general = { col = { active_border = "rgb(" .. accent .. ")" } } })
-end
-
-return { apply_theme = apply_theme }

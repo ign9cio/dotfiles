@@ -1,9 +1,10 @@
 [Unit]
-Description=Hyprland session
+Description=Fuji desktop session
+ConditionEnvironment=FUJI_SESSION=1
 BindsTo=graphical-session.target
 Wants=graphical-session-pre.target hyprpaper.service fuji-build.service
 Wants=fuji-launcher.service fuji-notifications.service fuji-osd.service fuji-panels.service
-Wants=fuji-battery.service
+Wants=fuji-bar.service fuji-battery.service
 Wants=fuji-clipboard.service fuji-auth.service fuji-idle.service
 After=graphical-session-pre.target
 PropagatesStopTo=graphical-session.target

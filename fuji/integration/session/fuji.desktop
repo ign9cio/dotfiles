@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Fuji
+Comment=Fuji desktop on Hyprland
+Exec=/usr/local/bin/start-fuji
+TryExec=/usr/local/bin/start-fuji
+DesktopNames=Fuji;Hyprland
+Type=Application

@@ -79,6 +79,15 @@ class ServicesTests(InstallerCase):
         self.assertIn("Pending: ./install --service opencode-tailscale", result.stderr)
         self.assertIn(["systemctl", "--user", "enable", "docker-notify.service"], self.commands())
 
+    def test_missing_user_manager_leaves_user_units_pending(self):
+        self.env["MOCK_NO_MANAGER"] = "1"
+        result = self.run_installer("--service", "all")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        for service in ("opencode-tailscale", "ssh-agent"):
+            self.assertIn(f"Pending: ./install --service {service}", result.stderr)
+        self.assertIn(["systemctl", "enable", "--now", "docker.service"], self.commands())
+        self.assertFalse(any(cmd[0] == "tailscale" for cmd in self.commands()))
+
     def test_matching_service_stays_running(self):
         self.env["MOCK_OPENCODE_SETTINGS"] = json.dumps({"hostname": "127.0.0.1", "port": "49374"})
         self.assert_success(self.activate_opencode())
