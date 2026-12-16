@@ -215,6 +215,7 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
         else level(module, "mute");
         break;
     case BLUETOOTH: case NETWORK:
+        if (right && module == BLUETOOTH && !g_strcmp0(values[module].state, "disabled")) break;
         if (right) bar_launch(modules[module], "toggle");
         else bar_panel(modules[module]);
         break;
@@ -376,12 +377,15 @@ static gboolean flag(GDBusProxy *proxy, const char *name) {
 }
 
 static void bluetooth(void) {
-    g_autolist(GDBusObject) objects = g_dbus_object_manager_get_objects(bluez);
-    gboolean on = FALSE;
+    g_autolist(GDBusObject) objects = bluez ? g_dbus_object_manager_get_objects(bluez) : NULL;
+    gboolean available = FALSE, on = FALSE;
     g_autoptr(GString) devices = g_string_new(NULL);
     for (GList *it = objects; it; it = it->next) {
         g_autoptr(GDBusProxy) adapter = (GDBusProxy *)g_dbus_object_get_interface(it->data, "org.bluez.Adapter1");
-        if (adapter) on |= flag(adapter, "Powered");
+        if (adapter) {
+            available = TRUE;
+            on |= flag(adapter, "Powered");
+        }
         g_autoptr(GDBusProxy) device = (GDBusProxy *)g_dbus_object_get_interface(it->data, "org.bluez.Device1");
         if (!device || !flag(device, "Connected")) continue;
         g_autoptr(GVariant) name = g_dbus_proxy_get_cached_property(device, "Alias");
@@ -389,6 +393,10 @@ static void bluetooth(void) {
         g_autoptr(GDBusProxy) bat = (GDBusProxy *)g_dbus_object_get_interface(it->data, "org.bluez.Battery1");
         g_autoptr(GVariant) value = bat ? g_dbus_proxy_get_cached_property(bat, "Percentage") : NULL;
         if (value) g_string_append_printf(devices, " · %u%%", g_variant_get_byte(value));
+    }
+    if (!available) {
+        publish(BLUETOOTH, "󰂲", "No Bluetooth adapter found\nLeft: devices", "disabled", NULL);
+        return;
     }
     g_autofree char *tip = g_strdup_printf("Bluetooth: %s%s\nLeft: devices · Right: toggle",
                                           on ? "On" : "Off", devices->str);
@@ -558,8 +566,8 @@ void status_start(void) {
         g_signal_connect(bluez, "object-added", G_CALLBACK(bluetooth), NULL);
         g_signal_connect(bluez, "object-removed", G_CALLBACK(bluetooth), NULL);
         g_signal_connect(bluez, "interface-proxy-properties-changed", G_CALLBACK(bluetooth), NULL);
-        bluetooth();
     }
+    bluetooth();
     network = nm_client_new(NULL, NULL);
     if (network) {
         g_signal_connect(network, "notify::primary-connection", G_CALLBACK(connectivity), NULL);

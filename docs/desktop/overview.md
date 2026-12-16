@@ -77,7 +77,9 @@ Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
 Enterprise networks need a saved profile. The full installer installs `bluez`
 and `bluez-utils` and enables `bluetooth.service`. Bluetooth discovery ends on close.
 The full installer also sets up PipeWire with WirePlumber for audio.
-Bluetooth pairing requires a detected adapter.
+The Bluetooth icon stays visible without an adapter unless hidden in Shell
+settings. Hover to check availability or click to open Bluetooth settings.
+Right-click toggles power when an adapter is present.
 
 `fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
