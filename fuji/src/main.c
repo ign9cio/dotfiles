@@ -105,6 +105,31 @@ failed:
     return FALSE;
 }
 
+/* Hyprlock positions percentages per output, but its fonts and offsets use
+ * physical pixels. Fit the shared row to the smallest connected viewport.
+ * Never depend on a responsive compositor to generate the lock config. */
+static double lock_scale(void) {
+    g_autofree char *json = NULL;
+    if (!command((const char *[]){"timeout", "-k", "0.1", "0.25", "hyprctl", "-j", "monitors", NULL}, &json, NULL))
+        return 1;
+    g_autoptr(JsonParser) parser = json_parser_new();
+    if (!json_parser_load_from_data(parser, json, -1, NULL)) return 1;
+    JsonNode *root = json_parser_get_root(parser);
+    if (!JSON_NODE_HOLDS_ARRAY(root)) return 1;
+    JsonArray *outputs = json_node_get_array(root);
+    double scale = 0;
+    for (guint i = 0; i < json_array_get_length(outputs); i++) {
+        JsonObject *output = json_array_get_object_element(outputs, i);
+        int w = json_object_get_int_member_with_default(output, "width", 0);
+        int h = json_object_get_int_member_with_default(output, "height", 0);
+        if (w <= 0 || h <= 0) continue;
+        gboolean rotated = json_object_get_int_member_with_default(output, "transform", 0) & 1;
+        double fit = MIN((rotated ? h : w) / 1280., (rotated ? w : h) / 720.);
+        if (!scale || fit < scale) scale = fit;
+    }
+    return scale ? CLAMP(scale, 0.5, 3.0) : 1;
+}
+
 static gboolean configure_lock(GError **error) {
     g_autoptr(GPtrArray) catalog = fuji_catalog(error);
     if (!catalog) return FALSE;
@@ -116,11 +141,26 @@ static gboolean configure_lock(GError **error) {
     if (!g_file_get_contents(source, &body, NULL, error)) return FALSE;
     FujiFont font = fuji_read_font();
     g_autofree char *wallpaper = fuji_wallpaper(theme->id);
-    g_autofree char *config = g_strdup_printf("$wallpaper = %s\n$accent_hex = %s\n"
-        "$font = %s, Symbols Nerd Font\n$clock_size = %d\n$date_size = %d\n$info_size = %d\n%s",
-        wallpaper, theme->accent, font.family, fuji_pixels(font, 48), fuji_pixels(font, 14),
-        fuji_pixels(font, 11), body);
-    if (!g_file_set_contents(target, config, -1, error)) return FALSE;
+    gboolean ampm = preference("clock-format", 24) == 12;
+    double scale = lock_scale();
+    g_autoptr(GString) config = g_string_new(NULL);
+    g_string_append_printf(config, "$wallpaper = %s\n$accent_hex = %s\n"
+        "$emblem = %s/resources/logos/engawa.png\n$font = %s, Symbols Nerd Font\n"
+        "$clock_format = %s\n", wallpaper, theme->accent, art, font.family,
+        ampm ? "%I:%M<span size=\"x-small\"> %p</span>" : "%H:%M");
+    /* Engawa geometry at 1280 × 720. Only text follows the user font scale. */
+    int clock_size = fuji_pixels(font, ampm ? 33 : 48);
+    const struct { const char *name; int value; } sizes[] = {
+        {"clock_size", clock_size}, {"date_size", fuji_pixels(font, 15)},
+        {"info_size", fuji_pixels(font, 11)}, {"shade", 236}, {"rule", 158},
+        {"clock_y", 96 - clock_size * 7 / 8}, {"weekday_y", 96}, {"date_y", 72}, {"status_y", 86},
+        {"field_height", 48}, {"sun_size", 25}, {"sun_x", 10}, {"sun_y", 34},
+        {"peak_size", 32}, {"peak_y", 39}
+    };
+    for (guint i = 0; i < G_N_ELEMENTS(sizes); i++)
+        g_string_append_printf(config, "$%s = %d\n", sizes[i].name, (int)(sizes[i].value * scale + .5));
+    g_string_append(config, body);
+    if (!g_file_set_contents(target, config->str, config->len, error)) return FALSE;
     return execute((const char *[]){"hyprlock", "--config", target, "--grace", "0", NULL}, error);
 }
 

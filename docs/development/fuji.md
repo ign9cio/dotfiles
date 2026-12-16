@@ -10,6 +10,7 @@
 | Shared native code | `Super+Ctrl+Shift+R` builds first; `Super+Shift+R` uses existing binaries. Both run `hyprctl reload` before restarting shell services. Neither restarts the portal backend. |
 | CSS, icons or images cached by a client | Restart that client. Panels own the Settings and monitor providers. For a new catalog row also reload Settings. |
 | Theme selection or changed catalog values | `fuji select ID` or `fuji refresh`; see [theme authoring](themes.md) |
+| Engawa lock screen | [CLI](../../fuji/src/main.c) supplies physical sizes and preferences to the [Hyprlock template](../../fuji/hypr/hyprlock.conf). Rebuild the CLI with `fuji build` after changes to the variables. The next lock reads the template. |
 | Hyprland modules | Check `hyprctl configerrors` after reload. A compositor reload is different from a shell restart. |
 | Linked user unit | `systemctl --user daemon-reload`, then restart the affected unit |
 | New link or dependency | Update the [installer](#shipping-a-file) and rerun `./install` |

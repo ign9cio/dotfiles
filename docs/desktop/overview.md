@@ -104,8 +104,12 @@ Previews are local. See [limits and configuration](../../fuji/README.md#clipboar
 
 ## Locking and authentication
 
-`Super+Shift+L` or `fuji lock` starts Hyprlock with the
-current wallpaper and accent. Enter your login password to unlock.
+`Super+Shift+L` or `fuji lock` opens **Engawa**, Fuji’s Hyprlock layout.
+It uses your wallpaper, accent, interface font and clock format. The bottom
+row shows the time, date, password field, keyboard layout and battery
+level when available. An amber field indicates Caps Lock. Start typing
+your login password and press Enter to unlock.
+
 `fuji-idle.service` uses Hypridle to lock after five minutes of inactivity by
 default, on logind lock requests and before sleep. Adjust the timeout in
 **Settings → Shell**. Changing it restarts Hypridle and restores Stay Awake if enabled.
