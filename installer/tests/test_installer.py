@@ -83,9 +83,10 @@ class InstallerTests(InstallerCase):
         (skills / "private").touch()
         self.assert_success(self.run_installer("--headless"))
         self.assertTrue((skills / "private").exists())
-        self.assertTrue((skills / "tailscale-preview/SKILL.md").exists())
-        self.assertTrue((skills / "ssh-agent-key/SKILL.md").exists())
-        self.assertTrue((skills / "github-setup/SKILL.md").exists())
+        for source in (ROOT / "config/opencode/skills").glob("*/SKILL.md"):
+            self.assertEqual((skills / source.parent.name / "SKILL.md").resolve(), source)
+        self.assertTrue((skills / "monitor-setup/references/lid.md").is_file())
+        self.assertTrue((skills / "system-health/scripts/summary.sh").is_file())
         self.assertFalse((self.config / "htop").exists())
         self.assertFalse((self.config / "fuji-workstation").exists())
         self.assertEqual({unit.name for unit in (self.config / "systemd/user").iterdir()},

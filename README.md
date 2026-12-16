@@ -18,6 +18,7 @@ reported issues and rerun the same profile. See `./install --help` for options.
 
 | Task | Guides |
 | --- | --- |
+| Ask OpenCode for help | [Everyday skills and example requests](docs/desktop/skills.md) |
 | Use Fuji | [Desktop](docs/desktop/overview.md) · [Shortcuts](docs/desktop/shortcuts.md) · [Appearance](docs/desktop/appearance.md) · [Applications](docs/desktop/apps.md) |
 | Change dotfiles | [Configuration map](docs/development/configuration.md) · [Neovim](config/nvim/README.md) · [Project previews](docs/services/opencode.md#project-preview-skill) |
 | Develop Fuji | [Startup and state](docs/development/architecture.md) · [Native clients](fuji/README.md#client-index) · [Development](docs/development/fuji.md) · [Themes](docs/development/themes.md) |

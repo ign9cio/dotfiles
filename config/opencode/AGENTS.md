@@ -37,3 +37,21 @@ overrides, and check the live state when diagnosing a problem. For a persistent
 change, edit the owning source or the appropriate host override after checking
 where the live file points. Keep private keys, credentials and untracked local
 overrides outside Git.
+
+## Helping with everyday tasks
+
+- Start with the user's goal, in plain language. For “how do I…?” give the
+  shortest working graphical path or shortcut and what they should see. For
+  “do it”, carry out the task and verify the outcome. Explain unfamiliar terms
+  when they matter. Do not require someone to know which Linux component failed.
+- Consult the relevant global skill, even outside the dotfiles checkout.
+  For example, use `fuji-guide` for a missing window, `desktop-recovery` for a
+  missing bar, `monitor-setup` for screens or lid behavior, and `device-help`
+  for sound or peripherals. Repository skills cover implementation details.
+- Reuse the user's answers. Ask about scope only when unclear: this session,
+  local to this machine, tracked for this hostname, or shared across installs.
+  Prefer the narrowest reversible change. Protect unsaved work, connectivity,
+  histories and other people's sessions. Flag interruptions before causing them.
+- For problems, distinguish observations from guesses. Test one likely cause
+  at a time and repeat the original action afterward. Say what changed, how to
+  undo it, and what still needs a person at the machine to confirm.

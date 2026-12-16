@@ -45,7 +45,7 @@ Package updates can restore the stock entries.
 | Prompt, history, Markdown | [Starship](../../config/starship/starship.toml) → `~/.config/starship.toml`, [Atuin](../../config/atuin/config.toml) → `atuin/`, [Glow](../../config/glow) → individual files in `glow/` |
 | Editor | [Neovim map](../../config/nvim/README.md) → `~/.config/nvim/` |
 | Terminal workspace | [Zellij keys and aliases](../../config/zellij/config.kdl), [layouts](../../config/zellij/layouts), [colors](../../config/zellij/themes/mountain.kdl) → `~/.config/zellij/` |
-| CLI preferences | [OpenCode UI](../../config/opencode/cli.json), [theme](../../config/opencode/themes/mountain.json), [instructions](../../config/opencode/AGENTS.md) and [skills](../../config/opencode/skills) are linked selectively. An existing skills directory gets per-skill links. |
+| CLI preferences | [OpenCode UI](../../config/opencode/cli.json), [theme](../../config/opencode/themes/mountain.json), [instructions](../../config/opencode/AGENTS.md) and [everyday skills](../desktop/skills.md) are linked selectively. An existing skills directory gets per-skill links. |
 | Personal Hyprland | [hyprland.lua](../../config/hypr/hyprland.lua) in `~/.config/hypr/` loads [Kipp monitors](../../config/hypr/hosts/kipp/monitors.lua) and [input](../../config/hypr/hosts/kipp/input.lua) by hostname. [scratch](../../config/hypr/scratch) handles the scratchpad. |
 | Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../../config/firefox/user.js) sets preferences, [userChrome.css](../../config/firefox/userChrome.css) styles browser UI, [userContent.css](../../config/firefox/userContent.css) scopes content rules. Test in [test_applications.py](../../installer/tests/test_applications.py). |
 
