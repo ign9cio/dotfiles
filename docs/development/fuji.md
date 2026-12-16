@@ -72,7 +72,7 @@ Keep scale validation in [interface-font](../../fuji/scripts/interface-font)
 consistent. The helper produces per-user GTK, Qt and Fontconfig copies only
 for links Fuji owns. If changing the default, align GTK 3/4 `settings.ini`,
 Qt `config.json`, `60-fuji.conf`, `apply_desktop_preferences`, and the
-[VM font assertion](../../lab/checks/installation.py).
+[VM font assertion](../../installer/lab/checks/installation.py).
 
 `fuji_load_css` and `fuji_face` in [ui.c](../../fuji/src/lib/ui.c) apply text
 typography. Keep dedicated icon faces explicit. Check the two-column picker,
@@ -126,4 +126,4 @@ Register native clients in the [Makefile](../../fuji/Makefile). Files under
 Link application defaults, D-Bus descriptors and portal files in
 [desktop.sh](../../installer/modules/desktop.sh), and Fuji user units in
 [fuji.sh](../../installer/modules/fuji.sh). Test fresh setup and reruns in
-temporary homes, then use the [VM lab](../../lab/README.md).
+temporary homes, then use the [VM lab](../../installer/lab/README.md).

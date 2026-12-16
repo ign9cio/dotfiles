@@ -17,8 +17,8 @@ description: Run Fuji native and isolated graphical tests, capture screenshots, 
    disposable compositor for interactive tests. Confirm their identity
    before sending input or taking screenshots. Compare the same geometry,
    theme and scale before/after; save relevant images outside Git.
-4. For installer and runtime path changes, use the [VM lab](../../../lab/README.md#test-the-installer).
-   `./lab/run --all` tests `HEAD` on separate overlays. For staged changes,
+4. For installer and runtime path changes, use the [VM lab](../../../installer/lab/README.md#test-the-installer).
+   `./installer/lab/run --all` tests `HEAD` on separate overlays. For staged changes,
    pass `--checkout` with an archive of the index.
 5. Report commands, passed/failed/skipped cases, first useful error and
    artifact paths. Explain missing prerequisites rather than counting an

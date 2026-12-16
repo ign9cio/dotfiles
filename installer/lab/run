@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as directory:
     if args.mode != 'base-only':
         archive = args.checkout or Path(directory) / 'checkout.tar'
         if not args.checkout:
-            subprocess.run(['git', 'archive', '-o', archive, 'HEAD'], cwd=lab.parent, check=True)
+            subprocess.run(['git', 'archive', '-o', archive, 'HEAD'], cwd=lab.parents[1], check=True)
         command.extend(['--checkout', archive.resolve(strict=True)])
     for mode in (['headless', 'full'] if args.mode == 'all' else [args.mode or 'full']):
         options = ['--headless'] if mode == 'headless' else []

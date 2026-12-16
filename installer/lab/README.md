@@ -9,9 +9,9 @@ Run from the repository root on the KVM host. [Create the base](#create-the-base
 once before the first run.
 
 ```sh
-./lab/run --headless
-./lab/run --full --screenshot "$HOME/fuji-lab/appearance.png"
-./lab/run --all
+./installer/lab/run --headless
+./installer/lab/run --full --screenshot "$HOME/fuji-lab/appearance.png"
+./installer/lab/run --all
 ```
 
 `--all` runs headless first, then full. Omit `--screenshot` unless you want
@@ -23,7 +23,7 @@ SHA-256 in the guest. To test staged changes instead:
 ```sh
 archive=$(mktemp --suffix=.tar)
 git archive -o "$archive" "$(git write-tree)"
-./lab/run --all --checkout "$archive"
+./installer/lab/run --all --checkout "$archive"
 ```
 
 | Check | What the guest verifies |
@@ -50,8 +50,8 @@ Download and verify the [official Arch installation image](https://archlinux.org
 Pass its path and a **new** output directory to the base creator:
 
 ```sh
-bash lab/base/create.sh /path/to/archlinux-x86_64.iso "$HOME/fuji-lab/minimal"
-./lab/run --base-only
+bash installer/lab/base/create.sh /path/to/archlinux-x86_64.iso "$HOME/fuji-lab/minimal"
+./installer/lab/run --base-only
 ```
 
 [create.sh](base/create.sh) boots a guest with a blank 24 GiB virtual disk.
@@ -61,4 +61,4 @@ minimal Arch with systemd-boot, NetworkManager, Git and sudo. Keep `arch.qcow2`,
 
 `--base-only` checks UEFI disk boot, login, sudo, networking and system health
 without running `./install`. For a different base directory, pass `--base DIR`
-to `./lab/run`.
+to `./installer/lab/run`.

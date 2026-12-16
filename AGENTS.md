@@ -15,7 +15,7 @@ configured through Arch.
 | Minimal Arch setup | [archinstall](docs/installation/archinstall.md) or [manual](docs/installation/manual.md) | [Graphics](docs/installation/graphics.md) |
 | Zsh, application defaults, services, Kipp | [Configuration map](docs/development/configuration.md) | [Setup modules](installer/modules/), [services](installer/services/) |
 | Neovim | [Editor map](config/nvim/README.md) | [Entry point](config/nvim/init.lua) |
-| Verification, installer checks or VM | [Test matrix](docs/development/testing.md) | [Installer tests](installer/tests), [Fuji Makefile](fuji/Makefile), [VM lab](lab/README.md) |
+| Verification, installer checks or VM | [Test matrix](docs/development/testing.md) | [Installer tests](installer/tests), [Fuji Makefile](fuji/Makefile), [VM lab](installer/lab/README.md) |
 
 ## Skills
 
