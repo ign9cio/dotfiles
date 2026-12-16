@@ -1,5 +1,6 @@
 /* Fuji's performance window. Collect a sample only while the window is open. */
 #include "ui.h"
+#include <dlfcn.h>
 #include <glob.h>
 #include <math.h>
 #include <stdarg.h>
@@ -36,6 +37,45 @@ static Sample previous;
 static char *cpu_temp, *gpu_busy, *gpu_temp, *gpu_vram;
 static GPtrArray *drives;
 static double seconds;
+
+/* Optional NVML ABI from nvidia-utils. No CUDA SDK or driver is needed to build. */
+typedef struct { unsigned gpu, memory; } NvUtilization;
+typedef struct { Counter total, free, used; } NvMemory;
+typedef struct nvmlDevice_st *NvDevice;
+typedef struct {
+    void *library;
+    NvDevice device;
+    int (*shutdown)(void);
+    int (*utilization)(NvDevice, NvUtilization *);
+    int (*temperature)(NvDevice, unsigned, unsigned *);
+    int (*memory)(NvDevice, NvMemory *);
+} Nvidia;
+
+static Nvidia nv;
+
+static void close_nvidia(void) {
+    if (!nv.library) return;
+    if (nv.shutdown) nv.shutdown();
+    dlclose(nv.library);
+    nv = (Nvidia){0};
+}
+
+static void open_nvidia(void) {
+    nv.library = dlopen("libnvidia-ml.so.1", RTLD_NOW | RTLD_LOCAL);
+    if (!nv.library) return;
+    int (*init)(void) = dlsym(nv.library, "nvmlInit_v2");
+    int (*shutdown_fn)(void) = dlsym(nv.library, "nvmlShutdown");
+    int (*get_device)(unsigned, NvDevice *) = dlsym(nv.library, "nvmlDeviceGetHandleByIndex_v2");
+    nv.utilization = dlsym(nv.library, "nvmlDeviceGetUtilizationRates");
+    nv.temperature = dlsym(nv.library, "nvmlDeviceGetTemperature");
+    nv.memory = dlsym(nv.library, "nvmlDeviceGetMemoryInfo");
+    if (!init || !shutdown_fn || !get_device || !nv.utilization || init() != 0) {
+        close_nvidia();
+        return;
+    }
+    nv.shutdown = shutdown_fn;
+    if (get_device(0, &nv.device) != 0) close_nvidia();
+}
 
 static void set_text(GtkWidget *widget, const char *format, ...) G_GNUC_PRINTF(2, 3);
 static void set_text(GtkWidget *widget, const char *format, ...) {
@@ -318,6 +358,22 @@ static void update_metrics(Sample now) {
         g_autofree char *heat = temperature(gpu_temp);
         gtk_label_set_text(GTK_LABEL(gpu.detail), heat);
         if (bytes) size_tip(&gpu, "VRAM used", g_ascii_strtod(bytes, NULL));
+    } else if (nv.device) {
+        NvUtilization usage;
+        NvMemory vram;
+        unsigned degrees;
+        if (nv.utilization(nv.device, &usage) == 0)
+            push(&gpu, usage.gpu);
+        else
+            gtk_label_set_text(GTK_LABEL(gpu.value), "—");
+        if (nv.temperature && nv.temperature(nv.device, 0, &degrees) == 0)
+            set_text(gpu.detail, "%u °C", degrees);
+        else
+            gtk_label_set_text(GTK_LABEL(gpu.detail), "—");
+        if (nv.memory && nv.memory(nv.device, &vram) == 0)
+            size_tip(&gpu, "VRAM used", vram.used);
+        else
+            gtk_widget_set_tooltip_text(gpu.box, NULL);
     }
     if (!seconds) return;
     update_rate(&reads, now.read, previous.read);
@@ -340,6 +396,8 @@ static void resume(void) {
     /* The time axis covers the last minute, not a previous visit. */
     previous = (Sample){0};
     cpu.count = gpu.count = 0;
+    if (!gpu_busy) open_nvidia();
+    gtk_widget_set_visible(gpu.box, gpu_busy || nv.device);
     gtk_label_set_text(GTK_LABEL(cpu.value), "—");
     Rate *rates[] = {&download, &upload, &reads, &writes};
     for (guint i = 0; i < G_N_ELEMENTS(rates); i++) {
@@ -352,6 +410,7 @@ static void resume(void) {
 
 static void pause_sampling(void) {
     g_clear_handle_id(&timer, g_source_remove);
+    close_nvidia();
 }
 
 GtkWidget *monitor_build(GtkApplication *app) {
@@ -370,7 +429,7 @@ GtkWidget *monitor_build(GtkApplication *app) {
     gtk_box_set_homogeneous(GTK_BOX(graphs), TRUE);
     gtk_box_pack_start(GTK_BOX(panel), graphs, TRUE, TRUE, 0);
     card(graphs, &cpu, UTILIZATION, "CPU");
-    if (gpu_busy) card(graphs, &gpu, UTILIZATION, "GPU");
+    card(graphs, &gpu, UTILIZATION, "GPU");
 
     GtkWidget *meters = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_box_set_homogeneous(GTK_BOX(meters), TRUE);
