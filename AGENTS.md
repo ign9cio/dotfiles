@@ -19,10 +19,9 @@ configured through Arch.
 
 ## Skills
 
-Use the relevant [repository skills](.agents/README.md) for investigation,
-development, testing and deployment. Combine them when a task crosses subsystems.
+Choose the starting skill from the [repository index](.agents/README.md).
+Use additional skills only for distinct subtasks.
 If discovery is unavailable, read `.agents/skills/<name>/SKILL.md` directly.
-For managed app settings start with [dotfiles-config](.agents/skills/dotfiles-config/SKILL.md).
 Follow the linked project documentation for current paths and commands.
 
 ## Editing rules

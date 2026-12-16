@@ -16,8 +16,9 @@ Read only the matching procedure:
 - [Cameras, printing and input](references/peripherals.md)
 - [Kernel drivers and graphics](references/drivers.md)
 
-For arrangement or laptop lids use `monitor-setup`. For Wi-Fi use
-`connectivity-help`. Check actual detection → driver → service → desktop →
+For display outputs or laptop lids use `monitor-setup`. For a missing Wi-Fi
+adapter check detection and drivers here; once detected, connection issues
+belong to `connectivity-help`. Check actual detection → driver → service → desktop →
 app. Do not equate an installed package or visible icon with hardware.
 When fixing, start with the narrowest reversible control. Verify with the
 original app and ask for physical confirmation when needed. Report whether

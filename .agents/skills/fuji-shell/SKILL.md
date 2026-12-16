@@ -1,6 +1,6 @@
 ---
 name: fuji-shell
-description: Implement or debug native C and GTK clients, panels, bar modules, notifications, clipboard, launcher, overlays, portals and shared shell code.
+description: Implement or debug non-Settings Fuji clients, bar modules, notifications, clipboard, launcher, overlays, portals, D-Bus actions and shared C or GTK code.
 ---
 
 # Change a native client

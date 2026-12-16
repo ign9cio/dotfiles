@@ -1,6 +1,6 @@
 ---
 name: remote-assist
-description: Check which personal machines are online, assist on a specific remote host over an existing authorized Tailscale SSH connection, or send selected files between the user's devices.
+description: Check which personal machines are online, establish authorized access over existing Tailscale SSH or transfer selected files between the user's devices.
 ---
 
 # Help on the right computer

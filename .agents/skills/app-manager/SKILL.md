@@ -1,6 +1,6 @@
 ---
 name: app-manager
-description: Install, update, remove or troubleshoot desktop apps; manage default file handlers, app startup, project dependencies, local ports, Docker and background services on Arch.
+description: Install, update, remove or fix a specific app on this machine, set file associations or manage app startup, project dependencies, local ports, Docker and app services.
 ---
 
 # Manage an application
@@ -15,7 +15,8 @@ copies and use the original package manager.
   conflicts, provider choices and transaction size. Never refresh databases
   alone for a partial upgrade. For AUR review the source and build instructions
   before using a helper as the normal user. If requested for future installs,
-  follow `docs/development/configuration.md` to choose the correct manifest.
+  use `dotfiles-config` for the manifest. For a system-wide upgrade use
+  `system-maintenance`.
 - **Remove:** inspect reverse dependencies and proposed removals. Start with
   the named package only. Distinguish uninstalling an app from deleting its
   profiles, documents or saved logins. Explain if setup will reinstall it.

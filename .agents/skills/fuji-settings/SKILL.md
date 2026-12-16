@@ -1,6 +1,6 @@
 ---
 name: fuji-settings
-description: Add or fix Fuji Settings pages, Overview controls, device integration, persistent preferences, preview, reset and keyboard behavior.
+description: Implement or debug the Fuji Settings app, including Overview, page registration, device controls, preference storage, preview, reset and keyboard navigation.
 ---
 
 # Extend Settings

@@ -1,6 +1,6 @@
 ---
 name: monitor-setup
-description: Arrange, scale, rotate or mirror screens; fix missing displays, refresh rates, docking, projector output, workspace placement and laptop lid close, reopen or suspend behavior on Fuji and Hyprland.
+description: Arrange, scale, rotate or mirror physical screens, map workspaces to outputs, fix missing displays, refresh rates, docking, projector output and laptop lid or suspend behavior.
 ---
 
 # Set up screens and laptop lids

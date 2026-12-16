@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-description: Bring an existing dotfiles installation up to date, deploy only changed components, or guide a fresh Arch machine through desktop or headless setup and verification.
+description: Install the dotfiles on an existing Arch system or sync an installed checkout with upstream and deploy its changes for desktop or headless use.
 ---
 
 # Bring a machine up to date
@@ -25,9 +25,9 @@ Never run a desktop install just because a shell cannot reach the display.
 
 | Change | Action |
 | --- | --- |
-| Linked files, docs, skills | Check resolved targets. A linked skills directory picks up new entries; an existing real directory needs individual links. Preserve unrelated skills. |
-| Hyprland Lua | Check syntax and `hyprctl configerrors`. Use `monitor-setup` for risky layouts. Avoid a full shell restart. |
-| Fuji C, resources, Makefile | Follow `docs/development/fuji.md`. Build with `fuji build` as owner, stop on failure. Restart only changed resident clients, not a CLI-only change. `fuji refresh` for catalog changes. |
+| Linked files, docs, skills | Check resolved targets. Only global utilities need installation links. Keep `.agents/skills` in the checkout. Preserve unrelated skills. |
+| Hyprland Lua | Follow `fuji-hyprland` for validation and `monitor-setup` for physical layouts. |
+| Fuji C, resources, Makefile | Follow [fuji-session](../fuji-session/SKILL.md) for targeted deployment. |
 | User units | Check linked paths and enabled targets. `systemctl --user daemon-reload`, then restart only affected units if needed. Avoid interrupting live dialogs or the current agent. |
 | Routes | Review `tailscale-routes diff` and use `tailscale-routes` for requested changes. A Git pull alone doesn't apply routes. |
 | Package lists, links or install migrations | Read the owning module and preview the matching profile with `--dry-run`. Explain the system upgrade and service effects before applying. Never include `--cleanup` as part of sync. |

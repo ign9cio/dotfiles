@@ -31,9 +31,8 @@ don't clear the counters to make a report look clean.
   vs installed kernel, linked checkout history, local edits and app versions.
   Use the previous boot if available. Dates alone don't prove causation;
   suggest the smallest reversible test that distinguishes the likely causes.
-- **Fuji:** for a wider desktop check use `python3 fuji/scripts/doctor` from
-  the linked checkout if Python is available. For an actual repair use
-  `desktop-recovery`, `device-help` or `system-maintenance`.
+- **Fuji:** if evidence points to a shell client, use
+  [fuji-doctor](../fuji-doctor/SKILL.md) for that component.
 
 Lead with what affects the user now, then evidence, what looks normal, and
 one useful next action. Keep raw journals, paths and unrelated data local.

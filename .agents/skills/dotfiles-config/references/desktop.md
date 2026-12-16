@@ -1,16 +1,5 @@
 # Desktop configuration
 
-## Hyprland shortcuts
-
-Follow `docs/development/hyprland.md` in the dotfiles checkout. Decide if this is a shell command
-specific to Fuji, a personal application, a machine exception or a local
-binding. Check `hyprctl version`, `hyprctl binds`, the source files and
-the active session. Test the program separately; use an executable available
-to the compositor, not a Zsh alias. Ask before replacing an occupied chord.
-
-Use the guide's “How overrides work” examples; choose only one layer and
-follow “Verify and recover” afterward.
-
 ## Fuji, fonts and browsers
 
 - Use `desktop-customize` for a user preference, `monitor-setup` for physical

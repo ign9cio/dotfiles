@@ -1,6 +1,6 @@
 ---
 name: fuji-appearance
-description: Design or troubleshoot Fuji themes, wallpaper crops, Mountain styling, icons, bar art, OSD illustrations and graphical typography.
+description: Author or fix Fuji theme catalog assets, wallpaper crops, Mountain CSS, icons, bar art, OSD illustrations and typography implementation.
 ---
 
 # Design and verify appearance

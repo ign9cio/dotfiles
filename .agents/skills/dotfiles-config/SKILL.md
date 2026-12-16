@@ -1,6 +1,6 @@
 ---
 name: dotfiles-config
-description: Change or explain any setting managed by these dotfiles, from any project. Covers Kitty fonts, Neovim plugins and mappings, Zellij panes, Zsh aliases, Starship, Atuin, Glow, Firefox, Hyprland keybinds, Fuji, fonts, OpenCode, services and installer defaults.
+description: Configure managed Kitty, Neovim, Zellij, Zsh, Starship, Atuin, Glow, Firefox, fontconfig and OpenCode files, trace shortcuts across apps, or change installer and service defaults for future setups.
 ---
 
 # Configure the user's setup
@@ -23,7 +23,7 @@ description: Change or explain any setting managed by these dotfiles, from any p
 
    - [Terminal and shell](references/terminal.md): Kitty, Zellij, Zsh, project switching, Starship, Atuin, Glow.
    - [Neovim](references/editor.md): options, mappings, plugins, completion, language servers and formatting.
-   - [Desktop](references/desktop.md): Hyprland shortcuts, Fuji, Firefox, fonts and toolkit defaults.
+   - [Desktop](references/desktop.md): Firefox, fonts and toolkit defaults.
    - [Tools and services](references/services.md): OpenCode, packages, units and private networking.
 
 4. Establish scope: temporary, persistent on one machine, tracked per host,
@@ -48,6 +48,7 @@ Ask where it should work: everywhere, any terminal, only inside a multiplexer,
 the shell prompt, or a specific editor mode. Follow the actual input path:
 Hyprland → Kitty → Zellij (if running) → **either** Zsh or the foreground app.
 Check the first layer consuming the chord before adding another binding.
+If Hyprland owns it, use [fuji-hyprland](../fuji-hyprland/SKILL.md).
 Compare outside Zellij, in its locked mode and inside the target app. For
 example, a key that works in plain Neovim but fails inside a pane may be
 handled by Zellij before Neovim ever sees it.

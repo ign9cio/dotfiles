@@ -1,6 +1,6 @@
 ---
 name: fuji-session
-description: Apply Fuji changes to a running desktop, rebuild development binaries, restart individual services or recover from a failed reload.
+description: Apply known Fuji changes to the live desktop, rebuild binaries, refresh resources, reload or restart a named Fuji client and verify the running version.
 ---
 
 # Apply the smallest live change

@@ -1,9 +1,15 @@
 ---
 name: fuji-hyprland
-description: Change or troubleshoot Hyprland Lua bindings, monitor arrangements, scaling, input, window rules, workspaces and startup hooks.
+description: Edit or debug Hyprland Lua layers, desktop keybindings, keyboard layout, touchpad settings, app-to-workspace rules and session hooks.
 ---
 
 # Change compositor behavior
+
+For workspace-to-screen placement, outputs or lid behavior start with
+`monitor-setup`. For an app rule match the stable class from
+`hyprctl -j clients`, avoid broad title matches and test a new window. A binding needs
+an executable available to Hyprland, not a Zsh alias. Ask before replacing
+an occupied chord.
 
 1. Check `hyprctl version` on the intended compositor and match its Lua API.
    Inspect only the relevant output from `hyprctl binds`, `hyprctl monitors`,

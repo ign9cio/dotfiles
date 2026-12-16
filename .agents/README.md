@@ -1,7 +1,8 @@
 # Repository skills
 
-Start with the closest match. Read its `SKILL.md` and only the references
-needed for the task. Run commands from the repository root. These are
+Choose one starting skill by the requested result, not by shared keywords.
+Read another only for a specific subtask or when evidence changes the
+diagnosis. Reuse checks already done. Run commands from the repository root. These are
 repository workflows; the installer does not install them.
 
 ## Everyday help
@@ -12,14 +13,14 @@ Resolve a skill's references relative to its own directory.
 
 | Request | Skill |
 | --- | --- |
-| Configure managed apps, shell, editor, shortcuts or defaults | [dotfiles-config](skills/dotfiles-config/SKILL.md) |
+| Edit managed app, shell, editor or installer defaults; trace a key across apps | [dotfiles-config](skills/dotfiles-config/SKILL.md) |
 | Learn the desktop, locate a window or find a file | [fuji-guide](skills/fuji-guide/SKILL.md) |
-| Personalize the desktop | [desktop-customize](skills/desktop-customize/SKILL.md) |
+| Change existing Fuji Appearance or Shell preferences | [desktop-customize](skills/desktop-customize/SKILL.md) |
 | Recover a missing panel, bar or broken login | [desktop-recovery](skills/desktop-recovery/SKILL.md) |
 | Arrange screens, dock or change lid behavior | [monitor-setup](skills/monitor-setup/SKILL.md) |
 | Fix audio, Bluetooth, drivers or peripherals | [device-help](skills/device-help/SKILL.md) |
 | Troubleshoot connectivity | [connectivity-help](skills/connectivity-help/SKILL.md) |
-| Install, remove or troubleshoot apps | [app-manager](skills/app-manager/SKILL.md) |
+| Manage one app, file association, local development stack or service | [app-manager](skills/app-manager/SKILL.md) |
 | Check health, battery drain, performance or recent changes | [system-health](skills/system-health/SKILL.md) |
 | Update Arch, reclaim storage or back up files | [system-maintenance](skills/system-maintenance/SKILL.md) |
 | Set up or update the dotfiles on a machine | [sync-setup](skills/sync-setup/SKILL.md) |
@@ -37,12 +38,12 @@ say what still needs a person at the machine to confirm.
 
 | Request | Skill |
 | --- | --- |
-| Investigate a failure or check desktop health | [fuji-doctor](skills/fuji-doctor/SKILL.md) |
-| Apply changes, recover or restart one client | [fuji-session](skills/fuji-session/SKILL.md) |
-| Change a native client, panel, D-Bus action or shared component | [fuji-shell](skills/fuji-shell/SKILL.md) |
+| Diagnose Fuji itself without changing state | [fuji-doctor](skills/fuji-doctor/SKILL.md) |
+| Build, apply or restart a known Fuji component | [fuji-session](skills/fuji-session/SKILL.md) |
+| Change a non-Settings client, D-Bus action or shared component | [fuji-shell](skills/fuji-shell/SKILL.md) |
 | Add a Settings page, preference or system control | [fuji-settings](skills/fuji-settings/SKILL.md) |
 | Design a theme or adjust artwork, CSS and typography | [fuji-appearance](skills/fuji-appearance/SKILL.md) |
-| Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
+| Edit Hyprland bindings, input, app rules, Lua layers or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
 
 For installer and service changes
@@ -52,9 +53,20 @@ follow the [configuration guide](../docs/development/configuration.md) and
 For startup and feature ownership, follow the [architecture guide](../docs/development/architecture.md)
 and [client index](../fuji/README.md#client-index).
 
-For example, if a shortcut fails, start with `fuji-doctor`. If the CLI works
-but the binding is missing, follow `fuji-hyprland`. If the command reaches a
-crashing client, follow `fuji-shell` and test the affected path.
+## When two skills sound relevant
+
+- “What key opens Settings?” → `fuji-guide`. “Rebind it” → `fuji-hyprland`.
+  “Ctrl+H only fails in Neovim inside Zellij” → `dotfiles-config`.
+- “Put Firefox on workspace 3” → `fuji-hyprland`. “Put workspace 3 on
+  HDMI” → `monitor-setup`. “My keyboard isn't detected” → `device-help`.
+- “Why is the bar missing?” → `fuji-doctor`. “Bring it back” →
+  `desktop-recovery`. “Restart the bar after my edit” → `fuji-session`.
+- “Update Firefox” → `app-manager`. “Update Arch” → `system-maintenance`.
+  “Pull my dotfiles” → `sync-setup`. “Include Firefox in future installs”
+  → `dotfiles-config`.
+- A remote host is context. Use `remote-assist` for access or transfer,
+  `machine-compare` for a difference between hosts, and the task's own
+  skill for work on a single connected host.
 
 Keep project facts in the [task map and guides](../AGENTS.md). When adding a
 workflow, include the task and its boundaries in the description, link its
