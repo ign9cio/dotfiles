@@ -13,7 +13,12 @@ repository workflows; the installer does not install them.
 | Design a theme or adjust artwork, CSS and typography | [fuji-appearance](skills/fuji-appearance/SKILL.md) |
 | Change shortcuts, monitors, input, windows or session hooks | [fuji-hyprland](skills/fuji-hyprland/SKILL.md) |
 | Choose regression checks, exercise a graphical session or boot a VM | [fuji-test](skills/fuji-test/SKILL.md) |
-| Change the installer, application settings, services or machine overrides | [dotfiles](skills/dotfiles/SKILL.md) |
+
+For application settings or machine overrides use the bundled
+[`dotfiles-config`](../config/opencode/skills/dotfiles-config/SKILL.md) skill.
+On a fresh checkout read that file directly. For installer and service changes
+follow the [configuration guide](../docs/development/configuration.md) and
+[installer checks](skills/fuji-test/SKILL.md).
 
 For startup and feature ownership, follow the [architecture guide](../docs/development/architecture.md)
 and [client index](../fuji/README.md#client-index).

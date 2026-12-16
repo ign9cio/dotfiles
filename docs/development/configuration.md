@@ -32,8 +32,11 @@ Package updates can restore the stock entries.
    `applications.txt` apply only to graphical machines.
 2. Add defaults under `config/` and link them in the owning [module](../../installer/modules).
    Use individual links when applications also store private data in the directory.
+   Check existing links first. Preserve profiles, identities, credentials,
+   machine-local overrides and deliberately disabled units.
 3. Compare `./install --headless --dry-run` and `./install --full --dry-run`.
-   Cover installation behavior in [installer tests](../../installer/tests/test_installer.py).
+   Cover repeat setup in temporary homes with [installer tests](../../installer/tests/test_installer.py).
+   Mock activation in tests; never start live services to verify the installer.
 
 ## Configuration map
 
