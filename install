@@ -15,6 +15,7 @@ source "$REPO/installer/modules/development.sh"
 source "$REPO/installer/modules/applications.sh"
 source "$REPO/installer/modules/appearance.sh"
 source "$REPO/installer/modules/session.sh"
+source "$REPO/installer/modules/cleanup.sh"
 source "$REPO/installer/modules/fuji.sh"
 source "$REPO/installer/profiles/headless.sh"
 source "$REPO/installer/profiles/full.sh"
@@ -24,6 +25,7 @@ SERVICES=("${SHARED_SERVICES[@]}" "${GUI_SERVICES[@]}")
 usage() {
     cat <<'EOF'
 Usage: ./install [--full | --headless] [OPTIONS]
+       ./install --cleanup [--dry-run]
 
 Both profiles include Docker, SSH agent and OpenCode over Tailscale.
 The default full profile also includes Docker desktop notifications.
@@ -40,6 +42,7 @@ Service names:
   docker-notify          Graphical Docker notifications (requires Docker)
 
 Execution:
+  --cleanup              Confirm removal of redundant apps and stock Hyprland logins
   --dry-run              Print the plan without changing files, packages or services
   --help, -h             Show this full help
 
@@ -51,6 +54,7 @@ Examples:
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
 Conflicting regular files and directories are moved to timestamped backups.
 Replacing a different Hyprland configuration requires confirmation.
+Cleanup removes the listed packages and stock login entries after one confirmation.
 Exit status 2 indicates pending service activation. Retry with the printed commands.
 Git identity is left unchanged.
 OpenCode activation offers a hidden password prompt; Enter keeps its current one.
@@ -64,7 +68,7 @@ EOF
 }
 
 main() {
-    local profile="" service
+    local profile="" service cleanup=false
     local -a requested=() selected=() targets=()
 
     while (( $# )); do
@@ -79,6 +83,7 @@ main() {
                 shift
                 ;;
             --service=*) requested+=("${1#*=}") ;;
+            --cleanup) cleanup=true ;;
             --dry-run) DRY_RUN=true ;;
             --help|-h) usage; return ;;
             *) die "Unknown option: $1. See --help." ;;
@@ -86,6 +91,9 @@ main() {
         shift
     done
 
+    if "$cleanup" && [[ -n $profile || ${#requested[@]} != 0 ]]; then
+        die "Run --cleanup separately from profiles and services."
+    fi
     if (( ${#requested[@]} == 0 )); then
         profile=${profile:---full}
     fi
@@ -115,6 +123,10 @@ main() {
 
     require_command pacman
     if ! "$DRY_RUN"; then require_command sudo; fi
+    if "$cleanup"; then
+        cleanup_desktop /usr/share/wayland-sessions
+        return
+    fi
     if [[ $profile == --full ]]; then
         check_session
     fi
