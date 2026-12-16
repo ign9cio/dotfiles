@@ -13,9 +13,17 @@ its own installer; **Workstation may depend on Fuji, never the reverse**.
 | Theme, wallpaper, icon, Mountain palette | [Theme authoring](fuji/docs/themes.md) | [Catalog](fuji/shell/themes/catalog) |
 | Core dependency, app default, user link, Pacman payload | [Shipping a file](fuji/docs/development.md#shipping-a-file) | [Setup](fuji/installer/desktop.sh), [package](fuji/packaging/PKGBUILD) |
 | Boot image, graphical wizard, disk installation | [ISO file map](fuji/iso/README.md#file-map) | [Image builder](fuji/iso/build) |
+| Prepare or verify a USB drive | [USB workflow](.agents/skills/fuji-usb/SKILL.md) | [Media helper](fuji/iso/media) |
 | Personal tool, profile, Zsh, service, Firefox, Kipp | [Workstation map](workstation/docs/development.md) | [Profile setup](workstation/lib/setup.sh) |
 | Neovim | [Editor map](workstation/config/nvim/README.md) | [Entry point](workstation/config/nvim/init.lua) |
 | Verification, package smoke test or VM | [Test matrix](fuji/docs/testing.md) | [Root Makefile](Makefile), [VM lab](fuji/lab/README.md) |
+
+## Skills
+
+Use the relevant [repository skills](.agents/README.md) for investigation,
+development, testing and deployment. Combine them when a task crosses subsystems.
+If discovery is unavailable, read `.agents/skills/<name>/SKILL.md` directly.
+Follow the linked project documentation for current paths and commands.
 
 ## Editing rules
 

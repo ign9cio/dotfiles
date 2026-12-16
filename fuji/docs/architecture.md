@@ -27,6 +27,11 @@ drives both flows in disposable guests; none of its code ships.
 
 ## Path contract
 
+For a read-only session summary, run `./fuji/tools/doctor` as the desktop
+user. The [inspector](../tools/doctor) checks linked assets, cached theme,
+font resolution, unit state and running executable identity without invoking
+the shell bootstrap. A different inode can simply mean a recent rebuild.
+
 `~/.config`, `~/.cache`, `~/.local/share` and `~/.local/state` below are
 the default XDG locations. Desktop startup and Hyprland bindings expect the
 standard home layout. Check `readlink -f ~/.config/fuji` before diagnosing

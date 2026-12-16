@@ -6,6 +6,7 @@ personal development environment. Only Fuji goes into the desktop package.
 
 **Changing the repository?** Start with the [task → file index](AGENTS.md).
 It maps features to their implementation, extension instructions and checks.
+The [skill index](.agents/README.md) pairs common requests with focused workflows.
 
 | I want to… | Run from the repository root |
 | --- | --- |
@@ -75,5 +76,6 @@ Keep both directories together. The headless path does not install the desktop.
 
 Run `make check-docs` for links, `make check-workstation` for personal setup,
 `make check-fuji` for desktop setup, or `make check-shell` for native clients.
-`make check` runs all four. See the [test matrix](fuji/docs/testing.md) for
+`make check` runs all four plus `make check-media` for simulated USB operations.
+See the [test matrix](fuji/docs/testing.md) for
 graphical sessions, packaging and installation media.
