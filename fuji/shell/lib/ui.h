@@ -13,3 +13,5 @@ GtkWidget *fuji_label(GtkWidget *box, const char *text, const char *style);
 GdkPixbuf *fuji_icon(GIcon *icon, int size);
 void fuji_append_style(GtkWidget *window, const char *stylesheet);
 void fuji_style(GtkWidget *window, const FujiTheme *theme);
+void fuji_load_css(GtkCssProvider *css, const FujiTheme *theme, const char *sheet);
+PangoFontDescription *fuji_face(FujiFont font, int pixels, PangoWeight weight);

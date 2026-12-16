@@ -14,10 +14,18 @@ typedef struct {
 extern Overview overview_controls;
 extern GtkWidget *window;
 GdkPixbuf *fuji_thumbnail(const char *id);
+GdkPixbuf *fuji_landscape(const char *id);
 void settings_artwork(const char *id, GtkWidget *sidebar, GtkWidget *strip);
 void settings_build(GtkApplication *app);
 gboolean settings_open(const char *page);
 void page_status(SettingsPage page, const char *message);
+void appearance_page(GtkWidget *panel);
+void appearance_theme(const FujiTheme *theme);
+void appearance_focus(void);
+void appearance_hint(gboolean picking);
+gboolean appearance_key(guint key);
+GtkWidget *desktop_preview(void);
+void preview_desktop(const FujiTheme *theme, FujiFont font);
 void network_page(GtkWidget *panel);
 void bluetooth_page(GtkWidget *panel);
 void audio_page(GtkWidget *panel);

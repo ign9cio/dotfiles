@@ -108,8 +108,6 @@ static gboolean swatch(GtkWidget *widget, cairo_t *cr, gpointer data) {
     double ink = color.red * .299 + color.green * .587 + color.blue * .114 > .53 ? .06 : .97;
     cairo_set_source_rgb(cr, ink, ink, ink);
     g_autoptr(PangoLayout) layout = gtk_widget_create_pango_layout(widget, text);
-    g_autoptr(PangoFontDescription) font = pango_font_description_from_string("Inter Bold 23px");
-    pango_layout_set_font_description(layout, font);
     int w, h;
     pango_layout_get_pixel_size(layout, &w, &h);
     cairo_move_to(cr, (gtk_widget_get_allocated_width(widget) - w) / 2, (gtk_widget_get_allocated_height(widget) - h) / 2);
@@ -274,6 +272,7 @@ GtkWidget *clip_preview(Clip *clip, gboolean expanded, const char *accent) {
         guint rgb = strtoul(s + 1, NULL, 16);
         int r = rgb >> 16, g = (rgb >> 8) & 255, b = rgb & 255;
         GtkWidget *color = gtk_drawing_area_new();
+        gtk_widget_set_name(color, "swatch");
         gtk_widget_set_size_request(color, -1, 275);
         gtk_container_set_border_width(GTK_CONTAINER(body), 0);
         gtk_container_add(GTK_CONTAINER(body), color);

@@ -94,7 +94,7 @@ window.keyboard #bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
 #session #confirmation { padding: 0 20px; }
 #session #confirmation button { background: #292929; }
 #session .session-name { font-size: 14px; font-weight: bold; color: inherit; }
-#session .session-icon { font-size: 29px; color: mix(@accent, white, .3); }
+#session .session-icon { font: 29px "Symbols Nerd Font"; color: mix(@accent, white, .3); }
 #session button box { color: inherit; }
 #session stack button:hover { background: #303030; }
 window.keyboard #session stack button:focus, window.keyboard #session #confirmation button:focus { background: @accent; color: #101010; }
@@ -119,12 +119,33 @@ window.keyboard #session button:focus .session-icon { color: inherit; }
 #shell { padding: 20px 25px 14px; }
 .section-heading separator { min-height: 1px; background: mix(@accent, #101010, .7); }
 #appearance .print { padding: 0; background: #191919; border: 2px solid transparent; }
-#appearance .caption { padding: 4px 9px; }
+#appearance .caption { padding: 3px 9px; }
 #appearance .caption .swatch { font-size: 17px; }
 #appearance .print:hover, window.keyboard #appearance .print:focus { background: #303030; border-color: #777; }
 #appearance .print.current { border-color: @accent; }
 #appearance .current .caption { background: @accent; }
 #appearance .current .caption label { color: #101010; font-weight: bold; }
+#appearance .type-controls > label { font-size: 14px; }
+#appearance .type-controls button { padding: 0 12px; min-height: 36px; min-width: 14px; }
+#appearance .type-controls button label { font-size: 15px; }
+#appearance .type-controls button.open { box-shadow: inset 0 -2px @accent; }
+#appearance .type-controls .arrow { font: 14px "Symbols Nerd Font"; }
+#appearance .type-controls .percent { min-width: 63px; background: #191919; font-weight: bold; }
+#appearance .type-controls button.reset { background: transparent; padding: 0; }
+#appearance .type-controls .reset label { font-size: 13px; color: mix(@accent, white, .3); }
+#appearance .type-controls .reset:hover label { color: white; }
+#appearance #font-picker { border: 1px solid #494346; padding: 5px; background: #191919; }
+#appearance #font-picker button { padding: 3px 12px; background: transparent; }
+#appearance #font-picker button:hover, #appearance #font-picker button:focus {
+    background: mix(@accent, #191919, .86);
+    box-shadow: inset 3px 0 @accent;
+}
+#appearance #font-picker .sample { padding: 7px 9px 2px; border-top: 1px solid #303030; }
+#appearance #font-picker .sample entry { font-size: 17px; padding: 5px 12px; }
+#appearance #font-picker .family { font-size: 15px; }
+#appearance #font-picker .letters, #appearance .type-controls .letters {
+    font-size: 19px; color: mix(@accent, white, .3); min-width: 31px;
+}
 #sidebar .brand { font-size: 16px; font-weight: bold; padding: 8px 0; background: alpha(black,.58); }
 #sidebar entry { margin: 10px 12px; }
 button.jump { background: transparent; font-weight: bold; }

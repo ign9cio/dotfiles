@@ -81,6 +81,17 @@ Press `Super+Shift+T` to open Settings → Appearance.
 Click a card, or use the arrow keys or `hjkl` and press `Enter`. The check
 mark shows your current theme. Close the floating window with `Esc` or `Super+Q`.
 
+Press `Tab` from the gallery and `Enter` to open **Interface font**. Preview
+Inter (default), Source Sans 3, IBM Plex Sans, Noto Sans, Atkinson Hyperlegible,
+Roboto, Lato or Open Sans with the arrows. `Tab` lets you edit the sample.
+`Enter` applies the font and `Esc` cancels. Adjust text from 90% to 120%;
+**Reset** restores Inter at 100%. Kitty keeps its own font and size.
+
+Fuji updates live. Other apps may need reopening. The choice is saved in
+`~/.local/state/fuji/font`. For custom typography, Fuji points its managed
+GTK, Qt and Fontconfig links at per-user copies in the adjacent `toolkits/`
+directory. Reset reconnects the original defaults.
+
 The grid lists all themes alphabetically and highlights the current one in its accent. **First light** is
 the default. Your choice stays on every workspace and display until you
 choose another theme.

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Publish toolkit defaults for a validated Fuji interface font. Never edit a
+# checkout, package file, or a config the user has taken out of Fuji's control.
+set -euo pipefail
+family=$1
+scale=$2
+[[ $family =~ ^[A-Za-z0-9\ ]+$ && $scale =~ ^(90|100|110|120)$ ]]
+defaults=$(dirname -- "$(dirname -- "$(realpath -- "$0")")")
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/fuji/toolkits
+gtk="$family $(((11 * scale + 50) / 100))"
+mkdir -p -- "$state"
+work=$(mktemp -d "$state/.font.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+
+for file in gtk-{3,4}.0/settings.ini qtengine/config.json fontconfig/60-fuji.conf; do
+    target="$config/$file"
+    if [[ $file == fontconfig/* ]]; then target="$config/fontconfig/conf.d/${file##*/}"; fi
+    original="$defaults/$file"
+    generated="$state/${file//\//-}"
+    link=$(readlink -- "$target" || true)
+    [[ $link == "$original" || $link == "$generated" ]] || continue
+    if [[ $3 == default ]]; then
+        source=$original
+    else
+        case "$file" in
+            gtk-*) sed "s/^gtk-font-name=.*/gtk-font-name=$gtk/" "$original" ;;
+            qtengine/*) jq --arg family "$family" --argjson size "$(((12 * scale + 50) / 100))" \
+                '.theme.font += {family: $family, size: $size}' "$original" ;;
+            fontconfig/*) sed "s|<family>Inter</family>|<family>$family</family>|" "$original" ;;
+        esac > "$work/config"
+        if ! cmp -s "$work/config" "$generated"; then mv -fT -- "$work/config" "$generated"; fi
+        source=$generated
+    fi
+    if [[ $link != "$source" ]]; then ln -sfnT -- "$source" "$target"; fi
+done
+if command -v gsettings >/dev/null; then
+    gsettings set org.gnome.desktop.interface font-name "$gtk"
+fi

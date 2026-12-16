@@ -34,8 +34,7 @@ static void theme(const FujiTheme *t) {
     g_autofree char *path = g_build_filename(g_get_user_config_dir(), "fuji", "portal", "portal.css", NULL);
     g_autofree char *sheet = NULL;
     if (!g_file_get_contents(path, &sheet, NULL, NULL)) return;
-    g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", t->accent, sheet);
-    gtk_css_provider_load_from_data(css, rules, -1, NULL);
+    fuji_load_css(css, t, sheet);
 }
 
 /* The broker merges these keys with GTK's contrast and toolkit settings. */

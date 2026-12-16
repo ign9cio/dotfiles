@@ -1,6 +1,6 @@
 pkgname=fuji-desktop
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Fuji desktop, native shell and terminal defaults for Hyprland'
 arch=(x86_64)
 license=(custom)
@@ -22,7 +22,7 @@ check() {
 }
 
 package() {
-    cd "$startdir"
+    cd "$startdir" || return 1
     make -s -C shell OUT="$srcdir/build" DESTDIR="$pkgdir" install
     # Only the native clients are ELF files. Avoid running readelf on every icon.
     strip --strip-unneeded "$pkgdir"/usr/lib/fuji/*
@@ -46,7 +46,7 @@ package() {
         [[ $theme =~ ^[a-z0-9-]+$ ]] || return 1
         install -Dm644 "shell/views/$theme.jpg" "$data/shell/views/$theme.jpg"
     done < shell/themes
-    install -Dm755 -t "$data/config/scripts" config/scripts/{level,reload,screenshot}
+    install -Dm755 -t "$data/config/scripts" config/scripts/{interface-font,level,reload,screenshot}
     ln -s /usr/bin/fuji "$data/config/scripts/fuji"
     install -Dm755 install "$data/install"
     ln -s ../share/fuji/install "$pkgdir/usr/bin/fuji-setup"

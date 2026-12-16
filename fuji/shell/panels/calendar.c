@@ -86,9 +86,9 @@ static void build(GtkWidget *panel) {
     GtkWidget *nav = row(panel);
     gtk_widget_set_name(nav, "month");
     month = caption(nav, "");
-    gtk_widget_set_tooltip_text(button(nav, "", G_CALLBACK(navigate), GINT_TO_POINTER(-1)), "Previous month");
+    gtk_widget_set_tooltip_text(button(nav, "‹", G_CALLBACK(navigate), GINT_TO_POINTER(-1)), "Previous month");
     button(nav, "Today", G_CALLBACK(navigate), NULL);
-    gtk_widget_set_tooltip_text(button(nav, "", G_CALLBACK(navigate), GINT_TO_POINTER(1)), "Next month");
+    gtk_widget_set_tooltip_text(button(nav, "›", G_CALLBACK(navigate), GINT_TO_POINTER(1)), "Next month");
     GtkWidget *grid = gtk_grid_new();
     gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
     gtk_grid_set_column_spacing(GTK_GRID(grid), 8);

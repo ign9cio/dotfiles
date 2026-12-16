@@ -3,11 +3,10 @@
 
 Overview overview_controls;
 GtkWidget *window;
-static GtkWidget *stack, *search, *banner, *theme_title, *themes, *active_theme;
+static GtkWidget *stack, *search, *banner, *theme_title, *close_hint;
 static GtkWidget *nav[PAGE_COUNT], *panels[PAGE_COUNT], *messages[PAGE_COUNT];
 static GtkWidget *preview, *clock_preview, *shortcut_list, *shortcut_hint;
 static SettingsPage current;
-static char *theme_id;
 
 static const struct {
     const char *id, *title, *icon, *keywords;
@@ -18,7 +17,7 @@ static const struct {
     {"bluetooth", "Bluetooth", "󰂯", "devices pair discovery", bluetooth_page},
     {"audio", "Sound", "󰕾", "audio volume input output microphone mixer profiles", audio_page},
     {"power", "Battery & power", "󰁹", "health charge saver profiles", power_page},
-    {"appearance", "Appearance", "󰸉", "wallpaper themes palette accent", NULL},
+    {"appearance", "Appearance", "󰸉", "wallpaper themes palette accent font text size typography", appearance_page},
     {"shell", "Shell", "󰍹", "bar clock date drawers lock idle clipboard screenshot osd notifications", NULL},
     {"shortcuts", "Shortcuts", "󰌌", "keyboard bindings", NULL},
 };
@@ -31,7 +30,7 @@ static const char *const hints[PAGE_COUNT] = {
     [BLUETOOTH_PAGE] = "Tab  Navigate     Enter  Select",
     [AUDIO_PAGE] = "Tab  Navigate     ← →  Level     1–4  Sections",
     [POWER_PAGE] = "← →  Choose profile     Enter  Apply",
-    [APPEARANCE] = "← ↑ ↓ →  Navigate     Enter  Apply theme",
+    [APPEARANCE] = "Tab  Controls     ← ↑ ↓ →  Preview theme     Enter  Apply",
     [SHELL] = "Tab  Navigate     Space  Select",
     [SHORTCUTS] = "Ctrl K  Search settings     Alt ← →  Pages",
 };
@@ -134,36 +133,18 @@ static void overview(GtkWidget *panel) {
     mode(pair, "󰂚   Do not disturb", "Notifications", "service.dnd");
 }
 
-static void mark_theme(void) {
-    if (!themes) return;
-    g_autoptr(GList) buttons = gtk_container_get_children(GTK_CONTAINER(themes));
-    for (GList *it = buttons; it; it = it->next) {
-        GtkWidget *button = it->data;
-        GtkLabel *mark = g_object_get_data(G_OBJECT(button), "mark");
-        gboolean active = !g_strcmp0(gtk_widget_get_name(button), theme_id);
-        gtk_label_set_text(mark, active ? "✓" : "▰");
-        if (active) {
-            active_theme = button;
-            style(button, "current");
-        } else gtk_style_context_remove_class(gtk_widget_get_style_context(button), "current");
-    }
+void appearance_hint(gboolean picking) {
+    if (current != APPEARANCE) return;
+    gtk_label_set_text(GTK_LABEL(shortcut_hint),
+                       picking ? "← ↑ ↓ →  Preview font     Enter  Apply font" : hints[APPEARANCE]);
+    gtk_label_set_text(GTK_LABEL(close_hint), picking ? "Esc  Cancel" : "Esc  Close");
 }
 
 static void restyle(const FujiTheme *theme) {
     fuji_style(window, theme);
-    g_free(theme_id);
-    theme_id = g_strdup(theme->id);
     settings_artwork(theme->id, banner, preview);
     gtk_label_set_text(GTK_LABEL(theme_title), theme->title);
-    mark_theme();
-}
-
-static void change_theme(GtkWidget *choice) {
-    const char *id = gtk_widget_get_name(choice);
-    if (!g_strcmp0(id, theme_id)) return;
-    g_autoptr(GError) error = NULL;
-    fuji_apply_theme(id, TRUE, &error);
-    page_status(APPEARANCE, error ? error->message : "");
+    appearance_theme(theme);
 }
 
 enum { CHOICE_WIDTH = 210 };
@@ -175,54 +156,6 @@ static GtkWidget *choice_row(GtkWidget *box, const char *name) {
     gtk_widget_set_size_request(combo, CHOICE_WIDTH, -1);
     gtk_container_add(GTK_CONTAINER(line), combo);
     return combo;
-}
-
-static void appearance(GtkWidget *panel) {
-    GtkWidget *header = panel_header(panel, "appearance", 0);
-    GtkWidget *title = fuji_label(header, "", "highlight");
-    g_object_bind_property(theme_title, "label", title, "label", G_BINDING_SYNC_CREATE);
-    GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_widget_set_can_focus(scroll, FALSE);
-    gtk_box_pack_start(GTK_BOX(panel), scroll, TRUE, TRUE, 0);
-    themes = gtk_grid_new();
-    gtk_grid_set_column_homogeneous(GTK_GRID(themes), TRUE);
-    gtk_grid_set_column_spacing(GTK_GRID(themes), 9);
-    gtk_grid_set_row_spacing(GTK_GRID(themes), 10);
-    gtk_container_add(GTK_CONTAINER(scroll), themes);
-    g_autoptr(GError) error = NULL;
-    g_autoptr(GPtrArray) catalog = fuji_catalog(&error);
-    if (!catalog) { page_status(APPEARANCE, error->message); return; }
-    for (guint i = 0; i < catalog->len; i++) {
-        FujiTheme *t = catalog->pdata[i];
-        GtkWidget *card = gtk_button_new();
-        style(card, "print");
-        gtk_widget_set_name(card, t->id);
-        atk_object_set_name(gtk_widget_get_accessible(card), t->title);
-        gtk_grid_attach(GTK_GRID(themes), card, i % 4, i / 4, 1, 1);
-        GtkWidget *box = column(card, 0);
-        GtkWidget *picture = gtk_image_new();
-        g_autoptr(GdkPixbuf) thumbnail = fuji_thumbnail(t->id);
-        if (thumbnail) {
-            cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(thumbnail, 2, NULL);
-            gtk_image_set_from_surface(GTK_IMAGE(picture), surface);
-            cairo_surface_destroy(surface);
-        }
-        gtk_container_add(GTK_CONTAINER(box), picture);
-        GtkWidget *line = row(box);
-        gtk_box_set_spacing(GTK_BOX(line), 6);
-        style(line, "caption");
-        GtkWidget *mark = fuji_label(line, "", "swatch");
-        gtk_widget_set_size_request(mark, 17, -1);
-        g_autoptr(GtkCssProvider) color = gtk_css_provider_new();
-        g_autofree char *rule = g_strdup_printf("button:not(.current) label { color: #%s; }", t->accent);
-        gtk_css_provider_load_from_data(color, rule, -1, NULL);
-        gtk_style_context_add_provider(gtk_widget_get_style_context(mark), GTK_STYLE_PROVIDER(color), FUJI_STYLE_PRIORITY + 1);
-        g_object_set_data(G_OBJECT(card), "mark", mark);
-        caption(line, t->title);
-        g_signal_connect(card, "clicked", G_CALLBACK(change_theme), NULL);
-    }
-    mark_theme();
 }
 
 static void save(const char *key, int value) {
@@ -454,7 +387,6 @@ static void load_page(SettingsPage page) {
     style(panel, "control-panel");
     if (pages[page].build) pages[page].build(panel);
     else if (page == OVERVIEW) overview(panel);
-    else if (page == APPEARANCE) appearance(panel);
     else if (page == SHELL) shell(panel);
     else shortcuts(panel);
     gtk_container_add(GTK_CONTAINER(panel), messages[page]);
@@ -470,10 +402,11 @@ static void select_page(SettingsPage page) {
     gtk_style_context_remove_class(gtk_widget_get_style_context(nav[current]), "active");
     current = page;
     gtk_label_set_text(GTK_LABEL(shortcut_hint), hints[page]);
+    gtk_label_set_text(GTK_LABEL(close_hint), "Esc  Close");
     style(nav[page], "active");
     gtk_stack_set_visible_child(GTK_STACK(stack), panels[page]);
     gtk_style_context_remove_class(gtk_widget_get_style_context(window), "keyboard");
-    if (page == APPEARANCE && active_theme) gtk_widget_grab_focus(active_theme);
+    if (page == APPEARANCE) appearance_focus();
     else if (page == AUDIO_PAGE || page == NETWORK_PAGE)
         gtk_widget_child_focus(panels[page], GTK_DIR_TAB_FORWARD);
     else gtk_window_set_focus(GTK_WINDOW(window), NULL);
@@ -494,20 +427,8 @@ static void first_match(void) {
 
 static gboolean keys(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
     if (current == APPEARANCE && !gtk_widget_has_focus(search) &&
-        !(event->state & gtk_accelerator_get_default_mod_mask())) {
-        GtkDirectionType direction;
-        switch (event->keyval) {
-        case GDK_KEY_h: case GDK_KEY_Left: direction = GTK_DIR_LEFT; break;
-        case GDK_KEY_l: case GDK_KEY_Right: direction = GTK_DIR_RIGHT; break;
-        case GDK_KEY_j: case GDK_KEY_Down: direction = GTK_DIR_DOWN; break;
-        case GDK_KEY_k: case GDK_KEY_Up: direction = GTK_DIR_UP; break;
-        case GDK_KEY_Return: case GDK_KEY_KP_Enter: return gtk_window_activate_focus(GTK_WINDOW(window));
-        default: return FALSE;
-        }
-        style(window, "keyboard");
-        gtk_widget_child_focus(themes, direction);
+        !(event->state & gtk_accelerator_get_default_mod_mask()) && appearance_key(event->keyval))
         return TRUE;
-    }
     if (event->state & GDK_CONTROL_MASK && event->keyval == GDK_KEY_k) gtk_widget_grab_focus(search);
     else if ((event->state & GDK_MOD1_MASK) && (event->keyval == GDK_KEY_Left || event->keyval == GDK_KEY_Right))
         select_page((current + (event->keyval == GDK_KEY_Left ? PAGE_COUNT-1 : 1)) % PAGE_COUNT);
@@ -555,7 +476,7 @@ void settings_build(GtkApplication *app) {
     gtk_widget_set_name(footer, "settings-footer");
     shortcut_hint = fuji_label(footer, "", "muted");
     gtk_widget_set_hexpand(shortcut_hint, TRUE);
-    fuji_label(footer, "Esc  Close", "muted");
+    close_hint = fuji_label(footer, "Esc  Close", "muted");
     load_page(OVERVIEW);
     load_page(SHELL);
     fuji_watch_theme(G_OBJECT(window), restyle);

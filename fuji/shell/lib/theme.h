@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gio/gio.h>
+#include "font.h"
 
 /* Strings are borrowed for the duration of the callback. */
 typedef struct {
@@ -8,6 +8,7 @@ typedef struct {
     unsigned ink, sky, horizon, light;
     unsigned crop;
     const char *title;
+    FujiFont font;
 } FujiTheme;
 
 typedef void (*FujiThemeChanged)(const FujiTheme *theme);

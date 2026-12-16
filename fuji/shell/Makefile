@@ -44,7 +44,7 @@ $(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
 $(OUT)/audio.o $(OUT)/panels: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
 $(OUT)/network.o $(OUT)/panels: private PACKAGES += libnm
 $(OUT)/power.o $(OUT)/panels: private PACKAGES += upower-glib
-$(OUT)/panels: $(addprefix $(OUT)/,control.o settings.o audio.o network.o bluetooth.o power.o monitor.o calendar.o media.o session.o region.o assets.o)
+$(OUT)/panels: $(addprefix $(OUT)/,control.o settings.o appearance.o preview.o audio.o network.o bluetooth.o power.o monitor.o calendar.o media.o session.o region.o assets.o)
 $(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
 $(OUT)/media.o $(OUT)/panels: private PACKAGES += playerctl libsoup-3.0
 BAR_OBJECTS := $(OUT)/bar-workspaces.o $(OUT)/bar-tray.o $(OUT)/bar-status.o
@@ -56,7 +56,7 @@ $(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
 $(OUT)/%.o: %.c Makefile | $(OUT)/lib
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/ui.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
+$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/font.o $(OUT)/lib/ui.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
 	$(AR) rcs $@.tmp $^
 	mv -f "$@.tmp" "$@"
 

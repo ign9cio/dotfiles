@@ -40,6 +40,12 @@ pipewire
 wireplumber
 firefox
 inter-font
+adobe-source-sans-fonts
+ttf-ibm-plex
+ttf-atkinson-hyperlegible
+ttf-roboto
+ttf-lato
+ttf-opensans
 noto-fonts
 noto-fonts-emoji
 ttf-liberation

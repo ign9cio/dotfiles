@@ -9,12 +9,13 @@ button box, button label { color: inherit; }
 entry selection, button.selected { background: @accent; color: #101010; }
 button.selected label { font-weight: bold; color: inherit; }
 #preview { background: #191919; }
+#preview #swatch { font-weight: bold; font-size: 23px; }
 #preview textview { font: 12px "FiraCode Nerd Font Mono", monospace; }
 .preview-title { font-size: 14px; font-weight: bold; margin: 0 16px; border-top: 1px solid #333; padding: 14px 0 10px; }
 .meta { margin: 0 16px 19px; }
 .strong { font-size: 17px; font-weight: bold; }
 .meta, .muted { font-size: 12px; color: #ada6a7; }
 .pinned, .symbol { color: @accent; }
-.symbol { font-size: 40px; }
+.symbol { font: 40px "Symbols Nerd Font"; }
 #help { border-top: 1px solid #333; padding: 16px 0; margin-top: 8px; }
 scrollbar slider { min-width: 3px; background: @accent; }

@@ -45,6 +45,11 @@ GdkPixbuf *fuji_thumbnail(const char *id) {
     return cached(id, "preview", 320, 180, NULL);
 }
 
+GdkPixbuf *fuji_landscape(const char *id) {
+    g_autoptr(GdkPixbuf) source = NULL;
+    return cached(id, "landscape", 1368, 768, &source);
+}
+
 static void set_image(GtkWidget *image, GdkPixbuf *crop) {
     if (!image) return;
     if (!crop) { gtk_image_clear(GTK_IMAGE(image)); return; }

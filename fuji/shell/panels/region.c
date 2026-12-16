@@ -1,4 +1,4 @@
-#include "theme.h"
+#include "ui.h"
 #include "panels.h"
 #include <gtk-layer-shell.h>
 
@@ -13,6 +13,7 @@ static Output *outputs, *active;
 static int count, drag, start_x, start_y;
 static GdkRectangle desktop, area, initial, tools;
 static GdkRGBA accent;
+static FujiFont interface_font;
 static GApplicationCommandLine *request;
 static void finish(gboolean captured);
 
@@ -29,6 +30,7 @@ static void redraw(void) {
 }
 
 static void restyle(const FujiTheme *theme) {
+    interface_font = theme->font;
     g_autofree char *hex = g_strconcat("#", theme->accent, NULL);
     gdk_rgba_parse(&accent, hex);
     redraw();
@@ -36,8 +38,8 @@ static void restyle(const FujiTheme *theme) {
 
 static void label(cairo_t *cr, int x, int y, const char *text, gboolean bold) {
     g_autoptr(PangoLayout) layout = pango_cairo_create_layout(cr);
-    g_autoptr(PangoFontDescription) font = pango_font_description_from_string(
-        bold ? "Inter Bold 13px" : "Inter 12px");
+    g_autoptr(PangoFontDescription) font = fuji_face(interface_font, bold ? 13 : 12,
+                                                  bold ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL);
     pango_layout_set_font_description(layout, font);
     pango_layout_set_text(layout, text, -1);
     int w, h;

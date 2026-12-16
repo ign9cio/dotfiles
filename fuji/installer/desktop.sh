@@ -102,7 +102,10 @@ apply_desktop_preferences() {
     if command -v gsettings >/dev/null 2>&1; then
         run_cmd gsettings set org.gnome.desktop.interface gtk-theme Mountain
         run_cmd gsettings set org.gnome.desktop.interface icon-theme Mountain
-        run_cmd gsettings set org.gnome.desktop.interface font-name "Inter 11"
+        # prepare_desktop already restored any saved font through `fuji init`.
+        if [[ ! -f ${XDG_STATE_HOME:-$HOME/.local/state}/fuji/font ]]; then
+            run_cmd gsettings set org.gnome.desktop.interface font-name "Inter 11"
+        fi
         run_cmd gsettings set org.gnome.desktop.interface color-scheme prefer-dark
     fi
 }

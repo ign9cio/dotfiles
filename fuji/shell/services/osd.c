@@ -3,7 +3,7 @@
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
 #include <math.h>
-#include "theme.h"
+#include "ui.h"
 #include "preferences.h"
 
 enum control { BRIGHTNESS, VOLUME, MIC };
@@ -13,6 +13,7 @@ static struct scene {
 
 static GStrv details;
 static unsigned accent;
+static FujiFont interface_font;
 static enum control mode;
 static int level;
 static GtkWidget *window;
@@ -385,7 +386,8 @@ static void lake(cairo_t *c) {
 
 static void label(cairo_t *c, int x, const char *font, const char *text, gboolean right) {
     PangoLayout *layout = pango_cairo_create_layout(c);
-    PangoFontDescription *face = pango_font_description_from_string(font);
+    PangoFontDescription *face = font ? pango_font_description_from_string(font)
+                                      : fuji_face(interface_font, 13, PANGO_WEIGHT_MEDIUM);
     pango_layout_set_font_description(layout, face);
     pango_layout_set_text(layout, text, -1);
     PangoRectangle box;
@@ -416,7 +418,7 @@ static void meter(cairo_t *c) {
     color(c, muted ? 0xd09a9f : 0xf0f0f0);
     char text[16];
     g_snprintf(text, sizeof text, "%d%%", level);
-    label(c, 275, "Inter Medium 13px", muted ? "Muted" : text, TRUE);
+    label(c, 275, NULL, muted ? "Muted" : text, TRUE);
 }
 
 static gboolean draw(GtkWidget *area G_GNUC_UNUSED, cairo_t *c, gpointer data G_GNUC_UNUSED) {
@@ -472,6 +474,7 @@ static gboolean dismiss(gpointer app) {
 }
 
 static void restyle(const FujiTheme *theme) {
+    interface_font = theme->font;
     g_strfreev(details);
     details = g_strsplit(theme->scene, ",", -1);
     accent = g_ascii_strtoull(theme->accent, NULL, 16);

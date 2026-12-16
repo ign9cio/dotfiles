@@ -1,5 +1,5 @@
 #include "bar.h"
-#include "theme.h"
+#include "ui.h"
 #include <gtk-layer-shell.h>
 
 GList *bars;
@@ -43,10 +43,8 @@ static void theme_changed(const FujiTheme *theme) {
     mountain_class(&theme_class, name);
     g_autofree char *file = g_build_filename(g_get_user_config_dir(), "fuji", "bar", "bar.css", NULL);
     g_autofree char *uri = g_filename_to_uri(file, NULL, NULL);
-    g_autofree char *sheet = g_strdup_printf("@import url(\"%s\");\n@define-color accent #%s;\n",
-                                            uri, theme->accent);
-    g_autoptr(GError) error = NULL;
-    if (!gtk_css_provider_load_from_data(css, sheet, -1, &error)) g_warning("%s", error->message);
+    g_autofree char *sheet = g_strdup_printf("@import url(\"%s\");\n* { font-size: 13px; }", uri);
+    fuji_load_css(css, theme, sheet);
 }
 
 static void menu(void) {

@@ -46,7 +46,7 @@ GtkWidget *fuji_window(GtkApplication *app, const char *title, const char *style
     fuji_keyboard_focus(window);
     gtk_window_set_title(GTK_WINDOW(window), title);
     gtk_window_set_decorated(GTK_WINDOW(window), FALSE);
-    g_signal_connect(window, "key-press-event", G_CALLBACK(escape), NULL);
+    g_signal_connect_after(window, "key-press-event", G_CALLBACK(escape), NULL);
     if (!stylesheet) return window; /* Shared panel runtime already owns the screen provider. */
     g_autofree char *base = resource_text("lib/base.css");
     g_autofree char *client = resource_text(stylesheet);
@@ -64,11 +64,39 @@ void fuji_append_style(GtkWidget *window, const char *stylesheet) {
     g_object_set_data_full(G_OBJECT(window), "sheet", g_strconcat(sheet, "\n", extra, NULL), g_free);
 }
 
+PangoFontDescription *fuji_face(FujiFont font, int pixels, PangoWeight weight) {
+    PangoFontDescription *face = pango_font_description_new();
+    pango_font_description_set_family(face, font.family);
+    pango_font_description_set_weight(face, weight);
+    pango_font_description_set_absolute_size(face, fuji_pixels(font, pixels) * PANGO_SCALE);
+    return face;
+}
+
+static gboolean resize_text(const GMatchInfo *match, GString *rules, gpointer data) {
+    const FujiTheme *theme = data;
+    g_autofree char *size = g_match_info_fetch(match, 1);
+    g_string_append_printf(rules, "font-size: %dpx", fuji_pixels(theme->font, atoi(size)));
+    return FALSE;
+}
+
+/* Scale the original text declarations, never widget geometry, dedicated
+ * symbol faces, or a previously scaled copy of the stylesheet. */
+void fuji_load_css(GtkCssProvider *css, const FujiTheme *theme, const char *sheet) {
+    g_autofree char *scaled = NULL;
+    if (theme->font.scale != 100) {
+        g_autoptr(GRegex) sizes = g_regex_new("font-size:\\s*(\\d+)px", 0, 0, NULL);
+        scaled = g_regex_replace_eval(sizes, sheet, -1, 0, 0, resize_text, (gpointer)theme, NULL);
+    }
+    g_autofree char *rules = g_strdup_printf("%s\n@define-color accent #%s;\n"
+        "* { font-family: \"%s\", \"Symbols Nerd Font\", sans-serif; }",
+        scaled ? scaled : sheet, theme->accent, theme->font.family);
+    g_autoptr(GError) error = NULL;
+    if (!gtk_css_provider_load_from_data(css, rules, -1, &error)) g_warning("%s", error->message);
+}
+
 void fuji_style(GtkWidget *window, const FujiTheme *theme) {
-    const char *sheet = g_object_get_data(G_OBJECT(window), "sheet");
-    GtkCssProvider *css = g_object_get_data(G_OBJECT(window), "css");
-    g_autofree char *rules = g_strdup_printf("@define-color accent #%s;\n%s", theme->accent, sheet);
-    gtk_css_provider_load_from_data(css, rules, -1, NULL);
+    fuji_load_css(g_object_get_data(G_OBJECT(window), "css"), theme,
+                  g_object_get_data(G_OBJECT(window), "sheet"));
 }
 
 GtkWidget *fuji_panel(GtkWidget *window, int spacing) {

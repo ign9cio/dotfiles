@@ -6,8 +6,11 @@ trap 'rm -rf "$root"' EXIT
 export XDG_CONFIG_HOME="$root/config" XDG_CACHE_HOME="$root/cache" XDG_STATE_HOME="$root/state"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME/fuji"
 ln -s "$PWD" "$XDG_CONFIG_HOME/fuji"
+mkdir "$XDG_CONFIG_HOME/scripts"
+ln -s /usr/bin/true "$XDG_CONFIG_HOME/scripts/interface-font"
 ln -s /usr/bin/true "$root/hyprctl"
-export PATH="$root:$(dirname "$1"):$PATH"
+PATH="$root:$(dirname "$1"):$PATH"
+export PATH
 printf '2\n' > "$XDG_STATE_HOME/fuji/selection"
 fuji refresh
 [[ $(fuji current) == 'cedar-mist 8aabac' ]]
