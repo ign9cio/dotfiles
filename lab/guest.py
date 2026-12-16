@@ -1,4 +1,4 @@
-"""Disposable KVM boot and serial shell shared by the Arch and ISO checks."""
+"""Disposable KVM boot and serial shell for the Arch workstation checks."""
 from contextlib import contextmanager
 import os
 from pathlib import Path

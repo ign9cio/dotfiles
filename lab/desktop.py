@@ -1,25 +1,12 @@
-"""Optional graphical smoke test for a clean Arch overlay. No guest SSH or checkout."""
+"""Optional graphical smoke test for a clean Arch overlay. No guest SSH."""
 import base64
 from contextlib import contextmanager
-import hashlib
 import json
 import re
-import shutil
 import socket
 import time
 
 GRAPHICS = ["-display", "egl-headless", "-device", "virtio-vga-gl"]
-
-
-def devices(tmp, package):
-    # VirtIO exposes whole sectors. Check the unpadded bytes in the guest.
-    with package.open("rb") as source, (tmp / "package.raw").open("wb") as disk:
-        shutil.copyfileobj(source, disk)
-        size = disk.tell()
-        disk.truncate((size + 511) // 512 * 512)
-    return [*GRAPHICS,
-            "-drive", "if=none,id=payload,file=package.raw,format=raw,readonly=on",
-            "-device", "virtio-blk-pci,drive=payload,serial=fuji-lab-payload"]
 
 
 @contextmanager
@@ -47,29 +34,6 @@ def keyboard(tmp, *keys):
             codes = [{"type": "qcode", "data": key} for key in chord.split("+")]
             request("send-key", keys=codes, **{"hold-time": 35})
             time.sleep(0.08)
-
-
-def check(tmp, guest, package, screenshot):
-    run = guest.run
-    with package.open("rb") as disk:
-        digest = hashlib.file_digest(disk, "sha256").hexdigest()
-    run(f"sudo -n head -c {package.stat().st_size} /dev/disk/by-id/virtio-fuji-lab-payload > fuji.pkg.tar.zst; "
-        f"echo '{digest}  fuji.pkg.tar.zst' | sha256sum -c -")
-    print("Installing desktop package and Arch dependencies…", flush=True)
-    run("sudo -n pacman -Syu --noconfirm --noprogressbar && "
-        "sudo -n pacman -U --noconfirm --noprogressbar ./fuji.pkg.tar.zst", timeout=1200)
-    guest.authenticate()
-    run("pacman -Qk fuji-desktop; pacman -Q firefox kitty ly hyprland; "
-        "test ! -e /usr/share/fuji/shell/Makefile; "
-        "test -z \"$(pacman -Qq | grep -Ex 'gcc|neovim|htop|discord|opencode-desktop')\"; "
-        "sudo -n nmcli networking off; fuji-setup --activate; fuji-setup --activate; "
-        "test \"$(readlink ~/.config/fuji)\" = /usr/share/fuji/shell; "
-        "test \"$(fc-match -f '%{family[0]}' sans-serif)\" = Inter; "
-        "test \"$(fuji current)\" = 'sumi-fuji ac8a8c'; sudo -n nmcli networking on; "
-        "systemctl --user start pipewire.socket pipewire-pulse.socket; "
-        "sudo -n systemctl start ly@tty1", timeout=180)
-    print("Verified repeat offline setup. Logging in through Ly…", flush=True)
-    session(tmp, guest, screenshot)
 
 
 def capture(guest, destination):
@@ -111,13 +75,13 @@ def session(tmp, guest, screenshot, *, desktop_image=None):
     wait_for("systemctl --user is-active --quiet fuji-bar.service")
     guest.send(b"export $(systemctl --user show-environment | grep -E '^(WAYLAND_DISPLAY|HYPRLAND_INSTANCE_SIGNATURE)=')")
     guest.expect(guest.prompt)
-    wait_for("hyprctl hyprpaper listactive | grep -q /usr/share/fuji/shell/themes/wallpapers/sumi-fuji.jpg")
+    wait_for("hyprctl hyprpaper listactive | grep -q /fuji/themes/wallpapers/sumi-fuji.jpg")
     # Both audio servers are socket-activated; connect a real client before
     # checking the services, particularly on a VM with no sound card.
     wait_for("pactl info && wpctl status && systemctl --user is-active wireplumber")
     if desktop_image:
         capture(guest, desktop_image)
-    run("test -z \"$(hyprctl configerrors)\"; fuji session restart fuji-bar; "
+    run("export PATH=$HOME/.local/bin:$PATH; test -z \"$(hyprctl configerrors)\"; fuji session restart fuji-bar; "
         "for unit in fuji-{bar,panels,launcher,notifications,clipboard,idle,osd,auth,battery} "
         "pipewire pipewire-pulse wireplumber; do echo \"$unit\"; systemctl --user is-active \"$unit\"; done")
     keyboard(tmp, "meta_l+shift+t")
