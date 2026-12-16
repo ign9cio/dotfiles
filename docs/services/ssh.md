@@ -15,6 +15,13 @@ Add the keys you want in an interactive terminal:
 SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket" ssh-add ~/.ssh/your-key
 ```
 
+The bundled [`@ssh-agent-key` skill](../../config/opencode/skills/ssh-agent-key/SKILL.md)
+can load a key by path. If you omit the path, it asks where to create the
+key, what to name it, and whether to protect it with a passphrase.
+Use [`@github-setup`](../../config/opencode/skills/github-setup/SKILL.md) to
+configure the Git commit name and email, register the public key with the
+intended GitHub account, and verify SSH access.
+
 `ssh-add.service` is available but is not enabled automatically. It uses OpenSSH's
 standard default key names. Custom names
 and passphrase prompts are best handled by interactive `ssh-add`.

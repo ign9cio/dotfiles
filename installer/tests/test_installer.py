@@ -84,6 +84,8 @@ class InstallerTests(InstallerCase):
         self.assert_success(self.run_installer("--headless"))
         self.assertTrue((skills / "private").exists())
         self.assertTrue((skills / "tailscale-preview/SKILL.md").exists())
+        self.assertTrue((skills / "ssh-agent-key/SKILL.md").exists())
+        self.assertTrue((skills / "github-setup/SKILL.md").exists())
         self.assertFalse((self.config / "htop").exists())
         self.assertFalse((self.config / "fuji-workstation").exists())
         self.assertEqual({unit.name for unit in (self.config / "systemd/user").iterdir()},
