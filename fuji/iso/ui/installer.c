@@ -278,6 +278,8 @@ int main(int argc, char **argv) {
         return 1;
     }
     gtk_init(&argc, &argv);
+    if (g_strcmp0(g_getenv("WLR_RENDERER"), "pixman") == 0)
+        g_object_set(gtk_settings_get_default(), "gtk-enable-animations", FALSE, NULL);
     build_window(&app);
     build_pages(&app);
     app.nm = nm_client_new(NULL, NULL);
@@ -303,6 +305,7 @@ int main(int argc, char **argv) {
     gtk_main();
     g_clear_object(&app.nm);
     g_object_unref(app.wallpaper);
+    if (app.art_cache) cairo_surface_destroy(app.art_cache);
     region_clear(&app.region);
     return 0;
 }

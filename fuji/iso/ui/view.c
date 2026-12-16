@@ -35,8 +35,7 @@ static GtkWidget *button(GtkWidget *parent, const char *text, const char *css) {
     return child;
 }
 
-static gboolean draw_art(GtkWidget *widget, cairo_t *cr, Installer *app) {
-    double w = gtk_widget_get_allocated_width(widget), h = gtk_widget_get_allocated_height(widget);
+static void render_art(cairo_t *cr, Installer *app, double w, double h) {
     double iw = gdk_pixbuf_get_width(app->wallpaper), ih = gdk_pixbuf_get_height(app->wallpaper);
     /* Anchor the summit above the steps. Fade into the panel on tall displays
      * rather than zooming in until the sun is cropped away. */
@@ -66,6 +65,25 @@ static gboolean draw_art(GtkWidget *widget, cairo_t *cr, Installer *app) {
     cairo_set_source(cr, shade);
     cairo_paint(cr);
     cairo_pattern_destroy(shade);
+}
+
+static gboolean draw_art(GtkWidget *widget, cairo_t *cr, Installer *app) {
+    int width = gtk_widget_get_allocated_width(widget);
+    int height = gtk_widget_get_allocated_height(widget);
+    int scale = gtk_widget_get_scale_factor(widget);
+    double old_scale = 0, unused;
+    if (app->art_cache) cairo_surface_get_device_scale(app->art_cache, &old_scale, &unused);
+    if (old_scale != scale || cairo_image_surface_get_width(app->art_cache) != width * scale ||
+        cairo_image_surface_get_height(app->art_cache) != height * scale) {
+        if (app->art_cache) cairo_surface_destroy(app->art_cache);
+        app->art_cache = cairo_image_surface_create(CAIRO_FORMAT_RGB24, width * scale, height * scale);
+        cairo_surface_set_device_scale(app->art_cache, scale, scale);
+        cairo_t *cache = cairo_create(app->art_cache);
+        render_art(cache, app, width, height);
+        cairo_destroy(cache);
+    }
+    cairo_set_source_surface(cr, app->art_cache, 0, 0);
+    cairo_paint(cr);
     return FALSE;
 }
 

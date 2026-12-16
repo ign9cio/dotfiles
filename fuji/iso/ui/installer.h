@@ -37,6 +37,7 @@ typedef struct {
     GtkWidget *network, *storage, *rescan, *hostname, *user, *password, *repeat;
     GtkWidget *summary[5], *confirm, *progress, *phase;
     GdkPixbuf *wallpaper;
+    cairo_surface_t *art_cache;
     NMClient *nm;
     Region region;
     Picker disk;
