@@ -5,7 +5,8 @@ def verify(guest, full):
               "for unit in ssh-agent ssh-add opencode; do test -f ~/.config/systemd/user/$unit.service; done; "
               "test -s ~/.config/dotfiles/opencode.env")
     if full:
-        guest.run("test -f ~/.config/systemd/user/docker-notify.service; "
+        guest.run("pacman -Q bluez bluez-utils; systemctl is-enabled bluetooth.service; "
+                  "test -f ~/.config/systemd/user/docker-notify.service; "
                   "test -f ~/.config/systemd/user/docker-notify.sh")
     else:
         guest.run("test ! -L ~/.config/systemd/user/docker-notify.service; "

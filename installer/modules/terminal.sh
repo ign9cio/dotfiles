@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
 install_terminal() {
-    install_pacman_manifest "$REPO/installer/packages/terminal.txt"
     link_shared_configs
     set_login_shell
 }

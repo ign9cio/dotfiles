@@ -1,6 +1,8 @@
 # SSH agent
 
-Both profiles install OpenSSH and enable the agent. Check it with:
+Both profiles configure the agent, which requires an existing OpenSSH
+installation. If setup reports `ssh-agent` as pending, install OpenSSH with
+`sudo pacman -Syu openssh` and rerun the same profile. Check the agent with:
 
 ```sh
 systemctl --user status ssh-agent.service

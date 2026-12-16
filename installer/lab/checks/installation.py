@@ -67,10 +67,12 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
         if full:
             # Supply the desktop foundation in the disposable guest, never in ./install.
             guest.run("sudo -n pacman -Syu --needed --noconfirm hyprland ly kitty dunst wofi "
-                      "dolphin polkit-kde-agent slurp uwsm network-manager-applet bluez bluez-utils "
-                      "pipewire pipewire-pulse wireplumber > ~/desktop.log 2>&1 || "
-                      "{ tail -20 ~/desktop.log; exit 1; }; sudo -n systemctl enable ly@tty1 bluetooth; "
+                      "dolphin polkit-kde-agent slurp uwsm network-manager-applet "
+                      "pipewire pipewire-pulse wireplumber openssh > ~/desktop.log 2>&1 || "
+                      "{ tail -20 ~/desktop.log; exit 1; }; sudo -n systemctl enable ly@tty1; "
                       "mkdir -p ~/.config/hypr; cp /usr/share/hypr/hyprland.lua ~/.config/hypr/", timeout=1200)
+        elif args.checkout:
+            guest.run("sudo -n pacman -Syu --needed --noconfirm openssh", timeout=1200)
         if args.checkout:
             guest.run(f"sudo -n head -c {size} /dev/disk/by-id/virtio-fuji-lab-payload > checkout.tar; "
                       f"echo '{digest}  checkout.tar' | sha256sum -c -; "

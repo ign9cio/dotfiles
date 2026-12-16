@@ -12,22 +12,15 @@ read_packages() {
     done < "$file"
 }
 
-
-PACMAN_UPDATED=false
-install_pacman() {
-    (( $# )) || return 0
-    if "$PACMAN_UPDATED"; then
-        run_cmd sudo pacman -S --needed --noconfirm "$@"
-    else
-        # Upgrade with the first install to avoid Arch partial upgrades.
-        run_cmd sudo pacman -Syu --needed --noconfirm "$@"
-        PACMAN_UPDATED=true
-    fi
-}
-
-install_pacman_manifest() {
-    read_packages "$1"
-    install_pacman "${PACKAGES[@]}"
+install_pacman_manifests() {
+    local manifest
+    local -a packages=()
+    for manifest in "$@"; do
+        read_packages "$REPO/installer/packages/$manifest.txt"
+        packages+=("${PACKAGES[@]}")
+    done
+    # Upgrade and install the whole profile together to avoid partial upgrades.
+    run_cmd sudo pacman -Syu --needed --noconfirm "${packages[@]}"
 }
 
 install_aur_manifest() {
@@ -35,7 +28,6 @@ install_aur_manifest() {
     (( ${#PACKAGES[@]} )) || return 0
     local -a packages=("${PACKAGES[@]}")
     if ! command -v yay >/dev/null 2>&1; then
-        install_pacman base-devel git
         local build_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/yay-build"
         if ! "$DRY_RUN"; then
             mkdir -p "$(dirname -- "$build_dir")"

@@ -8,9 +8,10 @@ The graphical setup currently targets **Arch Linux with Hyprland already install
 Choose **Fuji** at login. `Super+T` opens Kitty, `Super+S` the launcher and
 `Super+,` Settings. The default theme is Sumi Fuji.
 
-Both profiles activate [Docker](docs/services/docker.md), the [SSH agent](docs/services/ssh.md)
-and [OpenCode over Tailscale](docs/services/opencode.md). Docker notifications are desktop-only.
-See `./install --help` for profiles, automatic service activation, preview and optional cleanup.
+`./install` (desktop) and `./install --headless` both activate [Docker](docs/services/docker.md),
+the [SSH agent](docs/services/ssh.md) and [OpenCode over Tailscale](docs/services/opencode.md).
+Bluetooth and Docker notifications are desktop-only. If setup exits with status 2, resolve the
+reported issues and rerun the same profile. See `./install --help` for options.
 
 ## Find your way around
 

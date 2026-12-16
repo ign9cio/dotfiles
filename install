@@ -33,8 +33,8 @@ Usage: ./install [--full | --headless] [--dry-run]
   --help, -h   Show this help
 
 Both profiles install Docker Engine, Compose and lazydocker, and activate
-Docker, the SSH agent and OpenCode over Tailscale. Full setup also enables
-Docker desktop notifications. Add SSH keys manually.
+Docker, the SSH agent (requires OpenSSH) and OpenCode over Tailscale. Full setup
+also enables Bluetooth (BlueZ) and Docker notifications. Add SSH keys manually.
 
 Run as your normal user. Setup uses sudo when needed, backs up conflicting
 files and directories, and asks before replacing a Hyprland configuration.
@@ -50,6 +50,7 @@ EOF
 
 main() {
     local profile="" service cleanup=false
+    local -a manifests=("${SHARED_MANIFESTS[@]}")
     local -a services=("${SHARED_SERVICES[@]}")
 
     while (( $# )); do
@@ -83,9 +84,11 @@ main() {
     fi
     if [[ $profile == --full ]]; then
         check_session
+        manifests+=("${GUI_MANIFESTS[@]}")
         services+=("${GUI_SERVICES[@]}")
     fi
 
+    install_pacman_manifests "${manifests[@]}"
     case "$profile" in
         --full) install_full ;;
         --headless) install_headless ;;
@@ -93,7 +96,9 @@ main() {
     for service in "${services[@]}"; do
         # shellcheck disable=SC1090 # names come from the profile manifests
         source "$REPO/installer/services/$service.sh"
-        "${service//-/_}_prepare"
+        if declare -F "${service//-/_}_prepare" >/dev/null; then
+            "${service//-/_}_prepare"
+        fi
     done
 
     if [[ $profile == --full ]]; then

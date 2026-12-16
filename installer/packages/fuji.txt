@@ -8,6 +8,8 @@ xdg-desktop-portal-gtk
 wl-clipboard
 grim
 brightnessctl
+bluez
+bluez-utils
 power-profiles-daemon
 glib2
 dbus
@@ -20,7 +22,6 @@ libdbusmenu-gtk3
 gtk3
 gtk-layer-shell
 librsvg
-jq
 xdg-utils
 libnotify
 libnm
@@ -43,7 +44,5 @@ ttf-dejavu
 noto-fonts-cjk
 ttf-firacode-nerd
 ttf-nerd-fonts-symbols
-curl
 tar
-base-devel
 wayland-protocols

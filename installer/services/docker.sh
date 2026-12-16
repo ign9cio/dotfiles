@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-docker_prepare() {
-    install_pacman docker docker-compose lazydocker
-}
-
 docker_activate() {
     local user
     user=$(id -un)

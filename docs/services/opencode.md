@@ -17,19 +17,19 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Both profiles configure and activate this service.
-   If you already ran `./install` or `./install --headless`, continue to step 2.
-   Preparation installs Arch's `tailscale` package
-   and checks for the client and daemon. Install Tailscale on your other
-   devices and join the same tailnet.
+1. Both profiles include Tailscale in the [shared packages](../../installer/packages/terminal.txt)
+   and activate the service during setup. Install Tailscale on your other devices
+   and join the same tailnet.
 
 2. Enable **MagicDNS** and **HTTPS Certificates** in the tailnet's
    [DNS settings](https://console.tailscale.com/admin/dns). Serve can also print a
    consent URL when prerequisites are missing. HTTPS certificates publish the
    machine's DNS name in public certificate-transparency logs, not the service itself.
 
-3. To retry, rerun your original profile (`./install` or `./install --headless`)
-   outside an active agent session. Configuration changes can restart the server.
+3. If setup reported `opencode-tailscale` as pending, resolve the reported issue
+   and rerun your original profile (`./install` or `./install --headless`) outside
+   an active agent session. Configuration changes can restart the server.
+   If activation succeeded, skip to step 4.
 
    Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
    client needs login or is disconnected, an interactive run then invokes
@@ -84,14 +84,20 @@ your OpenCode pairing links as carefully as shell access.
 
 ## Manage the server
 
-The installer captures the preparing shell's PATH in `~/.config/dotfiles/opencode.env`
+The installer captures your shell's PATH in `~/.config/dotfiles/opencode.env`
 (mode 0600), so NVM-installed OpenCode and development tools work under systemd.
-Re-run preparation and restart the unit after changing your NVM/tool installation.
-Systemd runs a supervisor that checks the local port every five seconds. If the
+If your tool paths change, rerun the same installer profile and restart the unit
+with `systemctl --user restart opencode.service` outside an active agent session.
+
+[The user unit](../../config/systemd/user/opencode.service) runs a
+[supervisor](../../config/systemd/user/opencode-supervise.sh) that checks
+`127.0.0.1:49374` every five seconds. If the
 port is free, it asks OpenCode to start its shared server with
 `opencode service start`. If a client already started the server, the supervisor
 leaves it running. The unit's status tracks the supervisor; check the backend
-itself with `opencode service status`.
+itself with `opencode service status`. A listening port alone does not confirm
+that OpenCode is responding. Stopping only the server lets the supervisor start
+it again. For maintenance, stop the unit first, then run `opencode service stop`.
 
 ```bash
 systemctl --user status opencode.service

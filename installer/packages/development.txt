@@ -1,5 +1,8 @@
 base-devel
 git
+docker
+docker-compose
+lazydocker
 go
 neovim
 ripgrep

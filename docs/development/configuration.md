@@ -4,17 +4,26 @@
 
 [install](../../install) dispatches to the [headless](../../installer/profiles/headless.sh)
 and [full](../../installer/profiles/full.sh) profiles. The latter includes headless.
-Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
+Shared [helpers](../../installer/lib) handle packages, links and service activation.
+Each profile installs its official packages in one `pacman -Syu` transaction
+before configuring applications and services. If service activation fails,
+setup continues with independent services, lists pending ones, prints the profile
+retry command and exits with status 2.
+
+`./install --cleanup` runs separately. Preview it with `./install --cleanup --dry-run`.
+After one confirmation it removes the listed packages and stock Hyprland login
+entries, keeping Fuji, Hyprland and NetworkManager. Verify the Fuji login first.
+Package updates can restore the stock entries.
 
 | Module | Responsibility |
 | --- | --- |
 | [cleanup.sh](../../installer/modules/cleanup.sh) | Explicit one-confirmation package and stock login cleanup |
-| [terminal.sh](../../installer/modules/terminal.sh) | Terminal packages, login shell and shared dotfile links |
-| [development.sh](../../installer/modules/development.sh) | Development packages, AUR tools and npm CLIs |
+| [terminal.sh](../../installer/modules/terminal.sh) | Login shell and shared dotfile links |
+| [development.sh](../../installer/modules/development.sh) | AUR tools and npm CLIs |
 | [session.sh](../../installer/modules/session.sh) | Hyprland approval, login entry, units, D-Bus and portals |
 | [fuji.sh](../../installer/modules/fuji.sh) | Fuji build, fonts and resources |
 | [appearance.sh](../../installer/modules/appearance.sh) | Mountain GTK and icon files, fonts and desktop preferences |
-| [applications.sh](../../installer/modules/applications.sh) | Graphical apps and Firefox profile links |
+| [applications.sh](../../installer/modules/applications.sh) | Kitty and Firefox profile links |
 
 ## Add a tool
 
@@ -42,12 +51,15 @@ Shared [helpers](../../installer/lib) handle packages, links and systemd checks.
 
 ## Add a service
 
-1. In [profiles](../../installer/profiles) choose `SHARED_SERVICES` for both profiles
-   or `GUI_SERVICES` for graphical sessions. Keep dependency order and update `usage`.
+1. Add dependencies to the appropriate [package manifest](../../installer/packages/).
+   In [profiles](../../installer/profiles) choose `SHARED_SERVICES` for both profiles
+   or `GUI_SERVICES` for desktop only. Keep dependency order and update `usage`.
 2. Follow [ssh-agent.sh](../../installer/services/ssh-agent.sh). For `example-name`,
-   `installer/services/example-name.sh` defines `example_name_prepare` for packages
-   and links, and `example_name_activate` for enablement and startup.
-   Use `run_cmd` for mutations. Preparation must work without systemd.
+   `installer/services/example-name.sh` defines `example_name_activate` for enablement
+   and startup. Define `example_name_prepare` only for configuration and links.
+   Use `run_cmd` for mutations. Preparation must work without systemd. For system
+   services like Bluetooth, allow activation without a user manager in
+   [systemd.sh](../../installer/lib/systemd.sh).
 3. Put user units in [config/systemd/user](../../config/systemd/user) and use
    `link_user_unit`. Activation reloads the user manager once before running
    the selected activation functions. The [Docker notification unit](../../config/systemd/user/docker-notify.service)

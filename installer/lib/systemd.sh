@@ -10,7 +10,7 @@ activate_services() {
         manager=false
     fi
     for service in "$@"; do
-        if ! "$manager" && [[ $service != docker ]]; then
+        if ! "$manager" && [[ $service != docker && $service != bluetooth ]]; then
             pending+=("$service")
             continue
         fi

@@ -74,7 +74,8 @@ accent means only critical alerts can interrupt you, as in `Super+N`.
 Click the power button at the far right for Suspend, Log out, Restart or
 Shut down. Change power profiles in Battery & power (`Super+Shift+P`).
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
-Enterprise networks need a saved profile. Bluetooth discovery ends on close.
+Enterprise networks need a saved profile. The full installer installs `bluez`
+and `bluez-utils` and enables `bluetooth.service`. Bluetooth discovery ends on close.
 
 `fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
@@ -112,7 +113,7 @@ choose one before entering the password. `Esc` and `Super+Q` cancel.
 
 ## Desktop dialogs
 
-Fuji is the sole FileChooser backend in Hyprland. GTK 3, GTK 4 and Qt are
+In the Fuji login, Fuji is the sole FileChooser backend. GTK 3, GTK 4 and Qt are
 configured to request portal dialogs. Fuji also handles Open With, permission prompts, account
 sharing, launcher installation and printing. It publishes dark appearance
 and the theme accent. Hyprland handles capture and global shortcuts. GTK
@@ -126,7 +127,7 @@ a preview. In Save As, use **Browse folders** to change the destination.
 Press `Esc` or `Super+Q` to cancel. Sharing, installation and replacement
 require explicit confirmation.
 
-After installing, log out and back in so the broker reads the new routes.
+After installing, log out and select **Fuji** so the broker reads the new routes.
 To revert one interface, replace the `~/.config/xdg-desktop-portal/fuji-portals.conf`
 symlink with a local copy, remove the relevant line and restart
 `xdg-desktop-portal.service` with `systemctl --user` when no dialogs or

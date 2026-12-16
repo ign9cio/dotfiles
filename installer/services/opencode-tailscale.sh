@@ -11,8 +11,6 @@ opencode_tailscale_prepare() {
         die "OpenCode V2 CLI required. Install it first, or run ./install --headless."
     fi
     log "Configuring remote serving for the existing OpenCode CLI."
-    # Tailscale's official installer uses the distribution package on Arch too.
-    install_pacman tailscale curl jq
     if ! "$DRY_RUN"; then
         require_command tailscale
         require_command tailscaled

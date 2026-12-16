@@ -98,7 +98,7 @@ class InstallerCase(unittest.TestCase):
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
         for command in ("sudo", "pacman", "install", "Hyprland", "start-hyprland", "gsettings", "make", "gtk-update-icon-cache", "npm", "opencode", "tailscale",
-                        "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod"):
+                        "tailscaled", "systemctl", "loginctl", "curl", "chsh", "usermod", "ssh-agent"):
             (self.bin / command).symlink_to(mock)
         self.env = {
             **os.environ,

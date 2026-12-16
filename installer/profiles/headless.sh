@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 
 # shellcheck disable=SC2034 # consumed by the installer profile selector
+SHARED_MANIFESTS=(terminal development)
+# shellcheck disable=SC2034
 SHARED_SERVICES=(docker ssh-agent opencode-tailscale)
 
 install_headless() {

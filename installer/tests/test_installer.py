@@ -30,11 +30,13 @@ class InstallerTests(InstallerCase):
         self.assertIn(".config/opencode/skills", result.stdout)
         self.assertIn("htop", result.stdout.split())
         for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker-notify",
-                         "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache"):
+                         "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache",
+                         "bluez", "bluetooth.service"):
             self.assertNotIn(unwanted, result.stdout)
-        self.assertIn("tailscale curl jq", result.stdout)
-        self.assertIn("docker docker-compose lazydocker", result.stdout)
-        self.assertIn("openssh", result.stdout)
+        transaction, = [line for line in result.stdout.splitlines() if "pacman -S" in line]
+        self.assertTrue({"tailscale", "curl", "jq", "docker", "docker-compose",
+                         "lazydocker", "neovim"} <= set(transaction.split()))
+        self.assertNotIn("openssh", transaction.split())
         self.assertIn("tailscale serve", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
         self.assertNotIn("pacman -R ", result.stdout)
@@ -57,11 +59,15 @@ class InstallerTests(InstallerCase):
             self.assertEqual((self.config / name).resolve(), ROOT / "config" / name)
         self.assertEqual((self.config / "hypr").resolve(), ROOT / "config/hypr")
         self.assertFalse((self.config / "fuji").is_symlink())
-        packages = {arg for cmd in self.commands() if cmd[0] == "pacman" for arg in cmd}
+        transaction, = [cmd for cmd in self.commands() if cmd[0] == "pacman"]
+        packages = set(transaction)
+        self.assertEqual(len(transaction), len(packages))
         self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
         self.assertTrue({"firefox", "kitty"} <= packages)
-        self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "pipewire", "bluez"} & packages)
-        self.assertTrue({"docker", "openssh", "tailscale"} <= packages)
+        self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "pipewire"} & packages)
+        self.assertTrue({"docker", "tailscale", "bluez", "bluez-utils"} <= packages)
+        self.assertNotIn("openssh", packages)
+        self.assertIn(["systemctl", "enable", "--now", "bluetooth.service"], self.commands())
         self.assertTrue((self.config / "systemd/user/docker-notify.service").is_file())
 
     def test_headless_preserves_existing_local_skills_and_browser_profiles(self):
@@ -94,7 +100,6 @@ class InstallerTests(InstallerCase):
         auth.parent.mkdir(parents=True)
         auth.write_text('{"provider":"fake-test-credential"}')
         code = '''
-install_pacman_manifest() { :; }
 install_aur_manifest() { :; }
 install_npm_manifest() { :; }
 install_headless

@@ -70,6 +70,20 @@ class ServicesTests(InstallerCase):
         self.assertNotIn(["opencode", "service", "stop"], self.commands())
         self.assertNotIn(["systemctl", "--user", "stop", "opencode.service"], self.commands())
 
+    def test_missing_openssh_leaves_agent_pending(self):
+        result = self.run_bash('''
+source "$REPO/installer/services/ssh-agent.sh"
+command() {
+    if [[ "$*" == "-v ssh-agent" ]]; then return 1; fi
+    builtin command "$@"
+}
+activate_services --headless ssh-agent
+''')
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("sudo pacman -Syu openssh", result.stderr)
+        self.assertIn("Pending: ssh-agent", result.stderr)
+        self.assertNotIn(["systemctl", "--user", "enable", "--now", "ssh-agent.service"], self.commands())
+
     def test_opencode_service_requires_cli_before_preparing_dependencies(self):
         result = self.run_bash('''
 source "$REPO/installer/services/opencode-tailscale.sh"
@@ -103,11 +117,11 @@ opencode_tailscale_prepare
         self.assertEqual(self.commands(), [])
         self.assertEqual(list(self.home.iterdir()), [])
 
-    def test_tailscale_preparation_uses_arch_package_without_starting_or_signing_in(self):
+    def test_tailscale_preparation_only_configures_local_files(self):
         result = self.run_bash('source "$REPO/installer/services/opencode-tailscale.sh"\nopencode_tailscale_prepare\n')
         self.assert_success(result)
-        self.assertIn(["pacman", "-Syu", "--needed", "--noconfirm", "tailscale", "curl", "jq"], self.commands())
-        self.assertFalse(any(command[0] in ("curl", "systemctl", "tailscale") for command in self.commands()))
+        self.assertTrue((self.config / "systemd/user/opencode.service").is_file())
+        self.assertFalse(any(command[0] in ("pacman", "curl", "systemctl", "tailscale") for command in self.commands()))
 
     def test_tailscale_preparation_checks_daemon_was_installed(self):
         result = self.run_bash('''
