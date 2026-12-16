@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Test a locally built payload in a disposable home, without Pacman or a session.
+set -euo pipefail
+package=${1:?Usage: make check-package PACKAGE=/path/to/fuji-desktop.pkg.tar.zst}
+checkout=$(dirname -- "$(dirname -- "$(realpath -- "$0")")")
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+bsdtar -xf "$package" -C "$tmp"
+export HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_DATA_HOME="$tmp/home/.local/share"
+export XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/state" GSETTINGS_BACKEND=memory
+mkdir -p "$HOME"
+ROOT="$tmp/usr/share/fuji"
+# Used by the sourced installer functions.
+export REPO CONFIG_DIR DEV DRY_RUN
+REPO="$tmp/usr/share"
+INSTALL_DIR="$ROOT/installer"
+CONFIG_DIR=$XDG_CONFIG_HOME
+SOURCE=$ROOT
+DEV=false
+DRY_RUN=false
+source "$INSTALL_DIR/common.sh"
+source "$INSTALL_DIR/desktop.sh"
+
+# Redirect the package's single absolute link inside the extracted tree.
+[[ $(readlink "$SOURCE/config/scripts/fuji") == /usr/bin/fuji ]]
+ln -sfnT "$tmp/usr/bin/fuji" "$SOURCE/config/scripts/fuji"
+[[ $(realpath -e "$tmp/usr/bin/fuji-setup") == "$SOURCE/install" ]]
+set_login_shell() { :; }
+prepare_desktop
+# Switch the same home to checkout links, reusing the packaged Mountain ports.
+# Keep the development build and the user's real cache out of this smoke test.
+(
+    SOURCE=$checkout
+    DEV=true
+    source "$SOURCE/config/mountain/source.sh"
+    mkdir -p "$XDG_DATA_HOME/dotfiles/mountain"
+    touch "$ROOT/mountain/REVISION"
+    ln -s "$ROOT/mountain" "$XDG_DATA_HOME/dotfiles/mountain/$MOUNTAIN_REVISION"
+    link_desktop_configs
+    [[ $(readlink "$CONFIG_DIR/fuji") == "$checkout/shell" ]]
+)
+prepare_desktop
+[[ $(readlink "$CONFIG_DIR/fuji") == "$ROOT/shell" ]]
+[[ $("$HOME/.local/bin/fuji" current) == 'first-light ac8a8c' ]]
+"$tmp/usr/lib/fuji/panels" --cache
+
+check_tree() {
+    local file
+    while IFS= read -r -d '' file; do
+        [[ -e $file ]] || die "Broken link: $file"
+    done < <(find "$@" -type l -print0)
+}
+check_tree "$HOME" "$tmp/usr"
+for file in styles/fonts/FujiStatus.ttf panels/local.fuji.Panels.service \
+            org.freedesktop.{Notifications,impl.portal.desktop.fuji}.service fuji.portal hyprland-portals.conf; do
+    [[ -f $SOURCE/shell/$file ]] || die "Missing upgrade target: $file"
+done
+[[ ! -e $SOURCE/workstation && ! -e $SOURCE/shell/Makefile ]]
+[[ ! -e $tmp/usr/share/workstation ]]
+[[ -z $(find "$SOURCE/shell" \( -name '*.c' -o -name '*.h' -o -name '*.py' \) -print -quit) ]]
+cd "$checkout/shell"
+for file in themes/catalog themes/wallpapers/*.jpg themes/styles/*.css assets/{alerts,logos}/*.svg \
+            assets/fonts/*.ttf assets/icons/Fuji/{index.theme,scalable/*.svg} */*.css \
+            dbus/*.service session/*.conf portal/{*.portal,*.conf} notifications/notifications.xml; do
+    cmp "$file" "$SOURCE/shell/$file"
+done
+log "Packaged desktop links, theme initialization and resources passed."
