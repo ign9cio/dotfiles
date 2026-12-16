@@ -38,7 +38,7 @@ class InstallerTests(InstallerCase):
         self.assertTrue({"tailscale", "curl", "jq", "docker", "docker-compose",
                          "lazydocker", "neovim"} <= set(transaction.split()))
         self.assertNotIn("openssh", transaction.split())
-        self.assertIn("tailscale serve", result.stdout)
+        self.assertIn("tailscale-routes apply", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
         self.assertNotIn("pacman -R ", result.stdout)
         self.assertEqual(self.commands(), [])

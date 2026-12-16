@@ -21,6 +21,7 @@ manager starts and stops them with the graphical session.
 | Destination | Source or purpose |
 | --- | --- |
 | `~/.local/bin/fuji` | Dispatcher in `~/.local/lib/fuji/` alongside its clients |
+| `~/.local/bin/tailscale-routes`, `$XDG_CONFIG_HOME/tailscale/{routes.conf,hosts}` | [Route CLI](../../bin/tailscale-routes) and [declarations](../../config/tailscale/) linked by both profiles. `local.conf` stays on the machine. |
 | `$XDG_DATA_HOME/fuji` (default `~/.local/share/fuji`) | [Fuji](../../fuji) resources and Makefile, linked to the checkout |
 | `~/.cache/fuji/build` | Object files and staging binaries; `fuji build` publishes clients and primes previews |
 | `~/.config/hypr`, `~/.config/kitty` | Application directories under [config](../../config) |

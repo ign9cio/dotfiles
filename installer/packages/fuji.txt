@@ -17,7 +17,6 @@ wireplumber
 power-profiles-daemon
 glib2
 dbus
-util-linux
 fontconfig
 gtk-update-icon-cache
 wayland

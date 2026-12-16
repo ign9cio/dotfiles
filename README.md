@@ -9,7 +9,8 @@ Choose **Fuji** at login. `Super+T` opens Kitty, `Super+S` the launcher and
 `Super+,` Settings. The default theme is Sumi Fuji.
 
 `./install` (desktop) and `./install --headless` both activate [Docker](docs/services/docker.md),
-the [SSH agent](docs/services/ssh.md) and [OpenCode over Tailscale](docs/services/opencode.md).
+the [SSH agent](docs/services/ssh.md), [Tailscale SSH](docs/services/tailscale.md),
+the [OpenCode server](docs/services/opencode.md) and [private HTTPS routes](docs/services/tailscale.md#manage-routes).
 Bluetooth and Docker notifications are desktop-only. If setup exits with status 2, resolve the
 reported issues and rerun the same profile. See `./install --help` for options.
 

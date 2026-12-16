@@ -17,38 +17,14 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Both profiles include Tailscale in the [shared packages](../../installer/packages/terminal.txt)
-   and activate the service during setup. Install Tailscale on your other devices
-   and join the same tailnet.
+1. Both profiles configure the [shared server](../../installer/services/opencode.sh)
+   locally, even when Tailscale is offline. The supervisor runs with user lingering
+   for startup at boot and after logout. Setup disables OpenTunnel, checks HTTP 401
+   without credentials and HTTP 200 with any supplied password. If `opencode` is
+   pending, resolve the reported issue and rerun your profile outside an active
+   agent session. Configuration changes can restart the server.
 
-2. Enable **MagicDNS** and **HTTPS Certificates** in the tailnet's
-   [DNS settings](https://console.tailscale.com/admin/dns). Serve can also print a
-   consent URL when prerequisites are missing. HTTPS certificates publish the
-   machine's DNS name in public certificate-transparency logs, not the service itself.
-
-3. If setup reported `opencode-tailscale` as pending, resolve the reported issue
-   and rerun your original profile (`./install` or `./install --headless`) outside
-   an active agent session. Configuration changes can restart the server.
-   If activation succeeded, skip to step 4.
-
-   Activation first runs `sudo systemctl enable --now tailscaled.service`. If the
-   client needs login or is disconnected, an interactive run then invokes
-   `sudo tailscale up` without reset flags. Follow its browser sign-in link.
-   An already-connected client is left signed in; device approval requirements
-   are reported separately. OpenCode is not stopped until Tailscale is connected
-   and its Serve configuration has passed the preflight.
-
-   For unattended activation, authenticate beforehand from your terminal:
-
-   ```bash
-   sudo systemctl enable --now tailscaled.service
-   sudo tailscale up
-   tailscale status
-   ```
-
-   Without a terminal, the installer requires an authenticated Tailscale client.
-
-   After the Tailscale preflight, setup prompts for a new server password with hidden
+2. Setup prompts for a new server password with hidden
    input and confirmation. Use at least 8 characters. Press Enter to keep OpenCode's
    generated/existing password. Input is validated before the OpenCode server is stopped.
    Password changes invalidate existing browser/app pairings; unchanged passwords are not reset.
@@ -64,12 +40,12 @@ your OpenCode pairing links as carefully as shell access.
    be visible to local process inspection; consider that limitation on shared hosts.
    Do not put passwords in shell history, Git, or setup logs.
 
-   This enables `tailscaled`, enables user lingering for boot/logout startup,
-   enables `opencode.service` to keep the shared server available, disables OpenTunnel
-   remote access, verifies HTTP 401 without credentials and HTTP 200 for any newly
-   supplied password, and creates a persistent private HTTPS proxy.
-   Existing conflicting :443 Serve/Funnel
-   configuration is rejected; unrelated ports are not reset or overwritten.
+3. For remote access, follow [Tailscale sign-in and access](tailscale.md#sign-in-and-access).
+   The [shared route list](../../config/tailscale/routes.conf) declares the proxy
+   and requires an anonymous HTTP 401 before adding or changing it. The route
+   manager checks only that response, independently of the installer’s password
+   verification. If `tailscale-serve` is pending, check `tailscale-routes diff`
+   and retry with `tailscale-routes apply`. A route error does not stop the server.
 
 4. Use the private URL printed by the installer. Generate a short-lived one-time
    browser/app pairing link from the host:
@@ -111,12 +87,12 @@ host to your own identity/devices. Adding a narrow grant does not override an
 existing allow-all rule; review the complete policy. OpenCode authentication
 remains enabled as an additional layer. No public router ports need to be opened.
 
-To remove only this endpoint (without resetting unrelated Tailscale services):
-
-```bash
-sudo tailscale serve --bg --https=443 http://127.0.0.1:49374 off
-systemctl --user disable --now opencode.service
-```
+To retire the shared proxy, remove its declaration and follow the
+[route removal procedure](tailscale.md#manage-routes) on each host. A pre-existing
+`external` proxy stays live. For an external proxy you own, confirm the exact
+mapping first, then remove only that proxy with
+`sudo tailscale serve --bg --https=443 http://127.0.0.1:49374 off`.
+To also stop automatic local startup, run `systemctl --user disable --now opencode.service`.
 
 Lingering is account-wide; disable it only if no other user service needs it.
 Stopping this unit does not prevent a later OpenCode CLI invocation from starting

@@ -3,7 +3,9 @@ def verify(guest, full):
               "systemctl --user is-active ssh-agent; grep -q 'sudo tailscale up' ~/install.log")
     guest.run("pacman -Q docker docker-compose lazydocker openssh tailscale; "
               "for unit in ssh-agent ssh-add opencode; do test -f ~/.config/systemd/user/$unit.service; done; "
-              "test -s ~/.config/dotfiles/opencode.env")
+              "test -s ~/.config/dotfiles/opencode.env; systemctl --user is-active opencode; "
+              "test -x ~/.local/bin/tailscale-routes; test -f ~/.config/tailscale/routes.conf; "
+              "test -f ~/.config/opencode/skills/tailscale-routes/SKILL.md")
     if full:
         guest.run("pacman -Q bluez bluez-utils alsa-ucm-conf pipewire-audio pipewire-alsa pipewire-pulse wireplumber; "
                   "systemctl is-enabled bluetooth.service; "

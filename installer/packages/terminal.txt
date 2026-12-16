@@ -1,6 +1,7 @@
 curl
 jq
 tailscale
+util-linux
 which
 zsh
 fzf

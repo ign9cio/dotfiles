@@ -64,9 +64,24 @@ elif name == "tailscale":
         if os.environ.get("MOCK_TAILSCALE_UP_FAIL") == "1":
             sys.exit(1)
         Path(os.environ["MOCK_TAILSCALE_STATE_FILE"]).write_text(os.environ["MOCK_TAILSCALE_POST_UP_STATE"])
+    elif args == ["set", "--ssh=true"]:
+        sys.exit(int(os.environ.get("MOCK_TAILSCALE_SSH_FAILURE", "0")))
     elif args == ["serve", "status", "--json"]:
-        print(os.environ["MOCK_SERVE_CONFIG"])
-    elif args != ["serve", "--bg", "--https=443", "http://127.0.0.1:49374"]:
+        state = Path(os.environ["MOCK_SERVE_FILE"])
+        print(state.read_text() if state.exists() else os.environ["MOCK_SERVE_CONFIG"])
+    elif args[:2] == ["serve", "--bg"] and args[2].startswith("--https="):
+        state = Path(os.environ["MOCK_SERVE_FILE"])
+        config = json.loads(state.read_text() if state.exists() else os.environ["MOCK_SERVE_CONFIG"])
+        port = args[2].split("=")[1]
+        key = "dev.example.ts.net:" + port
+        if args[4:] == ["off"]:
+            del config["TCP"][port]
+            del config["Web"][key]
+        else:
+            config.setdefault("TCP", {})[port] = {"HTTPS": True}
+            config.setdefault("Web", {})[key] = {"Handlers": {"/": {"Proxy": args[3]}}}
+        state.write_text(json.dumps(config))
+    else:
         sys.exit("Unexpected Tailscale command: " + repr(args))
 elif name == "curl":
     if "--config" in args:
@@ -112,9 +127,10 @@ class InstallerCase(unittest.TestCase):
             "SUDO_USER": "also-not-the-real-user",
             "MOCK_LOG": str(self.log),
             "MOCK_PASSWORD_FILE": str(self.directory / "server-password"),
-            "MOCK_TAILSCALE_STATE": json.dumps({"BackendState": "Running", "Self": {"DNSName": HOST + "."}}),
+            "MOCK_TAILSCALE_STATE": json.dumps({"BackendState": "Running", "Self": {"ID": "test", "DNSName": HOST + "."}}),
             "MOCK_TAILSCALE_STATE_FILE": str(self.directory / "tailscale-state.json"),
-            "MOCK_TAILSCALE_POST_UP_STATE": json.dumps({"BackendState": "Running", "Self": {"DNSName": HOST + "."}}),
+            "MOCK_TAILSCALE_POST_UP_STATE": json.dumps({"BackendState": "Running", "Self": {"ID": "test", "DNSName": HOST + "."}}),
+            "MOCK_SERVE_FILE": str(self.directory / "serve.json"),
             "MOCK_SERVE_CONFIG": "{}",
         }
         # Never pass a real developer credential to mocked commands or test logs.

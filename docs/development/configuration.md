@@ -51,6 +51,11 @@ Package updates can restore the stock entries.
 
 ## Add a service
 
+For a persistent HTTPS proxy to an existing local server, follow the
+[route guide](../services/tailscale.md#manage-routes). No installer edit is needed.
+The [network](../../installer/services/tailscale.sh), [local server](../../installer/services/opencode.sh)
+and [Serve](../../installer/services/tailscale-serve.sh) modules activate independently.
+
 1. Add dependencies to the appropriate [package manifest](../../installer/packages/).
    In [profiles](../../installer/profiles) choose `SHARED_SERVICES` for both profiles
    or `GUI_SERVICES` for desktop only. Keep dependency order and update `usage`.

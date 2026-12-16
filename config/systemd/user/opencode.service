@@ -1,6 +1,6 @@
 [Unit]
-Description=Keep the shared OpenCode server available for Tailscale
-Documentation=https://opencode.ai/docs/cli/web/
+Description=Keep the shared OpenCode server available
+Documentation=https://opencode.ai/docs/troubleshooting
 StartLimitIntervalSec=0
 
 [Service]

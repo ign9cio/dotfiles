@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Reconcile private HTTPS root proxies. Only routes created here may be removed.
+set -euo pipefail
+umask 077
+die() { printf 'tailscale-routes: %s\n' "$*" >&2; exit 1; }
+mode=${1:-status}
+case "$mode" in
+    status|diff|apply) ;;
+    -h|--help) echo 'Usage: tailscale-routes [status|diff|apply]'; exit ;;
+    *) die "Expected status, diff or apply" ;;
+esac
+(( $# <= 1 )) || die "Too many arguments"
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}/tailscale
+declare -A names=() targets=() checks=() seen=() owned=() actions=()
+declare -a ports=()
+valid_port() { [[ $1 =~ ^[1-9][0-9]{0,4}$ ]] && (( $1 <= 65535 )); }
+valid_target() { [[ $1 == "http://127.0.0.1:${1##*:}" ]] && valid_port "${1##*:}"; }
+
+load() {
+    local file=$1 line name port target check extra
+    [[ -f $file && -r $file ]] || die "Cannot read $file"
+    while IFS= read -r line || [[ -n $line ]]; do
+        read -r name port target check extra <<< "${line%%#*}"
+        [[ -n $name ]] || continue
+        [[ $name =~ ^[a-zA-Z0-9_-]+$ && -z $extra ]] && valid_port "$port" &&
+            valid_target "$target" && [[ -z $check || $check =~ ^[1-5][0-9]{2}:/[a-zA-Z0-9_./-]*$ ]] ||
+            die "Invalid route in $file: $name"
+        [[ ! -v seen[$name] && ! -v targets[$port] ]] || die "Duplicate name or port: $name :$port"
+        seen[$name]=1
+        names[$port]=$name
+        targets[$port]=$target
+        checks[$port]=$check
+        ports+=("$port")
+    done < "$file"
+}
+
+load "$config/routes.conf"
+if [[ -e $config/hosts || -L $config/hosts ]]; then
+    [[ -d $config/hosts && -x $config/hosts ]] || die "Cannot access $config/hosts"
+fi
+for file in "$config/hosts/$(uname -n).conf" "$config/local.conf"; do
+    if [[ -e $file || -L $file ]]; then load "$file"; fi
+done
+
+status=$(tailscale status --json) || die "Check tailscale status and sign in with sudo tailscale up"
+node=$(jq -er 'select(.BackendState == "Running") | .Self.ID | strings | select(test("^[a-zA-Z0-9_-]+$"))' <<< "$status") ||
+    die "Tailscale is not connected"
+dns=$(jq -er '.Self.DNSName | strings | rtrimstr(".") | select(length > 0)' <<< "$status") ||
+    die "Enable MagicDNS for this node"
+state=${XDG_STATE_HOME:-$HOME/.local/state}/tailscale-routes/$node
+if [[ $mode == apply ]]; then
+    mkdir -p "$state"
+    exec 9>"$state/lock"
+    flock -n 9 || die "Another apply is running"
+fi
+for record in "$state"/*.route; do
+    [[ -f $record ]] || continue
+    port=${record##*/}
+    port=${port%.route}
+    read -r name target < "$record"
+    valid_port "$port" && valid_target "$target" || die "Invalid state: $record"
+    owned[$port]=$target
+    if [[ ! -v targets[$port] ]]; then
+        names[$port]=$name
+        ports+=("$port")
+    fi
+done
+
+# Treat extra paths, another hostname, raw TCP, foreground sessions and Funnel
+# as conflicts even when one handler happens to match the desired target.
+current() {
+    jq -er --arg port "$1" --arg host "$dns:$1" '
+        def atport: endswith(":" + $port);
+        def web: [(.Web // {} | to_entries[]) | select(.key | atport)];
+        def busy: ((.TCP // {}) | has($port)) or (web | length > 0);
+        if any((.Foreground // {})[]; busy) or
+           any((.AllowFunnel // {} | to_entries[]); (.key | atport) and .value)
+        then "conflict"
+        elif busy | not then "free"
+        else .Web[$host].Handlers["/"].Proxy as $proxy |
+            if .TCP[$port] == {"HTTPS": true} and ($proxy | tostring | test("^http://127\\.0\\.0\\.1:[0-9]+$")) and
+               web == [{"key":$host,"value":{"Handlers":{"/":{"Proxy":$proxy}}}}]
+            then $proxy else "conflict" end
+        end' <<< "$live"
+}
+
+live=$(tailscale serve status --json)
+failed=false
+for port in "${ports[@]}"; do
+    actual=$(current "$port")
+    old=${owned[$port]:-}
+    target=${targets[$port]:-}
+    action=conflict
+    if [[ $actual == free ]]; then
+        if [[ -n $target ]]; then action=add; else action=forget; fi
+    elif [[ $actual == "$target" && -n $target ]]; then
+        if [[ $old == "$target" ]]; then action=active
+        elif [[ -z $old ]]; then action=external; fi
+    elif [[ $actual == "$old" && -n $old ]]; then
+        if [[ -n $target ]]; then action=update; else action=remove; fi
+    fi
+    actions[$port]=$action
+    if [[ $action == conflict ]]; then failed=true; fi
+    if [[ $mode == diff && ( $action == active || $action == external ) ]]; then continue; fi
+    url=https://$dns
+    if [[ $port != 443 ]]; then url+=:$port; fi
+    printf '%-10s %-16s %s -> %s' "$action" "${names[$port]}" "$url" "${target:-$old}"
+    if [[ $action == update ]]; then printf ' (was %s)' "$old"; fi
+    printf '\n'
+done
+if "$failed"; then
+    echo "Port conflict; inspect tailscale serve status." >&2
+    [[ $mode == apply ]] || exit 1
+fi
+[[ $mode == apply ]] || exit 0
+
+apply_route() (
+    set -e
+    local port=$1 action=${actions[$1]} expected record check code
+    if [[ $action == add || $action == update ]]; then
+        check=${checks[$port]}
+        if [[ -n $check ]]; then
+            code=$(curl -q --noproxy '*' -sS -o /dev/null -w '%{http_code}' --max-time 5 \
+                "${targets[$port]}${check#*:}") || die "${names[$port]} is unreachable"
+            [[ $code == "${check%%:*}" ]] || die "${names[$port]}: unexpected HTTP $code"
+        fi
+    fi
+    live=$(tailscale serve status --json)
+    expected=${owned[$port]:-}
+    if [[ $action == add || $action == forget ]]; then expected=free; fi
+    [[ $(current "$port") == "$expected" ]] || die "Port $port changed; rerun diff"
+    record=$state/$port.route
+    case $action in
+        add|update)
+            sudo tailscale serve --bg --https="$port" "${targets[$port]}"
+            printf '%s %s\n' "${names[$port]}" "${targets[$port]}" > "$record.tmp"
+            mv -f "$record.tmp" "$record"
+            ;;
+        remove)
+            sudo tailscale serve --bg --https="$port" "${owned[$port]}" off
+            rm "$record"
+            ;;
+        forget) rm "$record" ;;
+    esac
+    live=$(tailscale serve status --json)
+    [[ $(current "$port") == "${targets[$port]:-free}" ]] || die "Could not verify :$port; inspect tailscale serve status"
+)
+
+# Let unrelated ports converge even when one proxy fails. Keep errexit inside
+# the subshell (calling the function in a conditional would disable it).
+for port in "${ports[@]}"; do
+    case ${actions[$port]} in active|external|conflict) continue ;; esac
+    set +e
+    apply_route "$port"
+    result=$?
+    set -e
+    if (( result )); then failed=true; fi
+done
+! "$failed"

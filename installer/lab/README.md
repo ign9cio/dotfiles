@@ -28,7 +28,7 @@ git archive -o "$archive" "$(git write-tree)"
 
 | Check | What the guest verifies |
 | --- | --- |
-| Both profiles | Two runs with only Tailscale sign-in pending, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent and tailscaled active |
+| Both profiles | Two runs with Tailscale login and Serve pending, route CLI and skill linked, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent, OpenCode and tailscaled active |
 | Headless | No Hyprland, Fuji or Docker notifier |
 | Full | Graphical packages, PipeWire audio, BlueZ tools, Bluetooth enablement and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio, Settings, Firefox, file chooser, screenshots and logout |
 
