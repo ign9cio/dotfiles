@@ -171,7 +171,9 @@ portal dialogs and saved preferences stay in place.
 
 ```bash
 fuji session status
-fuji session restart           # same restart as Super+Shift+R
+fuji reload                    # Super+Shift+R
+fuji reload --build            # Super+Ctrl+Shift+R
+fuji session restart           # shell services only
 fuji session restart fuji-bar  # or another listed service
 ```
 

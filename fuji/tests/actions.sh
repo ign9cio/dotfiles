@@ -15,7 +15,7 @@ case ${0##*/} in
     wl-copy) cat > "$HOME/copied" ;;
     wpctl) echo "Volume: 0.57" ;;
     brightnessctl) echo "screen,backlight,50,50%,100" ;;
-    make) exit 1 ;;
+    make) exit "${BUILD_STATUS:-0}" ;;
 esac
 EOF
 chmod +x "$HOME/mock"
@@ -32,7 +32,17 @@ grep -qx 'osd brightness 50 down' "$HOME/log"
 export XDG_DATA_HOME="$HOME/data"
 mkdir -p "$XDG_DATA_HOME/fuji"
 touch "$XDG_DATA_HOME/fuji/Makefile"
-if fuji reload --build 2>/dev/null; then exit 1; fi
-if grep -q '^systemctl' "$HOME/log"; then exit 1; fi
+if BUILD_STATUS=1 fuji reload --build 2>/dev/null; then exit 1; fi
+if grep -Eq '^(systemctl|hyprctl reload)' "$HOME/log"; then exit 1; fi
+: > "$HOME/log"
 fuji reload
-grep -q '^systemctl --user restart ' "$HOME/log"
+fuji reload --build
+diff -u - <(sed -E 's/^(make|systemctl --user restart) .*/\1/;s/^notify-send .* -u low /notify /' "$HOME/log") <<'EOF'
+hyprctl reload
+systemctl --user restart
+notify Fuji Shell restarted
+make
+hyprctl reload
+systemctl --user restart
+notify Fuji Shell rebuilt and restarted
+EOF

@@ -7,7 +7,7 @@
 | Edit | How to load it |
 | --- | --- |
 | C or headers | `fuji build`, then `fuji session restart SERVICE` using the [client index](../../fuji/README.md#client-index) |
-| Shared native code | `Super+Ctrl+Shift+R` builds and restarts the shell on success. `Super+Shift+R` only restarts. Neither restarts the portal backend. |
+| Shared native code | `Super+Ctrl+Shift+R` builds first; `Super+Shift+R` uses existing binaries. Both run `hyprctl reload` before restarting shell services. Neither restarts the portal backend. |
 | CSS, icons or images cached by a client | Restart that client. Panels own the Settings and monitor providers. For a new catalog row also reload Settings. |
 | Theme selection or changed catalog values | `fuji select ID` or `fuji refresh`; see [theme authoring](themes.md) |
 | Hyprland modules | Check `hyprctl configerrors` after reload. A compositor reload is different from a shell restart. |

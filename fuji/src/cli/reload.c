@@ -3,9 +3,11 @@
 gboolean fuji_reload(gboolean build, GError **error) {
     const char *message;
     gboolean ok = FALSE;
+    g_autofree char *reply = NULL;
     if (build && !command((const char *[]){"/proc/self/exe", "build", NULL}, NULL, error))
         message = "Fuji build failed. Run fuji build for details.";
-    else if (!command((const char *[]){"/proc/self/exe", "session", "restart", NULL}, NULL, error))
+    else if (!command((const char *[]){"hyprctl", "reload", NULL}, &reply, error) ||
+             !command((const char *[]){"/proc/self/exe", "session", "restart", NULL}, NULL, error))
         message = "Fuji restart failed. Run fuji session status for details.";
     else {
         ok = TRUE;
