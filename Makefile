@@ -2,8 +2,8 @@
 CHECK_DIR ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/checks
 PYTHON ?= python3
 
-.PHONY: check check-docs check-links check-fuji check-workstation check-shell check-gui check-iso check-package
-check: check-docs check-fuji check-workstation check-shell
+.PHONY: check check-docs check-links check-fuji check-workstation check-shell check-gui check-iso check-media check-package
+check: check-docs check-fuji check-workstation check-shell check-media
 
 check-docs:
 	$(PYTHON) tools/check-docs.py
@@ -24,7 +24,10 @@ check-shell:
 check-gui: check-shell
 	$(MAKE) -s -C fuji/shell OUT="$(abspath $(CHECK_DIR))/shell" check-panels check-portal
 
-check-iso:
+check-media:
+	$(PYTHON) -B -m unittest discover -s fuji/iso/tests
+
+check-iso: check-media
 	bash -n fuji/iso/build
 	bash -n fuji/iso/live/live.bash
 	bash -n fuji/iso/live/install-system

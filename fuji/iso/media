@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Plan and verify Fuji USB media on x86-64 Linux. Never infer an ISO or disk."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+
+CHUNK = 4 * 1024 * 1024
+# Linux uapi/linux/fs.h, 64-bit ABI.
+BLKGETDISKSEQ, BLKGETSIZE64 = 0x80081280, 0x80081272
+BLKFLSBUF, BLKRRPART = 0x1261, 0x125F
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def inventory():
+    columns = "PATH,TYPE,TRAN,RO,SIZE,DISK-SEQ,MODEL,SERIAL,MOUNTPOINTS,MAJ:MIN,FSTYPE,LOG-SEC"
+    raw = subprocess.check_output(["lsblk", "--tree", "-Jb", "-o", columns])
+    return json.loads(raw)["blockdevices"]
+
+
+def tree(node):
+    yield node
+    for child in node.get("children", []):
+        yield from tree(child)
+
+
+def token(disk):
+    return f"{disk['path']}:{disk['disk-seq']}"
+
+
+def show(disk):
+    print(f"{token(disk)}  {disk['size'] / 2**30:.2f} GiB  {disk['tran']}  "
+          f"model={disk['model']!r} serial={disk['serial']!r} read-only={disk['ro']}")
+    for node in tree(disk):
+        print(f"  {node['path']} {node['type']} {node['fstype'] or '-'} {node['mountpoints']!r}")
+
+
+def select(key, image=None, writable=True):
+    disks = [d for d in inventory() if token(d) == key]
+    require(len(disks) == 1, "Unknown or changed drive. Inspect again.")
+    disk = disks[0]
+    require(re.fullmatch(r"/dev/sd[a-z]+:[1-9]\d*", key) and
+            disk["type"] == "disk" and disk["tran"] == "usb", "Select a whole USB disk.")
+    require(not writable or disk["ro"] is False, "Read-only disk.")
+    require(disk["size"] > 0 and (not image or disk["size"] >= image.st_size),
+            "Empty drive or insufficient capacity.")
+    for node in tree(disk):
+        require(node is disk or node["type"] == "part", "Disk has active dependent devices.")
+        if image:
+            dev = f"{os.major(image.st_dev)}:{os.minor(image.st_dev)}"
+            require(node["maj:min"] != dev, "ISO resides on the selected drive.")
+        for mount in node["mountpoints"]:
+            require(mount and mount.startswith(("/run/media/", "/media/")),
+                    f"Protected mount or active swap: {mount!r}")
+    return disk
+
+
+def digest(stream, size, output=None):
+    stream.seek(0)
+    checksum = hashlib.sha256()
+    start = time.monotonic()
+    done = 0
+    while done < size:
+        block = stream.read(min(CHUNK, size - done))
+        require(block, "Unexpected end of input.")
+        checksum.update(block)
+        if output is not None:
+            require(output.write(block) == len(block), "Incomplete write.")
+        done += len(block)
+        if sys.stderr.isatty():
+            rate = done / max(time.monotonic() - start, 0.001) / 2**20
+            print(f"\r{done}/{size} bytes  {rate:.1f} MiB/s", end="", file=sys.stderr)
+    if sys.stderr.isatty():
+        print(file=sys.stderr)
+    return checksum.hexdigest()
+
+
+def image_hash(source, info, expected):
+    require(stat.S_ISREG(info.st_mode), "Choose a regular Fuji ISO file.")
+    # Fuji's Archiso profile sets FUJI_YYYYMMDD and UEFI-only El Torito boot.
+    source.seek(16 * 2048)
+    descriptor = source.read(2048)
+    require(descriptor.startswith(b"\x01CD001") and
+            re.fullmatch(rb"FUJI_\d{8}", descriptor[40:72].strip()),
+            "Missing Fuji ISO volume label.")
+    blocks = int.from_bytes(descriptor[80:84], "little")
+    require(0 < blocks * 2048 <= info.st_size, "Invalid or truncated ISO volume.")
+    record = source.read(2048)
+    require(record.startswith(b"\x00CD001\x01EL TORITO SPECIFICATION"),
+            "Missing El Torito boot record.")
+    source.seek(int.from_bytes(record[71:75], "little") * 2048)
+    catalog = source.read(2048)
+    require(catalog.startswith(b"\x01\xef") and catalog[32:33] == b"\x88",
+            "Expected a bootable UEFI entry.")
+    value = digest(source, info.st_size)
+    require(expected is None or expected.lower() == value, "ISO SHA-256 mismatch.")
+    print(f"ISO: {source.name!r} ({info.st_size} bytes), Fuji UEFI entry present\nSHA-256: {value}")
+    return value
+
+
+def confirm(action, disk):
+    require(sys.stdin.isatty(), "Confirmation requires an interactive terminal.")
+    phrase = f"{action} {token(disk)}"
+    answer = input(f"ALL DATA on this drive will be lost. Type {phrase!r} to continue: ")
+    require(answer == phrase, "Cancelled.")
+
+
+def unmount(disk):
+    # Unmount only the mounts displayed in the confirmed plan.
+    for node in reversed(list(tree(disk))):
+        for path in list(node["mountpoints"]):
+            require(select(token(disk)) == disk, "Drive or mounts changed; inspect again.")
+            subprocess.run(["umount", "--", path], check=True)
+            node["mountpoints"].remove(path)
+
+
+def open_disk(disk, write):
+    flags = os.O_RDWR | os.O_EXCL if write else os.O_RDONLY
+    fd = os.open(disk["path"], flags | os.O_NOFOLLOW)
+    try:
+        require(stat.S_ISBLK(os.fstat(fd).st_mode), "Not a block device.")
+        for request, field in ((BLKGETDISKSEQ, "disk-seq"), (BLKGETSIZE64, "size")):
+            value, = struct.unpack("Q", fcntl.ioctl(fd, request, bytes(8)))
+            require(value == disk[field], "Drive replaced or resized. Inspect again.")
+        return os.fdopen(fd, "r+b" if write else "rb", buffering=0)
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def restore(target, size):
+    # Build the metadata in a sparse file. Only the checked, exclusive file
+    # descriptor may receive writes, even if /dev/sdX is reused mid-operation.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "usb.fat"
+        subprocess.run(["mkfs.fat", "-C", "-F", "32", "-n", "USB", str(path),
+                        str(size // 1024)], check=True)
+        with path.open("rb") as fat:
+            boot = fat.read(512)
+            reserved = int.from_bytes(boot[14:16], "little")
+            fats = boot[16] * int.from_bytes(boot[36:40], "little")
+            # Include the first data cluster (root directory).
+            length = (reserved + fats + boot[13]) * 512
+            require(boot[11:13] == b"\x00\x02" and boot[82:90] == b"FAT32   " and
+                    65536 < length < size, "Unexpected FAT32 geometry.")
+            target.seek(size - 1048576)
+            require(target.write(bytes(1048576)) == 1048576, "Incomplete tail clear.")
+            target.seek(0)
+            return length, digest(fat, length, target)
+
+
+def run(args, source):
+    info = os.fstat(source.fileno()) if source else None
+    key, action = args.drive, args.action
+    if source:
+        if action == "prepare":
+            require(args.sha256, "Supply the planned SHA-256 digest.")
+        expected = image_hash(source, info, args.sha256)
+    disk = select(key, info, action not in ("verify", "eject"))
+    show(disk)
+    if action == "plan":
+        print("Prepare will unmount displayed volumes, overwrite this drive, flush and verify.")
+        return
+    if action == "eject":
+        require(not any(n["mountpoints"] for n in tree(disk)), "Unmount first.")
+        require(select(key, writable=False) == disk, "Drive changed.")
+        subprocess.run(["eject", "--no-unmount", "--scsi", disk["path"]], check=True)
+        return
+    write = action != "verify"
+    if action == "restore":
+        require(disk["log-sec"] == 512 and 2**29 <= disk["size"] < 2**41,
+                "Restore requires 512-byte sectors and 512 MiB to below 2 TiB.")
+        print("Replace the installer with an empty FAT32 filesystem.")
+    if write:
+        confirm(action, disk)
+        unmount(disk)
+    require(select(key, info, write) == disk, "Drive changed. Inspect again.")
+    with open_disk(disk, write) as target:
+        if action == "restore":
+            size, expected = restore(target, disk["size"])
+        else:
+            size = info.st_size
+            if write:
+                print("Writing installation image…", flush=True)
+                require(digest(source, size, target) == expected, "ISO changed during write.")
+        if write:
+            os.fsync(target.fileno())
+            fcntl.ioctl(target, BLKFLSBUF)
+        print(f"Verifying {size} bytes…", flush=True)
+        require(digest(target, size) == expected, "Drive readback mismatch.")
+        if write:
+            fcntl.ioctl(target, BLKRRPART)
+    print("FAT32 metadata verified." if action == "restore" else "ISO bytes verified.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("inspect")
+    for action in ("plan", "prepare", "verify", "restore", "eject"):
+        cmd = commands.add_parser(action)
+        if action in ("plan", "prepare", "verify"):
+            cmd.add_argument("iso", type=Path)
+            cmd.add_argument("--sha256", required=action == "prepare", type=str)
+        cmd.add_argument("drive", metavar="DEVICE:SEQ")
+    args = parser.parse_args()
+    if args.action == "inspect":
+        for disk in inventory():
+            if disk["type"] == "disk":
+                show(disk)
+    elif hasattr(args, "iso"):
+        with args.iso.open("rb") as source:
+            run(args, source)
+    else:
+        run(args, None)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError, EOFError, KeyboardInterrupt) as error:
+        raise SystemExit(f"Media operation stopped: {error or 'interrupted'}") from None

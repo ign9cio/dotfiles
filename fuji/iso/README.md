@@ -79,6 +79,42 @@ The resulting `fuji-YYYY.MM.DD-x86_64.iso` is a hybrid image. Use an image
 writer to write it to a USB drive, or [test the image in a disposable
 VM](../lab/README.md#test-the-installation-medium).
 
+## USB installation media
+
+Run [media](media) on the Linux x86-64 computer holding the USB drive.
+Use Python 3, util-linux and a terminal. No agent is required. Specify the
+exact ISO or [build a fresh one](#build-the-image); the helper never looks
+for images. This hybrid image goes on the **whole drive** without formatting.
+
+```bash
+./fuji/iso/media inspect
+./fuji/iso/media plan "$ISO" "$DRIVE"
+sudo ./fuji/iso/media prepare "$ISO" "$DRIVE" --sha256 "$HASH"
+sudo ./fuji/iso/media eject "$DRIVE"
+```
+
+Set `ISO` to the chosen path and `DRIVE` to the exact `/dev/sdX:sequence`
+token printed by `inspect`. Match model, capacity and serial. Compare the
+plan digest to a trusted SHA-256 if available and set `HASH` to that digest.
+A locally calculated digest pins the selected bytes, not their origin.
+Inspect again if reconnected. `plan` and `inspect` are read-only.
+
+**Preparing erases the destination.** Confirm at the terminal. Close apps
+using the drive first. Only ordinary mounts under `/run/media/` and `/media/`
+can be unmounted by the helper after confirmation. System mounts, active
+swap, stacked devices and the image's own drive are ineligible. Write errors
+or interruptions leave incomplete media; do not boot it. After flushing,
+the helper compares exactly the image length against the source digest.
+To check existing media without writing, run
+`sudo ./fuji/iso/media verify "$ISO" "$DRIVE" --sha256 "$HASH"`.
+Byte verification is separate from a [boot test](../lab/README.md#test-the-installation-medium).
+
+To reuse the drive later, `sudo ./fuji/iso/media restore "$DRIVE"` requires
+`dosfstools` and a separate confirmation. This **erases the installer**
+and creates an empty whole-drive FAT32 filesystem (512-byte sectors,
+512 MiB to below 2 TiB). It does not recover old files or securely erase
+data. Eject the drive before unplugging it.
+
 ## Install
 
 Boot **Fuji Core**. Use `Tab` and `Shift+Tab` to move, `Enter` to open or
