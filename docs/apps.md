@@ -11,11 +11,6 @@ Run Firefox once to create a profile before full setup. The installer links
 `user.js` and Mountain stylesheets into existing profiles. Restart Firefox
 to pick up changes. If the profile was created later, rerun full setup.
 
-Full setup also links the Docker-notification unit and script without
-enabling it. Notifications need a graphical session and Docker access.
-Opt in manually when the dependencies are available:
-
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now docker-notify.service
-```
+Full setup includes Docker notifications. `./install --activate` enables them
+for the next graphical login. With Docker already configured, use
+`./install --service docker-notify --activate` to enable just the notifier.

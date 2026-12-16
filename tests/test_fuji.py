@@ -159,7 +159,8 @@ class InstallerTests(unittest.TestCase):
         mock = self.bin / "mock.py"
         mock.write_text(f"#!{sys.executable}\n" + MOCK)
         mock.chmod(0o755)
-        for command in ("sudo", "pacman", "make", "gtk-update-icon-cache", "usermod", "systemctl", "curl", "gsettings", "npm"):
+        for command in ("sudo", "pacman", "make", "gtk-update-icon-cache", "usermod", "systemctl", "curl",
+                        "gsettings", "npm", "opencode", "tailscale", "tailscaled"):
             (self.bin / command).symlink_to(mock)
         self.env = {
             **os.environ,

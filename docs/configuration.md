@@ -40,10 +40,10 @@ there need the installer suite.
 | Personal Hyprland | [apps.lua](../config/hypr/apps.lua) in `~/.config/hypr/` loads [Kipp monitors](../config/hypr/kipp/monitors.lua) and [input](../config/hypr/kipp/input.lua) by hostname. [scratch](../config/hypr/scratch) handles the scratchpad. |
 | Browser | `link_firefox_preferences` finds `prefs.js` in existing profiles. [user.js](../config/firefox/user.js) sets preferences, [userChrome.css](../config/firefox/userChrome.css) styles browser UI, [userContent.css](../config/firefox/userContent.css) scopes content rules. Test in [test_desktop.py](../tests/test_desktop.py). |
 
-## Add an optional service
+## Add a service
 
-1. In [install](../install) update `SERVICES` in dependency order, the
-   selector `case`, and `usage`. `--service all` and deduplication use that array.
+1. In [install](../install) choose `SHARED_SERVICES` for both profiles
+   or `GUI_SERVICES` for graphical sessions. Keep dependency order and update `usage`.
 2. Follow [ssh-agent.sh](../installer/services/ssh-agent.sh). For `example-name`,
    `installer/services/example-name.sh` defines `example_name_prepare` for packages
    and links, and `example_name_activate` for enablement and startup.
@@ -51,7 +51,7 @@ there need the installer suite.
 3. Put user units in [config/systemd/user](../config/systemd/user/) and use
    `link_user_unit`. Activation reloads the user manager once before running
    the selected activation functions. The [Docker notification unit](../config/systemd/user/docker-notify.service)
-   is an opt-in desktop integration, separate from [Docker Engine](../installer/services/docker.sh).
+   belongs to the full profile, separate from [Docker Engine](../installer/services/docker.sh).
 4. Add mocked commands to [support.py](../tests/support.py) as needed.
    Exercise selection alone, repeated selectors, `all`, dry run and activation
    in [test_services.py](../tests/test_services.py). Update the profile table

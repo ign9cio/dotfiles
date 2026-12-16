@@ -6,18 +6,18 @@
 | --- | --- |
 | `--headless` | Zsh, Starship, Neovim, Zellij, Atuin, htop, OpenCode CLI and [development tools](../installer/packages/pacman.txt) |
 | `--full` (default) | Everything in headless plus [Fuji and graphical login](../installer/packages/fuji.txt), [desktop apps](../installer/packages/desktop.txt), personal Hyprland bindings and Firefox preferences |
-| `--service docker` | Docker, Compose, and lazydocker |
-| `--service ssh-agent` | OpenSSH and user agent units |
-| `--service opencode-tailscale` | Tailscale and the shared server unit; requires the OpenCode CLI |
-| `--service all` | All three headless services above, once each, in dependency order |
 
-With only `--service` selectors, setup prepares **only** those services.
-Choose `--headless` or `--full` explicitly to combine a profile with services.
-Add `--activate` to enable and start the selected services. Use `--dry-run`
-to print a plan without changing the machine.
+Both profiles prepare Docker Engine, Compose, lazydocker, OpenSSH, the SSH agent
+and OpenCode over Tailscale. Full setup adds Docker notifications for graphical
+sessions. Headless setup needs no user manager unless activating services.
+
+`--activate` enables the profile's services. `--service NAME` alone maintains
+only the named service; with a profile it limits activation to the named services.
+Names are `docker`, `ssh-agent`, `opencode-tailscale` and `docker-notify` (GUI).
+`--service all` keeps its original meaning of all shared services.
 
 ```bash
-./install --full --service all --dry-run
+./install --headless --dry-run
 ./install --service docker --activate
 ```
 

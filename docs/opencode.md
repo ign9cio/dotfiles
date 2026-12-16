@@ -17,11 +17,11 @@ activation can replace the generated/existing password without changing provider
 Access still permits commands as your Linux user: protect both the tailnet and
 your OpenCode pairing links as carefully as shell access.
 
-1. Install the CLI tools and prepare the service from your regular shell. Omit
-   `--headless` if OpenCode V2 is already installed:
+1. Install the CLI tools and prepare the service from your regular shell. For an
+   existing CLI, use `./install --service opencode-tailscale` instead:
 
    ```bash
-   ./install --headless --service opencode-tailscale
+   ./install --headless
    ```
 
    This installs the Arch package and checks that both `tailscale` and `tailscaled`

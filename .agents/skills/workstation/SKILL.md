@@ -1,6 +1,6 @@
 ---
 name: workstation
-description: Manage personal Arch and WSL profiles, developer tools, Zsh, Neovim, Zellij, Firefox, Kipp settings, managed links and optional services.
+description: Manage personal Arch and WSL profiles, developer tools, Zsh, Neovim, Zellij, Firefox, Kipp settings, managed links and profile services.
 ---
 
 # Change the personal environment
@@ -17,7 +17,7 @@ description: Manage personal Arch and WSL profiles, developer tools, Zsh, Neovim
 3. Inspect existing links and local files before setup. Link only owned
    defaults alongside mutable app data. Preserve profiles, identities,
    credentials, local overrides and deliberately disabled units.
-4. For [optional modules](../../../docs/configuration.md#add-an-optional-service)
+4. For [service modules](../../../docs/configuration.md#add-a-service)
    separate preparation from activation. Follow [Docker and SSH](../../../docs/services.md)
    or [remote service instructions](../../../docs/opencode.md)
    only for the selected service. Never activate as a side effect of testing.

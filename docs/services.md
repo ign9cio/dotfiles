@@ -1,4 +1,8 @@
-# Optional services
+# Workstation services
+
+Both profiles install these dependencies and prepare the units. Use `--activate`
+to enable them. See [profiles](profiles.md) for targeted activation and
+[OpenCode](opencode.md) for Tailscale sign-in and server setup.
 
 ## Docker
 

@@ -21,9 +21,13 @@ Reboot and select **Hyprland** in Ly. The default theme is Sumi Fuji.
 | --- | --- |
 | Inspect the plan without changes | `./install --dry-run` |
 | Terminal tools only (Arch, WSL or server) | `./install --headless` |
-| Prepare all optional services alongside the desktop | `./install --full --service all` |
+| Activate included services during setup | `./install --activate` or `./install --headless --activate` |
 | Prepare and start one service | `./install --service docker --activate` |
 | Show all switches | `./install --help` |
+
+Both profiles install Docker, SSH agent and OpenCode over Tailscale. Only the
+graphical profile includes Docker notifications. [Activation](docs/services.md)
+is explicit: it grants Docker access and can require Tailscale sign-in.
 
 Rerun the same command after correcting a failure or moving the checkout.
 Conflicting regular files and directories get timestamped backups. Managed

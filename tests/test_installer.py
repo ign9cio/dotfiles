@@ -13,13 +13,13 @@ class InstallerTests(InstallerCase):
 
     def test_invalid_options_fail_before_any_actions(self):
         for args in (("--unknown",), ("--service",), ("--service", "../core"),
-                     ("--activate",), ("--core", "--activate"), ("--headless", "--full")):
+                     ("--headless", "--service", "docker-notify"), ("--core", "--activate"), ("--headless", "--full")):
             with self.subTest(args=args):
                 self.assertNotEqual(self.run_installer(*args).returncode, 0)
         self.assertEqual(list(self.home.iterdir()), [])
         self.assertEqual(self.commands(), [])
 
-    def test_headless_dry_run_has_no_desktop_or_service_work(self):
+    def test_headless_prepares_shared_services_without_desktop_or_activation(self):
         result = self.run_installer("--headless", "--dry-run")
         self.assert_success(result)
         self.assertIn("neovim", result.stdout)
@@ -28,12 +28,12 @@ class InstallerTests(InstallerCase):
         self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
         self.assertIn(".config/opencode/skills", result.stdout)
         self.assertIn("htop", result.stdout.split())
-        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker", "systemctl",
+        for unwanted in ("hyprland", "waybar", "opencode-desktop", "wl-clipboard", "docker-notify", "systemctl",
                          "firefox", "discord", "fuji-workstation", "kitty", "gtk-update-icon-cache"):
             self.assertNotIn(unwanted, result.stdout)
-        # The bundled skill's name includes tailscale; installing its Markdown is
-        # not the same as preparing or activating the optional network service.
-        self.assertNotIn("tailscale curl jq", result.stdout)
+        self.assertIn("tailscale curl jq", result.stdout)
+        self.assertIn("docker docker-compose lazydocker", result.stdout)
+        self.assertIn("openssh", result.stdout)
         self.assertNotIn("tailscale serve", result.stdout)
         self.assertNotIn("git config --global", result.stdout)
         self.assertNotIn("pacman -R ", result.stdout)
@@ -59,6 +59,8 @@ class InstallerTests(InstallerCase):
         packages = {arg for cmd in self.commands() if cmd[0] == "pacman" for arg in cmd}
         self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
         self.assertTrue({"hyprland", "firefox", "kitty", "ly"} <= packages)
+        self.assertTrue({"docker", "openssh", "tailscale"} <= packages)
+        self.assertTrue((self.config / "systemd/user/docker-notify.service").is_file())
 
     def test_headless_preserves_existing_local_skills_and_browser_profiles(self):
         profile = self.config / "mozilla/firefox/local"
@@ -72,7 +74,8 @@ class InstallerTests(InstallerCase):
         self.assertTrue((skills / "tailscale-preview/SKILL.md").exists())
         self.assertFalse((self.config / "htop").exists())
         self.assertFalse((self.config / "fuji-workstation").exists())
-        self.assertFalse((self.config / "systemd").exists())
+        self.assertEqual({unit.name for unit in (self.config / "systemd/user").iterdir()},
+                         {"opencode.service", "ssh-agent.service", "ssh-add.service"})
         self.assertEqual(list(profile.iterdir()), [profile / "prefs.js"])
 
     def test_workstation_links_preview_skill_without_changing_private_opencode_settings(self):

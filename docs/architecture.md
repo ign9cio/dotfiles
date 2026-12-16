@@ -2,7 +2,7 @@
 
 [Client index](../fuji/README.md#client-index) · [Development](development.md) · [Checks](testing.md)
 
-[install](../install) selects a profile and optional services. Full setup calls
+[install](../install) selects a profile and its services. Full setup calls
 [desktop.sh](../installer/lib/desktop.sh) for the native desktop and
 [setup.sh](../installer/lib/setup.sh) for terminal tools and applications.
 The headless profile needs neither a display nor a desktop build.

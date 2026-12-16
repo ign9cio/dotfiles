@@ -38,9 +38,6 @@ link_workstation_configs() {
 
 prepare_workstation_desktop() {
     install_pacman_manifest "$INSTALL_DIR/installer/packages/desktop.txt"
-    # Desktop notifications remain available, but are never auto-enabled.
-    link_user_unit docker-notify.service
-    create_symlink "$SOURCE/config/systemd/scripts/docker_notify.sh" "$CONFIG_DIR/systemd/scripts/docker_notify.sh"
     link_firefox_preferences
 }
 

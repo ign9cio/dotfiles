@@ -72,14 +72,18 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
                           "test -L ~/.zshrc; backups=(~/.zshrc.bak.*); test ${#backups[@]} = 1; "
                           "grep -qx original ~/.zshrc.bak.*; "
                           "test -L ~/.config/nvim; pacman -Q zsh neovim zellij; "
-                          "test -x ~/.local/bin/opencode", timeout=1800)
+                          "test -x ~/.local/bin/opencode; pacman -Q docker docker-compose lazydocker openssh tailscale; "
+                          "for unit in ssh-agent ssh-add opencode; do test -f ~/.config/systemd/user/$unit.service; done; "
+                          "test -s ~/.config/dotfiles/opencode.env", timeout=1800)
             if full:
                 guest.run("pacman -Q firefox kitty ly hyprland; test ! -L ~/.config/fuji; "
                           "test -L ~/.local/share/fuji; systemctl is-enabled ly@tty1; "
+                          "test -f ~/.config/systemd/user/docker-notify.service; "
                           "test \"$(~/.local/bin/fuji current)\" = 'sumi-fuji ac8a8c'; "
                           "test \"$(fc-match -f '%{family[0]}' sans-serif)\" = Inter")
             else:
-                guest.run("test ! -e ~/.config/hypr; test ! -e ~/.local/bin/fuji; ! pacman -Q hyprland")
+                guest.run("test ! -e ~/.config/hypr; test ! -e ~/.local/bin/fuji; "
+                          "test ! -L ~/.config/systemd/user/docker-notify.service; ! pacman -Q hyprland")
                 print("Verified repeat headless setup and backup; desktop absent.")
         guest.send(b"sudo -n systemctl poweroff")
     if full:

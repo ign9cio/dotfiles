@@ -41,7 +41,8 @@ Use a trusted tracked archive. For staged changes replace `HEAD` with
 `"$(git write-tree)"`. The harness attaches the archive read-only, checks
 its SHA-256 and unpacks it as `lab`. Each run uses a new overlay and invokes
 `./install` twice. It checks that the original `.zshrc` survived, developer
-tools were installed and headless setup skipped the desktop. Full setup also
+tools and shared services were installed and headless setup skipped the desktop
+and Docker notifications. Full setup also
 boots without the source disk, signs into Ly and checks the wallpaper,
 Hyprland services, audio, Settings, Firefox and the portal file chooser.
 The optional screenshot must be a new path. The overlay is discarded on exit.

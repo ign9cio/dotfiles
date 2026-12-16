@@ -1,9 +1,12 @@
 [Unit]
 Description=Docker Container Start Notifier
+PartOf=graphical-session.target
+After=fuji-notifications.service
 
 [Service]
 ExecStart=/usr/bin/bash %h/.config/systemd/scripts/docker_notify.sh
 Restart=always
+RestartSec=5
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

@@ -13,24 +13,27 @@ source "$INSTALL_DIR/installer/lib/packages.sh"
 source "$INSTALL_DIR/installer/lib/setup.sh"
 source "$INSTALL_DIR/installer/lib/desktop.sh"
 
-SERVICES=(docker ssh-agent opencode-tailscale)
+SHARED_SERVICES=(docker ssh-agent opencode-tailscale)
+GUI_SERVICES=(docker-notify)
+SERVICES=("${SHARED_SERVICES[@]}" "${GUI_SERVICES[@]}")
 
 usage() {
     cat <<'EOF'
 Usage: ./install [--full | --headless] [OPTIONS]
 
-No arguments installs the full personal workstation. With only service
-selectors, setup prepares just the named services.
+Both profiles include Docker, SSH agent and OpenCode over Tailscale.
+The default full profile also includes Docker desktop notifications.
 
   --full                 Fuji, graphical login, apps, shell, editor and CLI tools
-  --headless             Shell, editor and CLI tools only (Arch, WSL or server)
-  --service NAME         Prepare an optional service (repeatable)
-  --service all          Prepare every service below
+  --headless             Terminal tools and shared services (Arch, WSL or server)
+  --service NAME         Target one service for maintenance or activation (repeatable)
+  --service all          Maintain all shared services without a profile
 
-Optional services:
+Service names:
   docker                 Docker Engine, Compose and lazydocker
   ssh-agent              User SSH agent; adding private keys stays manual
   opencode-tailscale     Private Tailscale HTTPS for the OpenCode V2 server
+  docker-notify          Graphical Docker notifications (requires Docker)
 
 Execution:
   --activate             Enable/start selected services
@@ -41,7 +44,7 @@ Examples:
   ./install --dry-run
   ./install --headless
   ./install --service docker --service ssh-agent --activate
-  ./install --full --service all
+  ./install --headless --activate
 
 Run as your normal user, not with sudo; privileged commands use sudo themselves.
 Conflicting regular files and directories are moved to timestamped backups.
@@ -59,7 +62,7 @@ EOF
 
 main() {
     local profile="" activate=false service
-    local -a requested=() selected=()
+    local -a requested=() selected=() targets=()
 
     while (( $# )); do
         case "$1" in
@@ -81,18 +84,29 @@ main() {
         shift
     done
 
-    for service in "${requested[@]}"; do
-        case "$service" in
-            all) selected+=("${SERVICES[@]}") ;;
-            docker|ssh-agent|opencode-tailscale) selected+=("$service") ;;
-            *) die "Unknown service: $service. Available: ${SERVICES[*]}, all" ;;
-        esac
-    done
-
-    if (( ${#selected[@]} == 0 )); then
-        if "$activate"; then die "--activate requires --service NAME"; fi
+    if (( ${#requested[@]} == 0 )); then
         profile=${profile:---full}
     fi
+    for service in "${requested[@]}"; do
+        case "$service" in
+            all) targets+=("${SHARED_SERVICES[@]}") ;;
+            *)
+                contains "$service" "${SERVICES[@]}" || die "Unknown service: $service. Available: ${SERVICES[*]}, all"
+                if [[ $profile == --headless ]] && contains "$service" "${GUI_SERVICES[@]}"; then
+                    die "$service requires a graphical desktop."
+                fi
+                targets+=("$service") ;;
+        esac
+    done
+    case "$profile" in
+        --full) selected=("${SERVICES[@]}") ;;
+        --headless) selected=("${SHARED_SERVICES[@]}") ;;
+        *) selected=("${targets[@]}") ;;
+    esac
+    if (( ${#targets[@]} == 0 )); then
+        targets=("${selected[@]}")
+    fi
+
     if (( EUID == 0 )) && ! "$DRY_RUN"; then
         die "Run as your normal user, not root or sudo. The installer calls sudo when needed."
     fi
@@ -104,18 +118,9 @@ main() {
     fi
 
     # Use a stable dependency order and run each selected module only once.
-    local -a ordered=()
-    for service in "${SERVICES[@]}"; do
-        if contains "$service" "${selected[@]}"; then
-            ordered+=("$service")
-        fi
-    done
-
     if [[ $profile == --full ]]; then
         install_pacman_manifest "$INSTALL_DIR/installer/packages/fuji.txt"
         prepare_desktop
-        run_cmd systemctl --user daemon-reload
-        activate_desktop
     fi
     if [[ -n $profile ]]; then
         prepare_workstation
@@ -123,19 +128,26 @@ main() {
             prepare_workstation_desktop
         fi
     fi
-    for service in "${ordered[@]}"; do
+    for service in "${SERVICES[@]}"; do
+        contains "$service" "${selected[@]}" || continue
         # shellcheck disable=SC1090 # names validated against SERVICES above
         source "$INSTALL_DIR/installer/services/$service.sh"
         "${service//-/_}_prepare"
     done
 
-    if "$activate"; then
+    if "$activate" || [[ $profile == --full ]]; then
         run_cmd systemctl --user daemon-reload
-        for service in "${ordered[@]}"; do
+    fi
+    if [[ $profile == --full ]]; then
+        activate_desktop
+    fi
+    if "$activate"; then
+        for service in "${SERVICES[@]}"; do
+            contains "$service" "${targets[@]}" || continue
             "${service//-/_}_activate"
         done
-    elif (( ${#ordered[@]} )); then
-        log "Prepared only. Re-run with the same selectors and --activate to enable services."
+    else
+        log "Workstation services prepared. Add --activate to enable them."
     fi
     log "Done. Unselected components were left untouched."
 }

@@ -12,6 +12,20 @@ from support import HOST, ROOT, TARGET, InstallerCase
 
 
 class ServicesTests(InstallerCase):
+    def test_profile_activation_respects_graphical_scope_and_explicit_targets(self):
+        full = self.run_installer("--activate", "--dry-run")
+        headless = self.run_installer("--headless", "--activate", "--dry-run")
+        targeted = self.run_installer("--full", "--service", "docker", "--activate", "--dry-run")
+        for result in (full, headless, targeted):
+            self.assert_success(result)
+            self.assertEqual(result.stdout.count("systemctl --user daemon-reload"), 1)
+            self.assertEqual(result.stdout.count("enable --now docker.service"), 1)
+        self.assertIn("enable docker-notify.service", full.stdout)
+        self.assertNotIn("docker-notify", headless.stdout)
+        self.assertIn("tailscale serve", headless.stdout)
+        self.assertNotIn("tailscale serve", targeted.stdout)
+        self.assertNotIn("enable --now ssh-agent", targeted.stdout)
+
     def test_all_services_are_deduplicated_and_do_not_select_profiles(self):
         result = self.run_installer("--service", "all", "--service=docker", "--service", "all", "--dry-run")
         self.assert_success(result)
