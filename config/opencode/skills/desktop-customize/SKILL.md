@@ -20,10 +20,8 @@ and give the exact undo. Do not modify the desktop for a how-to question.
 For persistent edits see `docs/development/fuji.md` and `docs/desktop/appearance.md`.
 Use `dotfiles-config` for the binding recipes, shortcuts intercepted by
 terminal apps, and settings outside the Fuji desktop.
-Local `~/.config/fuji-local/{keybinds,input}.lua` loads last; use the actual
-XDG root. Tracked host changes go through `config/hypr/hosts/<hostname>/init.lua`.
-Use `layer.bind` or `layer.window_rule` with the exact earlier chord or name
-when deliberately replacing it. Avoid collisions and preserve existing keys.
+For layer selection and override examples follow `docs/development/hyprland.md`.
+Avoid collisions and preserve existing keys.
 Check Lua syntax, `hyprctl configerrors` and the real shortcut or next new window.
 For new artwork, controls or shared functionality consult the repository's
 appearance, Settings or Hyprland skill rather than patching installed outputs.

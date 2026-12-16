@@ -4,6 +4,8 @@
 the searchable reference. These are the [default bindings](../../fuji/hypr/keybinds.lua)
 and [Personal bindings](../../config/hypr/keybinds.lua) with the [standard keys](../../config/hypr/applications.lua).
 
+To add or replace a binding, see the [Hyprland hierarchy](../development/hyprland.md#how-overrides-work).
+
 ## Apps and windows
 
 | Action | Shortcut |

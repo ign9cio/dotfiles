@@ -7,10 +7,8 @@ session or a timed restore of just the edited file and reload on the correct
 instance. Cancel the timer only after the user confirms a usable display.
 Never disable the last usable output or rely on an unverified new one.
 
-Use the installed Hyprland version's Lua API. Read `docs/development/fuji.md`
-and follow `fuji/hypr/hyprland.lua` → `config/hypr/hyprland.lua` →
-`config/hypr/hosts/<uname -n>/init.lua` → `$XDG_CONFIG_HOME/fuji-local/monitors.lua`
-(default config root `~/.config`). For a tracked host, ensure `init.lua`
+Use the installed Hyprland version's Lua API. Follow the load order in
+`docs/development/hyprland.md`. For a tracked host, ensure `init.lua`
 loads the new file, preserving its other imports. For a local layout use the
 last layer. Keep the shared preferred-mode fallback for unknown screens.
 Use Kipp's files as syntax examples, never as another computer's wiring.

@@ -9,7 +9,7 @@ configured through Arch.
 | Understand the running desktop, startup or state | [Architecture](docs/development/architecture.md) | [CLI dispatch](fuji/src/main.c) |
 | Settings page, new preference, Appearance or font | [Settings recipes](docs/development/fuji.md#settings) | [Page registry](fuji/src/panels/settings/settings.c) |
 | Bar, notification, launcher, clipboard, panel, OSD, portal | [Client index](fuji/README.md#client-index) | [Build targets](fuji/Makefile) |
-| Shortcut, autostart, monitor, Hyprland behavior | [Bindings and overrides](docs/development/fuji.md#shortcuts-and-hyprland) | [Fuji](fuji/hypr/hyprland.lua) → [Personal](config/hypr/hyprland.lua) |
+| Shortcut, autostart, monitor, Hyprland behavior | [Hyprland hierarchy](docs/development/hyprland.md) | [Fuji](fuji/hypr/hyprland.lua) → [User](config/hypr/hyprland.lua) → Host → Local |
 | Theme, wallpaper, icon, Mountain palette | [Theme authoring](docs/development/themes.md) | [Catalog](fuji/resources/catalog) |
 | Installation, managed links or dependencies | [Profiles](installer/profiles/) and [link contract](docs/development/architecture.md#path-contract) | [Installer](install), [helpers](installer/lib) |
 | Zsh, application defaults, services, Kipp | [Configuration map](docs/development/configuration.md) | [Setup modules](installer/modules/), [services](installer/services/) |

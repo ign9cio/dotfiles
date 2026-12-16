@@ -14,7 +14,6 @@ rerun `./install` to apply the defaults. Restart Firefox after changes.
 
 ## Machine-specific settings
 
-Hyprland loads [shared settings](../../config/hypr/), then application
-rules. Only the host named `kipp` loads [these display and input settings](../../config/hypr/hosts/kipp/).
-For local changes, create `monitors.lua`, `input.lua` or `keybinds.lua` in
-`~/.config/fuji-local/`. Hyprland loads those files last.
+Use **Host** for a setting that should follow a named computer through a
+reinstall, or **Local** to keep it out of Git. See the
+[Hyprland hierarchy](../development/hyprland.md) for files and examples.

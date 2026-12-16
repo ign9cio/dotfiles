@@ -79,25 +79,9 @@ international text and largest size. Kitty uses its own fixed-width font.
 
 ## Shortcuts and Hyprland
 
-1. Choose the owner: [desktop shortcuts](../../fuji/hypr/keybinds.lua),
-   [application shortcuts](../../config/hypr/keybinds.lua), or local
-   `~/.config/fuji-local/keybinds.lua`. [Fuji’s entry point](../../fuji/hypr/hyprland.lua)
-   applies them in that order. [applications.lua](../../config/hypr/applications.lua)
-   supplies the modifier and app names. Check existing bindings with `hyprctl binds`.
-2. A native action normally calls `~/.local/bin/fuji COMMAND`. Extend
-   `usage` and `run()` in [main.c](../../fuji/src/main.c) if needed. The action
-   name, D-Bus owner and argument type must match the client's registration.
-3. Update the [Settings reference](../../fuji/src/panels/settings/shortcuts.c)
-   and [shortcut guide](../desktop/shortcuts.md). Test the command and the key.
-   The rebuild shortcut is available when `~/.local/share/fuji/Makefile` exists.
-
-Other modules: [input](../../config/hypr/input.lua), [monitors](../../config/hypr/monitors.lua),
-[appearance](../../config/hypr/appearance.lua), [environment](../../config/hypr/environment.lua),
-[Fuji window rules](../../fuji/hypr/window-rules.lua),
-[session hooks](../../fuji/hypr/autostart.lua). Keep [Kipp overrides](../../config/hypr/hosts/kipp/)
-behind the hostname check in `config/hypr/hyprland.lua`. A host's `init.lua`
-receives `local dir, layer = ...`. Use [layer.bind and layer.window_rule](../../config/hypr/layers.lua)
-with the same chord string or rule name to replace an earlier definition.
+Follow the [Hyprland hierarchy](hyprland.md) for load order, ownership,
+[binding and rule examples](hyprland.md#how-overrides-work) and
+[verification](hyprland.md#verify-and-recover).
 
 ## Add a panel or client
 

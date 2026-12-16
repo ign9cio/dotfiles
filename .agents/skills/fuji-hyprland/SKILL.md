@@ -9,10 +9,8 @@ description: Change or troubleshoot Hyprland Lua bindings, monitor arrangements,
    Inspect only the relevant output from `hyprctl binds`, `hyprctl monitors`,
    `hyprctl devices` or `hyprctl clients`. Do not assume a particular
    connector, keyboard or instance. An absent SSH display is inconclusive.
-2. Follow [Fuji](../../../fuji/hypr/hyprland.lua) → [Personal](../../../config/hypr/hyprland.lua) → Host and the
-   [ownership guide](../../../docs/development/fuji.md#shortcuts-and-hyprland).
-   Shared defaults belong in [modules](../../../config/hypr/), application rules in [window-rules.lua](../../../config/hypr/window-rules.lua),
-   Kipp settings behind its hostname condition, local overrides last.
+2. Follow the [Hyprland hierarchy](../../../docs/development/hyprland.md)
+   for both login paths, the correct layer and safe overrides.
 3. For a failed binding, test its underlying action separately. Check modifier
    and key collisions across layers. For shared bindings update the [Settings reference](../../../fuji/src/panels/settings/shortcuts.c)
    and [shortcut guide](../../../docs/desktop/shortcuts.md). For startup,

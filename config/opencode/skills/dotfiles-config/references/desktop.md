@@ -2,30 +2,14 @@
 
 ## Hyprland shortcuts
 
-Follow “Shortcuts and Hyprland” in `docs/development/fuji.md`. Decide if this is a shell command
+Follow `docs/development/hyprland.md` in the dotfiles checkout. Decide if this is a shell command
 specific to Fuji, a personal application, a machine exception or a local
 binding. Check `hyprctl version`, `hyprctl binds`, the source files and
 the active session. Test the program separately; use an executable available
 to the compositor, not a Zsh alias. Ask before replacing an occupied chord.
 
-For example, if `Super+E` is free and the user wants to open the home
-directory with the default file manager, inside `config/hypr/keybinds.lua`
-after its existing declarations:
-
-```lua
-layer.bind(mainMod .. " + E", hl.dsp.exec_cmd('xdg-open "$HOME"'))
-```
-
-For the local override file the arguments are different:
-
-```lua
-local layer = ...
-layer.bind("SUPER + E", hl.dsp.exec_cmd('xdg-open "$HOME"'))
-```
-
-Choose one layer only. Verify a directory handler exists, and check the
-action as well as the chord. Follow the shared shortcut documentation and
-testing steps in that guide.
+Use the guide's “How overrides work” examples; choose only one layer and
+follow “Verify and recover” afterward.
 
 ## Fuji, fonts and browsers
 
