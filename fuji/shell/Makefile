@@ -1,8 +1,35 @@
 # Build outside the symlinked config tree. Publish only complete executables.
 OUT ?= $(or $(XDG_CACHE_HOME),$(HOME)/.cache)/fuji/build
 CLIENTS := fuji panels osd launcher notifications battery bar xdg-desktop-portal-fuji clipboard auth
-vpath %.c panels panels/settings bar clipboard notifications portal services
-PACKAGES := gtk+-3.0
+OBJ := $(OUT)/obj
+GTK := gtk+-3.0
+LIB := $(addprefix lib/,theme catalog font ui events preferences)
+SETTINGS := settings overview network bluetooth audio power appearance preview assets shell shortcuts
+PANELS := panels control monitor calendar media session region
+
+# Paths are relative to this Makefile, without .c. Mirror them under obj/ so
+# that two clients may have a source file with the same name.
+fuji_SOURCES := fuji
+panels_SOURCES := $(addprefix panels/,$(PANELS)) $(addprefix panels/settings/,$(SETTINGS))
+osd_SOURCES := services/osd
+launcher_SOURCES := services/launcher
+notifications_SOURCES := notifications/notifications
+battery_SOURCES := services/battery
+bar_SOURCES := $(addprefix bar/,bar bar-workspaces bar-tray bar-status)
+xdg-desktop-portal-fuji_SOURCES := $(addprefix portal/,xdg-desktop-portal-fuji portal-files portal-dialogs portal-print)
+clipboard_SOURCES := $(addprefix clipboard/,clipboard clip-watch clip-preview)
+auth_SOURCES := services/auth
+
+fuji_PACKAGES := gio-2.0 json-glib-1.0
+panels_PACKAGES := $(GTK) gtk-layer-shell-0 libpulse-mainloop-glib wireplumber-0.5 libnm upower-glib playerctl libsoup-3.0
+osd_PACKAGES := $(GTK) gtk-layer-shell-0
+launcher_PACKAGES := $(GTK) gio-unix-2.0
+notifications_PACKAGES := $(GTK) gtk-layer-shell-0 gio-unix-2.0
+battery_PACKAGES := gio-2.0 upower-glib
+bar_PACKAGES := $(GTK) gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
+xdg-desktop-portal-fuji_PACKAGES := gtk+-unix-print-3.0 gio-unix-2.0
+clipboard_PACKAGES := $(GTK) wayland-client
+auth_PACKAGES := $(GTK) polkit-agent-1
 CFLAGS ?= -O2
 CPPFLAGS += -Ilib -Ipanels
 WARNINGS := -Wall -Wextra
@@ -14,59 +41,52 @@ install: all
 	install -d "$(DESTDIR)/usr/bin"
 	ln -s ../lib/fuji/fuji "$(DESTDIR)/usr/bin/fuji"
 
-build: | $(OUT)/lib
+build: | $(OUT)
 	flock "$(OUT).lock" $(MAKE) --no-print-directory -j4 all
 	"$(OUT)/fuji" init
 	"$(OUT)/panels" --cache
 	touch "$(OUT)/.ready"
 $(CLIENTS): %: $(OUT)/%
 
-$(OUT)/lib:
+$(OUT):
 	mkdir -p "$@"
 
-$(OUT)/fuji.o $(OUT)/fuji: private PACKAGES := gio-2.0 json-glib-1.0
-$(OUT)/osd.o $(OUT)/osd $(OUT)/notifications.o $(OUT)/notifications: private PACKAGES += gtk-layer-shell-0
-$(OUT)/region.o $(OUT)/panels: private PACKAGES += gtk-layer-shell-0
-$(OUT)/auth.o $(OUT)/auth: private PACKAGES += polkit-agent-1
-CLIP_OBJECTS := $(OUT)/clip-watch.o $(OUT)/clip-preview.o $(OUT)/data-control.o
-$(OUT)/clipboard.o $(OUT)/clipboard $(CLIP_OBJECTS): private PACKAGES += wayland-client
-$(OUT)/clipboard: $(CLIP_OBJECTS)
 DATA_CONTROL := $(shell pkg-config --variable=pkgdatadir wayland-protocols)/staging/ext-data-control/ext-data-control-v1.xml
-$(OUT)/data-control.h: $(DATA_CONTROL) | $(OUT)/lib
+$(OUT)/data-control.h: $(DATA_CONTROL) | $(OUT)
 	wayland-scanner client-header "$<" "$@"
-$(OUT)/clip-watch.o: private CPPFLAGS += -I$(OUT)
-$(OUT)/clip-watch.o: $(OUT)/data-control.h
-$(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)/lib
+$(OBJ)/clipboard/clip-watch.o: private CPPFLAGS += -I$(OUT)
+$(OBJ)/clipboard/clip-watch.o: $(OUT)/data-control.h
+$(OUT)/data-control.c: $(DATA_CONTROL) | $(OUT)
 	wayland-scanner private-code "$<" "$@"
-$(OUT)/data-control.o: $(OUT)/data-control.c
+$(OBJ)/data-control.o: $(OUT)/data-control.c
+	mkdir -p "$(@D)"
 	$(CC) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags wayland-client) -c "$<" -o "$@"
-$(OUT)/launcher.o $(OUT)/notifications.o: private PACKAGES += gio-unix-2.0
-$(OUT)/audio.o $(OUT)/panels: private PACKAGES += libpulse-mainloop-glib wireplumber-0.5
-$(OUT)/network.o $(OUT)/panels: private PACKAGES += libnm
-$(OUT)/power.o $(OUT)/panels: private PACKAGES += upower-glib
-$(OUT)/panels: $(addprefix $(OUT)/,control.o settings.o appearance.o preview.o audio.o network.o bluetooth.o power.o monitor.o calendar.o media.o session.o region.o assets.o)
-$(OUT)/battery.o $(OUT)/battery: private PACKAGES := gio-2.0 upower-glib
-$(OUT)/media.o $(OUT)/panels: private PACKAGES += playerctl libsoup-3.0
-BAR_OBJECTS := $(OUT)/bar-workspaces.o $(OUT)/bar-tray.o $(OUT)/bar-status.o
-$(OUT)/bar.o $(OUT)/bar $(BAR_OBJECTS): private PACKAGES += gtk-layer-shell-0 json-glib-1.0 dbusmenu-gtk3-0.4 libpulse-mainloop-glib upower-glib libnm
-$(OUT)/bar: $(BAR_OBJECTS)
-PORTAL_OBJECTS := $(OUT)/portal-files.o $(OUT)/portal-dialogs.o $(OUT)/portal-print.o
-$(OUT)/xdg-desktop-portal-fuji.o $(OUT)/xdg-desktop-portal-fuji $(PORTAL_OBJECTS): private PACKAGES += gtk+-unix-print-3.0 gio-unix-2.0
-$(OUT)/xdg-desktop-portal-fuji: $(PORTAL_OBJECTS)
-$(OUT)/%.o: %.c Makefile | $(OUT)/lib
+$(OUT)/clipboard: $(OBJ)/data-control.o
+
+$(OBJ)/%.o: %.c Makefile
+	mkdir -p "$(@D)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) $(shell pkg-config --cflags $(PACKAGES)) -MMD -MP -c $< -o "$@"
 
-$(OUT)/libfuji.a: $(OUT)/lib/theme.o $(OUT)/lib/catalog.o $(OUT)/lib/font.o $(OUT)/lib/ui.o $(OUT)/lib/events.o $(OUT)/lib/preferences.o
+objects = $(addprefix $(OBJ)/,$(addsuffix .o,$(1)))
+$(OUT)/libfuji.a: PACKAGES := $(GTK)
+$(OUT)/libfuji.a: $(call objects,$(LIB))
 	$(AR) rcs $@.tmp $^
 	mv -f "$@.tmp" "$@"
 
-$(OUT)/%: $(OUT)/%.o $(OUT)/libfuji.a
+# Each client passes its pkg-config dependencies down to its own objects.
+define client_rules
+$(OUT)/$(1): PACKAGES := $($(1)_PACKAGES)
+$(OUT)/$(1): $(call objects,$($(1)_SOURCES)) $(OUT)/libfuji.a
+endef
+$(foreach name,$(CLIENTS),$(eval $(call client_rules,$(name))))
+$(addprefix $(OUT)/,$(CLIENTS)):
 	$(CC) $(LDFLAGS) $(filter %.o,$^) $(OUT)/libfuji.a $(shell pkg-config --libs $(PACKAGES)) -lm -o "$@.tmp"
 	mv -f "$@.tmp" "$@"
 
 .DELETE_ON_ERROR:
 .SECONDARY:
--include $(wildcard $(OUT)/*.d $(OUT)/lib/*.d)
+SOURCES := $(LIB) $(foreach name,$(CLIENTS),$($(name)_SOURCES))
+-include $(addprefix $(OBJ)/,$(addsuffix .d,$(SOURCES)))
 
 .PHONY: check check-portal check-panels
 check-panels: $(OUT)/panels $(OUT)/fuji

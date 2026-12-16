@@ -7,18 +7,25 @@ typedef enum {
 } SettingsPage;
 
 typedef struct {
-    GtkWidget *wifi, *network, *radio, *devices, *battery, *estimate, *profiles;
+    GtkWidget *theme_title, *wifi, *network, *radio, *devices, *battery, *estimate, *profiles;
     GtkWidget *slider[2], *level[2], *mute[2];
 } Overview;
 
 extern Overview overview_controls;
 extern GtkWidget *window;
+extern GtkWidget *shell_preview;
+GtkWidget *settings_column(GtkWidget *parent, int spacing);
+GtkWidget *settings_link_to(GtkWidget *parent, SettingsPage page, const char *title);
+void settings_style(GtkWidget *widget, const char *name);
 GdkPixbuf *fuji_thumbnail(const char *id);
 GdkPixbuf *fuji_landscape(const char *id);
 void settings_artwork(const char *id, GtkWidget *sidebar, GtkWidget *strip);
 void settings_build(GtkApplication *app);
 gboolean settings_open(const char *page);
 void page_status(SettingsPage page, const char *message);
+void overview_page(GtkWidget *panel);
+void shell_page(GtkWidget *panel);
+void shortcuts_page(GtkWidget *panel);
 void appearance_page(GtkWidget *panel);
 void appearance_theme(const FujiTheme *theme);
 void appearance_focus(void);
