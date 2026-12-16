@@ -1,7 +1,8 @@
 [Unit]
 Description=Docker Container Start Notifier
 PartOf=graphical-session.target
-After=fuji-notifications.service
+# The graphical target wants us; order after it just like the notification owner.
+After=graphical-session.target fuji-notifications.service
 
 [Service]
 ExecStart=/usr/bin/bash %h/.config/systemd/user/docker-notify.sh
