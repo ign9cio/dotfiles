@@ -8,31 +8,35 @@ description: Add an existing SSH private key to the dotfiles SSH agent, or creat
 Work on the intended host as the user who owns the key. On a remote or
 shared OpenCode session, confirm the host and account if unclear. Use the
 dotfiles agent socket, even when the session has an unrelated or forwarded
-`SSH_AUTH_SOCK`:
+`SSH_AUTH_SOCK`. Check `systemctl --user is-active ssh-agent.service` first.
+Repeat the export in every new shell that runs `ssh-add` or SSH:
 
 ```bash
 export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
 ssh-add -l
 ```
 
-An empty agent is ready. If the socket is unavailable, check
+An empty agent is ready. If the service is inactive or the socket is unavailable, check
 `systemctl --user status ssh-agent.service` and start the installed unit with
 `systemctl --user start ssh-agent.service` if inactive. Do not restart a
 running agent, start a second agent, or use `sudo`. If OpenSSH or the user
-unit is missing, report the prerequisite.
+unit is missing, report the prerequisite. After starting the unit, recheck
+the socket with `ssh-add -l`. Stop if the service agent remains unreachable.
 
-## If the user supplied a path
+## Existing key
 
-Resolve it to an absolute path on that host. Check that it is a readable file
+Ask for the filename under `~/.ssh` or the full path if missing. Resolve
+it to an absolute path on that host. Check that it is a readable file
 with private permissions, without displaying its contents. If they
 gave a `.pub` path, ask for the corresponding private key path. If the path
 is missing or unusable, ask for a correction rather than generating a replacement.
 Load only the confirmed key with `ssh-add -- "$key"`. Use the interactive
 procedure below if OpenSSH prompts for a passphrase.
 
-## If the user did not supply a path
+## New key
 
-Ask before generating anything. Confirm the filename and directory, the
+Ask whether to create a key or load an existing one if unclear. Before
+generating anything, confirm the filename and directory, the
 intended use (for a public-key comment), and whether to protect it with a
 passphrase. Recommend Ed25519, a descriptive filename such as `id_ed25519_work`
 under `~/.ssh`, and a passphrase entered locally. Use a different key type only

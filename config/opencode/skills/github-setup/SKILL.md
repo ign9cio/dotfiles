@@ -1,6 +1,6 @@
 ---
 name: github-setup
-description: Set up Git for a GitHub account by configuring the commit name and email, creating or loading an SSH key, registering its public key with GitHub, and verifying the account over SSH.
+description: Set up Git for a GitHub account by configuring the commit identity, loading the chosen SSH key into the managed agent, registering it with GitHub CLI, and verifying SSH access.
 ---
 
 # Set up GitHub
@@ -16,25 +16,56 @@ description: Set up Git for a GitHub account by configuring the commit name and 
    `git config --local user.email "$email"` inside the intended repository.
    Substitute `--global` only for the confirmed global scope. Verify the values
    afterward, and report any repository override. Do not rewrite existing commits.
-3. Load `@ssh-agent-key` (skill ID `ssh-agent-key`) to add the user's selected
-   private key to the dotfiles SSH agent. If no key path was supplied, consult
-   the user before creating one as described in that skill. Identify the matching
-   public key and verify its fingerprint before registration. If the `.pub`
-   file is missing, derive the public key with `ssh-keygen -y -f "$key"` in a
-   user-facing terminal if needed. Never upload the private key.
-4. Confirm the intended account and a title for the authentication key. If
-   GitHub CLI is available, check `gh auth status --hostname "$host"` and
-   `gh api --hostname "$host" user --jq .login`. Only upload if that login matches
-   the confirmed account. Check existing authentication keys to avoid duplicate
-   registration. Use `GH_HOST="$host" gh ssh-key add "$public_key" --title "$title"`.
-   If authorization is missing, let the user sign in or approve the `admin:public_key`
-   scope in their terminal, or guide them to **Settings → SSH and GPG keys** on the
-   correct GitHub host. Then verify registration before continuing. Never request
-   tokens or passphrases in chat, switch accounts silently, or remove existing keys.
-5. With the same agent socket, run
-   `ssh -T -o IdentitiesOnly=yes -i "$key" "git@$host"`. On first connection,
-   verify the host key against GitHub's published fingerprint (or the Enterprise
-   administrator's fingerprint). GitHub may return exit status 1 after successful
+3. Ask whether to use an existing key or create one. Unless already supplied,
+   ask **“What filename should the SSH key use under `~/.ssh/`, or what full
+   path should I use?”** Wait for the answer. Never silently choose a default
+   or use the GitHub key title as the filename.
+
+   Load `@ssh-agent-key` (skill ID `ssh-agent-key`) and pass it the chosen
+   path and whether to create or load the key. Use the user's `ssh-agent.service`
+   throughout. In **each** shell invocation that uses the agent, set:
+
+   ```bash
+   export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
+   ```
+
+   Set `public_key="$key.pub"`. If missing, derive the public key with
+   `ssh-keygen -y -f "$key"` in a user-facing terminal and save only the
+   public output to a new file. Match `ssh-keygen -lf "$public_key"` against
+   `ssh-add -l` on that socket before registration. Never upload the private key.
+4. Use GitHub CLI (`gh`, installed by both profiles) for sign-in and key
+   registration. Check `gh auth status --hostname "$host"`. If sign-in is
+   required, have the user complete browser authentication from a user-facing
+   terminal on the target host:
+
+   ```bash
+   gh auth login --hostname "$host" --web --skip-ssh-key --scopes admin:public_key
+   ```
+
+   Keep `--skip-ssh-key` even if the user chooses SSH as their Git protocol.
+   Only the key selected in step 3 should be registered. Verify the active
+   account with `gh api --hostname "$host" user --jq .login` before listing
+   or uploading keys. If the matching account lacks permission to upload,
+   have the user approve `gh auth refresh --hostname "$host" --scopes admin:public_key`
+   in their terminal, then verify the login again.
+
+   Compare the key type and public key data (the first two fields of the
+   `.pub` file) with the `key` fields returned by
+   `gh api --hostname "$host" --paginate user/keys --jq '.[].key'`.
+   If the key is absent, confirm its title and run
+   `GH_HOST="$host" gh ssh-key add "$public_key" --title "$title" --type authentication`.
+   Check the list again to confirm registration. Never request tokens or
+   passphrases in chat, switch accounts silently, or remove existing keys.
+5. On first connection, verify the host key against GitHub's published
+   fingerprint (or the Enterprise administrator's fingerprint). Test with the
+   public key so the service agent supplies the signature:
+
+   ```bash
+   export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
+   ssh -T -o IdentityAgent="$SSH_AUTH_SOCK" -o IdentitiesOnly=yes -i "$public_key" "git@$host"
+   ```
+
+   GitHub may return exit status 1 after successful
    authentication because it offers no shell; check that its greeting names the
    expected account. This tests the selected key. If ordinary Git SSH would pick a
    different key, offer a dedicated SSH host alias and repository-specific remote

@@ -19,8 +19,9 @@ The bundled [`@ssh-agent-key` skill](../../config/opencode/skills/ssh-agent-key/
 can load a key by path. If you omit the path, it asks where to create the
 key, what to name it, and whether to protect it with a passphrase.
 Use [`@github-setup`](../../config/opencode/skills/github-setup/SKILL.md) to
-configure the Git commit name and email, register the public key with the
-intended GitHub account, and verify SSH access.
+configure the Git commit name and email, register the selected public key
+with the intended GitHub account using GitHub CLI (`gh`, installed by both
+profiles), and verify SSH access through the managed agent.
 
 `ssh-add.service` is available but is not enabled automatically. It uses OpenSSH's
 standard default key names. Custom names
