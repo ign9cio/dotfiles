@@ -7,7 +7,7 @@
 | Theme choice, accent, wallpaper | [Catalog](../../fuji/resources/catalog) and [JPEGs](../../fuji/resources/wallpapers) → [catalog.c](../../fuji/src/lib/catalog.c) → [live subscribers](architecture.md#state-and-events). The accent belongs to the theme. |
 | Preview or crop | [Settings cache](../../fuji/src/panels/settings/assets.c), [miniature desktop](../../fuji/src/panels/settings/preview.c), [launcher portrait](../../fuji/src/services/launcher.c) |
 | Bar mountain and sky | [Logo SVGs](../../fuji/resources/logos) and [bar selectors](../../fuji/resources/styles/bar-mountain.css) import the [shell palette](../../fuji/resources/styles/mountain.css) |
-| Engawa lock screen | [Hyprlock](../../fuji/hypr/hyprlock.conf) places the [neutral mountain](../../fuji/resources/logos/engawa.png) over a sun in the theme accent. Hyprlock 0.9.8 needs a raster image here. |
+| Engawa lock screen | [Hyprlock](../../fuji/hypr/hyprlock.conf) uses the theme wallpaper and accents the bottom separator, date and password field. |
 | Dialog and notification symbols | [Fuji icon theme](../../fuji/resources/icons/Fuji) for clipboard and portal; [alert SVGs](../../fuji/resources/alerts) for CLI notifications |
 | Battery status glyphs | Edit [FujiStatus.svg](../../fuji/resources/fonts/FujiStatus.svg), run `python3 fuji/resources/fonts/build.py` with FontTools, review the resulting TTF and check the bar at multiple charge levels. Only the TTF ships. |
 | Toolkit defaults | [Upstream Mountain GTK theme and icons](../../installer/resources/mountain/source.sh), [Kitty](../../config/kitty/mountain.conf) |

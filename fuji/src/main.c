@@ -145,8 +145,8 @@ static gboolean configure_lock(GError **error) {
     double scale = lock_scale();
     g_autoptr(GString) config = g_string_new(NULL);
     g_string_append_printf(config, "$wallpaper = %s\n$accent_hex = %s\n"
-        "$emblem = %s/resources/logos/engawa.png\n$font = %s, Symbols Nerd Font\n"
-        "$clock_format = %s\n", wallpaper, theme->accent, art, font.family,
+        "$font = %s, Symbols Nerd Font\n"
+        "$clock_format = %s\n", wallpaper, theme->accent, font.family,
         ampm ? "%I:%M<span size=\"x-small\"> %p</span>" : "%H:%M");
     /* Engawa geometry at 1280 × 720. Only text follows the user font scale. */
     int clock_size = fuji_pixels(font, ampm ? 33 : 48);
@@ -154,8 +154,8 @@ static gboolean configure_lock(GError **error) {
         {"clock_size", clock_size}, {"date_size", fuji_pixels(font, 15)},
         {"info_size", fuji_pixels(font, 11)}, {"shade", 236}, {"rule", 158},
         {"clock_y", 96 - clock_size * 7 / 8}, {"weekday_y", 96}, {"date_y", 72}, {"status_y", 86},
-        {"field_height", 48}, {"sun_size", 25}, {"sun_x", 10}, {"sun_y", 34},
-        {"peak_size", 32}, {"peak_y", 39}
+        {"divider_height", 48}, {"field_height", 40}, {"field_y", 76},
+        {"layout_size", fuji_pixels(font, 8)}, {"layout_y", 89}
     };
     for (guint i = 0; i < G_N_ELEMENTS(sizes); i++)
         g_string_append_printf(config, "$%s = %d\n", sizes[i].name, (int)(sizes[i].value * scale + .5));
