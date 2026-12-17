@@ -46,6 +46,9 @@ static guint idle_cookie;
 static gboolean awake, pending, restoring;
 static void toggle_coffee(void);
 static GSimpleAction *stay;
+static GDBusConnection *login_bus;
+static GUnixFDList *lid_lock;
+static guint lid_generation;
 
 static gboolean draw_coffee(GtkWidget *button, cairo_t *cr, gpointer unused G_GNUC_UNUSED) {
     GtkStyleContext *style = gtk_widget_get_style_context(button);
@@ -78,6 +81,9 @@ static gboolean draw_coffee(GtkWidget *button, cairo_t *cr, gpointer unused G_GN
 
 static void coffee_state(GtkWidget *button) {
     bar_class(button, "awake", awake);
+    gtk_widget_set_tooltip_text(button, !awake ? "Stay Awake: off" : lid_lock ?
+        "Stay Awake: idle locking and lid suspend paused" :
+        "Stay Awake: idle locking paused, lid suspend not inhibited");
     atk_object_set_name(gtk_widget_get_accessible(button), awake ? "Stay awake: on" : "Stay awake: off");
     gtk_widget_set_sensitive(button, idle_owner != NULL);
     gtk_widget_queue_draw(button);
@@ -89,11 +95,51 @@ static void refresh_coffee(void) {
     for (GList *it = bars; it; it = it->next) coffee_state(((Bar *)it->data)->coffee);
 }
 
+static void lid_reply(GObject *bus, GAsyncResult *result, gpointer data) {
+    g_autoptr(GError) error = NULL;
+    g_autoptr(GUnixFDList) fds = NULL;
+    g_autoptr(GVariant) reply = g_dbus_connection_call_with_unix_fd_list_finish(
+        G_DBUS_CONNECTION(bus), &fds, result, &error);
+    if (GPOINTER_TO_UINT(data) != lid_generation) return;
+    if (reply && fds && g_unix_fd_list_get_length(fds) == 1)
+        lid_lock = g_steal_pointer(&fds);
+    else
+        g_warning("Stay Awake: cannot inhibit lid suspend: %s", error ? error->message : "missing descriptor");
+    refresh_coffee();
+}
+
+static void update_lid(void) {
+    /* logind holds the inhibitor only while the returned descriptor is open.
+     * Discard late replies after a toggle or a service restart. */
+    lid_generation++;
+    g_clear_object(&lid_lock);
+    if (!awake || !login_bus) return;
+    g_dbus_connection_call_with_unix_fd_list(login_bus, "org.freedesktop.login1",
+        "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit",
+        g_variant_new("(ssss)", "handle-lid-switch", "Fuji Bar", "Stay Awake", "block"),
+        G_VARIANT_TYPE("(h)"), G_DBUS_CALL_FLAGS_NO_AUTO_START, -1, NULL, NULL,
+        lid_reply, GUINT_TO_POINTER(lid_generation));
+}
+
+static void login_ready(GDBusConnection *bus, const char *name G_GNUC_UNUSED,
+                        const char *owner G_GNUC_UNUSED, gpointer data G_GNUC_UNUSED) {
+    g_set_object(&login_bus, bus);
+    update_lid();
+}
+
+static void login_gone(GDBusConnection *bus G_GNUC_UNUSED, const char *name G_GNUC_UNUSED,
+                       gpointer data G_GNUC_UNUSED) {
+    g_clear_object(&login_bus);
+    update_lid();
+    refresh_coffee();
+}
+
 static void idle_gone(GDBusConnection *bus G_GNUC_UNUSED, const char *name G_GNUC_UNUSED,
                       gpointer data G_GNUC_UNUSED) {
     g_clear_pointer(&idle_owner, g_free);
     g_clear_object(&idle_bus);
     awake = FALSE;
+    update_lid();
     pending = restoring = FALSE;
     refresh_coffee();
 }
@@ -132,6 +178,7 @@ static void idle_reply(GObject *bus, GAsyncResult *result, gpointer data) {
     }
     if (!awake) g_variant_get(reply, "(u)", &idle_cookie);
     awake = !awake;
+    update_lid();
     refresh_coffee();
     if (!restored) {
         save_mode("awake", awake);
@@ -554,6 +601,7 @@ void status_start(void) {
     g_signal_connect(stay, "change-state", G_CALLBACK(set_awake), NULL);
     g_action_map_add_action(G_ACTION_MAP(g_application_get_default()), G_ACTION(stay));
     g_bus_watch_name(G_BUS_TYPE_SESSION, SAVER, 0, idle_ready, idle_gone, NULL, NULL);
+    g_bus_watch_name(G_BUS_TYPE_SYSTEM, "org.freedesktop.login1", 0, login_ready, login_gone, NULL, NULL);
     watch_preferences(G_OBJECT(g_application_get_default()), preferences_changed);
     g_autofree char *weather_path = g_build_filename(g_get_user_cache_dir(), "fuji", "weather", NULL);
     g_autofree char *dnd_path = mode_path("dnd");

@@ -68,8 +68,11 @@ use the theme accent. Right-click Bluetooth or Network to toggle the
 corresponding radio when available. Middle-click
 the speaker for Media, the date for notifications or the clock for Session.
 Click the cup beside the workspaces to toggle Stay Awake. Steam in the theme
-accent means idle locking is paused. Manual and before-sleep
-locking still work. Stay Awake and Do Not Disturb survive individual service
+accent means idle locking is paused. On laptops, Stay Awake also asks logind
+to ignore lid closure, even on battery. Hover over the cup to check the
+inhibitor. Turning it off restores normal lid behavior. Manual suspend,
+manual locking and before-sleep locking still work.
+Stay Awake and Do Not Disturb survive individual service
 restarts and Hyprland configuration reloads. Both reset to off when you restart the full
 Fuji session or log out.
 Click the bell to toggle Do Not Disturb. A crossed-out bell in the theme
