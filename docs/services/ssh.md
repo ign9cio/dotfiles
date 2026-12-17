@@ -15,10 +15,10 @@ Add the keys you want in an interactive terminal:
 SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket" ssh-add ~/.ssh/your-key
 ```
 
-The bundled [`@ssh-agent-key` skill](../../config/opencode/skills/ssh-agent-key/SKILL.md)
+The repository’s [`@ssh-agent-key` skill](../../.agents/skills/ssh-agent-key/SKILL.md)
 can load a key by path. If you omit the path, it asks where to create the
 key, what to name it, and whether to protect it with a passphrase.
-Use [`@github-setup`](../../config/opencode/skills/github-setup/SKILL.md) to
+Use [`@github-setup`](../../.agents/skills/github-setup/SKILL.md) to
 configure the Git commit name and email, register the selected public key
 with the intended GitHub account using GitHub CLI (`gh`, installed by both
 profiles), and verify SSH access through the managed agent.

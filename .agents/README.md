@@ -26,6 +26,9 @@ Resolve a skill's references relative to its own directory.
 | Set up or update the dotfiles on a machine | [sync-setup](skills/sync-setup/SKILL.md) |
 | Help on another computer or send a file | [remote-assist](skills/remote-assist/SKILL.md) |
 | Compare two installations | [machine-compare](skills/machine-compare/SKILL.md) |
+| Configure Git identity and register a key with GitHub | [github-setup](skills/github-setup/SKILL.md) |
+| Create or load a key into the managed SSH agent | [ssh-agent-key](skills/ssh-agent-key/SKILL.md) |
+| Manage persistent private Tailscale HTTPS routes | [tailscale-routes](skills/tailscale-routes/SKILL.md) |
 
 For how-to questions give the shortest working graphical path or shortcut
 in plain language. For requested changes, distinguish session, local, host

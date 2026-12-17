@@ -13,7 +13,7 @@ configured through Arch.
 | Theme, wallpaper, icon, Mountain palette | [Theme authoring](docs/development/themes.md) | [Catalog](fuji/resources/catalog) |
 | Installation, managed links or dependencies | [Profiles](installer/profiles/) and [link contract](docs/development/architecture.md#path-contract) | [Installer](install), [helpers](installer/lib) |
 | Zsh, application defaults, services, Kipp | [Configuration map](docs/development/configuration.md) | [Setup modules](installer/modules/), [services](installer/services/) |
-| Persistent private HTTPS routes | [Route guide](docs/services/tailscale.md) · [Installed skill](config/opencode/skills/tailscale-routes/SKILL.md) | [Manifest](config/tailscale/routes.conf) · [CLI](bin/tailscale-routes) |
+| Persistent private HTTPS routes | [Route guide](docs/services/tailscale.md) · [Repository skill](.agents/skills/tailscale-routes/SKILL.md) | [Manifest](config/tailscale/routes.conf) · [CLI](bin/tailscale-routes) |
 | Neovim | [Editor map](config/nvim/README.md) | [Entry point](config/nvim/init.lua) |
 | Verification, installer checks or VM | [Test matrix](docs/development/testing.md) | [Installer tests](installer/tests), [Fuji Makefile](fuji/Makefile), [VM lab](installer/lab/README.md) |
 
