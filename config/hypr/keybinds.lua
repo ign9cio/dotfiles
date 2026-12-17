@@ -16,7 +16,6 @@ local w5         = settings.w5
 layer.bind(mainMod .. " + T", hl.dsp.exec_cmd(settings.terminal))
 layer.bind(mainMod .. " + F", hl.dsp.exec_cmd(settings.browser))
 layer.bind(mainMod .. " + O", hl.dsp.exec_cmd("opencode-desktop"))
-layer.bind(mainMod .. " + G", hl.dsp.exec_cmd("~/.config/hypr/scratch esde es-de"))
 
 layer.bind(mainMod .. " + " .. shift .. " + E", hl.dsp.exit())
 layer.bind(mainMod .. " + M", hl.dsp.window.fullscreen())

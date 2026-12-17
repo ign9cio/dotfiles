@@ -24,12 +24,6 @@ layer.window_rule({
 })
 
 layer.window_rule({
-    name = "scratchpad-anim",
-    match = { workspace = "s[true]" },
-    animation = "slide top",
-})
-
-layer.window_rule({
     name = "discord-popout-float",
     match = { class = "^(discord)$", initial_title = "^(Discord Popout)$" },
     float = true,
