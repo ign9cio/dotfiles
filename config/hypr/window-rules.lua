@@ -45,6 +45,27 @@ layer.window_rule({
 })
 
 layer.window_rule({
+    name = "firefox-pip-float",
+    match = { class = "^(firefox)$", initial_title = "^(Picture-in-Picture)$" },
+    float = true,
+})
+layer.window_rule({
+    name = "firefox-pip-pin",
+    match = { class = "^(firefox)$", initial_title = "^(Picture-in-Picture)$" },
+    pin = true,
+})
+layer.window_rule({
+    name = "firefox-pip-move",
+    match = { class = "^(firefox)$", initial_title = "^(Picture-in-Picture)$" },
+    move = "(monitor_w-window_w-15) (monitor_h-window_h-15)",
+})
+layer.window_rule({
+    name = "firefox-pip-size",
+    match = { class = "^(firefox)$", initial_title = "^(Picture-in-Picture)$" },
+    size = "640 360",
+})
+
+layer.window_rule({
     name = "firefox-workspace",
     match = { class = "^(firefox)$" },
     workspace = "1",
