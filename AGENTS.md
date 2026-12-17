@@ -24,6 +24,14 @@ Use additional skills only for distinct subtasks.
 If discovery is unavailable, read `.agents/skills/<name>/SKILL.md` directly.
 Follow the linked project documentation for current paths and commands.
 
+## Privileged commands
+
+On Fuji, use `pkexec /absolute/path/to/program …` instead of `sudo` for
+individual privileged commands so `fuji-auth` shows the graphical Polkit
+prompt. Elevate only the command that needs it. Respect cancellation.
+If the prompt is unavailable or a script requires interactive `sudo`, give
+the user the command to run in their terminal. Never collect passwords in chat.
+
 ## Editing rules
 
 - Files in `config/` and `fuji/` can be linked into the **live** session.

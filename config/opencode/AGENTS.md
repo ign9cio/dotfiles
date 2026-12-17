@@ -15,6 +15,14 @@
 - Do not rewrite shared history, force-push, merge or publish changes without
   authorization.
 
+# Privileged commands
+
+On Fuji, use `pkexec /absolute/path/to/program …` instead of `sudo` for
+individual privileged commands so `fuji-auth` shows the graphical Polkit
+prompt. Elevate only the command that needs it. Respect cancellation.
+If the prompt is unavailable or a script requires interactive `sudo`, give
+the user the command to run in their terminal. Never collect passwords in chat.
+
 # Machine-specific setup
 
 For machine setup, desktop help or managed app settings, resolve
