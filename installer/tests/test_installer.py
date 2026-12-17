@@ -65,13 +65,16 @@ class InstallerTests(InstallerCase):
         self.assertEqual(len(transaction), len(packages))
         self.assertTrue({"htop", "opencode-desktop", "discord"} <= packages)
         self.assertTrue({"firefox", "kitty"} <= packages)
-        self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "pipewire"} & packages)
-        self.assertTrue({"docker", "tailscale", "bluez", "bluez-utils", "alsa-ucm-conf",
-                         "pipewire-alsa", "pipewire-pulse", "wireplumber"} <= packages)
+        self.assertFalse({"hyprland", "ly", "networkmanager", "uwsm", "bluez", "bluez-utils",
+                          "alsa-ucm-conf", "pipewire", "pipewire-audio", "pipewire-alsa",
+                          "pipewire-pulse", "wireplumber"} & packages)
+        self.assertTrue({"docker", "tailscale"} <= packages)
         self.assertNotIn("openssh", packages)
-        self.assertIn(["systemctl", "enable", "--now", "bluetooth.service"], self.commands())
-        self.assertIn(["systemctl", "--user", "enable", "--now", "pipewire.socket",
-                       "pipewire-pulse.socket", "wireplumber.service"], self.commands())
+        unmanaged_units = {"bluetooth.service", "pipewire.socket", "pipewire-pulse.socket",
+                           "wireplumber.service"}
+        for command in self.commands():
+            if command[0] == "systemctl":
+                self.assertFalse(unmanaged_units.intersection(command), command)
         self.assertTrue((self.config / "systemd/user/docker-notify.service").is_file())
 
     def test_headless_preserves_existing_local_skills_and_browser_profiles(self):

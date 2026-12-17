@@ -35,8 +35,8 @@ Usage: ./install [--full | --headless] [--dry-run]
 Both profiles install Docker Engine, Compose and lazydocker, and activate
 Docker, the SSH agent (requires OpenSSH), Tailscale SSH, the OpenCode server
 and private HTTPS routes (tailscale-routes apply).
-Full setup also enables PipeWire audio, Bluetooth (BlueZ) and
-Docker notifications.
+Full setup also enables Docker notifications. Set up audio and Bluetooth
+when installing Arch.
 Add SSH keys manually.
 
 Run as your normal user. Setup uses sudo when needed, backs up conflicting

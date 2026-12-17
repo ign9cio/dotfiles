@@ -7,10 +7,7 @@ def verify(guest, full):
               "test -x ~/.local/bin/tailscale-routes; test -f ~/.config/tailscale/routes.conf; "
               "test -f ~/.config/opencode/skills/tailscale-routes/SKILL.md")
     if full:
-        guest.run("pacman -Q bluez bluez-utils alsa-ucm-conf pipewire-audio pipewire-alsa pipewire-pulse wireplumber; "
-                  "systemctl is-enabled bluetooth.service; "
-                  "systemctl --user is-active pipewire.socket pipewire-pulse.socket wireplumber.service; "
-                  "test -f ~/.config/systemd/user/docker-notify.service; "
+        guest.run("test -f ~/.config/systemd/user/docker-notify.service; "
                   "test -f ~/.config/systemd/user/docker-notify.sh")
     else:
         guest.run("test ! -L ~/.config/systemd/user/docker-notify.service; "

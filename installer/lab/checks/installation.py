@@ -68,8 +68,9 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
             # Supply the desktop foundation in the disposable guest, never in ./install.
             guest.run("sudo -n pacman -Syu --needed --noconfirm hyprland ly kitty dunst wofi "
                       "dolphin polkit-kde-agent slurp uwsm network-manager-applet "
-                      "openssh > ~/desktop.log 2>&1 || "
+                      "openssh pipewire-alsa pipewire-pulse wireplumber > ~/desktop.log 2>&1 || "
                       "{ tail -20 ~/desktop.log; exit 1; }; sudo -n systemctl enable ly@tty1; "
+                      "systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.service; "
                       "mkdir -p ~/.config/hypr; cp /usr/share/hypr/hyprland.lua ~/.config/hypr/", timeout=1200)
         elif args.checkout:
             guest.run("sudo -n pacman -Syu --needed --noconfirm openssh", timeout=1200)

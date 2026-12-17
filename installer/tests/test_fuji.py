@@ -63,7 +63,6 @@ source "$REPO/installer/modules/fuji.sh"
         self.assertIn("Pending: tailscale tailscale-serve", result.stderr)
         self.assertIn(["systemctl", "--user", "enable", "--now", "opencode.service"], self.commands())
         self.assertIn("Retry: ./install --full", result.stderr)
-        self.assertIn(["systemctl", "enable", "--now", "bluetooth.service"], self.commands())
         self.assertIn(["systemctl", "--user", "enable", "docker-notify.service"], self.commands())
 
     def test_full_install_installs_dependencies_before_building(self):

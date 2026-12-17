@@ -74,9 +74,11 @@ accent means only critical alerts can interrupt you, as in `Super+N`.
 Click the power button at the far right for Suspend, Log out, Restart or
 Shut down. Change power profiles in Battery & power (`Super+Shift+P`).
 Wi-Fi uses NetworkManager profiles and prompts for new WPA personal networks.
-Enterprise networks need a saved profile. The full installer installs `bluez`
-and `bluez-utils` and enables `bluetooth.service`. Bluetooth discovery ends on close.
-The full installer also sets up PipeWire with WirePlumber for audio.
+Enterprise networks need a saved profile. Fuji uses the audio and Bluetooth
+services configured in Arch. Select PipeWire for audio in `archinstall`;
+for Bluetooth, include `bluez` and `bluez-utils` if the selected profile
+doesn’t provide them, and enable `bluetooth.service` on the installed system.
+Bluetooth discovery ends on close.
 The Bluetooth icon stays visible without an adapter unless hidden in Shell
 settings. Hover to check availability or click to open Bluetooth settings.
 Right-click toggles power when an adapter is present.

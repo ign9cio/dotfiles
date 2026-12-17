@@ -30,7 +30,7 @@ git archive -o "$archive" "$(git write-tree)"
 | --- | --- |
 | Both profiles | Two runs with Tailscale login and Serve pending, route CLI and skill linked, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent, OpenCode and tailscaled active |
 | Headless | No Hyprland, Fuji or Docker notifier |
-| Full | Graphical packages, PipeWire audio, BlueZ tools, Bluetooth enablement and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio, Settings, Firefox, file chooser, screenshots and logout |
+| Full | Graphical packages and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio with lab-provisioned PipeWire, Settings, Firefox, file chooser, screenshots and logout |
 
 Both guests install OpenSSH as a prerequisite for testing SSH-agent activation.
 The full guest also installs Hyprland, Ly and stock desktop apps before

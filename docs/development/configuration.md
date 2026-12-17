@@ -10,6 +10,9 @@ before configuring applications and services. If service activation fails,
 setup continues with independent services, lists pending ones, prints the profile
 retry command and exits with status 2.
 
+Arch owns desktop audio and Bluetooth setup. The full profile installs the
+client libraries Fuji builds against, including `libpulse` and `libwireplumber`.
+
 `./install --cleanup` runs separately. Preview it with `./install --cleanup --dry-run`.
 After one confirmation it removes the listed packages and stock Hyprland login
 entries, keeping Fuji, Hyprland and NetworkManager. Verify the Fuji login first.

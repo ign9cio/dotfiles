@@ -4,7 +4,8 @@ Read the checkout README, `./install --help`, `installer/profiles/` and
 `docs/development/configuration.md`. Confirm the intended user and profile.
 Arch handles partitions, boot, graphics drivers and greeter. Check network,
 Git, sudo and OpenSSH for the local SSH agent. Full setup expects working
-Hyprland. Headless is for terminal-only hosts and Arch WSL with systemd.
+Hyprland and uses the audio and Bluetooth services set up during Arch
+installation. Headless is for terminal-only hosts and Arch WSL with systemd.
 
 Preview `./install --dry-run` or `./install --headless --dry-run`. Explain
 package updates, managed links, existing Hyprland files, services, Tailscale
