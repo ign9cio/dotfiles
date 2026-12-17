@@ -1,4 +1,4 @@
-hl.config({ input = { kb_layout = "latam", kb_options = "caps:escape" } })
+hl.config({ input = { kb_options = "caps:escape" } })
 
 hl.gesture({
     fingers = 3,
