@@ -13,6 +13,7 @@ typedef struct {
 static Status values[MODULES];
 static GDBusObjectManager *bluez;
 static NMClient *network;
+static gboolean has_wifi;
 static GPtrArray *batteries;
 static const char *modules[] = {"bluetooth", "network", "volume", "microphone", "battery", "date", "clock"};
 static void apply(Bar *bar, Module module, const char *old) {
@@ -215,7 +216,7 @@ static gboolean press(GtkWidget *widget G_GNUC_UNUSED, GdkEventButton *event, gp
         else level(module, "mute");
         break;
     case BLUETOOTH: case NETWORK:
-        if (right && module == BLUETOOTH && !g_strcmp0(values[module].state, "disabled")) break;
+        if (right && module == NETWORK && !has_wifi) break;
         if (right) bar_launch(modules[module], "toggle");
         else bar_panel(modules[module]);
         break;
@@ -395,7 +396,7 @@ static void bluetooth(void) {
         if (value) g_string_append_printf(devices, " · %u%%", g_variant_get_byte(value));
     }
     if (!available) {
-        publish(BLUETOOTH, "󰂲", "No Bluetooth adapter found\nLeft: devices", "disabled", NULL);
+        publish(BLUETOOTH, NULL, NULL, NULL, NULL);
         return;
     }
     g_autofree char *tip = g_strdup_printf("Bluetooth: %s%s\nLeft: devices · Right: toggle",
@@ -434,9 +435,17 @@ static void connectivity(void) {
         g_set_object(&last_ip, ip);
         if (ip) g_signal_connect(ip, "notify", G_CALLBACK(connectivity), NULL);
     }
-    gboolean wifi = nm_client_wireless_get_enabled(network);
+    const GPtrArray *interfaces = nm_client_get_devices(network);
+    has_wifi = FALSE;
+    for (guint i = 0; i < interfaces->len; i++) {
+        if (NM_IS_DEVICE_WIFI(interfaces->pdata[i])) {
+            has_wifi = TRUE;
+            break;
+        }
+    }
+    gboolean wifi_off = has_wifi && !nm_client_wireless_get_enabled(network);
     const char *icons[] = {"󰤟","󰤢","󰤥","󰤨"};
-    const char *icon = dev ? "󰈀" : wifi ? "󰤯" : "󰤮";
+    const char *icon = dev ? "󰈀" : !has_wifi ? "󰈂" : wifi_off ? "󰤮" : "󰤯";
     g_autoptr(GString) tip = g_string_new(NULL);
     if (ap) {
         int strength = nm_access_point_get_strength(ap);
@@ -444,15 +453,16 @@ static void connectivity(void) {
         g_string_append_printf(tip, "Wi-Fi: %s · %d%% · %.1f GHz", nm_active_connection_get_id(active),
                                strength, nm_access_point_get_frequency(ap) / 1000.);
     } else if (dev) g_string_append_printf(tip, "Network: %s", nm_device_get_iface(dev));
-    else g_string_append(tip, wifi ? "Disconnected" : "Wi-Fi off");
+    else g_string_append(tip, wifi_off ? "Wi-Fi off" : "Disconnected");
     if (ip) {
         GPtrArray *addresses = nm_ip_config_get_addresses(ip);
         if (addresses->len) g_string_append_printf(tip, "\n%s/%u", nm_ip_address_get_address(addresses->pdata[0]),
                                                   nm_ip_address_get_prefix(addresses->pdata[0]));
         if (nm_ip_config_get_gateway(ip)) g_string_append_printf(tip, " · Gateway: %s", nm_ip_config_get_gateway(ip));
     }
-    g_string_append(tip, "\nLeft: networks · Right: toggle Wi-Fi");
-    publish(NETWORK, icon, tip->str, dev ? NULL : wifi ? "disconnected" : "disabled", NULL);
+    g_string_append(tip, "\nLeft: networks");
+    if (has_wifi) g_string_append(tip, " · Right: toggle Wi-Fi");
+    publish(NETWORK, icon, tip->str, dev ? NULL : wifi_off ? "disabled" : "disconnected", NULL);
 }
 
 static pa_glib_mainloop *loop;
@@ -565,11 +575,14 @@ void status_start(void) {
     if (bluez) {
         g_signal_connect(bluez, "object-added", G_CALLBACK(bluetooth), NULL);
         g_signal_connect(bluez, "object-removed", G_CALLBACK(bluetooth), NULL);
+        g_signal_connect(bluez, "interface-added", G_CALLBACK(bluetooth), NULL);
+        g_signal_connect(bluez, "interface-removed", G_CALLBACK(bluetooth), NULL);
         g_signal_connect(bluez, "interface-proxy-properties-changed", G_CALLBACK(bluetooth), NULL);
     }
     bluetooth();
     network = nm_client_new(NULL, NULL);
     if (network) {
+        g_signal_connect(network, "notify::devices", G_CALLBACK(connectivity), NULL);
         g_signal_connect(network, "notify::primary-connection", G_CALLBACK(connectivity), NULL);
         g_signal_connect(network, "notify::active-connections", G_CALLBACK(connectivity), NULL);
         g_signal_connect(network, "notify::wireless-enabled", G_CALLBACK(connectivity), NULL);

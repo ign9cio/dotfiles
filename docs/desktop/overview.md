@@ -62,7 +62,10 @@ Click one to focus it, or scroll to cycle through existing workspaces.
 Right-click a tray icon for its menu. Hover over audio or battery to reveal
 the percentage. Click audio or microphone to mute, scroll to adjust, or
 right-click for the mixer. Click Network, Bluetooth, battery, date or time
-to open the respective panel. Right-click a radio to toggle it. Middle-click
+to open the respective panel. Bluetooth appears only when an adapter is
+present, even if powered off. Connected Bluetooth and disconnected networks
+use the theme accent. Right-click Bluetooth or Network to toggle the
+corresponding radio when available. Middle-click
 the speaker for Media, the date for notifications or the clock for Session.
 Click the cup beside the workspaces to toggle Stay Awake. Steam in the theme
 accent means idle locking is paused. Manual and before-sleep

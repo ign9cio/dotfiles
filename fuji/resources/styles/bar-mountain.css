@@ -170,18 +170,14 @@ window#fuji-bar > box {
 	color: @tab-text;
 }
 
-#bluetooth.connected {
-	color: @cyan;
+#bluetooth.connected,
+#network.disconnected {
+	color: @accent;
 }
 
 #bluetooth.off,
-#bluetooth.disabled,
 #network.disabled {
 	color: @subtle;
-}
-
-#network.disconnected {
-	color: @warning;
 }
 
 @keyframes battery-blink {
