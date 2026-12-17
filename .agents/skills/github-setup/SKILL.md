@@ -29,6 +29,14 @@ description: Set up Git for a GitHub account by configuring the commit identity,
    export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
    ```
 
+   The skill must also configure login-time loading through `ssh-add.service`,
+   adding a `ssh-add.service.d` drop-in when the key uses a custom filename under
+   `~/.ssh/` rather than an OpenSSH default name, and verify that the unit is
+   enabled and succeeded. Do not finish with only a key loaded into the running
+   agent: that key vanishes when the agent restarts. If the key is
+   passphrase-protected or the unit is blocked by host policy, report that it
+   remains interactive-only.
+
    Set `public_key="$key.pub"`. If missing, derive the public key with
    `ssh-keygen -y -f "$key"` in a user-facing terminal and save only the
    public output to a new file. Match `ssh-keygen -lf "$public_key"` against
@@ -72,5 +80,6 @@ description: Set up Git for a GitHub account by configuring the commit identity,
    URL. Change remotes or SSH configuration only with approval; preserve the
    existing repository owner, name, and fetch/push destinations.
 
-Report the effective commit identity, SSH account, and key fingerprint. Clearly
-call out any remaining sign-in, registration, or SSH verification step.
+Report the effective commit identity, SSH account, key fingerprint, and
+whether `ssh-add.service` is enabled for login-time loading. Clearly call out
+any remaining sign-in, registration, persistence, or SSH verification step.

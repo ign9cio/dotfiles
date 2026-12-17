@@ -4,6 +4,7 @@ Requires=ssh-agent.service
 After=ssh-agent.service
 
 [Service]
+# For custom key names, override ExecStart in a user drop-in; see docs/services/ssh.md.
 Type=oneshot
 ExecStartPre=/bin/sleep 1
 Environment=SSH_AUTH_SOCK=%t/ssh-agent.socket
