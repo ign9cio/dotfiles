@@ -14,8 +14,10 @@ Arch owns desktop audio and Bluetooth setup. The full profile installs the
 client libraries Fuji builds against, including `libpulse` and `libwireplumber`.
 
 `./install --cleanup` runs separately. Preview it with `./install --cleanup --dry-run`.
-After one confirmation it removes the listed packages and stock Hyprland login
-entries, keeping Fuji, Hyprland and NetworkManager. Verify the Fuji login first.
+After one confirmation it removes the listed packages, including the NetworkManager
+applet and Advanced Network Configuration (`nm-connection-editor`), and stock
+Hyprland login entries. It keeps Fuji, Hyprland and NetworkManager. Verify the
+Fuji login first.
 Package updates can restore the stock entries.
 
 | Module | Responsibility |

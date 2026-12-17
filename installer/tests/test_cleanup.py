@@ -10,7 +10,9 @@ class CleanupTests(InstallerCase):
         self.sessions.mkdir()
         for name in ("hyprland", "hyprland-uwsm", "fuji", "other"):
             (self.sessions / (name + ".desktop")).touch()
-        self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(["dolphin", "uwsm", "hyprland", "networkmanager"])
+        self.env["MOCK_INSTALLED_PACKAGES"] = json.dumps(
+            ["dolphin", "uwsm", "hyprland", "networkmanager", "network-manager-applet", "nm-connection-editor"]
+        )
 
     def cleanup(self, answer, dry_run=False, conflict=False):
         self.env["ANSWER"] = answer
@@ -28,7 +30,7 @@ cleanup_desktop "$PWD/sessions" <<< "$ANSWER"
     def test_preview_decline_and_dependency_failure_preserve_sessions(self):
         preview = self.cleanup("y", dry_run=True)
         self.assert_success(preview)
-        self.assertIn("pacman -R --noconfirm -- dolphin uwsm", preview.stdout)
+        self.assertIn("pacman -R --noconfirm -- dolphin network-manager-applet nm-connection-editor uwsm", preview.stdout)
         self.assertNotIn("networkmanager", preview.stdout)
         self.assert_success(self.cleanup("n"))
         self.assertNotEqual(self.cleanup("y", conflict=True).returncode, 0)

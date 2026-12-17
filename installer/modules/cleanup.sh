@@ -3,7 +3,7 @@
 cleanup_desktop() {
     local sessions=$1 package entry answer
     local -a packages=() entries=()
-    for package in dolphin dunst wofi polkit-kde-agent slurp network-manager-applet uwsm; do
+    for package in dolphin dunst wofi polkit-kde-agent slurp network-manager-applet nm-connection-editor uwsm; do
         if pacman -Q -- "$package" &>/dev/null; then packages+=("$package"); fi
     done
     for entry in hyprland.desktop hyprland-uwsm.desktop; do
