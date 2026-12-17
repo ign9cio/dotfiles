@@ -83,7 +83,7 @@ layer.window_rule({
 layer.window_rule({
     name = "discord-workspace",
     match = { class = "^(discord)$" },
-    workspace = "4",
+    workspace = "5",
 })
 layer.window_rule({
     name = "whatsapp-workspace",
