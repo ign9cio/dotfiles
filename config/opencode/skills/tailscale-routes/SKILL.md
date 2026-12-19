@@ -5,6 +5,9 @@ description: Add, change, remove, inspect or apply persistent private Tailscale 
 
 # Persistent Tailscale routes
 
+If the serving machine is remote, follow `tailscale-ssh` for browser approval
+and cleanup. Preserve requested persistent routes during cleanup.
+
 1. Work on the intended serving machine. Check `uname -n`, `command -v tailscale-routes`,
    `tailscale-routes status` and `tailscale serve status`. Confirm the local
    HTTP port, intended clients and HTTPS port. For a new route check the

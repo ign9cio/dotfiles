@@ -44,7 +44,7 @@ link_shared_configs() {
         for config in app-manager connectivity-help desktop-customize desktop-recovery \
             device-help dotfiles-config fuji-guide machine-compare monitor-setup \
             remote-assist sync-setup system-health system-maintenance \
-            github-setup ssh-agent-key tailscale-routes; do
+            github-setup ssh-agent-key; do
             retire_link "$skills/$config" "$defaults/opencode/skills/$config"
         done
         for config in "$defaults/opencode/skills"/*; do

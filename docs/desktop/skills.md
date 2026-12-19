@@ -77,6 +77,11 @@ for persistent private HTTPS routes.
 Both profiles link the [global skills](../../config/opencode/skills) under
 `~/.config/opencode/skills` (or your XDG config root). A linked directory
 picks up new skills after updating the checkout. An existing real directory
-gets individual links during installation. `tailscale-preview` is installed
-globally. `ssh-agent-key`, `github-setup`, and `tailscale-routes` are
-repository skills; use them from the dotfiles checkout.
+gets individual links during installation. `tailscale-preview`, `tailscale-routes`
+and `tailscale-ssh` are global. Use `ssh-agent-key` and `github-setup` from
+the dotfiles checkout.
+
+Tailscale SSH may prompt you to sign in again in the browser on the device
+starting the connection. Check the destination before approving. The agent
+asks whether to keep or remove new helper packages and checks for temporary
+files and processes before disconnecting.

@@ -2,8 +2,8 @@
 
 Choose one starting skill by the requested result, not by shared keywords.
 Read another only for a specific subtask or when evidence changes the
-diagnosis. Reuse checks already done. Run commands from the repository root. These are
-repository workflows; the installer does not install them.
+diagnosis. Reuse checks already done. Run commands from the repository root.
+Skills under `.agents/skills` stay in the checkout.
 
 ## Everyday help
 
@@ -28,7 +28,7 @@ Resolve a skill's references relative to its own directory.
 | Compare two installations | [machine-compare](skills/machine-compare/SKILL.md) |
 | Configure Git identity and register a key with GitHub | [github-setup](skills/github-setup/SKILL.md) |
 | Create or load a key into the managed SSH agent | [ssh-agent-key](skills/ssh-agent-key/SKILL.md) |
-| Manage persistent private Tailscale HTTPS routes | [tailscale-routes](skills/tailscale-routes/SKILL.md) |
+| Manage persistent private Tailscale HTTPS routes | [tailscale-routes](../config/opencode/skills/tailscale-routes/SKILL.md) |
 
 For how-to questions give the shortest working graphical path or shortcut
 in plain language. For requested changes, distinguish session, local, host

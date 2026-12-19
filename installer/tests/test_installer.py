@@ -98,8 +98,8 @@ class InstallerTests(InstallerCase):
         self.assertTrue((skills / "system-health").samefile(skills / "private"))
         self.assertTrue((skills / "dotfiles-config").is_dir())
         self.assertTrue((skills / "github-setup").is_dir())
-        for name in ("ssh-agent-key", "tailscale-routes"):
-            self.assertFalse((skills / name).is_symlink())
+        self.assertFalse((skills / "ssh-agent-key").is_symlink())
+        self.assertTrue((skills / "tailscale-routes").is_symlink())
         self.assertFalse((self.config / "htop").exists())
         self.assertFalse((self.config / "fuji-workstation").exists())
         self.assertEqual({unit.name for unit in (self.config / "systemd/user").iterdir()},
@@ -130,9 +130,11 @@ install_headless
         self.assertEqual((config / "skills").resolve(), ROOT / "config/opencode/skills")
         self.assertFalse((config / "skills/dotfiles-config").exists())
         self.assertFalse((config / "skills/monitor-setup").exists())
-        for name in ("github-setup", "ssh-agent-key", "tailscale-routes"):
+        for name in ("github-setup", "ssh-agent-key"):
             self.assertFalse((config / "skills" / name).exists())
             self.assertTrue((ROOT / ".agents/skills" / name / "SKILL.md").is_file())
+        for name in ("tailscale-ssh", "tailscale-routes"):
+            self.assertTrue((config / "skills" / name / "SKILL.md").is_file())
         skill = config / "skills/tailscale-preview"
         source = ROOT / "config/opencode/skills/tailscale-preview"
         self.assertEqual(skill.resolve(), source)

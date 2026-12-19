@@ -129,6 +129,6 @@ tailscale-routes diff
 ```
 
 Alternatively create a regular `routes.conf` and `hosts/` there for independent
-configuration. See the [repository skill](../../.agents/skills/tailscale-routes/SKILL.md)
+configuration. See the [OpenCode skill](../../config/opencode/skills/tailscale-routes/SKILL.md)
 for persistent routes. For temporary development previews use the
 [preview workflow](opencode.md#project-preview-skill).
