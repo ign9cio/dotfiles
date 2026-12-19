@@ -6,6 +6,7 @@ description: Fix Wi-Fi, Ethernet, internet, DNS, captive portals, VPN interferen
 # Find where connectivity stops
 
 Ask whether other apps, devices, websites and the private network work.
+For Tailscale SSH, follow `remote-assist` for browser approval and cleanup.
 If connected remotely, identify the link carrying this conversation before
 changing anything. Never cycle that link, NetworkManager, Tailscale or DNS
 under the only remote session. Arrange local recovery first.

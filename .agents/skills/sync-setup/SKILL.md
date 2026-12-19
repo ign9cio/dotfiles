@@ -5,6 +5,8 @@ description: Install the dotfiles on an existing Arch system or sync an installe
 
 # Bring a machine up to date
 
+For remote work over Tailscale, follow `remote-assist` for sign-in and cleanup.
+Keep requested profile packages separate from temporary troubleshooting tools.
 For a new installation read [first setup](references/first-setup.md).
 For a running system first identify the host, desktop owner, active login,
 linked checkout and whether a remote connection or agent depends on it.

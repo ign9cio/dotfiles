@@ -6,7 +6,9 @@ description: Explain why something works on one of the user's machines but not a
 # Compare two machines
 
 1. Identify the working and affected hosts, accounts and exact action.
-   For remote access follow `remote-assist`. Confirm each host with `uname -n`
+   For remote access and cleanup follow `remote-assist` on each host.
+   Pause for the user's Tailscale browser sign-in when prompted.
+   Confirm each host with `uname -n`
    rather than trusting a stale tailnet name. Check whether each is desktop,
    headless or WSL. Do not assume the working computer is the desired template.
 2. Use the same checks on both. For a broad comparison load `system-health`
@@ -25,3 +27,6 @@ description: Explain why something works on one of the user's machines but not a
    one discriminating test. When asked to fix, change only the affected host
    and retest the same action. Never copy home directories, hardware rules,
    credentials, device IDs or account state to make the rows match.
+5. Keep comparisons read-only. Stream checks without installing tools or
+   leaving reports behind. After a requested fix, verify cleanup on each host
+   and confirm the user's keep/remove choice for any new helper packages.

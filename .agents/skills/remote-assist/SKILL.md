@@ -9,9 +9,12 @@ description: Check which personal machines are online, establish authorized acce
    `tailscale status --json` to relevant host names, OS and online flags.
    Do not expose addresses or unrelated peers. Online does not guarantee SSH
    or a graphical session. Ask which device if names conflict after a rename.
-2. Use the confirmed account and existing authorized connection, e.g.
-   `tailscale ssh user@device 'uname -n; id -un'`. Let the user complete any
-   interactive login locally. If access is denied, ask the owner to check
+2. Probe with `tailscale ssh user@device 'uname -n; id -un'` using the
+   confirmed account. Tailscale may require browser approval on any connection.
+   Show the SSH verification URL privately and keep the probe open while the
+   user checks the destination and signs into the Tailscale console on the
+   initiating device. Never ask for credentials or MFA codes. Wait for a
+   matching host and account before proceeding. If denied, stop and check
    sign-in, device approval, SSH enablement and tailnet policy. Never work
    around an access decision. Keep local and remote results clearly labeled.
 3. Resolve paths and run commands **on the target**. For multiline Bash,
@@ -25,6 +28,25 @@ description: Check which personal machines are online, establish authorized acce
    until an alternate access path exists. If administrator input is needed,
    provide the exact command for the user to run on that host. Verify the
    outcome on the target, including any visual check that still needs them.
+5. Follow the cleanup rules below on every host, including after failure.
+
+## Leave the target clean
+
+- Record relevant starting state and track your changes per host. Stream
+  scripts over stdin. If files are necessary, use a private `mktemp -d`
+  directory, record its path and arrange cleanup on exit. Track temporary
+  processes and tunnels by identity.
+- Prefer installed tools. For missing helpers, preview the native package
+  manager transaction and ask **skip, install and keep, or install and remove
+  after use?** Explain any upgrades or service changes. Record actual additions,
+  including dependencies. Ask if retention remains undecided.
+- Before approved removal, check reverse dependencies and preview the removal.
+  Remove only unused additions from this task. Never run blanket autoremove,
+  purge shared caches, erase logs or touch pre-existing packages or user edits.
+- Stop only your temporary jobs, close your tunnels, remove scratch files
+  and restore temporary settings. Preserve requested outputs. Verify against
+  the starting state. After a disconnect recheck identity before cleanup.
+  Report what remains and how to finish if access is lost.
 
 ## Send a file
 
