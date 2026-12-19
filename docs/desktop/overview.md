@@ -85,9 +85,6 @@ services configured in Arch. Select PipeWire for audio in `archinstall`;
 for Bluetooth, include `bluez` and `bluez-utils` if the selected profile
 doesn’t provide them, and enable `bluetooth.service` on the installed system.
 Bluetooth discovery ends on close.
-The Bluetooth icon stays visible without an adapter unless hidden in Shell
-settings. Hover to check availability or click to open Bluetooth settings.
-Right-click toggles power when an adapter is present.
 
 `fuji-battery.service` watches UPower independently of Fuji Bar. While discharging,
 25% and 10% trigger critical alerts. Full charge sends a normal notification.
@@ -175,8 +172,9 @@ The Fuji target starts the bar. The [Docker notifier](../services/docker.md#cont
 starts at graphical login. Logging out stops the graphical units.
 Restarting Hyprpaper restores the saved wallpaper.
 
-`Super+Ctrl+Shift+R` runs `fuji build` and restarts the shell only on
-success. `Super+Shift+R` restarts the existing binaries.
+Both reload shortcuts reread Hyprland's configuration and restart Fuji's
+shell services. `Super+Ctrl+Shift+R` first rebuilds the clients and proceeds
+only if the build succeeds. `Super+Shift+R` uses the existing binaries.
 Restarting closes Fuji panels, clears clipboard and notification history, and turns
 off Stay Awake and Do Not Disturb. Hyprland, open applications, wallpaper,
 portal dialogs and saved preferences stay in place.

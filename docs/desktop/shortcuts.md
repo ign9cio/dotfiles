@@ -32,3 +32,6 @@ To add or replace a binding, see the [Hyprland hierarchy](../development/hyprlan
 | Clipboard history / [notifications](overview.md#notifications) | `Super+Shift+V` / `Super+N` |
 | [Performance monitor](overview.md#performance-monitor) | `Super+P` |
 | [Lock](overview.md#locking-and-authentication) / [session menu](overview.md#desktop-session) | `Super+Shift+L` / `Super+Shift+Q` |
+
+On [Tars](../../config/hypr/hosts/tars/keybinds.lua), `Super+Shift+S` also
+starts region capture.

@@ -14,6 +14,8 @@ docked workstation. Keep locking and sleep as distinct choices.
    inhibitor isn't active. Check for Hypridle actions and local scripts too.
 2. Identify the owner. A low-level `handle-lid-switch` inhibitor takes
    handling away from logind. Check its actual owner and purpose first.
+   [Fuji Bar's Stay Awake](../../../../docs/desktop/overview.md#system-controls)
+   can hold one even on battery; the cup tooltip shows whether it has it.
    Otherwise consult the installed `logind.conf` manual: docked/multiple
    displays take precedence, followed by an explicitly configured external
    power action, then the general lid action. Commented defaults are not

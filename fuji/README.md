@@ -122,11 +122,13 @@ requests and the install policy. Restart the backend with
 `fuji-bar.service` starts it at login. Restart it with `fuji session restart fuji-bar`.
 The layout in [bar.css](resources/styles/bar.css) imports [bar-mountain.css](resources/styles/bar-mountain.css), with
 the [GTK palette](resources/styles/mountain.css), [artwork](resources/logos) and [variable status font](resources/fonts).
-The cup beside the workspaces inhibits idle locking through Hypridle.
+The cup beside the workspaces toggles Stay Awake. The bar inhibits idle
+locking through Hypridle and requests a `handle-lid-switch` inhibitor from
+logind. The tooltip reports whether the lid inhibitor is held.
 The bell toggles `fuji dnd` and follows the notification service's session state.
 `fuji-modes.service` owns `$XDG_RUNTIME_DIR/fuji-modes` until the desktop session
 stops. It runs no background process. Only the two on/off choices are stored;
-the bar requests a new inhibitor from Hypridle after either service restarts.
+the bar reacquires the inhibitors when their owning services return.
 
 The mountain uses the theme accent automatically. To change the sun, moon,
 or silhouette, add a `#custom-fuji.theme-blue-hour` rule in

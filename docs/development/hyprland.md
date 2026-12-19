@@ -103,18 +103,14 @@ explicitly loads [monitors.lua](../../config/hypr/hosts/kipp/monitors.lua)
 then [input.lua](../../config/hypr/hosts/kipp/input.lua). Those files are
 not defaults for other machines.
 
-To add a tracked layout for a host whose `uname -n` is `tars`, create
-`config/hypr/hosts/tars/monitors.lua` using that machine's actual outputs,
-then create or extend `config/hypr/hosts/tars/init.lua`:
+For another example, [Tars's init.lua](../../config/hypr/hosts/tars/init.lua)
+loads its [monitor layout](../../config/hypr/hosts/tars/monitors.lua) and
+[host shortcut](../../config/hypr/hosts/tars/keybinds.lua).
 
-```lua
-local dir, layer = ...
-dofile(dir .. "/monitors.lua")
-```
-
-`dir` is the host directory. `dofile` does not forward arguments. If you
-also create a host `keybinds.lua` that needs the helper, add this to the
-same `init.lua` **after the file exists**:
+When adding a host, start its `init.lua` with `local dir, layer = ...`.
+Use its actual output names in `monitors.lua` and load it with
+`dofile(dir .. "/monitors.lua")`. `dofile` does not forward arguments.
+To pass the shared helper to an existing host `keybinds.lua`, use:
 
 ```lua
 assert(loadfile(dir .. "/keybinds.lua"))(layer)
