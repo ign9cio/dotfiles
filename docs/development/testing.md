@@ -13,8 +13,10 @@ make -C fuji OUT="$out" check-panels check-portal
 The installer tests use temporary homes and mock privileged commands.
 Fuji builds native clients in the specified external directory and uses
 isolated state and private session buses. Avoid the live `build` target for tests.
-For end-to-end installation and login checks see the [VM lab](../../installer/lab/README.md#test-the-installer).
-Run `./installer/lab/run --all` on a configured KVM host to test both profiles.
+For end-to-end installation and login checks, [prepare the VM lab](../../installer/lab/README.md#create-the-base)
+on a KVM host, then run `./installer/lab/run --all` to test both profiles.
+The runner tests `HEAD` by default. To test a staged installer change, use
+the lab's [`--checkout` workflow](../../installer/lab/README.md#test-the-installer).
 
 ## Debug a failed check
 

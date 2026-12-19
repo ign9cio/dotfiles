@@ -10,18 +10,29 @@ development tools on desktop machines, servers and Arch on WSL.
 | **Still Garden** | **Snowfall** |
 | [![Engawa lock screen with the clock and password field below Still Garden](docs/screenshots/still-garden.png)](docs/screenshots/still-garden.png) | [![Fuji resource monitor showing CPU and GPU graphs over a snowy garden](docs/screenshots/snowfall.png)](docs/screenshots/snowfall.png) |
 
-## Getting started
+## Install on an existing Arch system
 
-The graphical setup currently targets **Arch Linux with Hyprland already installed**.
-Choose **Fuji** at login. `Super+T` opens Kitty, `Super+S` the launcher and
-`Super+,` Settings. The default theme is Sumi Fuji.
+Run from the checkout as your normal user. Arch setup handles storage, the
+bootloader and drivers. For the desktop profile, have Hyprland and a graphical
+login working first. Fuji uses the audio and Bluetooth services configured
+in Arch.
 
-`./install` (desktop) and `./install --headless` both activate [Docker](docs/services/docker.md),
-the [SSH agent](docs/services/ssh.md), [Tailscale SSH](docs/services/tailscale.md),
-the [OpenCode server](docs/services/opencode.md) and [private HTTPS routes](docs/services/tailscale.md#manage-routes).
-Set up audio and Bluetooth, if needed, during Arch installation.
-Docker notifications are desktop-only. If setup exits with status 2, resolve the
-reported issues and rerun the same profile. See `./install --help` for options.
+| Command | What it sets up |
+| --- | --- |
+| `./install` | Fuji, desktop apps, Docker notifications and the terminal setup |
+| `./install --headless` | Terminal and development tools for servers, terminal-only machines and Arch on WSL with systemd |
+
+Add `--dry-run` to preview either profile. Both set up
+[Docker](docs/services/docker.md), the [SSH agent](docs/services/ssh.md)
+(requires OpenSSH), [Tailscale SSH](docs/services/tailscale.md), the
+[OpenCode server](docs/services/opencode.md) and
+[private HTTPS routes](docs/services/tailscale.md#manage-routes). If activation
+is incomplete (exit status 2), resolve the reported issues and rerun the same
+profile. See `./install --help` for all options.
+
+After a desktop install, choose **Fuji** at login. `Super+T` opens Kitty,
+`Super+S` the launcher and `Super+,` Settings. Once the Fuji login works,
+you can preview optional stock desktop cleanup with `./install --cleanup --dry-run`.
 
 ## Find your way around
 
@@ -32,4 +43,4 @@ reported issues and rerun the same profile. See `./install --help` for options.
 | Use Fuji | [Desktop](docs/desktop/overview.md) · [Shortcuts](docs/desktop/shortcuts.md) · [Appearance](docs/desktop/appearance.md) · [Applications](docs/desktop/apps.md) |
 | Change dotfiles | [Configuration map](docs/development/configuration.md) · [Neovim](config/nvim/README.md) · [Project previews](docs/services/opencode.md#project-preview-skill) |
 | Develop Fuji | [Startup and state](docs/development/architecture.md) · [Native clients](fuji/README.md#client-index) · [Development](docs/development/fuji.md) · [Themes](docs/development/themes.md) |
-| Maintain setup | [Installer profiles](installer/profiles/) · [Package lists](installer/packages/) · [Tests](docs/development/testing.md) · [VM lab](installer/lab/README.md) |
+| Maintain setup | [Installer profiles](installer/profiles/) · [Package lists](installer/packages/) · [Tests](docs/development/testing.md) |

@@ -1,24 +1,29 @@
 # Test `./install` in a VM
 
-The lab runs the repository installer twice on a disposable Arch system.
-Each profile gets a fresh copy-on-write disk. The base stays read-only.
+The lab checks how `./install` behaves on a fresh Arch system in QEMU/KVM.
+Each profile starts from a fresh copy-on-write disk backed by the same
+read-only base. The installer runs inside the guest; it doesn't install
+packages or change services on the host.
 
 ## Test the installer
 
-Run from the repository root on the KVM host. [Create the base](#create-the-base)
-once before the first run.
+Run from the repository root on the KVM host. [Create and verify the
+base](#create-the-base) once before the first run.
 
 ```sh
 ./installer/lab/run --headless
-./installer/lab/run --full --screenshot "$HOME/fuji-lab/appearance.png"
+./installer/lab/run --full
 ./installer/lab/run --all
 ```
 
-`--all` runs headless first, then full. Omit `--screenshot` unless you want
-a PNG of Settings. Choose a new filename for each capture.
+With no mode specified, the runner uses `--full`. `--all` runs headless first,
+then full, on separate disks. To save a PNG of Settings, add
+`--screenshot "$HOME/fuji-lab/appearance.png"` to `--full` or `--all`. Choose
+a new filename for each capture.
 
-The runner archives `HEAD`, attaches the archive read-only and checks its
-SHA-256 in the guest. To test staged changes instead:
+The runner tests `HEAD` by default; it does not include working-tree changes.
+It attaches the source archive read-only and checks its SHA-256 in the guest.
+To test the staged snapshot instead:
 
 ```sh
 archive=$(mktemp --suffix=.tar)
@@ -26,9 +31,11 @@ git archive -o "$archive" "$(git write-tree)"
 ./installer/lab/run --all --checkout "$archive"
 ```
 
+## What the lab checks
+
 | Check | What the guest verifies |
 | --- | --- |
-| Both profiles | Two runs with Tailscale login and Serve pending, route CLI and skill linked, one backup of the original `.zshrc`, linked defaults, developer tools and Docker, SSH agent, OpenCode and tailscaled active |
+| Both profiles | The installer can be run twice without making a second `.zshrc` backup. Defaults and developer tools are installed, Docker, the SSH agent, OpenCode and tailscaled are active, and the route CLI and skill are linked. Tailscale login and Serve are expected to remain pending. |
 | Headless | No Hyprland, Fuji or Docker notifier |
 | Full | Graphical packages and Docker notifier, then a reboot without the source disk, Fuji login via Ly before and after cleanup, wallpaper, audio with lab-provisioned PipeWire, Settings, Firefox, file chooser, screenshots and logout |
 
@@ -62,5 +69,6 @@ minimal Arch with systemd-boot, NetworkManager, Git and sudo. Keep `arch.qcow2`,
 `install.log` and the private guest `password` outside the repository.
 
 `--base-only` checks UEFI disk boot, login, sudo, networking and system health
-without running `./install`. For a different base directory, pass `--base DIR`
-to `./installer/lab/run`.
+without running `./install`. The runner looks for the base at
+`$HOME/fuji-lab/minimal` by default. If you created it elsewhere, pass
+`--base DIR` to `./installer/lab/run`.
