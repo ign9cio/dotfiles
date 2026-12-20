@@ -1,17 +1,21 @@
-#monitor { padding: 22px 28px 30px; }
+#monitor { padding: 20px 28px 22px; }
+#monitor label { font-feature-settings: "tnum"; }
 #title { font-size: 19px; border-left: 4px solid @accent; padding-left: 12px; }
 .heading { font-size: 16px; font-weight: bold; }
 .capacity .detail { color: #a59fa0; }
-.graph { background-color: #191919; padding: 12px 20px 14px; }
-.graph .value { font-size: 36px; font-weight: bold; }
-.graph .detail { font-size: 20px; }
+.graph { background-color: #191919; padding: 16px 20px 14px; }
+.graph .heading { font-size: 18px; }
+.graph .value { font-size: 34px; font-weight: bold; min-width: 2.15em; color: #f0f0f0; }
+.graph .detail { font-size: 18px; }
 .graph .muted { font-size: 12px; }
+.graph .model { color: #b6b1b2; font-size: 14px; font-weight: normal; }
+.graph .readings { border-top: 1px solid #343031; padding-top: 10px; }
+.graph .readings label { font-size: 15px; }
 .graph .detail, .graph .sparkline, .capacity .value, .unit { color: mix(@accent, white, 0.34); }
-.capacity .value { font-size: 18px; font-weight: bold; }
-.capacity .heading { min-width: 73px; }
+.capacity .value { font-size: 18px; font-weight: bold; min-width: 2.15em; }
 .capacity .sparkline { color: @accent; }
-#rates { border-top: 1px solid #343031; padding-top: 22px; margin-top: 6px; }
-#rates > box + box { border-left: 1px solid #343031; padding-left: 20px; }
+#rates { border-top: 1px solid #343031; padding-top: 16px; margin-top: 4px; }
+#rates > box + box { border-left: 1px solid #343031; padding-left: 11px; }
 #rates .muted, .capacity .detail { font-size: 14px; }
-.rate { font-size: 24px; font-weight: bold; min-width: 70px; }
+.rate { font-size: 24px; font-weight: bold; }
 tooltip { background-color: #262626; padding: 6px 10px; }

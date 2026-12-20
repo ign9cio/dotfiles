@@ -191,9 +191,13 @@ fuji session restart fuji-bar  # or another listed service
 
 Press `Super+P` to open or close the floating Fuji monitor. `Esc` or
 `Super+Q` also closes it. The monitor samples once per second while open.
-CPU and GPU temperatures appear beside their utilization percentages.
+Each card shows the device model, temperature and utilization. Below the
+graphs you'll find clock speeds, CPU core and thread counts, and GPU memory
+usage. When power readings are unavailable, the CPU card shows the one-minute
+load average and NVIDIA cards show fan speed if available.
 
-The graphs show the last minute of CPU and GPU activity. Fuji uses the driver's
+The graphs start with a five-second window and expand to the last minute of
+activity. Closing the monitor clears the history. Fuji uses the driver's
 `gpu_busy_percent` counter when available. Otherwise it checks the first NVIDIA
 GPU through NVML (`nvidia-utils`) while the panel is open. Hover over the graphs
 for load averages and VRAM usage, or the bars for swap and available disk
