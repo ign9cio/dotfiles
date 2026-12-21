@@ -2,7 +2,7 @@
 
 The full profile installs Kitty, Firefox, OpenCode Desktop and Discord.
 [Hyprland rules](../../config/hypr/window-rules.lua) place Firefox on workspace 1,
-Kitty on 2, OpenCode on 3, WhatsApp on 4, and Discord and YouTube on 5.
+OpenCode on 2, Kitty on 3, WhatsApp on 4, and Discord and YouTube on 5.
 See [shortcuts](shortcuts.md) for workspace keys.
 
 ## Firefox

@@ -73,12 +73,12 @@ layer.window_rule({
 layer.window_rule({
     name = "kitty-workspace",
     match = { class = "^(kitty)$" },
-    workspace = "2",
+    workspace = "3",
 })
 layer.window_rule({
     name = "opencode-desktop-workspace",
     match = { class = "^ai[.]opencode[.]desktop$" },
-    workspace = "3",
+    workspace = "2",
 })
 layer.window_rule({
     name = "discord-workspace",
