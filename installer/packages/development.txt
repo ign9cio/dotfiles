@@ -9,3 +9,4 @@ neovim
 ripgrep
 lazygit
 npm
+opencode

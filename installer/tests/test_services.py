@@ -26,8 +26,9 @@ class ServicesTests(InstallerCase):
     def test_full_dry_run_has_one_upgrade_and_automatic_activation(self):
         result = self.run_installer("--full", "--dry-run")
         self.assert_success(result)
-        self.assertEqual(result.stdout.count("pacman -Syu"), 1)
-        self.assertEqual(result.stdout.count("@opencode/cli@2.2.7"), 1)
+        transaction, = [line for line in result.stdout.splitlines() if "pacman -Syu" in line]
+        self.assertEqual(transaction.split().count("opencode"), 1)
+        self.assertNotIn("@opencode/cli", result.stdout)
         self.assertIn("systemctl --user enable --now ssh-agent.service", result.stdout)
         self.assertIn("fuji-bar.service", result.stdout)
         self.assertNotIn("systemctl --user enable waybar.service", result.stdout)

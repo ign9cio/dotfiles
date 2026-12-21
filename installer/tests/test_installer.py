@@ -24,7 +24,7 @@ class InstallerTests(InstallerCase):
         result = self.run_installer("--headless", "--dry-run")
         self.assert_success(result)
         self.assertIn("neovim", result.stdout)
-        self.assertIn("@opencode/cli@2.2.7", result.stdout)
+        self.assertNotIn("@opencode/cli", result.stdout)
         self.assertIn("Linking bundled OpenCode skills.", result.stdout)
         self.assertIn(str(ROOT / "config/opencode/skills"), result.stdout)
         self.assertIn(".config/opencode/skills", result.stdout)
@@ -36,7 +36,7 @@ class InstallerTests(InstallerCase):
             self.assertNotIn(unwanted, result.stdout)
         transaction, = [line for line in result.stdout.splitlines() if "pacman -S" in line]
         self.assertTrue({"tailscale", "curl", "jq", "docker", "docker-compose",
-                         "lazydocker", "neovim"} <= set(transaction.split()))
+                         "lazydocker", "neovim", "opencode"} <= set(transaction.split()))
         self.assertNotIn("openssh", transaction.split())
         self.assertIn("tailscale-routes apply", result.stdout)
         self.assertNotIn("git config --global", result.stdout)

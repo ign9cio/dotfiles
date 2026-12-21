@@ -60,8 +60,13 @@ your OpenCode pairing links as carefully as shell access.
 
 ## Manage the server
 
+Both installer profiles install the Arch `opencode` package. If a previous
+install put the npm copy in `~/.local/bin`, remove it with
+`npm uninstall --global --prefix "$HOME/.local" @opencode/cli` so the shell
+uses the Arch copy.
+
 The installer captures your shell's PATH in `~/.config/dotfiles/opencode.env`
-(mode 0600), so NVM-installed OpenCode and development tools work under systemd.
+(mode 0600), so development tools on your PATH work under systemd.
 If your tool paths change, rerun the same installer profile and restart the unit
 with `systemctl --user restart opencode.service` outside an active agent session.
 

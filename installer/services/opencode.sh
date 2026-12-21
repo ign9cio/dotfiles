@@ -3,10 +3,6 @@
 OPENCODE_TARGET=http://127.0.0.1:49374
 
 opencode_prepare() {
-    # Find the CLI even before the user's shell config is reloaded.
-    if [[ -x "$HOME/.local/bin/opencode" ]]; then
-        export PATH="$HOME/.local/bin:$PATH"
-    fi
     log "Configuring the shared OpenCode server."
     link_user_unit opencode.service
     create_symlink "$REPO/config/systemd/user/opencode-supervise.sh" "$CONFIG_DIR/dotfiles/opencode-supervise.sh"
@@ -83,7 +79,7 @@ opencode_activate() (
     fi
 
     local version code key value
-    command -v opencode >/dev/null 2>&1 || die "OpenCode V2 CLI required. Check the npm installation."
+    command -v opencode >/dev/null 2>&1 || die "OpenCode V2 CLI required. Check the Arch opencode package."
     version=$(opencode --version)
     [[ "$version" == 'opencode v2.'* ]] || die "OpenCode V2 is required; found: $version"
 

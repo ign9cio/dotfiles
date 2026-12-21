@@ -54,5 +54,5 @@ install_npm_manifest() {
     esac
     # These CLI packages install their platform binary during postinstall.
     run_cmd npm install --global --prefix "$HOME/.local" \
-        --allow-scripts=@opencode/cli,bun,tree-sitter-cli "${packages[@]}"
+        --allow-scripts=bun,tree-sitter-cli "${packages[@]}"
 }

@@ -88,8 +88,8 @@ with tempfile.TemporaryDirectory(dir=base.parent) as directory:
                           "tail -20 ~/install.log; exit 1; fi; "
                           "test -L ~/.zshrc; backups=(~/.zshrc.bak.*); test ${#backups[@]} = 1; "
                           "grep -qx original ~/.zshrc.bak.*; "
-                          "test -L ~/.config/nvim; pacman -Q zsh neovim zellij; "
-                          "test -x ~/.local/bin/opencode", timeout=1800)
+                          "test -L ~/.config/nvim; pacman -Q zsh neovim zellij opencode; "
+                          'test "$(command -v opencode)" -ef /usr/bin/opencode', timeout=1800)
             services.verify(guest, full)
             if full:
                 guest.run("pacman -Q firefox kitty ly hyprland; test ! -L ~/.config/fuji; "
