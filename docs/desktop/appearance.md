@@ -21,6 +21,8 @@ The grid lists all themes alphabetically and highlights the current one in its a
 the default. Your choice stays on every workspace and display until you
 choose another theme.
 
+ThinkPad Lain pairs a ThinkPad wallpaper with a Mountain-red palette.
+
 The wallpaper, Fuji Bar miniature, active tab, clock, launcher
 card and selection (`Super+S` or `Ctrl+Space`), and focused window borders
 follow the same theme.
@@ -55,3 +57,4 @@ a setting with `fuji level volume show`
 ## Artwork credits
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
+ThinkPad Lain recolors the supplied `thinkpad.png` wallpaper (artist unknown) in Mountain red.
