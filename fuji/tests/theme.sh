@@ -15,7 +15,7 @@ PATH="$root:$(dirname "$1"):$PATH"
 export PATH
 [[ $(fuji current) == 'sumi-fuji ac8a8c' ]]
 printf '1\n' > "$XDG_STATE_HOME/fuji/selection"
-[[ $(fuji current) == 'first-light ac8a8c' ]]
+[[ $(fuji current) == 'sumi-fuji ac8a8c' ]]
 printf '2\n' > "$XDG_STATE_HOME/fuji/selection"
 fuji refresh
 [[ $(fuji current) == 'cedar-mist 8aabac' ]]
@@ -28,7 +28,7 @@ echo custom > "$font"
 fuji init
 grep -qx custom "$font"
 if fuji select missing 2>/dev/null; then exit 1; fi
-if fuji select first-light invalid 2>/dev/null; then exit 1; fi
+if fuji select first-light 2>/dev/null; then exit 1; fi
 [[ $(fuji current) == 'offshore 8f8aac' ]]
 [[ ! -e "$XDG_STATE_HOME/fuji/highlight" ]]
 printf '/old/fuji/views/snowfall.jpg\n' > "$XDG_STATE_HOME/fuji/selection"

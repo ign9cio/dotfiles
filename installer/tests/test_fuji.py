@@ -152,7 +152,10 @@ install_session
         self.assertEqual((self.data / "dbus-1/services/local.fuji.Panels.service").resolve(),
                          art.resolve() / "integration/dbus/local.fuji.Panels.service")
         themes = [line.split()[0] for line in (art / "resources/catalog").read_text().splitlines()]
-        self.assertIn("first-light", themes)
+        self.assertTrue({
+            "autumn", "contour", "first-light", "ginkgo", "snow-line",
+            "spring", "summer", "the-crossing", "winter",
+        }.isdisjoint(themes))
         self.assertCountEqual(themes, [image.stem for image in (art / "resources/wallpapers").glob("*.jpg")])
         self.assertEqual((self.data / "fonts/FujiStatus.ttf").resolve(), art.resolve() / "resources/fonts/FujiStatus.ttf")
         self.assertTrue(os.access(art / "scripts/doctor", os.X_OK))

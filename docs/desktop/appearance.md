@@ -39,8 +39,8 @@ replacing a wallpaper restart `fuji-launcher` to reload its portrait. Settings
 caches thumbnails in `~/.cache/fuji/`. See [how to add a theme](../development/themes.md#add-a-fuji-theme)
 for the catalog format and launcher crop settings.
 
-Fuji Bar uses the First light silhouette with each print's colors and sky.
-Snowfall, Winter, After hours, and Snow line have a crescent moon;
+Fuji Bar uses a mountain silhouette with each theme's colors and sky.
+Snowfall and After hours have a crescent moon;
 Offshore and Undertow have no sun or moon.
 Mist, rain, and snow at Mount Fuji change the mountain's
 shading using [Open-Meteo](https://open-meteo.com/) data refreshed every
@@ -55,5 +55,3 @@ a setting with `fuji level volume show`
 ## Artwork credits
 
 Still garden adapts [artwork by Saga Alayyoubi](https://wallhaven.cc/w/dp19wl).
-Contour traces Mount Fuji at 40 m intervals using
-[Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
