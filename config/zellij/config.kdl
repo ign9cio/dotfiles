@@ -65,9 +65,6 @@ keybinds {
         unbind "Ctrl l"
         unbind "Ctrl j"
         unbind "Ctrl k"
-        bind "Ctrl f" { EditScrollback; }
-        bind "Ctrl m" { SwitchToMode "move"; }
-        bind "Ctrl x" { Detach; }
     }
     shared_except "locked" {
         bind "Ctrl w" {
