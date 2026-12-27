@@ -12,9 +12,9 @@ entry {
 	caret-color: @accent;
 }
 entry image { margin-right: 14px; color: @accent; }
-entry selection, button.selected { background: @accent; color: #0f0f0f; }
 button { padding: 0 18px; min-height: 41px; }
 button:hover { background: #222; }
+entry selection, button.selected { background: @accent; color: #0f0f0f; }
 button box, button stack, button label { color: inherit; }
 button.selected .glyph { color: inherit; }
 .muted { margin: 16px; }

@@ -72,7 +72,7 @@ static int compare(gconstpointer a, gconstpointer b) {
 
 static void display(void) {
     int count = matches->len;
-    offset = selected < 0 ? 0 : CLAMP(offset, selected - ROWS + 1, selected);
+    offset = CLAMP(offset, selected - ROWS + 1, selected);
     gtk_widget_set_visible(message, !count);
     for (int i = 0; i < ROWS; i++) {
         int n = offset + i;
@@ -106,7 +106,7 @@ static void search(GtkEntry *input, gpointer data G_GNUC_UNUSED) {
         if (app->rank >= 0) g_ptr_array_add(matches, app);
     }
     g_ptr_array_sort(matches, compare);
-    selected = -1;
+    selected = 0;
     display();
 }
 
@@ -144,13 +144,13 @@ static void clicked(GtkButton *button G_GNUC_UNUSED, gpointer data) {
 static void move(int delta) {
     int count = matches->len;
     if (!count) return;
-    selected = selected < 0 ? (delta > 0 ? 0 : count - 1) : CLAMP(selected + delta, 0, count - 1);
+    selected = CLAMP(selected + delta, 0, count - 1);
     display();
 }
 
 static gboolean key(GtkWidget *widget G_GNUC_UNUSED, GdkEventKey *event, gpointer data G_GNUC_UNUSED) {
     switch (event->keyval) {
-        case GDK_KEY_Return: case GDK_KEY_KP_Enter: launch(MAX(0, selected)); break;
+        case GDK_KEY_Return: case GDK_KEY_KP_Enter: launch(selected); break;
         case GDK_KEY_Tab: case GDK_KEY_Down: move(1); break;
         case GDK_KEY_ISO_Left_Tab: case GDK_KEY_Up: move(-1); break;
         case GDK_KEY_Page_Down: move(ROWS); break;
@@ -251,7 +251,7 @@ static void activate(GtkApplication *app G_GNUC_UNUSED, gpointer data G_GNUC_UNU
         return;
     }
     gtk_entry_set_text(GTK_ENTRY(entry), "");
-    selected = -1;
+    selected = 0;
     display();
     gtk_widget_grab_focus(entry);
     gtk_window_present(GTK_WINDOW(window));
