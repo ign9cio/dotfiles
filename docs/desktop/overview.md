@@ -11,11 +11,14 @@ the scroll wheel. Press Enter to launch or Escape to cancel.
 Click the mountain at the top left of Fuji Bar or press `Super+,` to open
 Settings → Overview. `Ctrl+K` searches pages by name or keyword;
 Enter opens the first match. Use `Alt+Left` and `Alt+Right` to switch pages.
+All eight pages share a 1000 × 700 default window. On smaller displays or
+with larger text, scroll the sidebar and page independently.
 Network, Bluetooth, Sound and Battery & power open in this same window.
-Appearance changes the theme, interface font and size. The accent follows the theme. Shell previews the bar, selects
-its visible controls and clock format, and sets hover levels, idle locking,
-clipboard capacity, screenshot destination, overlay position and notification
-duration. Shortcuts is a searchable reference.
+Appearance changes the theme, interface font and size. The accent follows the theme.
+In Shell, **Status bar** previews the bar and sets visible controls, clock
+format and hover levels. **Session & capture** sets idle locking, clipboard
+capacity, screenshot destination, overlay position and notification duration.
+Shortcuts is a searchable reference.
 
 Run `fuji` with the command below, or use the shortcut.
 Repeat it to close the panel, or click outside it. `Esc` and `Super+Q` close the focused panel.

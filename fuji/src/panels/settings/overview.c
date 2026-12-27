@@ -3,7 +3,7 @@
 Overview overview_controls;
 
 static GtkWidget *tile(GtkWidget *parent) {
-    GtkWidget *box = settings_column(parent, 9);
+    GtkWidget *box = settings_column(parent, 16);
     settings_style(box, "tile");
     return box;
 }
@@ -40,6 +40,7 @@ void overview_page(GtkWidget *panel) {
     o->theme_title = fuji_label(heading, "", "highlight");
     gtk_label_set_xalign(GTK_LABEL(o->theme_title), 1);
     GtkWidget *pair = row(panel);
+    gtk_box_set_spacing(GTK_BOX(pair), SECTION_GAP);
     gtk_box_set_homogeneous(GTK_BOX(pair), TRUE);
     o->wifi = radio_tile(pair, NETWORK_PAGE, &o->network);
     o->radio = radio_tile(pair, BLUETOOTH_PAGE, &o->devices);
@@ -64,8 +65,9 @@ void overview_page(GtkWidget *panel) {
     o->estimate = fuji_label(line, "", "muted");
     o->profiles = row(battery);
     gtk_box_set_homogeneous(GTK_BOX(o->profiles), TRUE);
-    fuji_label(panel, "MODES", "highlight");
+    fuji_label(panel, "Modes", "highlight");
     pair = row(panel);
+    gtk_box_set_spacing(GTK_BOX(pair), SECTION_GAP);
     gtk_box_set_homogeneous(GTK_BOX(pair), TRUE);
     mode(pair, "󰅶   Stay awake", "Bar", "service.awake");
     mode(pair, "󰂚   Do not disturb", "Notifications", "service.dnd");

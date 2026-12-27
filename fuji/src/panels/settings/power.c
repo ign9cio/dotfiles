@@ -111,6 +111,7 @@ void power_page(GtkWidget *panel) {
                          "charge-cycles", &cycles, NULL);
             if (kind != UP_DEVICE_KIND_BATTERY || !system || (health <= 0 && cycles < 0)) continue;
             GtkWidget *stats = row(panel);
+            settings_style(stats, "settings-group");
             gtk_box_set_homogeneous(GTK_BOX(stats), TRUE);
             g_autofree char *count = g_strdup_printf("%d", cycles);
             g_autofree char *capacity = g_strdup_printf("%.1f%%", health);
@@ -122,8 +123,7 @@ void power_page(GtkWidget *panel) {
         "/org/freedesktop/UPower/PowerProfiles", PROFILES, NULL, NULL);
     g_autoptr(GVariant) options = profiles ? g_dbus_proxy_get_cached_property(profiles, "Profiles") : NULL;
     if (!options) { page_status(POWER_PAGE, "Power profiles unavailable"); return; }
-    fuji_label(panel, "Power profile", "profile-title");
-    choices = row(panel);
+    choices = row(settings_group(panel, "Power profile"));
     gtk_box_set_homogeneous(GTK_BOX(choices), TRUE);
     for (gsize i = 0; i < g_variant_n_children(options); i++) {
         g_autoptr(GVariant) option = g_variant_get_child_value(options, i);

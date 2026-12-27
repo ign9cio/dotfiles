@@ -130,26 +130,16 @@ static void choose_folder(GtkButton *button, gpointer unused G_GNUC_UNUSED) {
         0, -1, NULL, folder_started, g_object_ref(button));
 }
 
-static void section_heading(GtkWidget *panel, const char *title) {
-    GtkWidget *line = row(panel);
-    settings_style(line, "section-heading");
-    fuji_label(line, title, "highlight");
-    GtkWidget *rule = gtk_separator_new(GTK_ORIENTATION_HORIZONTAL);
-    gtk_widget_set_valign(rule, GTK_ALIGN_CENTER);
-    gtk_box_pack_start(GTK_BOX(line), rule, TRUE, TRUE, 0);
-}
-
 void shell_page(GtkWidget *page) {
     gtk_widget_set_name(page, "shell");
-    gtk_box_set_spacing(GTK_BOX(page), 9);
     GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_box_pack_start(GTK_BOX(page), scroll, TRUE, TRUE, 0);
-    GtkWidget *panel = settings_column(scroll, 9);
-    section_heading(panel, "Status bar");
+    GtkWidget *sections = settings_column(scroll, SECTION_GAP);
+    GtkWidget *panel = settings_group(sections, "Status bar");
     GtkWidget *overlay = gtk_overlay_new();
     gtk_container_add(GTK_CONTAINER(panel), overlay);
-    shell_preview = gtk_image_new();
+    shell_preview = settings_banner(-1, 60);
     gtk_container_add(GTK_CONTAINER(overlay), shell_preview);
     GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_widget_set_valign(line, GTK_ALIGN_CENTER);
@@ -176,7 +166,7 @@ void shell_page(GtkWidget *page) {
     fuji_label(right, "  󰐥  ", "mini");
     option(panel, "Clock format", "clock-format", 24, "24:24 hour|12:12 hour");
     option(panel, "Show levels on hover", "drawers", 1, "1:On|0:Off");
-    section_heading(panel, "Session & capture");
+    panel = settings_group(sections, "Session & capture");
     option(panel, "Lock after inactivity", "idle", 5, "1:1 minute|5:5 minutes|10:10 minutes|15:15 minutes|30:30 minutes|60:1 hour");
     option(panel, "Clipboard history", "clipboard", 100, "25:25 items|50:50 items|100:100 items|250:250 items|500:500 items");
     line = row(panel);

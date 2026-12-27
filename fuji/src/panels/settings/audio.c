@@ -602,7 +602,7 @@ static void overview(GtkWidget *cards, int group) {
     Device *m = &masters[group];
     m->group = group;
     m->index = PA_INVALID_INDEX;
-    m->box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    m->box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
     style(m->box, "master");
     gtk_box_pack_start(GTK_BOX(cards), m->box, TRUE, TRUE, 0);
     GtkWidget *header = row(m->box);
@@ -649,17 +649,11 @@ static gboolean clear_focus(GtkWidget *widget, GdkEventButton *event, gpointer d
 }
 
 void audio_page(GtkWidget *panel) {
-    gtk_widget_set_name(panel, "mixer");
-    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
-    GtkWidget *title = g_object_ref(children->data);
-    gtk_container_remove(GTK_CONTAINER(panel), title);
-    GtkWidget *header = row(panel);
-    gtk_box_pack_start(GTK_BOX(header), title, TRUE, TRUE, 0);
-    g_object_unref(title);
+    GtkWidget *header = panel_header(panel, "mixer", 0);
     reset = button(header, "Reset all routing", G_CALLBACK(reset_routes), NULL);
     gtk_widget_set_tooltip_text(reset, "Return all active playback and recording streams to System default");
     GtkWidget *cards = row(panel);
-    gtk_box_set_spacing(GTK_BOX(cards), 16);
+    gtk_box_set_spacing(GTK_BOX(cards), SECTION_GAP);
     gtk_box_set_homogeneous(GTK_BOX(cards), TRUE);
     overview(cards, OUTPUT);
     overview(cards, INPUT);
@@ -685,7 +679,7 @@ void audio_page(GtkWidget *panel) {
     for (int i = 0; i < 4; i++) {
         GtkWidget *scroll = gtk_scrolled_window_new(NULL, NULL);
         gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-        gtk_widget_set_size_request(scroll, -1, 194);
+        gtk_widget_set_size_request(scroll, -1, 120);
         gtk_stack_add_named(GTK_STACK(pages), scroll, names[i]);
         GtkWidget *list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
         gtk_container_add(GTK_CONTAINER(scroll), list);

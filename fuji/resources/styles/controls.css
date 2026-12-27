@@ -12,21 +12,26 @@ scale trough, progressbar trough { min-height: 6px; background: #333; }
 scale highlight, progressbar progress { min-height: 6px; background: @accent; }
 scale slider { min-height: 16px; min-width: 8px; background: white; margin: -5px 0; }
 scrollbar slider { background: #555; min-height: 30px; min-width: 5px; }
-#mixer { padding: 20px 25px 16px; }
-#mixer .master { background: #191919; padding: 14px 18px; }
+#settings-pages > .control-panel { padding: 24px 24px 20px; }
+.settings-title { font-size: 22px; font-weight: bold; min-height: 36px; }
+.settings-group { background: #191919; padding: 12px 18px; }
+.settings-group .group-title { color: mix(@accent, white, .3); font-size: 15px; font-weight: bold; }
+#overview .tile, #charge, #mixer .master, #network .net-card { background: #191919; padding: 20px; }
+#shell .settings-group button, #mixer .master button, #network .net-card button { background: #292929; }
+#shell .settings-group button:hover, #mixer .master button:hover, #network .net-card button:hover { background: #363636; }
 #mixer .master-level { font-size: 20px; font-weight: bold; color: mix(@accent, white, .28); }
 #mixer .master-default { font-size: 12px; color: mix(@accent, white, .28); }
 #mixer .mixer-name { font-size: 14px; font-weight: bold; }
 #mixer .master .mixer-name { font-size: 15px; }
 #mixer .muted, #mixer button label { font-size: 12px; }
 .mixer-tabs { border-bottom: 1px solid #303030; }
-.mixer-tabs button { background: transparent; color: #aaa; padding: 10px 12px; }
+.mixer-tabs button { background: transparent; color: #aaa; padding: 10px 16px; }
 #mixer .mixer-tabs label, #network .mixer-tabs label { font-size: 14px; }
 .mixer-tabs button.selected { box-shadow: inset 0 -3px @accent; color: white; }
 .mixer-tabs button.selected label { font-weight: bold; }
 .mixer-tabs button:hover, window.keyboard .mixer-tabs button:focus { background: #242424; color: white; }
-#mixer .mixer-row { padding: 14px 0; border-bottom: 1px solid #252525; }
-#mixer .device-row { padding: 7px 0; }
+#mixer .mixer-row { background: #191919; padding: 16px; border-bottom: 1px solid #252525; }
+#mixer .device-row { padding: 12px 16px; }
 #mixer .device-type { color: mix(@accent, white, .28); min-width: 80px; }
 #mixer .device-default { padding: 4px 10px; }
 #mixer .device-default:disabled label { color: mix(@accent, white, .28); }
@@ -35,14 +40,12 @@ combobox arrow { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); min-widt
 window.popup menu { background: #191919; border: 1px solid #444; }
 window.popup menuitem { padding: 7px 12px; }
 window.popup menuitem:hover { background: #373737; }
-#network { padding: 22px 25px 16px; }
-#network .net-card { background: #191919; padding: 12px 17px; }
 #network .net-status, #network .net-badge, #network .net-signal,
 #network .net-link { color: mix(@accent, white, .3); }
 #network .net-badge, #network .net-signal { font-weight: bold; font-size: 12px; }
 #network .net-heading { font-size: 14px; font-weight: bold; }
 #network .net-name { font-size: 17px; font-weight: bold; }
-#network .net-row { padding: 7px 2px; border-bottom: 1px solid #292929; }
+#network .net-row { background: #191919; min-height: 34px; padding: 10px 16px; border-bottom: 1px solid #292929; }
 #network .iface-header { background: #191919; padding: 6px 12px; }
 #network .iface-header label { color: #aaa; font-size: 12px; font-weight: bold; }
 #network .iface-row { padding: 0 12px; min-height: 44px; border-bottom: 1px solid #252525; }
@@ -51,13 +54,14 @@ window.popup menuitem:hover { background: #373737; }
 #network .net-link:checked { box-shadow: none; }
 #network .muted, #network button label, #network .mixer-tabs .net-scan label { font-size: 12px; }
 #network button { padding: 7px 12px; }
+#network .mixer-tabs button:not(.net-scan) { padding: 10px 16px; }
 #network .net-scan { background: #252525; color: white; margin-bottom: 5px; }
 #network .net-copy { background: transparent; color: #ccc; padding: 2px 0; }
 #network .net-link { background: transparent; padding-left: 0; }
+#network .net-card .net-copy, #network .net-card .net-link { background: transparent; }
 #network .net-copy:hover, #network .net-link:hover { color: white; }
 #network button:checked { color: @accent; box-shadow: inset 3px 0 @accent; }
 #network spinbutton { background: #222; padding-left: 6px; }
-#bluetooth { padding: 22px 25px 16px; }
 #bluetooth .bt-card { background: #191919; padding: 15px 17px; }
 #bluetooth switch { background: #363636; padding: 3px; color: transparent; }
 #bluetooth switch slider { min-width: 20px; min-height: 18px; background: #aaa; }
@@ -66,11 +70,11 @@ window.popup menuitem:hover { background: #373737; }
 window.keyboard #bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
 #bluetooth switch:disabled { opacity: .55; }
 #bluetooth .bt-name { font-size: 14px; font-weight: bold; }
-#bluetooth .bt-section { font-weight: bold; padding: 12px 0 8px; border-bottom: 1px solid #303030; }
+#bluetooth .bt-section { font-size: 15px; font-weight: bold; padding: 12px 0 14px; }
 #bluetooth .bt-section, #bluetooth .bt-on, #bluetooth image { color: mix(@accent, white, .3); }
 #bluetooth .bt-offline image { color: mix(@accent, white, .35); }
 #bluetooth .bt-offline label { font-size: 14px; color: #a59fa0; }
-#bluetooth .bt-row { padding: 10px 0; border-bottom: 1px solid #252525; }
+#bluetooth .bt-row { background: #191919; padding: 14px 16px; border-bottom: 1px solid #252525; }
 #bluetooth .muted, #bluetooth .bt-on, #bluetooth button label { font-size: 12px; }
 #bluetooth .bt-forget { background: transparent; color: #aaa; }
 #bluetooth .bt-forget:hover, window.keyboard #bluetooth .bt-forget:focus { background: #242424; color: white; }
@@ -78,7 +82,7 @@ window.keyboard #bluetooth switch:focus { box-shadow: 0 0 0 1px white; }
 .control-panel { padding: 22px 25px 16px; }
 .control-panel .muted, .control-panel button label { font-size: 12px; }
 .control-footer { padding-top: 15px; border-top: 1px solid #303030; }
-#settings-footer { margin: 0 25px 16px; padding-top: 13px; }
+#settings-footer { margin: 0 24px 20px; padding-top: 14px; }
 .control-panel .highlight { color: mix(@accent, white, .3); font-weight: bold; }
 #dates box:first-child .highlight { font-size: 21px; }
 #month { background: #191919; padding: 10px 14px; }
@@ -107,17 +111,13 @@ window.keyboard #session button:focus .session-icon { color: inherit; }
 #media #featured #track { font-size: 19px; }
 #media button { padding: 5px 8px; }
 #media button label { font-size: 17px; }
-#charge { background: #191919; padding: 15px 18px; }
 #charge .percentage { font-size: 34px; font-weight: bold; }
 #charge .highlight { font-size: 16px; }
 #charge trough { min-height: 8px; background: #363636; }
 #charge progress { min-height: 8px; background: @accent; }
 #power .metric { font-size: 18px; font-weight: bold; }
-#power .profile-title { padding-top: 16px; border-top: 1px solid #303030; font-weight: bold; }
 #sidebar { background: #161617; }
 #sidebar separator { min-height: 1px; margin: 5px 18px; background: #343234; }
-#shell { padding: 20px 25px 14px; }
-.section-heading separator { min-height: 1px; background: mix(@accent, #101010, .7); }
 #appearance .print { padding: 0; background: #191919; border: 2px solid transparent; }
 #appearance .caption { padding: 3px 9px; }
 #appearance .caption .swatch { font-size: 17px; }
@@ -150,12 +150,11 @@ window.keyboard #session button:focus .session-icon { color: inherit; }
 #sidebar entry { margin: 10px 12px; }
 button.jump { background: transparent; font-weight: bold; }
 button.jump:hover { background: #303030; }
-#sidebar button { margin: 0 12px; padding: 10px 12px; font-weight: normal; }
+#sidebar button { margin: 0 12px; padding: 10px 12px; min-height: 22px; font-weight: normal; }
 #sidebar button.active { background: @accent; color: #101010; }
-.tile { background: #191919; padding: 15px 18px; }
+window.keyboard #sidebar button.active:focus { box-shadow: inset 0 -2px #101010; }
 .tile .jump { padding: 4px 0; }
 .tile .jump label { font-size: 14px; }
-#overview .tile { padding: 18px; }
 #overview scale indicator { min-height: 5px; min-width: 1px; background: @accent; }
 .tile switch { background: #383739; padding: 3px; color: transparent; margin: 3px 0; }
 .tile switch slider { min-width: 16px; min-height: 14px; background: #aaa; }
@@ -163,6 +162,7 @@ button.jump:hover { background: #303030; }
 .tile switch:checked slider { background: #101010; }
 .tile switch:disabled { opacity: .45; }
 window.keyboard .tile switch:focus { box-shadow: 0 0 0 1px white; }
-.binding { padding: 10px; border-bottom: 1px solid #303030; }
+.binding { background: #191919; padding: 0 16px; min-height: 52px; border-bottom: 1px solid #303030; }
+.binding .highlight { background: #292929; padding: 0 12px; margin: 10px 0; }
 .mini { background: #101010; min-height: 24px; font-size: 11px; }
 .control-panel button.toggle:checked { color: @accent; box-shadow: inset 0 -2px @accent; }

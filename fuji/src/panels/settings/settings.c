@@ -43,6 +43,13 @@ void settings_style(GtkWidget *widget, const char *name) {
     gtk_style_context_add_class(gtk_widget_get_style_context(widget), name);
 }
 
+GtkWidget *settings_group(GtkWidget *parent, const char *title) {
+    GtkWidget *group = settings_column(parent, GROUP_GAP);
+    settings_style(group, "settings-group");
+    fuji_label(group, title, "group-title");
+    return group;
+}
+
 void page_status(SettingsPage page, const char *message) {
     if (!window) return;
     gtk_label_set_text(GTK_LABEL(messages[page]), message);
@@ -78,9 +85,9 @@ static void restyle(const FujiTheme *theme) {
 
 static void load_page(SettingsPage page) {
     if (panels[page]) return;
-    GtkWidget *panel = panels[page] = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    GtkWidget *panel = panels[page] = gtk_box_new(GTK_ORIENTATION_VERTICAL, SECTION_GAP);
     gtk_stack_add_named(GTK_STACK(stack), panel, pages[page].id);
-    gtk_widget_set_name(fuji_label(panel, pages[page].title, NULL), "title");
+    fuji_label(panel, pages[page].title, "settings-title");
     messages[page] = fuji_label(NULL, "", "muted");
     gtk_label_set_ellipsize(GTK_LABEL(messages[page]), PANGO_ELLIPSIZE_END);
     gtk_widget_set_no_show_all(messages[page], TRUE);
@@ -137,16 +144,19 @@ void settings_build(GtkApplication *app) {
     window = fuji_window(app, "Fuji Settings", "resources/styles/controls.css");
     fuji_append_style(window, "resources/styles/monitor.css");
     g_signal_connect(window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
-    gtk_window_set_default_size(GTK_WINDOW(window), 936, 588);
+    gtk_window_set_default_size(GTK_WINDOW(window), 1000, 700);
     g_signal_connect(window, "destroy", G_CALLBACK(gtk_widget_destroyed), &window);
     g_signal_connect(window, "key-press-event", G_CALLBACK(keys), NULL);
     GtkWidget *layout = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_container_add(GTK_CONTAINER(window), layout);
-    GtkWidget *side = settings_column(layout, 5);
+    GtkWidget *navigation = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(navigation), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_container_add(GTK_CONTAINER(layout), navigation);
+    GtkWidget *side = settings_column(navigation, 5);
     gtk_widget_set_name(side, "sidebar");
     GtkWidget *overlay = gtk_overlay_new();
     gtk_container_add(GTK_CONTAINER(side), overlay);
-    banner = gtk_image_new();
+    banner = settings_banner(202, 101);
     gtk_container_add(GTK_CONTAINER(overlay), banner);
     GtkWidget *title = fuji_label(NULL, "Fuji Settings", "brand");
     gtk_widget_set_valign(title, GTK_ALIGN_END);
@@ -165,13 +175,18 @@ void settings_build(GtkApplication *app) {
     g_signal_connect(search, "activate", G_CALLBACK(first_match), NULL);
     GtkWidget *content = settings_column(layout, 0);
     gtk_widget_set_hexpand(content, TRUE);
+    /* Let smaller windows and enlarged text overflow without resizing on page changes. */
+    GtkWidget *viewport = gtk_scrolled_window_new(NULL, NULL);
+    gtk_box_pack_start(GTK_BOX(content), viewport, TRUE, TRUE, 0);
     stack = gtk_stack_new();
+    gtk_widget_set_name(stack, "settings-pages");
     gtk_stack_set_homogeneous(GTK_STACK(stack), FALSE);
-    gtk_box_pack_start(GTK_BOX(content), stack, TRUE, TRUE, 0);
+    gtk_container_add(GTK_CONTAINER(viewport), stack);
     GtkWidget *footer = row(content);
     settings_style(footer, "control-footer");
     gtk_widget_set_name(footer, "settings-footer");
     shortcut_hint = fuji_label(footer, "", "muted");
+    gtk_label_set_ellipsize(GTK_LABEL(shortcut_hint), PANGO_ELLIPSIZE_END);
     gtk_widget_set_hexpand(shortcut_hint, TRUE);
     close_hint = fuji_label(footer, "Esc  Close", "muted");
     load_page(OVERVIEW);

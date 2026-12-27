@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as root:
                 assert resident < wait_for(3)
                 run(*args)
                 assert resident == wait_for(2)
-        for page in ["overview", "audio", "network", "bluetooth", "power", "shell", "appearance"]:
+        for page in ["overview", "audio", "network", "bluetooth", "power", "shell", "appearance", "shortcuts"]:
             run("settings", page)
             assert windows() == resident
     finally:

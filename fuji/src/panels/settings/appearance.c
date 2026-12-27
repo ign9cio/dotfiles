@@ -264,8 +264,8 @@ void appearance_page(GtkWidget *panel) {
     font_picker();
     themes = gtk_grid_new();
     gtk_grid_set_column_homogeneous(GTK_GRID(themes), TRUE);
-    gtk_grid_set_column_spacing(GTK_GRID(themes), 9);
-    gtk_grid_set_row_spacing(GTK_GRID(themes), 10);
+    gtk_grid_set_column_spacing(GTK_GRID(themes), 16);
+    gtk_grid_set_row_spacing(GTK_GRID(themes), 16);
     gtk_container_add(GTK_CONTAINER(gallery), themes);
     g_signal_connect(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(gallery)),
                      "changed", G_CALLBACK(reveal_theme), NULL);

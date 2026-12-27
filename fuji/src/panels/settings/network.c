@@ -394,7 +394,7 @@ static void card_manage(GtkButton *b G_GNUC_UNUSED, Card *card) {
 
 static void build_card(GtkWidget *parent, int type) {
     Card *card = &cards[type];
-    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, GROUP_GAP);
     style(box, "net-card");
     gtk_box_pack_start(GTK_BOX(parent), box, TRUE, TRUE, 0);
     GtkWidget *header = row(box);
@@ -408,7 +408,7 @@ static void build_card(GtkWidget *parent, int type) {
     }
     card->body = gtk_stack_new();
     gtk_container_add(GTK_CONTAINER(box), card->body);
-    GtkWidget *details = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    GtkWidget *details = gtk_box_new(GTK_ORIENTATION_VERTICAL, GROUP_GAP);
     gtk_stack_add_named(GTK_STACK(card->body), details, "details");
     GtkWidget *empty = empty_state(type == WIFI ? "network-wireless-disabled-symbolic" :
                                    "network-wired-disconnected-symbolic", "", 28, &card->offline);
@@ -798,19 +798,14 @@ void network_page(GtkWidget *panel) {
     client = nm_client_new(NULL, NULL);
     if (!client || !nm_client_get_nm_running(client)) { page_status(NETWORK_PAGE, "NetworkManager unavailable"); return; }
     watched = g_ptr_array_new_with_free_func(unwatch);
-    gtk_widget_set_name(panel, "network");
-    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
-    GtkWidget *title = g_object_ref(children->data);
-    gtk_container_remove(GTK_CONTAINER(panel), title);
-    GtkWidget *header = row(panel);
-    gtk_container_add(GTK_CONTAINER(header), title);
-    g_object_unref(title);
+    GtkWidget *header = panel_header(panel, "network", 0);
     summary = caption(header, "");
     gtk_label_set_xalign(GTK_LABEL(summary), 1);
     style(summary, "net-status");
     GtkWidget *top = row(panel);
     gtk_box_set_homogeneous(GTK_BOX(top), TRUE);
-    gtk_box_set_spacing(GTK_BOX(top), 16);
+    gtk_box_set_spacing(GTK_BOX(top), SECTION_GAP);
+    gtk_widget_set_vexpand(top, FALSE);
     build_card(top, ETHERNET);
     build_card(top, WIFI);
     g_object_bind_property(toggle, "sensitive", overview_controls.wifi, "sensitive", G_BINDING_SYNC_CREATE);

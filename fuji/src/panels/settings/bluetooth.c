@@ -266,13 +266,7 @@ static void init_manager(void) {
 void bluetooth_page(GtkWidget *panel) {
     init_manager();
     if (!manager) { page_status(BLUETOOTH_PAGE, "Bluetooth service unavailable"); return; }
-    gtk_widget_set_name(panel, "bluetooth");
-    g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(panel));
-    GtkWidget *title = g_object_ref(children->data);
-    gtk_container_remove(GTK_CONTAINER(panel), title);
-    GtkWidget *header = row(panel);
-    gtk_box_pack_start(GTK_BOX(header), title, TRUE, TRUE, 0);
-    g_object_unref(title);
+    GtkWidget *header = panel_header(panel, "bluetooth", 0);
     scan = button(header, "Scan", G_CALLBACK(discover), NULL);
     toggle = gtk_switch_new();
     gtk_container_add(GTK_CONTAINER(header), toggle);
@@ -299,7 +293,8 @@ void bluetooth_page(GtkWidget *panel) {
     list = device_list(devices);
     gtk_box_set_spacing(GTK_BOX(list), 0);
     GtkWidget *scroll = gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW);
-    gtk_widget_set_size_request(scroll, -1, 410);
+    gtk_widget_set_size_request(scroll, -1, 180);
+    gtk_widget_set_vexpand(scroll, TRUE);
     GtkWidget *empty = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
     gtk_widget_set_valign(empty, GTK_ALIGN_CENTER);
     gtk_widget_set_halign(empty, GTK_ALIGN_CENTER);

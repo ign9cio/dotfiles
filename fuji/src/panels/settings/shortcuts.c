@@ -25,6 +25,7 @@ void shortcuts_page(GtkWidget *panel) {
     gtk_entry_set_placeholder_text(GTK_ENTRY(entry), "Filter shortcuts");
     gtk_container_add(GTK_CONTAINER(panel), entry);
     shortcut_list = device_list(panel);
+    gtk_box_set_spacing(GTK_BOX(shortcut_list), 0);
     gtk_widget_set_vexpand(shortcut_list, TRUE);
     g_autofree char *makefile = g_build_filename(g_get_user_data_dir(), "fuji", "Makefile", NULL);
     for (guint i = 0; i < G_N_ELEMENTS(bindings); i++) {

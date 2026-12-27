@@ -6,6 +6,8 @@ typedef enum {
     APPEARANCE, SHELL, SHORTCUTS, PAGE_COUNT
 } SettingsPage;
 
+enum { SECTION_GAP = 20, GROUP_GAP = 10 };
+
 typedef struct {
     GtkWidget *theme_title, *wifi, *network, *radio, *devices, *battery, *estimate, *profiles;
     GtkWidget *slider[2], *level[2], *mute[2];
@@ -15,10 +17,12 @@ extern Overview overview_controls;
 extern GtkWidget *window;
 extern GtkWidget *shell_preview;
 GtkWidget *settings_column(GtkWidget *parent, int spacing);
+GtkWidget *settings_group(GtkWidget *parent, const char *title);
 GtkWidget *settings_link_to(GtkWidget *parent, SettingsPage page, const char *title);
 void settings_style(GtkWidget *widget, const char *name);
 GdkPixbuf *fuji_thumbnail(const char *id);
 GdkPixbuf *fuji_landscape(const char *id);
+GtkWidget *settings_banner(int width, int height);
 void settings_artwork(const char *id, GtkWidget *sidebar, GtkWidget *strip);
 void settings_build(GtkApplication *app);
 gboolean settings_open(const char *page);

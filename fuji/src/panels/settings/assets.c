@@ -50,12 +50,31 @@ GdkPixbuf *fuji_landscape(const char *id) {
     return cached(id, "landscape", 1368, 768, &source);
 }
 
-static void set_image(GtkWidget *image, GdkPixbuf *crop) {
-    if (!image) return;
-    if (!crop) { gtk_image_clear(GTK_IMAGE(image)); return; }
-    cairo_surface_t *surface = gdk_cairo_surface_create_from_pixbuf(crop, 2, NULL);
-    gtk_image_set_from_surface(GTK_IMAGE(image), surface);
-    cairo_surface_destroy(surface);
+/* The sidebar grows with the text size, while the bar preview takes the remaining width. */
+static gboolean draw_banner(GtkWidget *widget, cairo_t *cr, gpointer data G_GNUC_UNUSED) {
+    GdkPixbuf *crop = g_object_get_data(G_OBJECT(widget), "crop");
+    if (!crop) return FALSE;
+    int width = gtk_widget_get_allocated_width(widget), height = gtk_widget_get_allocated_height(widget);
+    int w = gdk_pixbuf_get_width(crop), h = gdk_pixbuf_get_height(crop);
+    double scale = MAX((double)width / w, (double)height / h);
+    cairo_translate(cr, (width - w * scale) / 2, (height - h * scale) / 2);
+    cairo_scale(cr, scale, scale);
+    gdk_cairo_set_source_pixbuf(cr, crop, 0, 0);
+    cairo_paint(cr);
+    return TRUE;
+}
+
+GtkWidget *settings_banner(int width, int height) {
+    GtkWidget *widget = gtk_drawing_area_new();
+    gtk_widget_set_size_request(widget, width, height);
+    g_signal_connect(widget, "draw", G_CALLBACK(draw_banner), NULL);
+    return widget;
+}
+
+static void set_image(GtkWidget *widget, GdkPixbuf *crop) {
+    if (!widget) return;
+    g_object_set_data_full(G_OBJECT(widget), "crop", crop ? g_object_ref(crop) : NULL, g_object_unref);
+    gtk_widget_queue_draw(widget);
 }
 
 void settings_artwork(const char *id, GtkWidget *sidebar, GtkWidget *strip) {
